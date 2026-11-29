@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import { focusFor } from "./weekplan";
-import { lastWeekBeasts, pickBeast } from "./plan";
+import { beastFamily, lastWeekBeasts, pickBeast } from "./plan";
 import "../ui/session/items";
 
 // 1.51.6 (Friedrich): Ausgefallene Einheiten geben ihre Bestie in den Pool zurück
@@ -16,7 +16,9 @@ describe("Bestie einer ausgefallenen Einheit kommt zurück in den Pool", () => {
     const w1 = pickBeast(blk(base, 1) as never, opts(base, 1))!.id;
     const done = (role: string, date: string) => ({ id: `b1:1:${role}`, date, blockId: "b1", focusId: "slayer", week: 1, role, profileId: "g", done: true, drills: {}, entries: {} });
     const logged = { ...base, sessions: [done("kraft_a", "2026-11-16"), done("arme_kurz", "2026-11-17")] } as never as ReturnType<typeof emptyState>;
-    expect(lastWeekBeasts(blk(base, 2) as never, opts(base, 2)).has(w1)).toBe(true);
-    expect(lastWeekBeasts(blk(logged, 2) as never, opts(logged, 2)).has(w1)).toBe(false);
+    // Kurzformen (~Runden) und Mutationen zählen über ihre Familie: die geplante Familie ist im Pool
+    const fam = beastFamily(w1);
+    expect([...lastWeekBeasts(blk(base, 2) as never, opts(base, 2))].some((x) => fam.includes(x))).toBe(true);
+    expect([...lastWeekBeasts(blk(logged, 2) as never, opts(logged, 2))].some((x) => fam.includes(x))).toBe(false);
   });
 });

@@ -5,6 +5,7 @@
     "Kniebeuge": {"Quadrizeps": 1, "Gesäß": 0.5},
     "Einbeinig": {"Quadrizeps": 1, "Gesäß": 0.5},
     "Hüftbeuge": {"Beinbeuger": 1, "Gesäß": 0.5},
+    "Sumo Pull": {"Gesäß": 1, "Beinbeuger": 0.5, "Schultern": 0.5},
     "Kreuzheben": {"Gesäß": 1, "Beinbeuger": 0.5, "Rücken": 0.5},
     "Swing": {"Gesäß": 1, "Beinbeuger": 0.5},
     "Hüftstrecker": {"Gesäß": 1},

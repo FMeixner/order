@@ -23,7 +23,7 @@ test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Beine un
   await expect(page.getByText("Single-Leg Seated Leg Curl").first()).toBeVisible();
   // Samstag: dynamische Beinrunde, danach eine Plage
   await page.locator(".day-btn").filter({ hasText: "Unterkörper und Bestie" }).first().click();
-  await expect(page.getByText("DB Upright Row").first()).toBeVisible();
+  await expect(page.getByText("KB Sumo High Pull").first()).toBeVisible();
   await expect(page.getByText("Deficit Calf Raise").first()).toBeVisible();
   await page.screenshot({ path: "test-results/samstag.png", fullPage: true });
 });
