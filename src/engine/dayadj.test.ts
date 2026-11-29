@@ -152,7 +152,7 @@ describe("Festgehaltene Bestie und Equipment", () => {
     const studio = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
     const s0 = { ...emptyState(), equipment: [studio], plan: [{ id: "b1", focusId: "slayer", label: "x", start: "2026-11-16", end: "2027-01-24", load: "medium", travel: false }] } as AppState;
     const f = focusFor(s0, s0.plan[0], 1)!;
-    const pinned = () => ({ ...s0, sessions: [{ id: "b1:1:wochenende_kondition", blockId: "b1", week: 1, role: "wochenende_kondition", date: "2026-11-21", done: false, entries: {}, beastRuns: { "w-sa-beast": { beast: { id: "ng-foresti~r4", seconds: null } } } }] } as AppState);
+    const pinned = () => ({ ...s0, sessions: [{ id: "b1:1:wochenende_kondition", blockId: "b1", focusId: "slayer", profileId: "g", week: 1, role: "wochenende_kondition", date: "2026-11-21", done: false, entries: {}, drills: {}, beastRuns: { "w-sa-beast": { beast: { id: "ng-foresti~r4", seconds: null } } } }] } as AppState);
     const show = (s: AppState, p: typeof studio) => collectItems({ state: s, block: s.plan[0], focus: f, week: 1, roleKey: "wochenende_kondition", profile: p, date: "2026-11-21", reduced: false } as never).find((i) => i.beast)!.beast!;
     expect(beastFamily(show(pinned(), studio).id)).not.toContain("ng-foresti");
     const withRings = { ...studio, has: { ...studio.has, rings: true } };
