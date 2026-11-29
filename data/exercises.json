@@ -1169,7 +1169,10 @@
   },
   "Plate Cocoon": {
     "equip": "plate",
-    "desc": "Rückenlage, Scheibe zwischen den Händen über dem Kopf und zwischen den Füßen; in den Kokon aufrollen, kurz balancieren, kontrolliert abrollen. Ohne Scheibe hält eine Kurzhantel."
+    "needs": [
+      "plates"
+    ],
+    "desc": "Rückenlage, Scheibe zwischen den Händen über dem Kopf und zwischen den Füßen; in den Kokon aufrollen, kurz balancieren, kontrolliert abrollen. Braucht Gewichtsplatten am Ort."
   },
   "Plate Pinch": {
     "equip": "bodyweight",

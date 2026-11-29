@@ -1,5 +1,5 @@
 {
-  "_info": "Geführte Varianten (Maschine oder Kabel) für freie Übungen. In Phasen mit hoher Alltagslast ersetzt die App etwa die Hälfte der freien Übungen eines Tages durch diese Varianten, sofern das Equipment-Profil sie hat. Der erste freie Lift des Tages bleibt immer frei. Fehlt eine Übung hier, bleibt sie frei. Die geführte Variante führt ihre eigenen Gewichte.",
+  "_info": "Geführte Varianten (Maschine oder Kabel) für freie Übungen. In Phasen mit hoher Alltagslast ersetzt die App etwa die Hälfte der freien Übungen eines Tages durch diese Varianten, sofern das Equipment-Profil sie hat. Der erste freie Lift des Tages bleibt immer frei. Fehlt eine Übung hier, bleibt sie frei. Die geführte Variante führt ihre eigenen Gewichte; mit „reps“ auch ihren eigenen Wiederholungsbereich (1.51.16).",
   "map": {
     "Back Squat": "Leg Press",
     "Front Squat": "Leg Press",
@@ -8,9 +8,9 @@
     "Split Squat": "Single-Leg Leg Press",
     "Walking Lunge": "Single-Leg Leg Press",
     "Reverse Lunge": "Single-Leg Leg Press",
-    "Pistol Squat (Box)": "Single-Leg Leg Extension",
-    "Pistol Squat (Gegengewicht)": "Single-Leg Leg Extension",
-    "Pistol Squat": "Single-Leg Leg Extension",
+    "Pistol Squat (Box)": {"to": "Single-Leg Leg Extension", "reps": "6-10"},
+    "Pistol Squat (Gegengewicht)": {"to": "Single-Leg Leg Extension", "reps": "6-10"},
+    "Pistol Squat": {"to": "Single-Leg Leg Extension", "reps": "6-10"},
     "Deadlift": "Cable Pull-Through",
     "Romanian Deadlift": "Cable Pull-Through",
     "DB Romanian Deadlift": "Cable Pull-Through",

@@ -85,10 +85,12 @@ for (const n of normsFile.norms) {
 }
 for (const d of normsFile.domains) for (const t of d.tests) if (!testIds.has(t)) err("norms.json", `Bereich ${d.id}: Test ${t} fehlt in testweek.json`);
 const guided = read("modules/guided.json").map;
-for (const [free, g] of Object.entries(guided)) {
+for (const [free, gRaw] of Object.entries(guided)) {
+  const g = typeof gRaw === "string" ? { to: gRaw } : gRaw;
   if (!exercises[free]) err("guided.json", `freie Übung "${free}" fehlt in exercises.json`);
-  if (!exercises[g]) err("guided.json", `geführte Übung "${g}" fehlt in exercises.json`);
-  else if (!["machine", "cable"].includes(exercises[g].equip)) err("guided.json", `"${g}" ist keine Maschine und kein Kabel`);
+  if (!g || typeof g !== "object" || !g.to) err("guided.json", `Eintrag "${free}": Ziel fehlt ({"to": …, "reps": …})`);
+  else if (!exercises[g.to]) err("guided.json", `geführte Übung "${g.to}" fehlt in exercises.json`);
+  else if (!["machine", "cable"].includes(exercises[g.to].equip)) err("guided.json", `"${g.to}" ist keine Maschine und kein Kabel`);
 }
 
 const EQUIPS = new Set(["barbell", "dumbbell", "kettlebell", "cable", "machine", "smith", "plate", "vest", "band", "bodyweight", "cardio", "skill", "sandbag", "none", "other"]);
@@ -99,7 +101,7 @@ const GOALS = new Set(["hypertrophy", "strength", "power", "speed", "conditionin
 
 for (const [name, e] of Object.entries(exercises)) {
   if (!EQUIPS.has(e.equip)) err("exercises.json", `${name}: unbekanntes equip "${e.equip}"`);
-  for (const n of e.needs ?? []) if (!["bar", "rings", "bench", "rower", "bike", "medball", "box", "deficit", "dip", "wheel", "sword", "rope", "machines"].includes(n)) err("exercises.json", `${name}: unbekanntes needs "${n}"`);
+  for (const n of e.needs ?? []) if (!["bar", "rings", "bench", "rower", "bike", "medball", "box", "deficit", "dip", "wheel", "sword", "rope", "machines", "plates"].includes(n)) err("exercises.json", `${name}: unbekanntes needs "${n}"`);
   if ((e.needs ?? []).includes("rope") && !e.instead?.length) err("exercises.json", `${name}: braucht ein Seil, aber keinen Ersatz (instead)`);
   for (const x of e.instead ?? []) if (!exercises[x.name]) err("exercises.json", `${name}: Ersatz "${x.name}" fehlt`);
 }

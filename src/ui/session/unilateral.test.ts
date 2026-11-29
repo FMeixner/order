@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FOCUS_BY_ID } from "../../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../../store";
 import { musclesOf } from "../../engine/volume";
+import { loadScale } from "../../engine/loads";
 import { resolveSlot, toGuided } from "../../engine/resolve";
 import { collectItems } from "./items";
 
@@ -59,8 +60,28 @@ describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
   });
   it("Pistol wird bei hoher Last geführt, Zuhause bleibt sie frei", () => {
     const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], guided: "high" } as never;
-    expect(toGuided(resolveSlot(slot, gym)!, gym)?.name).toBe("Single-Leg Leg Extension");
+    const g = toGuided(resolveSlot(slot, gym)!, gym)!;
+    expect(g.name).toBe("Single-Leg Leg Extension");
+    expect(g.reps).toBe("6-10");
     const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
     expect(toGuided(resolveSlot(slot, home)!, home)).toBeNull();
+  });
+});
+
+describe("Plate Cocoon braucht Platten (1.51.16)", () => {
+  const cocoon = { id: "w-sa-3", name: "Plate Cocoon", sets: 3, reps: "8-12", prog: "double" } as never;
+  it("ohne Platten und ohne Stange fehlt das Equipment, mit eigenen Platten läuft sie", () => {
+    const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
+    expect(resolveSlot(cocoon, home)?.missingEquipment).toBe(true);
+    const plates = { ...home, plates: [5, 10, 15, 20, 25] };
+    const r = resolveSlot(cocoon, plates)!;
+    expect(r.missingEquipment).toBe(false);
+    expect(r.loadable).toBe(true);
+    expect(loadScale(plates, "plate")).toEqual({ list: [0, 5, 10, 15, 20, 25] });
+  });
+  it("Langhantel-Scheiben zählen mit: im Studio läuft sie ohne eigene Platten", () => {
+    const r = resolveSlot(cocoon, gym)!;
+    expect(r.missingEquipment).toBe(false);
+    expect(r.equip).toBe("plate");
   });
 });

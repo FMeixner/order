@@ -114,6 +114,8 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
     if (n === "sword" && !p.has.sword) return false;
     // Springseil: fehlt der Eintrag im Profil, gilt es als vorhanden
     if (n === "rope" && p.has.rope === false) return false;
+    // Gewichtsplatten (1.51.16): eigene Platten am Ort oder Langhantel-Scheiben
+    if (n === "plates" && !p.plates?.length && !p.barbell) return false;
     // Defizit: Liegestützgriffe, Yoga-Blöcke, Ringe oder Kurzhanteln als Griffe
     if (n === "deficit" && !p.has.handles && !p.has.rings && !p.dumbbells.length) return false;
   }
@@ -123,9 +125,9 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
   return true;
 }
 
-/** Zusatzlast (Gürtel mit Scheiben oder Weste): nur mit Langhantelscheiben oder Weste am Ort */
+/** Zusatzlast (Gürtel mit Scheiben oder Weste): nur mit Platten, Langhantelscheiben oder Weste am Ort */
 function loadOk(c: Choice, p: EquipmentProfile): boolean {
-  return c.load !== "plate" || !!p.barbell || p.vest.length > 0;
+  return c.load !== "plate" || !!p.barbell || !!p.plates?.length || p.vest.length > 0;
 }
 
 /** Ersatz einer Übung, die am Ort nicht geht (Feld „instead“ in exercises.json) */
@@ -249,7 +251,7 @@ export function swapOptions(r: Resolved, p: EquipmentProfile, skills?: SkillSet)
   const seeds = new Set([r.original, ...r.alts]);
   const out = new Set<string>(r.alts);
   for (const members of Object.values(SWAP_GROUPS)) if (members.some((m) => seeds.has(m))) members.forEach((m) => out.add(m));
-  for (const s of seeds) if (GUIDED[s]) out.add(GUIDED[s]);
+  for (const s of seeds) if (GUIDED[s]) out.add(GUIDED[s].to);
   out.delete(r.name);
   // Geführt (etwa Seated Dip Machine statt Dip): das freie Original bleibt wählbar (1.50)
   if (!r.guided) out.delete(r.original);
@@ -261,14 +263,15 @@ export function swapOptions(r: Resolved, p: EquipmentProfile, skills?: SkillSet)
 /* ---------- Geführte Varianten bei hoher Phasenlast ---------- */
 export const FREE_WEIGHT: Equip[] = ["barbell", "dumbbell", "kettlebell", "plate", "vest", "sandbag"];
 
-/** Die gleiche Stelle mit geführter Übung. null, wenn es keine gibt oder das Profil sie nicht hat. */
+/** Die gleiche Stelle mit geführter Übung. null, wenn es keine gibt oder das Profil sie nicht hat.
+    Eigener Wiederholungsbereich in guided.json (1.51.16): Die Maschine führt ihn nicht die Reps des freien Slots mit. */
 export function toGuided(r: Resolved, p: EquipmentProfile): Resolved | null {
-  const name = GUIDED[r.name];
-  if (!name || !available(name, p)) return null;
-  const equip = equipOf(name);
+  const g = GUIDED[r.name];
+  if (!g || !available(g.to, p)) return null;
+  const equip = equipOf(g.to);
   if (!isLoadable(equip)) return null;
   const prog: Prog = r.prog === "topset" || r.prog === "weight" ? r.prog : "double";
-  return { ...r, key: `${r.slotId}|${name}`, name, equip, prog, loadable: true, ladder: undefined, missingEquipment: false, guided: true };
+  return { ...r, key: `${r.slotId}|${g.to}`, name: g.to, equip, prog, reps: g.reps ?? r.reps, loadable: true, ladder: undefined, missingEquipment: false, guided: true };
 }
 
 /** Welche Stellen eines Tages geführt werden: Ziel ist, dass etwa die Hälfte aller Kraftübungen des Tages an

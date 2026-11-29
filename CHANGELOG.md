@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.51.16] – 2026-11-29
+
+### Geändert
+- **Single-Leg Leg Extension läuft auf 6-10 Wiederholungen.** Die geführte Pistolen-Variante übernimmt nicht mehr den Bereich des freien Slots (3-6), sondern führt ihren eigenen: 6-10. In guided.json kann jede geführte Variante jetzt mit „reps" einen eigenen Bereich mitbringen.
+
+### Hinzugefügt
+- **Gewichtsplatten als eigenes Equipment im Profil.** Neues Feld „Gewichtsplatten (kg)" im Ausrüstungs-Editor, z. B. 5-25/5. Platten gelten auch als Gürtellast; Langhantel-Scheiben zählen automatisch mit.
+- **Plate Cocoon braucht Platten.** Der Kokon läuft nur noch an Orten mit Platten (eigene oder Langhantel-Scheiben) und steigt in den echten Platten-Stufen des Profils.
+
 ## [1.51.15] – 2026-11-29
 
 ### Behoben

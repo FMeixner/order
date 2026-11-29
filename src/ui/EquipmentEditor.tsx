@@ -62,6 +62,9 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
           <ListInput value={p.sandbags ?? []} onChange={(sandbags) => set({ sandbags })} placeholder="z. B. 15; 25" />
         </Field>
       )}
+      <Field label="Gewichtsplatten (kg)" hint="Ohne Stange, z. B. 5-25/5. Zählen auch als Gürtellast; Langhantel-Scheiben gelten automatisch mit.">
+        <ListInput value={p.plates ?? []} onChange={(plates) => set({ plates })} placeholder="z. B. 5-25/5 oder 5; 10; 15; 20; 25" />
+      </Field>
       <Field label="Gewichtsweste (kg)" hint="Leer lassen, wenn keine vorhanden">
         <ListInput value={p.vest} onChange={(vest) => set({ vest })} placeholder="z. B. 5; 10; 15; 20" />
       </Field>
@@ -108,6 +111,7 @@ function summary(p: EquipmentProfile): string {
   if (p.kettlebells.length) parts.push(`KB bis ${Math.max(...p.kettlebells)} kg`);
   if (p.has.cable) parts.push("Kabel");
   if (p.has.machines) parts.push("Maschinen");
+  if (p.plates?.length && !p.barbell) parts.push(`Platten bis ${Math.max(...p.plates)} kg`);
   if (hasBands(p)) parts.push("Bänder");
   return parts.join(" · ") || "Körpergewicht";
 }

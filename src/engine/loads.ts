@@ -20,8 +20,10 @@ export function loadScale(p: EquipmentProfile, equip: Equip): { list: number[] }
       return { list: out };
     }
     case "plate": {
-      // Zusatzlast, Weste oder Gürtel austauschbar: Scheiben in Schritten der kleinsten Scheibe,
+      // Eigene Platten am Ort (1.51.16): echte Stufen von 0 aufwärts.
+      // Sonst Zusatzlast, Weste oder Gürtel austauschbar: Scheiben in Schritten der kleinsten Scheibe,
       // sonst alles, was sich umhängen lässt (Weste, Kurzhanteln, Kettlebells), zur Not 2,5-kg-Schritte
+      if (p.plates?.length) return { list: [0, ...p.plates].sort((a, b) => a - b) };
       if (p.barbell) {
         const out: number[] = [];
         for (let w = 0; w <= 100; w = round(w + p.barbell.smallestPlate)) out.push(w);
