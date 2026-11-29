@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.51.14] – 2026-11-29
+
+### Geändert
+- **Slayer, freiwilliger fünfter Tag: Unterkörper statt Einzelbestie.** Vor der Bestie laufen jetzt Bulgarian Split Squat (Quads, erst eine Seite komplett, dann die andere), DB Hip Thrust (Gesäß), dazu Single-Leg Calf Raise mit Myo-Finish und Hollow Hold. Die Waden laufen über die Gewichtsweste weiter, wenn die Wiederholungen auslaufen; der Kern bleibt gerade (keine Rotation), damit der Montag mit Russian Twist frisch bleibt. Die Bestie ist auf Plage und Bestie eingegrenzt — nach der Beinarbeit wäre ein Ungeheuer zu lang. Die Wahl „Bestie oder 30 Minuten lockere Grundlage" steht weiterhin auf der Bestien-Karte. Der Tag bleibt freiwillig und läuft zuhause wie im Studio (Kurzhanteln, Körpergewicht, Weste).
+
 ## [1.51.13] – 2026-11-26
 
 ### Geändert

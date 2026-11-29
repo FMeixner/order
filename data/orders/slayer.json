@@ -80,10 +80,15 @@
       ]
     },
     "wochenende_kondition": {
-      "name": "Wochenend-Kondition", "location": "home", "minutes": 30, "optional": true, "note": "Freiwillig. Auf der Karte wählst du: Bestie oder 30 Min lockere Grundlage.",
-      "warmup": ["short_base", "run_prep", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Unterkörper und Bestie", "location": "home", "minutes": 45, "cap": 55, "optional": true,
+      "note": "Freiwillig. Vor der Bestie: Beine. Auf der Bestien-Karte wählst du wie bisher: Bestie oder 30 Min lockere Grundlage.",
+      "warmup": ["auto", "full_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "beast", "id": "w-sa-beast", "classes": ["bestie", "ungeheuer"], "alt": {"id": "w-sa-run", "name": "Lockerer Lauf", "kind": "timer", "minutes": 30, "prog": "none", "note": "Sprechtempo: ganze Sätze sprechen können."}}
+        {"type": "single", "slot": {"id": "w-sa-1", "core": true, "name": "Bulgarian Split Squat", "reise": {"name": "Split Squat", "prog": "reps", "reps": "12-20/Seite"}, "sets": 3, "reps": "8-12/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere (schwächere zuerst)"}},
+        {"type": "single", "slot": {"id": "w-sa-2", "core": true, "name": "DB Hip Thrust", "reise": {"name": "Glute Bridge", "prog": "reps", "reps": "15-25"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "w-sa-3", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45, "note": "unten 2 s in der Dehnung; wenn die Wiederholungen auslaufen: Gewichtsweste dazu", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "w-sa-4", "name": "Hollow Hold", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 60}},
+        {"type": "beast", "id": "w-sa-beast", "classes": ["plage", "bestie"], "alt": {"id": "w-sa-run", "name": "Lockerer Lauf", "kind": "timer", "minutes": 30, "prog": "none", "note": "Sprechtempo: ganze Sätze sprechen können."}}
       ]
     }
   }
