@@ -80,7 +80,7 @@
       ]
     },
     "wochenende_kondition": {
-      "name": "Unterkörper und Bestie", "location": "home", "minutes": 60, "cap": 70, "optional": true,
+      "name": "Unterkörper und Bestie", "location": "home", "minutes": 66, "cap": 76, "optional": true,
       "note": "Freiwillig. Kurze dynamische Beinrunde, dann eine Plage, danach 20 Min lockerer Lauf.",
       "warmup": ["auto", "full_prep"], "cooldown": ["cd_lower"],
       "blocks": [
