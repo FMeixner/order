@@ -22,7 +22,7 @@ test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Bestie o
   await page.locator(".day-btn").filter({ hasText: "Kraft Kontrast" }).first().click();
   await expect(page.getByText("Single-Leg Seated Leg Curl").first()).toBeVisible();
   // Samstag: Bestie oder 30 Min lockere Grundlage
-  await page.locator(".day-btn").filter({ hasText: "Wochenend-Kondition" }).first().click();
+  await page.locator(".day-btn").filter({ hasText: "Unterkörper und Bestie" }).first().click();
   await page.getByRole("radio", { name: "30 Min Lockerer Lauf" }).click();
   await expect(page.getByText("Lockerer Lauf").first()).toBeVisible();
   await page.screenshot({ path: "test-results/samstag.png", fullPage: true });
