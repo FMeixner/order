@@ -68,20 +68,23 @@ describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
   });
 });
 
-describe("Plate Cocoon braucht Platten (1.51.16)", () => {
+describe("Plate Cocoon braucht Platten; Ersatz: KB Cocoon, dann DB Crunches, dann Reverse Crunch (1.51.17)", () => {
   const cocoon = { id: "w-sa-3", name: "Plate Cocoon", sets: 3, reps: "8-12", prog: "double" } as never;
-  it("ohne Platten und ohne Stange fehlt das Equipment, mit eigenen Platten läuft sie", () => {
+  it("mit eigenen Platten läuft der Kokon selbst, in echten Platten-Stufen", () => {
     const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
-    expect(resolveSlot(cocoon, home)?.missingEquipment).toBe(true);
     const plates = { ...home, plates: [5, 10, 15, 20, 25] };
     const r = resolveSlot(cocoon, plates)!;
-    expect(r.missingEquipment).toBe(false);
-    expect(r.loadable).toBe(true);
+    expect([r.name, r.missingEquipment, r.loadable]).toEqual(["Plate Cocoon", false, true]);
     expect(loadScale(plates, "plate")).toEqual({ list: [0, 5, 10, 15, 20, 25] });
   });
-  it("Langhantel-Scheiben zählen mit: im Studio läuft sie ohne eigene Platten", () => {
+  it("ohne Platten: Zuhause KB Cocoon (ohne Kettlebell hält die Kurzhantel), unterwegs Reverse Crunch", () => {
+    const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
+    expect(resolveSlot(cocoon, home)?.name).toBe("KB Cocoon");
+    const reise = { ...EQUIPMENT_PRESETS[2].make(), id: "r" };
+    expect(resolveSlot(cocoon, reise)?.name).toBe("Reverse Crunch");
+  });
+  it("Langhantel-Scheiben zählen mit: im Studio läuft der Kokon ohne eigene Platten", () => {
     const r = resolveSlot(cocoon, gym)!;
-    expect(r.missingEquipment).toBe(false);
-    expect(r.equip).toBe("plate");
+    expect([r.name, r.equip]).toEqual(["Plate Cocoon", "plate"]);
   });
 });

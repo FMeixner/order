@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.51.17] – 2026-11-29
+
+### Hinzugefügt
+- **Ersatzkette für den Kokon.** Ohne Platten läuft der Rumpf-Kontrast des Slayer-Samstags weiter, statt zu entfallen: erst **KB Cocoon** (Kettlebell zwischen Händen und Füßen; ohne Kettlebell hält die Kurzhantel), dann **DB Crunches**, dann **Reverse Crunch** — jeweils mit den Jackknifes als explosivem Partner. Neue Übungen im Katalog: KB Cocoon, DB Crunches.
+
 ## [1.51.16] – 2026-11-29
 
 ### Geändert
