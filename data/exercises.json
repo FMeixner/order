@@ -1015,6 +1015,10 @@
   "Leg Extension": {
     "equip": "machine"
   },
+  "Single-Leg Leg Extension": {
+    "equip": "machine",
+    "desc": "Beinstrecken am Gerät mit einem Bein, erst eine Seite komplett, dann die andere. Führt eigene Gewichte, die der beidseitigen Maschine nicht folgen."
+  },
   "Leg Press": {
     "equip": "machine"
   },
@@ -1162,6 +1166,10 @@
   "Planche": {
     "equip": "bodyweight",
     "desc": "Stütz mit gestreckten Armen, Körper waagerecht über dem Boden, Schultern weit vor den Händen. Gegrätscht zählt."
+  },
+  "Plate Cocoon": {
+    "equip": "plate",
+    "desc": "Rückenlage, Scheibe zwischen den Händen über dem Kopf und zwischen den Füßen; in den Kokon aufrollen, kurz balancieren, kontrolliert abrollen. Ohne Scheibe hält eine Kurzhantel."
   },
   "Plate Pinch": {
     "equip": "bodyweight",

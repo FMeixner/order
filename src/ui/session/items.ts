@@ -5,7 +5,7 @@ import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
 import { blockSeconds } from "../../engine/duration";
-import { affectDowngrade, asWeaponBlock, beastById, beastForDay, type BeastTarget, dayRoleMap, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
+import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
 import { loadPhase } from "../../engine/progression";
 import { available, guidedKeys, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
@@ -101,8 +101,8 @@ export function collectItems(ctx: SessionCtx): Item[] {
     const r = pinned?.[b.id] ?? (done && !done.beastRuns && role.blocks.filter((x) => x.type === "beast").length === 1 ? { beast: done.beast, parts: done.beastParts } : undefined);
     const logged = r?.parts?.length ? r.parts.map((p) => p.id).join("+") : r?.beast?.id;
     const lb = logged ? beastById(logged) : null;
-    // Festgehalten, aber noch ohne echte Zeit: passt sie nicht zu Leise oder Kein Platz, wird neu gewählt
-    if (lb && (done || hasTime(r) || beastForDay(lb, ctx.profile))) return { block: b, resolved: [], beast: lb };
+    // Festgehalten, aber noch ohne echte Zeit: passt sie nicht zu Leise, Kein Platz oder dem Equipment des Orts, wird neu gewählt
+    if (lb && (done || hasTime(r) || (beastForDay(lb, ctx.profile) && beastFitsPlace(lb, ctx.profile)))) return { block: b, resolved: [], beast: lb };
     return { block: b, resolved: [], beast: pickBeast(b, { blockId: ctx.block.id, week: ctx.week, profile: ctx.profile, state: ctx.state, reduced: ctx.reduced, downgrade: !!ctx.focus.affect_rule && affectDowngrade(ctx.state), boost: boostOf(ctx) }) };
   };
   const otherItem = (b: Block): Item => {

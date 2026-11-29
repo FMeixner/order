@@ -87,7 +87,7 @@
         {"type": "single", "slot": {"id": "w-sa-1", "core": true, "name": "KB Sumo High Pull", "reise": {"name": "Band Upright Row", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "die Hüfte initiiert den Zug, Ellbogen bleiben hoch"}},
         {"type": "single", "slot": {"id": "w-sa-2", "core": true, "name": "Pistol Squat (Box)", "sets": 3, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], "guided": "high", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "w-sa-4", "name": "Deficit Calf Raise", "reise": {"name": "Single-Leg Calf Raise", "prog": "reps", "reps": "12-20/Seite"}, "sets": 3, "reps": "12-20", "prog": "double", "rest": 45, "note": "DB oder KB in einer Hand, unten 2 s in der Dehnung", "finish": {"kind": "myo"}}},
-        {"type": "single", "slot": {"id": "w-sa-3", "name": "Jackknife", "sets": 3, "reps": "10-15", "prog": "reps", "rest": 45}},
+        {"type": "contrast", "transfer": 20, "rest": 60, "heavy": {"id": "w-sa-3", "name": "Plate Cocoon", "sets": 3, "reps": "8-12", "prog": "double", "note": "zuerst, dann 20 s Pause"}, "explosive": {"id": "w-sa-3x", "name": "Jackknife", "sets": 3, "reps": "10-15", "prog": "reps"}},
         {"type": "beast", "id": "w-sa-beast", "classes": ["plage"]}
       ]
     }

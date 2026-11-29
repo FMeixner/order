@@ -293,6 +293,14 @@ export function beastFits(b: Beast, p: EquipmentProfile): boolean {
   return true;
 }
 
+/** Passt eine bereits gezeigte (festgehaltene) Bestie noch an diesen Ort? Wie bei der Wahl: Equipment und Bedarf aus dem
+    Übungstext müssen da sein; fehlt nur ein Cardio-Element, muss es am Ort ersetzbar sein. */
+export function beastFitsPlace(b: Beast, p: EquipmentProfile): boolean {
+  if (!beastFits(b, p)) return false;
+  const works = [b.work, ...(b.parts?.map((x) => x.work) ?? [])];
+  return !works.some((w) => hasLocText(w, p)) || beastLocSub(b, p) != null;
+}
+
 /* ---------- Zusammengesetzte Serien ---------- */
 /** Minuten-Spanne je Klasse (wie beastClass) */
 const CLASS_RANGE: Record<BeastClass, [number, number]> = { plage: [0, 10.5], bestie: [10.5, 17.5], ungeheuer: [17.5, 25.5], uralte: [25.5, 40], verfluchte: [40, 60] };

@@ -2,6 +2,18 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.51.15] – 2026-11-29
+
+### Behoben
+- **Festgehaltene Bestien weichen, wenn der Ort das Equipment nicht hergibt.** Eine ohne echte Zeit festgehaltene Bestie blieb stehen, selbst wenn das Equipment des Orts nicht mehr passte — etwa Sylphe (Ring Pushups) auf einem Studiotag ohne Ringe. Wie bei Leise und Kein Platz wird sie dann neu gewählt; mit eingetragener Zeit bleibt sie, wie sie war.
+- **Geführte Pistol-Variante ist einbeinig.** Pistolen-Slots laufen bei hoher Alltagslast im Studio jetzt auf Single-Leg Leg Extension statt der beidseitigen Maschine — die einbeinige Fassung führt eigene Gewichte und übernimmt nicht die Lasten der beidseitigen. Gilt ordensübergreifend für alle Pistol-Slots (Slayer, Acrobat, Mercenary, Pilgrim); Zuhause bleibt die Pistole frei.
+
+### Geändert
+- **Slayer, freiwilliger fünfter Tag: Rumpf als Kontrastpaar.** Statt Jackknife-Sätzen erst Plate Cocoons (3 × 8-12, Scheibe zwischen Händen und Füßen; ohne Scheibe hält eine Kurzhantel), 20 s Pause, dann Jackknifes, 1 Min Pause, dreimal. Der Tag bleibt bei gut 45 Minuten.
+
+### Hinzugefügt
+- **Single-Leg Leg Extension** (Beinstrecker-Tauschgruppe) und **Plate Cocoon** im Übungskatalog. Die Option „Seiten ausgleichen" tauscht auch die beidseitige Leg Extension gegen die einbeinige Fassung.
+
 ## [1.51.14] – 2026-11-29
 
 ### Geändert

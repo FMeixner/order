@@ -47,9 +47,19 @@ describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
     expect(ip).toBeGreaterThanOrEqual(0);
     expect(ic).toBeGreaterThan(ip);
   });
+  it("Rumpf als Kontrastpaar: erst Plate Cocoon, 20 s, dann Jackknife, 1 Min Pause", () => {
+    const items = at(b, "wochenende_kondition");
+    const c = items.find((x) => (x.block as { type?: string }).type === "contrast" && has(x, "Plate Cocoon"));
+    expect(c).toBeDefined();
+    const blk = c!.block as { type: string; transfer: number; rest: number };
+    expect(blk.transfer).toBe(20);
+    expect(blk.rest).toBe(60);
+    expect(c!.resolved[0].name).toBe("Plate Cocoon");
+    expect(c!.resolved[1].name).toBe("Jackknife");
+  });
   it("Pistol wird bei hoher Last geführt, Zuhause bleibt sie frei", () => {
     const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], guided: "high" } as never;
-    expect(toGuided(resolveSlot(slot, gym)!, gym)?.name).toBe("Leg Extension");
+    expect(toGuided(resolveSlot(slot, gym)!, gym)?.name).toBe("Single-Leg Leg Extension");
     const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
     expect(toGuided(resolveSlot(slot, home)!, home)).toBeNull();
   });
