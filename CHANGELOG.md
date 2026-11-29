@@ -5,7 +5,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ## [1.51.14] – 2026-11-29
 
 ### Geändert
-- **Slayer, freiwilliger fünfter Tag: Unterkörper statt Einzelbestie.** Vor der Bestie laufen jetzt Bulgarian Split Squat (Quads, erst eine Seite komplett, dann die andere), DB Hip Thrust (Gesäß), dazu Single-Leg Calf Raise mit Myo-Finish und Hollow Hold. Die Waden laufen über die Gewichtsweste weiter, wenn die Wiederholungen auslaufen; der Kern bleibt gerade (keine Rotation), damit der Montag mit Russian Twist frisch bleibt. Die Bestie ist auf Plage und Bestie eingegrenzt — nach der Beinarbeit wäre ein Ungeheuer zu lang. Die Wahl „Bestie oder 30 Minuten lockere Grundlage" steht weiterhin auf der Bestien-Karte. Der Tag bleibt freiwillig und läuft zuhause wie im Studio (Kurzhanteln, Körpergewicht, Weste).
+- **Slayer, freiwilliger fünfter Tag: dynamischer Unterkörper, Plage, Lauf.** Die Beinarbeit läuft jetzt über Sandbag Ground-to-Shoulder (alternierend links/rechts, Zuhause DB Snatch, Unterwegs Band Pull-Through), Pistol Squats als Leiter (Box → Gegengewicht → freie Pistole; bei hoher Alltagslast führt die App im Studio automatisch auf Leg Extension), Jackknife für den Kern und Deficit Calf Raise mit DB oder KB und Myo-Finish. Danach eine kurze Plage statt langer Bestie, anschließend 20 Minuten lockerer Lauf als eigener Block — die Wahl auf der Bestien-Karte entfällt damit. Der Kern bleibt rotationsfrei, damit die schrägen Muskeln für den Montag frisch bleiben. Der Tag dauert um die 60 Minuten und läuft zuhause wie im Studio.
+
+### Hinzugefügt
+- **Jackknife und Deficit Calf Raise** im Übungskatalog; Deficit Calf Raise gehört zur Waden-Tauschgruppe. Pistol-Squat-Varianten bekommen Leg Extension als geführte Variante für Phasen mit hoher Alltagslast.
 
 ## [1.51.13] – 2026-11-26
 

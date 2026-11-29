@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fixture, seed, stored } from "./fixture";
 
-test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Bestie oder Grundlage (1.51)", async ({ page }) => {
+test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Beine, Plage, Lauf (1.51.14)", async ({ page }) => {
   const st = fixture("slayer");
   st.schedule = { Mo: "g", Di: "g", Mi: null, Do: "g", Fr: "g", Sa: "g", So: null } as typeof st.schedule;
   st.user = { ...st.user, skills: ["pullup"] };
@@ -21,12 +21,11 @@ test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Bestie o
   // Freitag: Beinbeuger einseitig
   await page.locator(".day-btn").filter({ hasText: "Kraft Kontrast" }).first().click();
   await expect(page.getByText("Single-Leg Seated Leg Curl").first()).toBeVisible();
-  // Samstag: Bestie oder 30 Min lockere Grundlage
+  // Samstag: dynamische Beinrunde, Plage, 20 Min Lauf
   await page.locator(".day-btn").filter({ hasText: "Unterkörper und Bestie" }).first().click();
-  await page.getByRole("radio", { name: "30 Min Lockerer Lauf" }).click();
+  await expect(page.getByText("DB Snatch").first()).toBeVisible();
   await expect(page.getByText("Lockerer Lauf").first()).toBeVisible();
   await page.screenshot({ path: "test-results/samstag.png", fullPage: true });
-  expect(Object.values((await stored(page)).beastAlt ?? {})).toEqual([true]);
 });
 
 test("Nach kurzer Woche bleibt der Wechsel zum Wiedereinstieg (1.51.9)", async ({ page }) => {

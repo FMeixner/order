@@ -657,6 +657,10 @@
       }
     ]
   },
+  "Deficit Calf Raise": {
+    "equip": "dumbbell",
+    "desc": "Mit den Fußballen auf einer Stufe oder Platte, Ferse weit unter das Niveau ablassen. DB oder KB in einer Hand, oben 1 s halten."
+  },
   "Deficit Push-Up": {
     "equip": "bodyweight",
     "weighted": true,
@@ -806,6 +810,10 @@
   "Hollow-Arch Rocks": {
     "equip": "bodyweight",
     "desc": "Aus der Hollow-Position schaukeln, dann in Bauchlage in der Arch-Position schaukeln."
+  },
+  "Jackknife": {
+    "equip": "bodyweight",
+    "desc": "Rückenlage, Arme über den Kopf und Beine gestreckt; beide gleichzeitig anheben und in der Mitte treffen, kontrolliert zurücklegen."
   },
   "Incline Bench Press": {
     "equip": "barbell",
