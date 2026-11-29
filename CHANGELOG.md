@@ -5,10 +5,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ## [1.51.14] – 2026-11-29
 
 ### Geändert
-- **Slayer, freiwilliger fünfter Tag: dynamischer Unterkörper, Plage, Lauf.** Die Beinarbeit läuft jetzt über Sandbag Ground-to-Shoulder (alternierend links/rechts, Zuhause DB Snatch, Unterwegs Band Pull-Through), Pistol Squats als Leiter (Box → Gegengewicht → freie Pistole; bei hoher Alltagslast führt die App im Studio automatisch auf Leg Extension), Jackknife für den Kern und Deficit Calf Raise mit DB oder KB und Myo-Finish. Danach eine kurze Plage statt langer Bestie, anschließend 20 Minuten lockerer Lauf als eigener Block — die Wahl auf der Bestien-Karte entfällt damit. Der Kern bleibt rotationsfrei, damit die schrägen Muskeln für den Montag frisch bleiben. Mit Warm-up und Ausklang ist der Tag auf gut eine Stunde veranschlagt und läuft zuhause wie im Studio.
+- **Slayer, freiwilliger fünfter Tag: dynamischer Unterkörper, Plage.** Die Beinarbeit läuft jetzt über KB Sumo High Pull (4 × 8-10, die Hüfte initiiert den Zug, die Schultern bekommen oben ihren Reiz; Zuhause DB Upright Row, Unterwegs Band Upright Row), Pistol Squats als Leiter (Box → Gegengewicht → freie Pistole; bei hoher Alltagslast führt die App im Studio automatisch auf Leg Extension), direkt danach Deficit Calf Raise mit DB oder KB und Myo-Finish, dann Jackknife für den Kern (rotationsfrei, der Montag mit Russian Twist bleibt frisch). Danach eine kurze Plage. Der Lauf ist raus, die Wahl auf der Bestien-Karte entfällt damit, der Tag liegt mit Warm-up und Ausklang bei gut 50 Minuten und läuft zuhause wie im Studio.
 
 ### Hinzugefügt
-- **Jackknife und Deficit Calf Raise** im Übungskatalog; Deficit Calf Raise gehört zur Waden-Tauschgruppe. Pistol-Squat-Varianten bekommen Leg Extension als geführte Variante für Phasen mit hoher Alltagslast.
+- **KB Sumo High Pull, Jackknife und Deficit Calf Raise** im Übungskatalog; Deficit Calf Raise gehört zur Waden-Tauschgruppe, KB Sumo High Pull zur neu befüllten Sumo-Pull-Gruppe (Gesäß, Beinbeuger, Schultern). Pistol-Squat-Varianten bekommen Leg Extension als geführte Variante für Phasen mit hoher Alltagslast.
 
 ## [1.51.13] – 2026-11-26
 

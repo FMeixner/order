@@ -921,6 +921,10 @@
     "equip": "kettlebell",
     "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen."
   },
+  "KB Sumo High Pull": {
+    "equip": "kettlebell",
+    "desc": "Weiter Stand, Kettlebell zwischen den Füßen; explosiv aus der Hüfte strecken und bis zur Brust ziehen, Ellbogen führen. Kontrolliert absetzen."
+  },
   "KB Woodchop": {
     "equip": "kettlebell"
   },

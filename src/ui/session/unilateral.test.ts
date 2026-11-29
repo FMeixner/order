@@ -35,15 +35,17 @@ describe("Seiten ausgleichen (1.51)", () => {
   });
 });
 
-describe("Slayer Samstag: dynamische Beine, Plage, Lauf (1.51.14)", () => {
+describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
   const b = mk({});
-  it("der Lauf ist ein eigener Block am Ende, die Bestien-Karte hat keine Wahl mehr", () => {
+  const has = (x: { resolved: { name: string }[] }, part: string) => x.resolved.some((r) => r.name.includes(part));
+  it("keine Alt-Wahl, Plage am Ende, Waden direkt hinter dem Quad-Slot", () => {
     const items = at(b, "wochenende_kondition");
-    expect(items.some((x) => x.alt)).toBe(false);
-    const run = items.find((x) => x.resolved.some((r) => r.name === "Lockerer Lauf"));
-    expect(run?.block.type).toBe("single");
-    expect(items[items.length - 1]).toBe(run);
-    expect(items.some((x) => x.block.type === "beast")).toBe(true);
+    expect(items.some((x) => (x as { alt?: unknown }).alt)).toBe(false);
+    expect(items[items.length - 1].block.type).toBe("beast");
+    const ip = items.findIndex((x) => has(x, "Pistol Squat"));
+    const ic = items.findIndex((x) => has(x, "Deficit Calf Raise"));
+    expect(ip).toBeGreaterThanOrEqual(0);
+    expect(ic).toBeGreaterThan(ip);
   });
   it("Pistol wird bei hoher Last geführt, Zuhause bleibt sie frei", () => {
     const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], guided: "high" } as never;
