@@ -657,6 +657,10 @@
       }
     ]
   },
+  "Deficit Calf Raise": {
+    "equip": "dumbbell",
+    "desc": "Mit den Fußballen auf einer Stufe oder Platte, Ferse weit unter das Niveau ablassen. DB oder KB in einer Hand, oben 1 s halten."
+  },
   "Deficit Push-Up": {
     "equip": "bodyweight",
     "weighted": true,
@@ -807,6 +811,10 @@
     "equip": "bodyweight",
     "desc": "Aus der Hollow-Position schaukeln, dann in Bauchlage in der Arch-Position schaukeln."
   },
+  "Jackknife": {
+    "equip": "bodyweight",
+    "desc": "Rückenlage, Arme über den Kopf und Beine gestreckt; beide gleichzeitig anheben und in der Mitte treffen, kontrolliert zurücklegen."
+  },
   "Incline Bench Press": {
     "equip": "barbell",
     "needs": [
@@ -912,6 +920,10 @@
   "KB Swing": {
     "equip": "kettlebell",
     "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen."
+  },
+  "KB Sumo High Pull": {
+    "equip": "kettlebell",
+    "desc": "Weiter Stand, Kettlebell zwischen den Füßen; explosiv aus der Hüfte strecken und bis zur Brust ziehen, Ellbogen führen. Kontrolliert absetzen."
   },
   "KB Woodchop": {
     "equip": "kettlebell"

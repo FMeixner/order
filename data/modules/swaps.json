@@ -29,6 +29,9 @@
       "Band Romanian Deadlift",
       "Band Pull-Through"
     ],
+    "Sumo Pull": [
+      "KB Sumo High Pull"
+    ],
     "Kreuzheben": [
       "Deadlift",
       "Trap Bar Deadlift",
@@ -62,7 +65,8 @@
       "Standing Calf Raise",
       "Seated Calf Raise",
       "DB Seated Calf Raise",
-      "Single-Leg Calf Raise"
+      "Single-Leg Calf Raise",
+      "Deficit Calf Raise"
     ],
     "Drücken flach": [
       "Bench Press",

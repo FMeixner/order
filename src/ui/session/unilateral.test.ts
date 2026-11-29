@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FOCUS_BY_ID } from "../../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../../store";
 import { musclesOf } from "../../engine/volume";
+import { resolveSlot, toGuided } from "../../engine/resolve";
 import { collectItems } from "./items";
 
 const gym = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
@@ -34,14 +35,22 @@ describe("Seiten ausgleichen (1.51)", () => {
   });
 });
 
-describe("Slayer Samstag: Bestie oder 30 Min lockere Grundlage (1.51)", () => {
-  it("ohne Wahl die Bestie, mit Wahl der lockere Lauf", () => {
-    const b = mk({});
-    const beast = at(b, "wochenende_kondition").find((x) => x.alt);
-    expect(beast?.alt).toMatchObject({ on: false, label: "30 Min Lockerer Lauf" });
-    expect(beast?.block.type).toBe("beast");
-    const run = at(b, "wochenende_kondition", { beastAlt: { "b1:1:wochenende_kondition|w-sa-beast": true } }).find((x) => x.alt);
-    expect(run?.alt?.on).toBe(true);
-    expect(run?.resolved[0]?.name).toBe("Lockerer Lauf");
+describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
+  const b = mk({});
+  const has = (x: { resolved: { name: string }[] }, part: string) => x.resolved.some((r) => r.name.includes(part));
+  it("keine Alt-Wahl, Plage am Ende, Waden direkt hinter dem Quad-Slot", () => {
+    const items = at(b, "wochenende_kondition");
+    expect(items.some((x) => (x as { alt?: unknown }).alt)).toBe(false);
+    expect(items[items.length - 1].block.type).toBe("beast");
+    const ip = items.findIndex((x) => has(x, "Pistol Squat"));
+    const ic = items.findIndex((x) => has(x, "Deficit Calf Raise"));
+    expect(ip).toBeGreaterThanOrEqual(0);
+    expect(ic).toBeGreaterThan(ip);
+  });
+  it("Pistol wird bei hoher Last geführt, Zuhause bleibt sie frei", () => {
+    const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], guided: "high" } as never;
+    expect(toGuided(resolveSlot(slot, gym)!, gym)?.name).toBe("Leg Extension");
+    const home = { ...EQUIPMENT_PRESETS[1].make(), id: "h" };
+    expect(toGuided(resolveSlot(slot, home)!, home)).toBeNull();
   });
 });
