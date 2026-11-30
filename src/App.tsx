@@ -126,7 +126,7 @@ export default function App() {
           {tab === "setup" && <Setup state={state} update={update} replace={replace} restartOnboarding={() => update((s) => ({ ...s, onboarded: false }))} />}
         </main>
         <TimerBar />
-        {help && <Modal title="Anleitung" onClose={() => setHelp(false)} wide><Help /></Modal>}
+        {help && <Modal title="How-to & FAQ" onClose={() => setHelp(false)} wide><Help /></Modal>}
         <nav className="tabbar">
           {TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} aria-current={tab === t.k ? "page" : undefined} onClick={() => setTab(t.k)}><TabIcon k={t.k} /><span>{t.l}</span></button>)}
         </nav>

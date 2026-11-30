@@ -1,4 +1,4 @@
-/* Kurze Anleitung, erreichbar über das ? oben rechts. Seit 1.34 mit Suche: Abschnitte sind aufklappbar (alle zu),
+/* How-to & FAQ (1.52: nach Fragen gegliedert, auch im Almanach), erreichbar über das ? oben rechts. Seit 1.34 mit Suche: Abschnitte sind aufklappbar (alle zu),
    die Suche filtert nach Überschrift und Text, öffnet die Treffer und markiert sie (CSS Custom Highlight API). */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import REFS from "../../data/modules/references.json";
@@ -42,18 +42,20 @@ export function Help() {
         }
       }
     }
+    for (const h of el.querySelectorAll<HTMLElement>("h2.help-cat")) h.hidden = !!needle;
     const H = (globalThis as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
     if (hl && H && ranges.length) hl.set("help-hit", new H(...ranges));
-    if (count.current) count.current.textContent = needle ? (n ? `${n} ${n === 1 ? "Abschnitt" : "Abschnitte"}` : "nichts gefunden") : "";
+    if (count.current) count.current.textContent = needle ? (n ? `${n} ${n === 1 ? "Frage" : "Fragen"}` : "nichts gefunden") : "";
     return () => { hl?.delete("help-hit"); };
   }, [q]);
   return (
     <div className="stack help-body" ref={root}>
       <div className="help-search">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Suchen: Bestie, Entlastung, Kurz …" aria-label="Anleitung durchsuchen" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Frage suchen: Bestie, Weste, Kurz, essen …" aria-label="How-to durchsuchen" />
         <span className="muted small" ref={count} aria-live="polite" />
       </div>
-      <Sec title="Der Ablauf">
+      <h2 className="help-cat">Loslegen</h2>
+      <Sec title="Wie ist die App aufgebaut?">
       <ul>
         <li>Oben im Fenster durchsucht das Suchfeld die ganze Anleitung; Treffer klappen auf und sind markiert.</li>
         <li><strong>Heute</strong> zeigt die Einheit des Tages. Oben wählst du den Trainingstag der Woche: schmale Knöpfe mit dem Wochentag (✓ erledigt, × fällt aus). Darunter steht der Fokus der Einheit, der Ort und was du an Ausrüstung brauchst (Körpergewicht und Strecke nicht genannt). Mit ‹ › neben der Wochenzahl blätterst du: künftige Wochen als Vorschau, vergangene zum Nachtragen. Tage mit Schwert nennen „Schwert“ in der Ausrüstung. Die Vorschau zeigt den Schwertblock auch, wenn das Profil des Tages kein Schwert hat, darunter den Ersatz (meist der Mobility-Flow für Hüfte und Schulter). So siehst du, welchen Tag du auf zuhause legen solltest.</li>
@@ -67,7 +69,7 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Eine Übung eintragen">
+      <Sec title="Wie trage ich eine Übung ein?">
       <ul>
         <li>Die Vorgabe ist konkret, etwa „3 × 13 · 25 kg“. Gewicht einmal pro Übung eintragen (oder den Vorschlag lassen), nach jedem Satz den Kreis antippen: Das heißt „Ziel geschafft“, die Pause startet. Nur bei AMRAP trägst du die Zahl ein.</li>
         <li><strong>Nach einer Pause</strong> an einer Übung schlägt die App weniger Gewicht vor: ab 21 Tagen 5 %, ab 35 Tagen 10 %. Danach steigert sie ab deinem neuen Stand normal. Übungen im A/B-Wechsel (alle 14 Tage) sind nie betroffen. Kraft hält bei Trainierten etwa drei Wochen ohne Training (Bosquet et al., 2013; McMaster et al., 2013); für einzelne Übungen im Zwei-Wochen-Rhythmus gibt es keine eigenen Studien.</li>
@@ -81,19 +83,48 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="So steigert die App">
+      <Sec title="Wie funktionieren die Timer?">
+      <ul>
+        <li>Zeitübungen starten mit 4 Sekunden Vorlauf, die letzten 5 Sekunden piepen. Der Ton braucht einmal einen Fingertipp auf die Seite.</li>
+        <li>Übungen für links und rechts: Nach Ablauf der linken Seite startet die rechte von selbst, wieder mit 4 Sekunden Vorlauf.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Wie lange soll ich pausieren?">
+      <ul>
+        <li>Die App kürzt die Pausen aus den Orden um 15 s: schwere Grundübungen nie unter 2 Minuten, alles andere nie unter 60 s. Für Muskelaufbau macht das kaum einen Unterschied, solange die Pause über etwa 60–90 s liegt (Singer et al., 2024); für Maximalkraft sind längere Pausen besser, deshalb die Untergrenze (Grgic et al., 2018). Kontrastpaare behalten ihre 3 Minuten.</li>
+              <li>Nach dem letzten Satz einer Übung läuft kein Timer, du gehst direkt zur nächsten.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Wie richte ich Orte und Ausrüstung ein?">
+      <ul>
+        <li>Ein Ort ist ein Name plus das, was dort steht. Eine Kategorie gibt es nicht: Die App nimmt die Übung des Ordens, wenn das Equipment reicht, sonst die nächste Variante aus dem Orden, und erst dann einen Ersatz aus der Bibliothek.</li>
+        <li>„Laufen möglich“, „Sprints möglich“ und „Springseil“ sagen, was an diesem Ort geht (Vorgabe: Laufen ja, Sprints nein, Springseil ja). Sie steuern die Bestien: Fehlt die Strecke, das Rudergerät oder das Rad, werden nur die betroffenen Cardio-Elemente umgerechnet — Details unter Bestien. Ohne Springseil hat jede Seilübung einen festen Ersatz: Seilsprints → High Knees auf der Stelle, Seilspringen → Pogo Hops (leise: Mountain Climber), „Sprint oder Seilspringen“ → Sprints, „Burpees oder Seilspringen“ → Burpees; in Bestien werden Single Unders zu Pogo Hops (mutiert).</li>
+        <li><strong>Weste im Superset</strong>: Trägt eine Übung des Supersets die Weste, bekommt die andere dieselbe, wenn sie Zusatzlast verträgt (Wiederholungen dann ab 6, immer noch Muskelaufbau). Geht das nicht, laufen beide nacheinander – nie an- und ausziehen mitten im Superset.</li>
+        <li><strong>Multipresse</strong> ist ein eigenes Gerät im Profil (z. B. Hochschule mit Multipresse und Kurzhanteln, aber ohne andere Maschinen). Ohne Angabe gilt sie dort als vorhanden, wo Maschinen stehen.</li>
+        <li>Fehlen Weste oder Scheiben, läuft die Übung ohne Zusatzlast, außer der Orden sieht dafür eine eigene Fassung vor (etwa Klimmzüge bis kurz vor Schluss statt schwerer Fünfer).</li>
+      </ul>
+
+      </Sec>
+      <h2 className="help-cat">Steigern und Übungen</h2>
+      <Sec title="Wie steigert die App Gewicht und Wiederholungen?">
       <ul>
         <li>Bei einem Bereich wie 8–10 arbeitest du dich erst in den Wiederholungen hoch. Schaffst du in allen Sätzen 10, kommt die nächste Gewichtsstufe, die es in deinem Profil gibt.</li>
         <li>„OK“ und „Leicht“ bringen je eine Stufe mehr, „Sehr leicht“ zwei. „Schwer“ hält das Gewicht. Zweimal hintereinander „Schwer“ nimmt 5 % weg.</li>
-        <li>Große Sprünge zwischen deinen Hanteln (etwa 10 auf 12 kg): Die App hebt die Obergrenze an, zum Beispiel auf 16 Wiederholungen, und springt erst dann. Danach startet sie mit einer geschätzten Zahl an Wiederholungen. Der Hinweis steht in Orange bei der Übung.</li>
+        <li>Große Sprünge zwischen deinen Hanteln (etwa 10 auf 12 kg): Es gibt keine feste Obergrenze. Die Wiederholungen steigen, bis du mit dem nächsten Gewicht auf einer Mindestzahl landen würdest (geschätzt nach Epley), dann springt die App: <strong>Kraftbereich</strong> (Bereich ab 6 oder weniger) mindestens 4, <strong>Muskelaufbau</strong> mindestens 6, <strong>kleine Muskeln</strong> (Arme, Waden, Rumpf, Nacken, Seitheben, Reverse Fly) mindestens 8. Der Hinweis steht bei der Übung.</li>
+        <li><strong>Tipp Seitheben:</strong> Bei leichten Kurzhanteln in 4-kg-Schritten sind das +50 % — dann steigen die Wiederholungen bis etwa 27, bevor die App springt. Für Muskelaufbau ist das in Ordnung, solange die Sätze nah ans Versagen gehen (Schoenfeld et al., 2017). Stört es dich, tausch die Übung (⇄) gegen Seitheben am Kabelzug: feinere Stufen, kleinere Sprünge.</li>
         <li>Anderer Ort: Gleiche Übung, gleiche Daten. Gibt es das Gewicht dort nicht, rechnet die App auf die Stufen des Profils um — aber nie über die Bereichsobergrenze hinaus (höchstens die Lücken-Obergrenze von 15, bei 15–20er-Bereichen 20 Wiederholungen). Passt keine Stufe in den Bereich, nimmt sie lieber die nächstschwerere Stufe und setzt die Wiederholungen etwas unter den Bereich, als leichteres Gewicht mit aufgeblähten Zahlen. Hat der Ort gar nichts Schwereres (etwa eine einzelne Kettlebell), bleiben die Wiederholungen höher, begrenzt auf 30. Nach der letzten harten Einheit bleibt es vorsichtig bei der leichteren Stufe.</li>
         <li>Ohne Gewicht steigen Übungen über Wiederholungen oder über eine schwerere Variante (Stufe 1, 2, 3). Gezählt wird vom Geschafften: 2 × 20 bei Ziel 15 ergibt als nächstes Ziel 21.</li>
-        <li>Zusatzlast: Nacken, Schienbein und Waden steigen bis 30 Wiederholungen, Rumpf und Beine bis 25, Oberkörper bis 20 (bei Leitern: die letzte Stufe zweimal am oberen Ende). Danach kommt dieselbe Übung mit Weste oder Gürtel, beides ist austauschbar, und es geht weiter wie bei Hanteln: erst Wiederholungen, dann Gewicht. Klimmzüge, Dips und andere Übungen, die der Orden von Anfang an schwer will, laufen gleich mit Zusatzlast.</li>
+        <li>Zusatzlast (seit 1.52): Sobald du mit deiner Weste (Gewicht aus Setup › Equipment) auf der Mindestzahl der Übung landen würdest, kommt dieselbe Übung mit Weste, gerechnet aus deinem Körpergewicht. Danach geht es weiter wie bei Hanteln: erst Wiederholungen, dann Gewicht. Ohne eingetragenes Körpergewicht gilt die alte Grenze (Oberkörper 20, Rumpf und Beine 25, Nacken und Waden 30). Klimmzüge, Dips und andere Übungen, die der Orden von Anfang an schwer will, laufen gleich mit Zusatzlast.</li>
+        <li><strong>Weste im Superset:</strong> Beide Übungen entscheiden gemeinsam — die Weste kommt für beide, sobald jede mit ihr auf ihrer Mindestzahl landet, sonst für keine. So musst du sie mitten im Superset nicht an- und ausziehen.</li>
+        <li><strong>AMRAP zum Einmessen</strong> (Orden mit linearer Steigerung, etwa Slayer): Beim ersten Mal so viele wie sauber gehen; danach gilt eine feste Zahl, der schwächste Satz von damals, und es geht weiter wie gewohnt (OK +1, Sehr leicht +2, Schwer hält). AMRAP bleibt AMRAP, wo es als Werkzeug zum Muskelversagen gedacht ist.</li>
+        <li><strong>Nach einer Pause</strong> an einer Übung: ab 21 Tagen 5 % leichter, ab 35 Tagen 10 %. Übungen im A/B-Wechsel sind nie betroffen. Kraft hält bei Trainierten etwa drei Wochen (Bosquet et al., 2013; McMaster et al., 2013).</li>
         <li>In der ersten Woche wählst du die Startgewichte selbst: so, dass am Ende noch 2–3 Wiederholungen gegangen wären.</li>
       </ul>
 
       </Sec>
-      <Sec title="Körpergewicht zählt">
+      <Sec title="Zählen Körpergewichtsübungen als echtes Krafttraining?">
       <ul>
         <li>Liegestütz, Klimmzug oder Pistol Squat sind vollwertiges Krafttraining, wenn die Sätze nah ans Muskelversagen gehen. Für Einsteiger reichen wenige Wiederholungen, für Geübte sind 20–30 fordernd. Liegestütze in Stufen brachten in Studien ähnliche Kraftzuwächse wie Bankdrücken (Calatayud et al., 2015; Kotarsky et al., 2018), bei vergleichbarer Belastung auch ähnliches Muskelwachstum (Kikuchi &amp; Nakazato, 2017). Bei leichter Last entscheidet die Nähe zum Versagen (Refalo et al., 2023).</li>
         <li>Orden mit Kondition oder Reise setzen deshalb auf Stufen mit Körpergewicht: ohne Aufbau, überall gleich. Orden für maximalen Muskelaufbau und Maximalkraft bleiben beim Eisen.</li>
@@ -101,19 +132,49 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Dosis: Bestien zählen wie Sätze">
+      <Sec title="Wie tausche ich eine Übung?">
       <ul>
-        <li>Bestien laufen nicht neben dem Training her, sie zählen genauso. Eine Bestie zählt so, wie du sie brichst: Schaffst du 25 Push-ups am Stück, sind 50 Push-ups zwei Päckchen, und ein Päckchen ist ein halber Satz. Halb, weil Bestienrunden oft weit vor dem Muskelversagen enden. Venus mit vier Runden aus 50 Push-ups, 20 Crunches und 50 Squats bringt so 4 Sätze Drücken, 2 Rumpf und 2 Beine — verteilt über die Muskeln wie jede Übung im Studio. Halten und Strecken zählen ein Päckchen je Runde, Laufen und Rudern zählen als Kondition.</li>
-        <li>Die Päckchengröße startet nach deinem Niveau. Push-ups und Klimmzüge folgen laufend deinem Stand aus dem Log (60 % der geschätzten Maximalwiederholungen, siehe Stand › Kraftausdauer). Unter Setup › Päckchen trägst du eigene Werte ein. Liegt ein eigenes Päckchen über dem Wiederholungsbereich einer frischen Leiter, startet die Leiter gleich eine Stufe höher. Wer stärker wird, braucht weniger Päckchen für dieselbe Bestie — dann wählt die App mehr Runden oder härtere Bestien.</li>
-        <li>Zwei Achsen je Orden: Muskel (harte Sätze je Muskel und Woche) und Kondition (Minuten). Jede steigt, steigt sanft oder bleibt stark — je nach Ziel des Ordens. Pilgrim baut Ausdauer auf, King steigt bei den Muskeln und sanft in der Ausdauer, Magician steigt sanft in der Ausdauer.</li>
-        <li>Die Welle: Zwischen zwei Entlastungen steigt das Ziel Woche für Woche, vom unteren zum oberen Richtwert deines Niveaus. Danach wird es schwerer (Stufe 2 bevorzugt Bestien mit Archer, Clapping oder Muscle-Ups, Stufe 3 auch Lastbestien) und das Volumen beginnt wieder unten. Die Welle wendet auch, wenn du die Entlastung auslässt. Mehr Volumen bringt mit abnehmendem Ertrag mehr (Pelland et al., 2024); ständig steigendes Volumen war bei Trainierten einem gleichbleibenden nicht überlegen (Aube et al., 2022) — darum Wellen statt einer endlosen Treppe.</li>
-        <li>Geplant wird zu Beginn des Ordens: Was die Bestienplätze nicht erreichen können, senkt die ganze Welle gleichmäßig. Ziele gelten je Muskel; die Bestien füllen in vier Gruppen auf (Push, Pull, Beine, Rumpf): Klimmzüge in einer Bestie füllen Rücken oder Bizeps, Squats Quadrizeps oder Gesäß. Die Bestienwahl schiebt keine Gruppe mehr als 15 % über das Ziel, wo es anders geht; Abwechslung geht vor, ein Überhang von höchstens einem Satz ist der Preis dafür. Intervalle wachsen mit der Welle um bis zu zwei Runden, nie über das Zeitlimit des Tages. Für die Ausdauer zählt vor allem die Intensität (Hickson et al., 1985).</li>
-        <li>Was die Bestien zur Woche beitragen, siehst du unter Stand: harte Sätze je Muskel und Konditionsminuten, Woche für Woche. In der Einheit selbst steht unter der Bestie nur der Hinweis des Tages — gezählt wird trotzdem.</li>
-        <li>Rumpf hat in jedem Orden ein festes Ziel (unterer Richtwert deines Niveaus), unabhängig von Welle und Modus: Rumpfarbeit ermüdet wenig und passt gut ins Superset. Was weder feste Übungen noch Bestienplätze erreichen können, senkt das Ziel, damit es erreichbar bleibt.</li>
+        <li>Passt dir eine Übung nicht (Gerät besetzt, zwickt, keine Lust): auf <strong>⇄</strong> neben dem Namen tippen und eine Alternative mit ähnlichem Bewegungsmuster wählen.</li>
+        <li>Der Tausch gilt für diese Stelle, getrennt je Ort, und bleibt bei Updates erhalten. Die neue Übung bekommt ihre eigenen Gewichte.</li>
+        <li>Zurücktauschen: wieder auf ⇄, oder unter Setup › Getauschte Übungen.</li>
+      </ul>
+      </Sec>
+
+      <Sec title="Wie notiere ich etwas zu einer Übung?">
+      <ul>
+        <li>Für Einstellungen, die du beim nächsten Mal wieder brauchst („Sitz 4“, „Defizit −3“, „Rolle auf Loch 6“): auf <strong>✎</strong> neben dem Namen tippen, eine Zeile schreiben, Enter. Ein leeres Feld löscht die Notiz.</li>
+        <li>Die Notiz steht als graue Zeile unter dem Namen und gilt je Übung und Ort — die Beinpresse im Studio hat eine andere als die im Labor —, über alle Orden und Wochen. Tauschst du die Übung, gilt die Notiz der neuen.</li>
       </ul>
 
       </Sec>
-      <Sec title="Bestien">
+      <Sec title="Was steckt im Warm-up und Cool-down?">
+      <ul>
+        <li>Seit 1.50 (zuerst im Slayer) leitet die App das Warm-up aus den Übungen des Tages ab: erst mobilisieren, dann kurz dehnen, zuletzt aktivieren. Jeden Tag Cat-Cow; an Oberkörpertagen Nacken (Chin Tucks, seitliche Dehnung), Türrahmen-Dehnung und Ausschultern, bei Überkopfdrücken dazu Außenrotation, Wall Slides, Brustwirbelsäule strecken und Latissimus-Dehnung an der Box; an Unterkörpertagen Kneeling Knight (Hüftbeuger) und 90/90, bei Kniebeuge oder Kreuzheben dazu Frosch (Adduktoren), Squat to Toe Touch und Glute Bridge. Ein reiner Oberkörpertag dehnt nichts am Unterkörper und umgekehrt. Sprünge und Sprints bekommen die Sprungvorbereitung am Schluss, das Schwert seine eigene.</li>
+        <li>Die Grundannahme: Wer am Schreibtisch arbeitet, hat oft feste Hüftbeuger, einen nach vorn geschobenen Kopf und nach vorn gerollte Schultern. Das ist eine vernünftige Vorgabe, kein Befund – ob Haltung und Beschwerden ursächlich zusammenhängen, ist schwach belegt. Kurze statische Dehnung vor dem Training kostet kaum Leistung, wenn dynamische Arbeit folgt (Behm et al., 2016).</li>
+        <li>Slayer, Montag: Am Ende des Warm-ups 2 × 40 m Sprint, wo der Ort Sprints erlaubt, sonst 15 High Jumps.</li>
+      </ul>
+      </Sec>
+      <Sec title="Was bedeuten die Skill-Sterne?">
+      <ul>
+        <li><strong>Skill-Sterne</strong> (seit 1.51): Vier Dimensionen – Drücken, Ziehen, Beine, Körperbeherrschung – mit bis zu fünf Sternen (Drücken vier). Jeder Stern hat ein oder mehrere Übungen als Kriterien, etwa Ziehen ★★: 5 Klimmzüge und 10 Ring Rows mit erhöhten Füßen. Der Stern gilt, sobald du alle seine Kriterien im Training eingetragen hast: je ein erledigter Satz mit mindestens so vielen Wiederholungen oder Sekunden. Unter Setup › Können klappst du jeden Bereich auf und siehst, was geschafft ist und was fehlt.</li>
+        <li>Früher abgehakte Skills zählen beim Umstieg als geschafftes Kriterium (Klimmzug = 5 Klimmzüge). Verdiente Sterne setzen umgekehrt die passenden Skills: Fehlt der Skill, nimmt die App eine leichtere Variante (Hinweis „leichter“), und Bestien mit dieser Übung kommen mutiert. Schwert, Langschwert und Stab hakst du weiter selbst ab.</li>
+        <li>Schwerpunkt <strong>Skill</strong>: übt an zwei Tagen zu Beginn der Einheit die Dimension mit den wenigsten Sternen auf den nächsten Stern hin (bei Gleichstand zwei Dimensionen im Wechsel). Jedes Kriterium hat einen Lernpfad mit Vorstufen, etwa zum einarmigen Klimmzug: Archer-Klimmzug, einarmig mit Band, einarmig mit Finger-Hilfe (vier, drei, zwei, ein Finger), einarmige Negative, einarmiger Klimmzug im Untergriff. Die Karte übt die erste Vorstufe, die du noch nicht geschafft hast und die am Ort geht: zwei Sätze, Wiederholungen so viele wie sauber gehen, Halten mit Zielzeit. Was du in der laufenden Einheit schaffst, zählt ab der nächsten; die Karte springt nicht mitten in der Einheit um. Die Lernpfade folgen gängigen Progressionen aus dem Turnen (Low, 2016); in Studien verglichen sind sie kaum.</li>
+        <li>Übungsleitern bleiben der Lernweg zum Skill. Sie starten auf der Stufe deiner Sterne.</li>
+        <li>Schwert: Was du übst, hängt von deinem Können ab, nicht vom Orden. Der Lernweg hat sechs Stufen: Hiebe, Kombiformen, Drehhau, Klingentanz (Drehungen, tiefe Hiebe, Formen am Stück), Doppelmesser (zwei kurze Stöcke), Wanderflechte mit Heaven Six. Sitzt der Test einer Stufe, hakst du sie unter Schwert ab; ab der nächsten Einheit kommt die nächste Stufe. Ab Stufe 2 beginnt jeder Schwertblock mit kurzen Basics (Zorn-, Zwerch-, Scheitelhau) zum Einnorden; der Tag wird dadurch etwas länger, die Bestie bleibt. Der Orden bestimmt nur das Format, etwa 5 Minuten als Klammer oder 20 Minuten Lernweg. Geübt wird ohne Zusatzgewicht.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Was ist der Ansage-Drill?">
+      <ul>
+        <li>Die App ist dein Partner: Sie ruft zufällig eine Richtung, einen Hieb oder einen Schlag, per Sprache und in großer Schrift (wählbar: beides, nur Ton, nur Schrift). Du entscheidest im Moment und bewegst dich. Der Abstand zwischen den Ansagen ist zufällig, damit nichts vorhersehbar wird. Feste Farben: links blau, rechts orange, vor grün, zurück bernstein, „Nicht …!“ rot.</li>
+        <li>Varianten: Richtung (Scout), Antritt draußen (Skirmisher), Klinge (Scout, mit Schwert oder Stock; ohne kommen Richtungen), Schattenboxen (Pugilist), Stab (King, ruhig und genau statt schnell; ohne Stock entfällt er).</li>
+        <li>Stufen: Richtungen und Schattenboxen steigern sich über die Wochen im Orden (Woche 3 mit Schritten oder Serien, ab Woche 5 Gegenteil-Ansagen wie „Nicht links!“ oder Konter). Klinge und Stab folgen deinem Lernweg: Gerufen wird nur, was du schon gelernt hast. Die neueste Stufe kommt öfter dran.</li>
+        <li>Kurztag: halb so viele Runden. Entlastungs- und leichtere Wochen: eine Runde weniger.</li>
+        <li>Warum: Bewegung mit Denkanforderung ist eine plausible Brücke zur kognitiven Fitness (Tomporowski & Pesce, 2019), und Training wirkt messbar, wenn auch klein, auf die Kognition (Ludyga et al., 2020). Dass gerade dieses Format mehr bringt als normales Training, ist nicht direkt belegt. Darum heißt es hier „Entscheiden unter Zeitdruck“, nicht Gehirntraining.</li>
+      </ul>
+      </Sec>
+      <h2 className="help-cat">Bestien</h2>
+      <Sec title="Was sind Bestien und wie laufen sie?">
       <ul>
         <li><strong>Bestie oder Grundlage</strong> (seit 1.51, Slayer am Samstag): Über der Karte wählst du für den Tag die Bestie oder 30 Minuten lockere Grundlage im Sprechtempo. Die Grundlage zählt nicht für Bestzeiten.</li>
         <li><strong>Auffüll-Bestie</strong> (seit 1.50, Slayer am Donnerstag): Hier geht der Bedarf vor die Abwechslung. Die App wählt die Bestie, die die Lücken der Woche je Muskelgruppe am besten schließt, den Rumpf eingeschlossen – nur nie dieselbe wie letzte Woche.</li>
@@ -135,36 +196,117 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Anderer Ort heute">
+      <Sec title="Warum zählen Bestien wie Sätze?">
+      <ul>
+        <li>Bestien laufen nicht neben dem Training her, sie zählen genauso. Eine Bestie zählt so, wie du sie brichst: Schaffst du 25 Push-ups am Stück, sind 50 Push-ups zwei Päckchen, und ein Päckchen ist ein halber Satz. Halb, weil Bestienrunden oft weit vor dem Muskelversagen enden. Venus mit vier Runden aus 50 Push-ups, 20 Crunches und 50 Squats bringt so 4 Sätze Drücken, 2 Rumpf und 2 Beine — verteilt über die Muskeln wie jede Übung im Studio. Halten und Strecken zählen ein Päckchen je Runde, Laufen und Rudern zählen als Kondition.</li>
+        <li>Die Päckchengröße startet nach deinem Niveau. Push-ups und Klimmzüge folgen laufend deinem Stand aus dem Log (60 % der geschätzten Maximalwiederholungen, siehe Stand › Kraftausdauer). Unter Setup › Päckchen trägst du eigene Werte ein. Liegt ein eigenes Päckchen über dem Wiederholungsbereich einer frischen Leiter, startet die Leiter gleich eine Stufe höher. Wer stärker wird, braucht weniger Päckchen für dieselbe Bestie — dann wählt die App mehr Runden oder härtere Bestien.</li>
+        <li>Zwei Achsen je Orden: Muskel (harte Sätze je Muskel und Woche) und Kondition (Minuten). Jede steigt, steigt sanft oder bleibt stark — je nach Ziel des Ordens. Pilgrim baut Ausdauer auf, King steigt bei den Muskeln und sanft in der Ausdauer, Magician steigt sanft in der Ausdauer.</li>
+        <li>Die Welle: Zwischen zwei Entlastungen steigt das Ziel Woche für Woche, vom unteren zum oberen Richtwert deines Niveaus. Danach wird es schwerer (Stufe 2 bevorzugt Bestien mit Archer, Clapping oder Muscle-Ups, Stufe 3 auch Lastbestien) und das Volumen beginnt wieder unten. Die Welle wendet auch, wenn du die Entlastung auslässt. Mehr Volumen bringt mit abnehmendem Ertrag mehr (Pelland et al., 2024); ständig steigendes Volumen war bei Trainierten einem gleichbleibenden nicht überlegen (Aube et al., 2022) — darum Wellen statt einer endlosen Treppe.</li>
+        <li>Geplant wird zu Beginn des Ordens: Was die Bestienplätze nicht erreichen können, senkt die ganze Welle gleichmäßig. Ziele gelten je Muskel; die Bestien füllen in vier Gruppen auf (Push, Pull, Beine, Rumpf): Klimmzüge in einer Bestie füllen Rücken oder Bizeps, Squats Quadrizeps oder Gesäß. Die Bestienwahl schiebt keine Gruppe mehr als 15 % über das Ziel, wo es anders geht; Abwechslung geht vor, ein Überhang von höchstens einem Satz ist der Preis dafür. Intervalle wachsen mit der Welle um bis zu zwei Runden, nie über das Zeitlimit des Tages. Für die Ausdauer zählt vor allem die Intensität (Hickson et al., 1985).</li>
+        <li>Was die Bestien zur Woche beitragen, siehst du unter Stand: harte Sätze je Muskel und Konditionsminuten, Woche für Woche. In der Einheit selbst steht unter der Bestie nur der Hinweis des Tages — gezählt wird trotzdem.</li>
+        <li>Rumpf hat in jedem Orden ein festes Ziel (unterer Richtwert deines Niveaus), unabhängig von Welle und Modus: Rumpfarbeit ermüdet wenig und passt gut ins Superset. Was weder feste Übungen noch Bestienplätze erreichen können, senkt das Ziel, damit es erreichbar bleibt.</li>
+      </ul>
+
+      </Sec>
+      <h2 className="help-cat">Die Woche anpassen</h2>
+      <Sec title="Wann wähle ich Kurz, Intensiv, Leise, Kein Platz oder Fällt aus?">
+      <ul>
+        <li>Unter ⚙ Anpassen neben dem Namen der Einheit. Kurz, Leise und Kein Platz lassen sich kombinieren, Intensiv steht allein. Die Zahl am Zahnrad zeigt, wie viele Anpassungen aktiv sind.</li>
+        <li><strong>Kurz:</strong> verdichtet statt zu streichen. Bis zu fünf Übungen (Kernübungen zuerst), Gegenspieler laufen als Superset (Brust und Rücken, Quadrizeps und Beinbeuger, Bizeps und Trizeps), Bestie eine Klasse und jede Schwertübung einen Satz kürzer, die Skill-Karte einen Satz statt zwei, Ziel 30 Minuten. Reicht das nicht, gehen die Sätze gleichmäßig runter: erst bis zwei, dann fällt die fünfte Übung, dann bis einer. Grundlagen- und Ausdauertage ohne Kraftübungen behalten ihren Inhalt und laufen kürzer. In einer Entlastungswoche gilt die Entlastung; Kurz kürzt dann nur noch auf die vier Kernübungen, ohne Supersets und ohne Ausgleich. Für Wochen, in denen du absehbar wenig Zeit hast, gibt es Herald: ein Orden, der auf 25 Minuten ausgelegt ist. Das ist kein Deload, sondern Zeit und Tagesform: Das Leben geht vor, und eine kurze Einheit ist ein echter Erfolg. Ausgeglichen wird nur, wenn das Ziel des Ordens leidet: Muskeln, die der Orden aufbaut, bleiben an der unteren Grenze deines Volumenbereichs, alle anderen bei der Erhaltung (4 Sätze pro Woche). Erst kommt ein Satz mehr an passenden Übungen dazu, dann wandern weggefallene Kernübungen auf einen anderen Tag, und wenn die Zeit knapp wird, laufen Übungen als Superset. Kein Ausgleichstag überschreitet sein Zeitlimit und wächst höchstens 15 Minuten über seine normale Dauer — drei kurze Tage machen also keinen langen vierten. Spontan gleichen nur die Tage danach aus; ist es der letzte Tag der Woche, entfällt der Ausgleich. Der Grund steht in den Details der betroffenen Übung (Dosis antippen).</li>
+        <li><strong>Intensiv:</strong> immer wählbar. Jede Gewichts- und Körpergewichtsübung bekommt den nächsten Schritt, den die App nach einem geschafften Training ohnehin gäbe: mehr Gewicht oder eine Wiederholung mehr. Bestien kommen eine Klasse länger (der Tag darf bis zu 15 Minuten länger werden), jede Schwertübung bekommt einen Satz mehr. Gespeichert wird, was du einträgst; das läuft ganz normal in die Progression.</li>
+        <li><strong>Leise:</strong> die Bestie kommt als leise Bestie, ohne Sprünge, Burpees, Split Lunges, Sprints, Läufe oder Langhantel vom Boden; Mountain Climbers und Swings bleiben. Laute Übungen im Training werden ersetzt: Deadlift durch Romanian Deadlift, Sprünge durch KB Swings oder Goblet Squats, Medizinballwürfe durch Woodchopper oder Push-Ups. Kein Laufen, keine Intervalle, Finisher bleiben Superset, kurzes Warm-up. Nur wenn es für eine Bestie keine leise Fassung gibt, wandert sie auf einen anderen Tag dieser Woche (notfalls kürzer oder mit Supersets, höchstens 5 Minuten mehr). Etwa für die Wohnung oder den Arbeitsplatz; mit Kurz zusammen wird es noch ruhiger.</li>
+        <li><strong>Kein Platz:</strong> alles auf der Stelle. Farmer's Carry wird zum Marschieren auf der Stelle (40 Schritte), Walking Lunges zu Reverse Lunges, Crawls zu Mountain Climbers; Bestien ohne Lunge Walk, Crawl, Weitsprung oder Sprint.</li>
+        <li>Kurz, Leise und Kein Platz lassen sich im Anpassen-Menü für einen Wochentag fixieren („Für jeden Freitag fixieren“), über alle Phasen; Setup › Deine Woche zeigt, was fixiert ist. Dann plant die App die Woche schon darauf hin: Ein gemerkter Kurztag gleicht über die ganze Woche aus. Kurz geht nur für einen Wochentag.</li>
+        <li><strong>Fällt aus:</strong> Eine Einheit klappt diese Woche nicht? Unter ⚙ Anpassen „Fällt aus“ wählen. Die App verdichtet die Woche: Erst wandern die Kernübungen auf die offenen Tage danach, dann bekommt jeder Muskel, der sonst unter die Erhaltung fiele (4 Sätze pro Woche), einen Satz mehr oder die passende Übung. Der Rest entfällt, Bestien und Module zuerst. Schwere Grundübungen laufen nie im Superset, und es gibt nie zwei Beintage direkt hintereinander. Kein Tag wird länger als sein Zeitlimit; wer will, erlaubt beim Auslösen bis zu 15 Minuten mehr. Findet in der Woche nur noch eine Einheit statt, wird sie Ganzkörper aus den Kernübungen beider Tage, je zwei Sätze. Fallen zwei Einheiten aus (diese oder letzte Woche), bietet die App zwei Wege an. <strong>Wiedereinstieg</strong> (etwa nach Krankheit): ab deiner nächsten Einheit vier Tage lang wie eine Entlastung — halbe Sätze, gleiche Gewichte, keine Bestien —, unabhängig von der Kalenderwoche; fällt darin noch etwas aus, wird nichts verschoben. Oder eine <strong>kurze Woche</strong>: alle offenen Einheiten auf Kurz. „Normal weiter“ beendet den Wiedereinstieg jederzeit. Etwa ein Drittel des üblichen Volumens hält Kraft und Muskeln über Wochen (Bickel et al., 2011): eine dünne Woche kostet also nichts. „Doch trainieren“ nimmt es zurück.</li>
+        <li><strong>Geschätzte Dauer, nach deinem Tempo</strong> (seit 1.51.7): Die App merkt sich, wann du jeden Satz abhakst. Der Abstand zweier Häkchen einer Übung ist ein Zyklus aus Pause und Satz; daraus lernt sie einen Faktor je Übungsart (Kraft, Körpergewicht, explosiv) und Ausrichtung des Ordens (etwa Muskel oder Athletik), als Median der letzten 30 Zyklen. Ebenso den Wechsel zwischen Übungen. Ab acht Zyklen gilt dein Wert, vorher die Übungsart über alle Orden, sonst die Standardschätzung. Nicht gezählt: Supersets, Kontrastpaare, Entlastungswochen, Intensiv-Tage und Ausreißer (etwa ein Telefonat).</li>
+        <li>Deficit Push-Ups brauchen Liegestützgriffe, Yoga-Blöcke, Ringe oder Kurzhanteln (Setup › Equipment). Fehlt das am Ort, kommen Banded Push-Ups, ohne Band normale Push-Ups mit einem Satz mehr.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Ich trainiere heute woanders – was tun?">
       <ul>
         <li>Unter ⚙ Anpassen (neben dem Namen der Einheit auf <em>Heute</em>) wählst du den Ort für diese Einheit, zum Beispiel Zuhause statt Studio. Die App nimmt dann die Übungen und Gewichtsstufen dieses Profils. Der Wochenplan bleibt unverändert.</li>
         <li>Gibt es dort dein Gewicht nicht, rechnet die App um: leichter mit mehr Wiederholungen, höchstens 30 (KB Swing 24 kg × 15 im Studio wird zuhause mit 20 kg zu 24 Wiederholungen), schwerer mit weniger. Passt es nicht, korrigiert deine Rückmeldung das nächste Ziel.</li>
       </ul>
 
       </Sec>
-      <Sec title="Übung tauschen">
+      <Sec title="Was passiert mit drei oder fünf Trainingstagen?">
       <ul>
-        <li>Passt dir eine Übung nicht (Gerät besetzt, zwickt, keine Lust): auf <strong>⇄</strong> neben dem Namen tippen und eine Alternative mit ähnlichem Bewegungsmuster wählen.</li>
-        <li>Der Tausch gilt für diese Stelle, getrennt je Ort, und bleibt bei Updates erhalten. Die neue Übung bekommt ihre eigenen Gewichte.</li>
-        <li>Zurücktauschen: wieder auf ⇄, oder unter Setup › Getauschte Übungen.</li>
-      </ul>
-      </Sec>
-
-      <Sec title="Notiz an der Übung">
-      <ul>
-        <li>Für Einstellungen, die du beim nächsten Mal wieder brauchst („Sitz 4“, „Defizit −3“, „Rolle auf Loch 6“): auf <strong>✎</strong> neben dem Namen tippen, eine Zeile schreiben, Enter. Ein leeres Feld löscht die Notiz.</li>
-        <li>Die Notiz steht als graue Zeile unter dem Namen und gilt je Übung und Ort — die Beinpresse im Studio hat eine andere als die im Labor —, über alle Orden und Wochen. Tauschst du die Übung, gilt die Notiz der neuen.</li>
+        <li>Vier Tage sind die Basis. Bei drei Tagen arbeitet die App das Wichtigste aus dem vierten Tag in die anderen ein: doppelte Bewegungsmuster fallen weg, der Rest läuft dichter mit Supersets und kürzeren Pausen.</li>
+        <li>Bei fünf Tagen kommt ein Zusatztag zwischen die schweren Tage: eine Bestie plus etwas, das es nur dann gibt, je nach Orden zum Beispiel Unterarme, Nacken, Füße, Seilspringen oder Qigong.</li>
       </ul>
 
       </Sec>
-      <Sec title="Warm-up je Einheit">
+      <Sec title="Wann kommt eine Entlastungswoche?">
       <ul>
-        <li>Seit 1.50 (zuerst im Slayer) leitet die App das Warm-up aus den Übungen des Tages ab: erst mobilisieren, dann kurz dehnen, zuletzt aktivieren. Jeden Tag Cat-Cow; an Oberkörpertagen Nacken (Chin Tucks, seitliche Dehnung), Türrahmen-Dehnung und Ausschultern, bei Überkopfdrücken dazu Außenrotation, Wall Slides, Brustwirbelsäule strecken und Latissimus-Dehnung an der Box; an Unterkörpertagen Kneeling Knight (Hüftbeuger) und 90/90, bei Kniebeuge oder Kreuzheben dazu Frosch (Adduktoren), Squat to Toe Touch und Glute Bridge. Ein reiner Oberkörpertag dehnt nichts am Unterkörper und umgekehrt. Sprünge und Sprints bekommen die Sprungvorbereitung am Schluss, das Schwert seine eigene.</li>
-        <li>Die Grundannahme: Wer am Schreibtisch arbeitet, hat oft feste Hüftbeuger, einen nach vorn geschobenen Kopf und nach vorn gerollte Schultern. Das ist eine vernünftige Vorgabe, kein Befund – ob Haltung und Beschwerden ursächlich zusammenhängen, ist schwach belegt. Kurze statische Dehnung vor dem Training kostet kaum Leistung, wenn dynamische Arbeit folgt (Behm et al., 2016).</li>
-        <li>Slayer, Montag: Am Ende des Warm-ups 2 × 40 m Sprint, wo der Ort Sprints erlaubt, sonst 15 High Jumps.</li>
+        <li>Vorschlag der App, wenn es Zeit ist: halbe Sätze, mindestens zwei, und keine Bestien. Gewichte, Übungen und Trainingstage bleiben, wie sie sind. Angenommen oder abgelehnt wird direkt in der Einblendung; über „Weiter normal trainieren“ jederzeit widerrufbar. Ein „nein“ gilt nur für die eine Woche.</li>
+        <li>Der Rhythmus — in Phasen ab acht Wochen ab der fünften Woche alle vier Wochen — ist ein Angebot: Geht es dir gut, steht nur die leise Frage „Entlastung wäre dran. Dir geht es gut: weiter, oder trotzdem entlasten?“ mit zwei gleichrangigen Knöpfen. Empfohlen wird die Entlastung nach Signalen der letzten zwei Wochen: dreimal „zu schwer“, Befinden im Mittel unter −1 (mindestens drei Werte), zwei Kernübungen mit Rückgang, hohe Last der Woche. In der Rhythmus-Woche reicht eines davon, sonst braucht es zwei; die Empfehlung nennt sie in Worten. Die Dosis-Welle wendet zur geplanten Zeit auch ohne Entlastung. Nie in oder direkt vor einer Testwoche — die Woche davor spitzt ohnehin zu, jedes Mal gleich, damit die Testwerte vergleichbar bleiben; eine volle Entlastung würde sie schönen —, und nie dicht nach der letzten Entlastung. Liegt ein Ordenswechsel bis zu zwei Wochen neben dem Rhythmus, kommt die Entlastung in die erste Woche des neuen Ordens.</li>
+        <li>Warum kein Extra-Wachstum zu erwarten ist: Eine Woche Komplettpause mitten im Programm hat das Muskelwachstum nicht verbessert und die Unterkörper-Kraft sogar leicht verschlechtert (Coleman et al., 2024); Entlastungswochen mit weniger Volumen und Frequenz haben Wachstum und Kraftausdauer nicht gebremst (Pancar et al., 2026). Die Entlastung ist Ermüdungs- und Risikomanagement, kein Trainingsreiz.</li>
+        <li>Warum die leichte Woche besser ist als gar nicht trainieren: Beinkraft hält drei bis fünf Tage Pause aus, die Kraft oben war nach fünf Tagen schon messbar leichter (Travis et al., 2022). Weitertrainieren mit halber Last schlägt das Aussetzen.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Was bedeutet Alltagslast?">
+      <ul>
+        <li>Dauerlast: Mittlere Last über viele Wochen wirkt wie hohe. Der erste Orden eines mittleren Abschnitts läuft normal; ein Orden, der nach fünf oder mehr Wochen mittlerer Last beginnt, wechselt auf geführt wie in einer Phase mit hoher Last. Läuft ein Orden acht Wochen oder länger in hoher Last, kommt ab seiner Mitte noch eine geführte Übung dazu. Umgestellt wird nie alles: Der erste freie Lift des Tages bleibt frei.</li>
+        <li>Neue Übung, bekanntes Gewicht: Hat eine Übung noch kein Gewicht, schätzt die App es aus einer verwandten (Chest Press aus Bench Press, Front Squat aus Back Squat, Kurzhantel aus Langhantel). Die Verhältnisse sind Erfahrungswerte, Maschinen unterscheiden sich stark. Darum startet die Schätzung 15 % tiefer und steht als Schätzung an der Übung.</li>
+        <li>Die Schätzung lernt: Trainierst du zwei Übungen einer Familie selbst (beide in den letzten 12 Wochen), rechnet die App mit deinem Verhältnis statt mit dem hinterlegten, automatisch und ohne Rückfrage — und setzt dann nur 10 % tiefer an statt 15 %. Entfernte Überträge helfen Isolationsübungen aus dem Nichts: Rudern und Klimmzüge → Curls, Dips und Bankdrücken → Trizeps, Bank- und Schulterdrücken → Seitheben, Kniebeuge → Beinbeuger und Waden. Sie greifen nur, wenn die Familie selbst nichts hat, mit 25 % Abschlag; aus Dips, Klimmzügen und Push-ups nur mit Körpergewicht. Was die App gelernt hat, steht unter Setup › Deine Verhältnisse.</li>
+        <li>Die Last gilt je Woche: Liegen einzelne Wochen einer ruhigen Phase in einem Lebensabschnitt mit hoher Last (Prüfungen), laufen genau diese Wochen in der Form für hohe Last. Auf der Heute-Karte steht dann „Hohe Last“.</li>
+        <li>Ist in einer Phase viel los, läuft etwa die Hälfte der Übungen eines Tages an Maschine oder Kabel, wenn das Studio sie hat. Was ohnehin an Maschine oder Kabel läuft, zählt mit: Ein Maschinentag bleibt unverändert. Der erste große Lift des Tages bleibt frei.</li>
+        <li>Satzende: Manche Übungen in Orden mit Körpergewicht, Band und Kurzhantel (Barbarian, Mercenary, Conqueror) haben ein Zeichen am Namen. <strong>Myo-Reps</strong>: Nach dem letzten Satz kommen drei Atemzüge Pause, dann 3–5 Wiederholungen, bis zu vier Mal. <strong>Drop-Set</strong>: Nach dem letzten Satz geht es mit etwa einem Viertel weniger Gewicht sofort weiter, zweimal. <strong>Mechanischer Drop</strong>: Nach dem letzten Satz folgt ohne Pause die leichtere Variante, etwa Deficit Push-Up → Push-Up → Incline Push-Up. So kommen leichte Lasten nah genug ans Muskelversagen und wirken, ohne mehr Zeit zu kosten. In Entlastungswochen entfällt das Satzende; bei hoher Alltagslast bleibt es nur an kleinen Ergänzungsübungen.</li>
+        <li>Cluster-Satz: Ein Satz läuft in Portionen mit 20 s Pause dazwischen, zum Beispiel Deadlift als 3 einzelne Wiederholungen. Langfristig bringt das gleich viel Kraft und Muskel wie Sätze am Stück, ermüdet aber weniger und hält jede Wiederholung schnell (Davies et al., 2021). Smith nutzt Cluster an Kniebeugen und Deadlift nur in Phasen mit hoher Alltagslast; Scout macht den Hang Power Clean immer als Einzelwiederholungen.</li>
+        <li>Warm-up macht nur beweglich und bereit für den Tag, ohne Kraft- oder Aufbauübungen; Cool-down dehnt mit wenigen großen Dehnungen (45–60 s) die Teile, die trainiert wurden. Jede Einheit endet mit Trapez und Nacken lösen (seit 1.51.3, für freies Sprechen): Duoball an der Wand, ohne Ball Dehnung mit Anspannen und Loslassen. Ob das Sprechen davon messbar profitiert, ist nicht untersucht. Black Roll und Black-Roll-Ball stehen unter Setup › Equipment; fehlen sie am Ort, kommt ein Ersatz ohne Rolle. Viele Kraftorden beginnen mit einer oder zwei Isolationsübungen (etwa Cable Fly vor Bench Press): Das wärmt vor, die Grundübung danach braucht einen Aufwärmsatz weniger.</li>
+        <li><strong>Bauchatmung</strong> (seit 1.51.8): über „✎ Bearbeiten“ im Cool-down aus der Bibliothek hinzufügen. Sie steht dann ganz am Ende; die Minuten (2, 3, 5 oder 10, Standard 3) wählst du auf der Karte, die Wahl gilt für alle Einheiten. Das frühere lockere Gehen vor dem Cool-down ist entfallen.</li>
+        <li>Warm-up und Cool-down anpassen: in der Einheit aufklappen, „✎ Bearbeiten“. Mit ✕ fliegt eine Übung raus, über „+ Übung hinzufügen“ kommt eine aus dem Katalog dazu. Das gilt dauerhaft für diesen Tag des Ordens, auch in späteren Phasen. „Auf Vorgabe des Ordens zurücksetzen“ macht es rückgängig. Das Training selbst bleibt fest.</li>
+      </ul>
+
+      </Sec>
+      <h2 className="help-cat">Planen und Ernährung</h2>
+      <Sec title="Was sind Zeichen?">
+      <ul>
+        <li>Ein Zeichen hält ein Ziel über 8–16 Wochen und endet mit der Testwoche: Bär (Muskelzuwachs), Stier (Kraft), Falke (Athletik), Fuchs (Skill: Turnen, Parkour, Kampfsport), Wolf (Allround und Kondition) oder Hirsch (Erneuerung). Der Hirsch ist eine Atempause von 4–6 Wochen: Wie ein Hirsch sein Geweih abwirft und ein größeres nachschiebt, macht er Gelenke, Sehnen, Beweglichkeit und Kopf fit für das nächste Zeichen, das direkt danach kommt und mit der Testwoche endet. Jeder Hirsch-Orden hält mit einem Erhaltungsblock Kraft und Muskel (mindestens 4 harte Sätze pro großem Muskel und Woche), und der Schwerpunkt-Slot hält dein wichtigstes Ziel warm. Nur wenn Beweglichkeit oder Erholung dein wichtigstes Ziel ist, bleibt der Hirsch ein volles Zeichen. Darin laufen ein bis drei Orden — bis 8 Wochen einer, bis 12 zwei, darüber drei. Das Zeichen bindet das Ziel, die Orden bringen die Variation.</li>
+        <li>Zeichen rasten an den Grenzen deiner Lebensabschnitte ein, mit ein bis zwei Wochen Spielraum; sie dürfen Abschnitte überspannen, ein langer Abschnitt trägt zwei.</li>
+        <li>Die Orden wählt die App nach Zielbindung (trägt der Orden das Ziel), Variation (nicht zweimal derselbe) und Verlauf (Aufbau früh, Umwandlung und Zuspitzung spät). Zeit-Orden unter 35 Minuten tragen ein Ziel nur teilweise.</li>
+        <li>Jahresbogen: Zeichen bauen aufeinander auf — Masse wird zu Kraft, Kraft zu Explosivität, dann Kondition, dann wieder Masse. Das vorige Zeichen bereitet das nächste vor (Issurin, 2010). Die App gibt dieser Folge einen kleinen Vorrang; Ziele, Alltagslast und Jahreszeit wiegen schwerer. Wie viel die Reihenfolge allein bringt, ist nicht gut belegt.</li>
+        <li>In einem Zeichen mit drei Orden laufen erst zwei Aufbau-Orden, die Umwandlung kommt zuletzt, direkt vor der Testwoche. Wer zwei Studio-Tage hat, baut Masse und Kraft im Studio; Orden ohne Studio sind für Reisen und Zeiten ohne Studio.</li>
+        <li>Übergabe zwischen Orden: Dieselbe Übung nimmt ihr Gewicht mit. Wechselt der Wiederholungsbereich (Bench Press 4 × 8–12 im Aufbau, dann 4 × 4–6 im Kraft-Orden), rechnet die App das Gewicht um, vorsichtig für das obere Ende des neuen Bereichs (Formel nach Epley, 1985). Der Hinweis steht an der Übung; deine Rückmeldung justiert in ein, zwei Einheiten.</li>
+        <li>Die Entlastung zählt über das ganze Zeichen: ab der fünften Woche alle vier Wochen, auch wenn ein Orden darin kürzer läuft.</li>
+        <li>Warnung am letzten Teil: Sprungkraft und Schnelligkeit klingen ohne Reiz in wenigen Wochen ab — im letzten Orden vor der Testwoche misst sie die Testwoche nicht mehr im Vollbesitz.</li>
+        <li><strong>Explosives vor Ausdauer</strong>: Sprünge, Würfe und Sprints stehen in jeder Einheit vor Läufen, Intervallen und Bestien. Ausdauertraining stört Muskelaufbau und Maximalkraft kaum, die Explosivkraft aber schon (Schumann et al., 2022) — also frisch springen, danach schwitzen. Ausnahme, höchstens einmal je Orden und Woche: ein kurzes Sprungstück ganz am Schluss als kraftvolles Ende, wenn die Einheit schon explosiv begonnen hat (Scout: Seilsprints vorn, Pogo Hops zum Schluss). Im Falken kommt am Tag nach einem Sprint- oder Sprungtag keine uralte oder verfluchte Bestie.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Was ist ein Schwerpunkt und wie wähle ich ihn?">
+      <ul>
+        <li>Jeder Orden (ab 45 Minuten) hat einen Schwerpunkt-Slot — eine kleine Zusatzdosis, höchstens ein Viertel der Wochenzeit. Befüllt wird er in der Jahresgesamtschau: Nicht jede Phase muss alles schaffen, das Jahr muss stimmen.</li>
+        <li>Vier Zwecke, in dieser Rangfolge: <strong>Testdefizit</strong> (deutlich unter der Norm oder schlechter geworden, und der Orden trainiert es nicht selbst) · <strong>Double down</strong> im Zeichen deines wichtigsten Ziels (der Orden trainiert den Bereich selbst, der Slot legt nach) · <strong>Erhalt</strong> (der Plan ließe den Bereich sonst verfallen — je länger vernachlässigt, desto eher) · <strong>Sekundärziel</strong> des Ordens.</li>
+        <li>Nie gegen den Orden: Ausdauer und Intervalle bekommen neben Muskel-, Kraft- und Schnellkraft-Orden keinen Slot (Interferenz) — sie gehen in die Wahl der Zeichen. Derselbe Bereich zweimal in Folge wird vermieden, außer bei einem Testdefizit.</li>
+        <li>Schwerpunkt kann sein, was ein Orden selten selbst trainiert: Schnelligkeit und Sprungkraft (zweimal pro Woche frisch an den Anfang), Anaerob und Ausdauer (einmal pro Woche). Kraftausdauer trainiert fast jeder Orden mit, Beweglichkeit halten Warm-up und Cool-down; wer sie aufbauen will, nimmt Paladin oder Dancer (seit 1.47).</li>
+        <li>Als Defizit zählt nur, was deutlich unter der Norm liegt (bei mehreren Tests höchstens 40 Punkte, bei einem höchstens 30) oder jenseits des Messfehlers schlechter wurde. So läuft die App nicht jedem Zufall hinterher.</li>
+        <li>Findet „Automatisch“ keinen Bereich, kommt an einem Tag <strong>Mehr vom Ordensziel</strong>: bei Muskel 2–3 Sätze für die Gruppe mit der größten Lücke zum Wochenziel, bei Kraft ein schwerer Satz der ersten Hauptübung, bei Kondition 10 Minuten lockere Grundlage, bei Schnellkraft zwei frische Sätze Sprünge oder Sprints am Anfang, bei Skill und Beweglichkeit eine Runde mehr im Flow. Wäre es nur Junk-Volumen (Wochenziel schon erreicht, Lücke unter zwei Sätzen, Tag nach einem Sprungtag), entfällt es. Das gilt auch für kurze Orden, die keinen Schwerpunkt-Slot haben. Die Karte trägt die Überschrift „Mehr vom Ordensziel“, die Schwerpunkt-Karte nennt ihren Zweck. Wird eine Einheit zu lang: „Für diesen Orden entfernen“ an der Karte schaltet Schwerpunkt und Auffüllen für diese Phase ab; zurück im Plan unter Schwerpunkt „Automatisch“.</li>
+        <li>Wo der Schwerpunkt landet: Schnelligkeit und Sprungkraft am ersten und mittleren Trainingstag der Woche, Anaerob und Ausdauer am kürzesten. Unter Plan › Deine Woche schaltest du je Tag „Schwerpunkt“ aus, etwa am kurzen Hochschultag; dann landet er nur an den übrigen Tagen.</li>
+        <li><strong>Ordensstart</strong> (seit 1.51): Beim ersten Öffnen einer neuen Phase fragt die App einmal, was im Orden mitwachsen soll. Die Empfehlung (etwa ein Testdefizit) ist vorgewählt, was der Orden schon trainiert oder was seinem Ziel widerspricht, ist ausgegraut. Danach: <strong>Seiten ausgleichen</strong> ja oder nein. Mit Ja wird je Einheit eine Nebenübung für den Oberkörper und eine für die Beine einseitig (etwa Rudern mit einer Hand, Beinbeuger mit einem Bein), die Hauptübungen bleiben beidseitig. Schwächere Seite zuerst, die stärkere macht nicht mehr Wiederholungen. Kurzhantelübungen trainieren jede Seite ohnehin für sich. Einseitig baut Kraft ähnlich gut auf wie beidseitig (Speirs et al., 2016); ob kleine Seitenunterschiede die Leistung bremsen, ist nicht klar belegt (Bishop et al., 2018). Beides lässt sich im Plan bei der Phase ändern.</li>
+        <li>Im Phasenblatt steht der Schwerpunkt mit Zweck; „Automatisch“ (Vorgabe), eine eigene Wahl oder „Aus“ (dann auch kein Auffüllen). Sobald die Phase läuft, steht die automatische Wahl fest: Neue Testwerte oder Einheiten verschieben sie nicht mehr, und zurück auf „Automatisch“ kommt dieselbe Empfehlung wieder. Im Assistenten (Schritt 4) steht er unter jedem Orden, in Schritt 3 zählt er halb für die Wochen im Plan.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Wann wähle ich Überschuss, Erhaltung oder Defizit?">
+      <ul>
+        <li>Jedes Zeichen trägt einen Kalorien-Modus. Die Rangfolge: Last zuerst — kein Defizit bei hoher Last, und mittlere Last zählt nach acht Wochen ohne ruhigen Abschnitt als hohe (Dauerlast). Dann der Kalender: im Winter Überschuss für Aufbau, im Sommer Defizit-Fenster. Auf Reisen Erhaltung, kohlenhydratbetont — dazu passt Athletik. Zuletzt der Grundmodus des Zeichens.</li>
+        <li>Du kannst den Modus je Zeichen im Assistenten oder je Phase im Phasenblatt ändern; die App zeigt Konflikte als Symbol, sie sperrt nichts.</li>
+        <li><strong>Im Defizit ist Halten das Ziel.</strong> Schaffst du eine Übung mit demselben Gewicht und denselben Wiederholungen wie beim letzten Mal, steht an der Karte ein grünes „gehalten“; der Wochenrückblick zählt gehaltene Übungen mit. Gibt eine Kernübung zweimal in Folge nach, steht im Stand ein sachlicher Hinweis — einzelne schwache Tage bleiben still, und die App ändert nichts von selbst.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Was soll ich heute essen?">
+      <ul>
+        <li>Wählst du im Phasenblatt einen Kalorienmodus (Überschuss, Erhaltung, Defizit), zeigt die App das 80/20 der Ernährung: im Phasenblatt für den Orden, unter der Einheit für den Tag („Ernährung heute“, aufklappbar).</li>
+        <li>Orden: Ziel des Ordens, Kalorien über oder unter Erhaltung, Eiweiß in g pro kg Körpergewicht, Fett-Untergrenze, ein Satz zur Ausrichtung (etwa Lean Bulk im Slayer). Die Zahlen rechnet sie mit deinem Körpergewicht.</li>
+        <li>Tag: Kraft-, Konditions- oder leichter Tag; wann Kohlenhydrate und Eiweiß hinkommen und wie viel du trinkst (etwa 2 L plus 0,75 L je Trainingsstunde).</li>
+        <li>Kalorien zwischen Trainings- und Ruhetagen zu verschieben ist praktisch, aber kaum belegt — entscheidend ist der Wochenschnitt. Grundlagen: Iraki et al., 2019; Morton et al., 2018; Helms et al., 2014; Thomas et al., 2016; EFSA, 2010.</li>
       </ul>
       </Sec>
-      <Sec title="Testwoche">
+      <Sec title="Wie läuft eine Testwoche?">
       <ul>
         <li>Getestet wird nur, was das Training nicht selbst misst (seit 1.47): <strong>Park</strong> – Excalibur (Sprint, 5-10-5, Standweitsprung, Hochsprung, Medizinballwurf) und direkt danach Joyeuse (Cooper-Test); <strong>Studio</strong> – Balmung (Körpergewicht, Burpees 1 Min, 500 m Rudern); <strong>Zuhause</strong> – Arondight (eine Bestie auf Zeit). Draußen und Rudergerät liegen nie am selben Tag. Kraft und Kraftausdauer liest die App laufend aus deinem Log, Beweglichkeit halten Warm-up und Cool-down. Ohne Medizinball im Profil des Park-Tags entfällt der Wurf von selbst – einen gleichwertigen Ersatz gibt es nicht.</li>
         <li>Ein Testtag läuft wie eine Einheit: ein Warm-up zum Abhaken für den ganzen Tag, die Cups, am Ende das Cool-down. Hinweise (i) und der Erzähler (Feder) liegen hinter Symbolen.</li>
@@ -183,21 +325,8 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Zeichen">
-      <ul>
-        <li>Ein Zeichen hält ein Ziel über 8–16 Wochen und endet mit der Testwoche: Bär (Muskelzuwachs), Stier (Kraft), Falke (Athletik), Fuchs (Skill: Turnen, Parkour, Kampfsport), Wolf (Allround und Kondition) oder Hirsch (Erneuerung). Der Hirsch ist eine Atempause von 4–6 Wochen: Wie ein Hirsch sein Geweih abwirft und ein größeres nachschiebt, macht er Gelenke, Sehnen, Beweglichkeit und Kopf fit für das nächste Zeichen, das direkt danach kommt und mit der Testwoche endet. Jeder Hirsch-Orden hält mit einem Erhaltungsblock Kraft und Muskel (mindestens 4 harte Sätze pro großem Muskel und Woche), und der Schwerpunkt-Slot hält dein wichtigstes Ziel warm. Nur wenn Beweglichkeit oder Erholung dein wichtigstes Ziel ist, bleibt der Hirsch ein volles Zeichen. Darin laufen ein bis drei Orden — bis 8 Wochen einer, bis 12 zwei, darüber drei. Das Zeichen bindet das Ziel, die Orden bringen die Variation.</li>
-        <li>Zeichen rasten an den Grenzen deiner Lebensabschnitte ein, mit ein bis zwei Wochen Spielraum; sie dürfen Abschnitte überspannen, ein langer Abschnitt trägt zwei.</li>
-        <li>Die Orden wählt die App nach Zielbindung (trägt der Orden das Ziel), Variation (nicht zweimal derselbe) und Verlauf (Aufbau früh, Umwandlung und Zuspitzung spät). Zeit-Orden unter 35 Minuten tragen ein Ziel nur teilweise.</li>
-        <li>Jahresbogen: Zeichen bauen aufeinander auf — Masse wird zu Kraft, Kraft zu Explosivität, dann Kondition, dann wieder Masse. Das vorige Zeichen bereitet das nächste vor (Issurin, 2010). Die App gibt dieser Folge einen kleinen Vorrang; Ziele, Alltagslast und Jahreszeit wiegen schwerer. Wie viel die Reihenfolge allein bringt, ist nicht gut belegt.</li>
-        <li>In einem Zeichen mit drei Orden laufen erst zwei Aufbau-Orden, die Umwandlung kommt zuletzt, direkt vor der Testwoche. Wer zwei Studio-Tage hat, baut Masse und Kraft im Studio; Orden ohne Studio sind für Reisen und Zeiten ohne Studio.</li>
-        <li>Übergabe zwischen Orden: Dieselbe Übung nimmt ihr Gewicht mit. Wechselt der Wiederholungsbereich (Bench Press 4 × 8–12 im Aufbau, dann 4 × 4–6 im Kraft-Orden), rechnet die App das Gewicht um, vorsichtig für das obere Ende des neuen Bereichs (Formel nach Epley, 1985). Der Hinweis steht an der Übung; deine Rückmeldung justiert in ein, zwei Einheiten.</li>
-        <li>Die Entlastung zählt über das ganze Zeichen: ab der fünften Woche alle vier Wochen, auch wenn ein Orden darin kürzer läuft.</li>
-        <li>Warnung am letzten Teil: Sprungkraft und Schnelligkeit klingen ohne Reiz in wenigen Wochen ab — im letzten Orden vor der Testwoche misst sie die Testwoche nicht mehr im Vollbesitz.</li>
-        <li><strong>Explosives vor Ausdauer</strong>: Sprünge, Würfe und Sprints stehen in jeder Einheit vor Läufen, Intervallen und Bestien. Ausdauertraining stört Muskelaufbau und Maximalkraft kaum, die Explosivkraft aber schon (Schumann et al., 2022) — also frisch springen, danach schwitzen. Ausnahme, höchstens einmal je Orden und Woche: ein kurzes Sprungstück ganz am Schluss als kraftvolles Ende, wenn die Einheit schon explosiv begonnen hat (Scout: Seilsprints vorn, Pogo Hops zum Schluss). Im Falken kommt am Tag nach einem Sprint- oder Sprungtag keine uralte oder verfluchte Bestie.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Stand: dein Dashboard">
+      <h2 className="help-cat">Stand und Rückblick</h2>
+      <Sec title="Was zeigt der Stand?">
       <ul>
         <li><strong>Laufender Stand</strong> (seit 1.47): Kraft und Kraftausdauer misst dein Training selbst, nicht die Testwoche. Nach jeder Einheit schätzt die App je Übung mit Gewicht das Maximum (Epley, Sätze bis 12 Wiederholungen) und zeigt es gegen deinen eigenen Bestwert, ohne Norm – so verfälscht ein Wechsel zwischen Maschine und freier Übung nichts. Für die Kraftausdauer rechnet sie Liegestütze und Zugübungen in Liegestütz- bzw. Klimmzug-Äquivalente um (Leiterstufen und Weste eingerechnet) und vergleicht sie mit den Sportabzeichen-Normen. Wie viele Wiederholungen noch drin waren, kommt aus deiner Bewertung: zu schwer 0, schwer 1, ok 2, leicht 4, sehr leicht 6. Diese Einschätzung ist ungenau, besonders weit weg vom Versagen (Halperin et al., 2022) – der Stand ist eine Schätzung, der Pfeil vergleicht mit den sechs Wochen davor.</li>
         <li><strong>Checkpoints</strong>: Ist Sprungkraft oder Schnelligkeit dein Schwerpunkt, steht frühestens alle vier Wochen ein Versuch frisch in der Schwerpunkt-Karte (Standweitsprung bzw. 30-m-Sprint, „Nicht heute“ verschiebt ihn). Zweimal in Folge besser als der Wert davor, jenseits des Messfehlers: Der Bereich hat genug bekommen, der Schwerpunkt wechselt zum nächsten. Handgestoppte Sprintzeiten streuen stark; per Video gemessen ist der Sprint verlässlicher.</li>
@@ -209,7 +338,7 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Befinden">
+      <Sec title="Wozu frage ich nach dem Befinden?">
       <ul>
         <li>Am Ende jeder Einheit fragt die App: „Wie hat sich die Einheit angefühlt?“ — auf der Feeling Scale von −5 (sehr schlecht) über 0 (neutral) bis +5 (sehr gut) (Hardy &amp; Rejeski, 1989). Freiwillig; ohne Wahl wird nichts gespeichert. Wie sich Training anfühlt, sagt das Dabeibleiben besser voraus als jeder Vorsatz (Ekkekakis et al., 2011).</li>
         <li><strong>Wohlbefinden (WHO-5)</strong> alle zwei Wochen: in Woche 2, 4, 6 … eines Ordens, sobald alle Einheiten der Woche erledigt sind, erscheinen unter der letzten Einheit fünf Fragen zu den letzten zwei Wochen („Diesmal nicht“ überspringt). Die Auswertung der Testwoche nimmt den jüngsten Wert der vier Wochen davor; unter 52 setzt der Vorschlag auf Erholung.</li>
@@ -218,7 +347,7 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Bereiche: im Blick">
+      <Sec title="Was zeigen die Bereiche?">
       <ul>
         <li>Neun Bereiche — Kraft, Muskel, Spritzigkeit, Kraftausdauer, Intervalle, Grundausdauer, Beweglichkeit, Sehnen, Skill — mit einem Zustand: <strong>gut</strong>, <strong>bald</strong> oder <strong>fehlt</strong>. Zu finden im Reiter „Stand“ und in „Jahr planen“, Schritt 3; das Symbol links neben „Jahr planen“ zählt „bald“ und „fehlt“ und führt zum Stand.</li>
         <li>Dahinter stehen zwei Messungen (Antippen zeigt beide): wie lange der letzte Reiz her ist (Spritzigkeit hält etwa eine Woche, Kraftausdauer und Intervalle zwei, Grundausdauer, Beweglichkeit und Sehnen drei, Kraft und Muskel einen Monat) und wie viele Wochen das nächste halbe Jahr den Bereich trägt (Hauptziel voll, Nebenziel halb, Schwerpunkt-Slot halb; Richtwert vier).</li>
@@ -228,39 +357,8 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Kalorien: Energie zur Last passen">
-      <ul>
-        <li>Jedes Zeichen trägt einen Kalorien-Modus. Die Rangfolge: Last zuerst — kein Defizit bei hoher Last, und mittlere Last zählt nach acht Wochen ohne ruhigen Abschnitt als hohe (Dauerlast). Dann der Kalender: im Winter Überschuss für Aufbau, im Sommer Defizit-Fenster. Auf Reisen Erhaltung, kohlenhydratbetont — dazu passt Athletik. Zuletzt der Grundmodus des Zeichens.</li>
-        <li>Du kannst den Modus je Zeichen im Assistenten oder je Phase im Phasenblatt ändern; die App zeigt Konflikte als Symbol, sie sperrt nichts.</li>
-        <li><strong>Im Defizit ist Halten das Ziel.</strong> Schaffst du eine Übung mit demselben Gewicht und denselben Wiederholungen wie beim letzten Mal, steht an der Karte ein grünes „gehalten“; der Wochenrückblick zählt gehaltene Übungen mit. Gibt eine Kernübung zweimal in Folge nach, steht im Stand ein sachlicher Hinweis — einzelne schwache Tage bleiben still, und die App ändert nichts von selbst.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Schwerpunkt: ein Slot je Orden, im Jahr verteilt">
-      <ul>
-        <li>Jeder Orden (ab 45 Minuten) hat einen Schwerpunkt-Slot — eine kleine Zusatzdosis, höchstens ein Viertel der Wochenzeit. Befüllt wird er in der Jahresgesamtschau: Nicht jede Phase muss alles schaffen, das Jahr muss stimmen.</li>
-        <li>Vier Zwecke, in dieser Rangfolge: <strong>Testdefizit</strong> (deutlich unter der Norm oder schlechter geworden, und der Orden trainiert es nicht selbst) · <strong>Double down</strong> im Zeichen deines wichtigsten Ziels (der Orden trainiert den Bereich selbst, der Slot legt nach) · <strong>Erhalt</strong> (der Plan ließe den Bereich sonst verfallen — je länger vernachlässigt, desto eher) · <strong>Sekundärziel</strong> des Ordens.</li>
-        <li>Nie gegen den Orden: Ausdauer und Intervalle bekommen neben Muskel-, Kraft- und Schnellkraft-Orden keinen Slot (Interferenz) — sie gehen in die Wahl der Zeichen. Derselbe Bereich zweimal in Folge wird vermieden, außer bei einem Testdefizit.</li>
-        <li>Schwerpunkt kann sein, was ein Orden selten selbst trainiert: Schnelligkeit und Sprungkraft (zweimal pro Woche frisch an den Anfang), Anaerob und Ausdauer (einmal pro Woche). Kraftausdauer trainiert fast jeder Orden mit, Beweglichkeit halten Warm-up und Cool-down; wer sie aufbauen will, nimmt Paladin oder Dancer (seit 1.47).</li>
-        <li>Als Defizit zählt nur, was deutlich unter der Norm liegt (bei mehreren Tests höchstens 40 Punkte, bei einem höchstens 30) oder jenseits des Messfehlers schlechter wurde. So läuft die App nicht jedem Zufall hinterher.</li>
-        <li>Findet „Automatisch“ keinen Bereich, kommt an einem Tag <strong>Mehr vom Ordensziel</strong>: bei Muskel 2–3 Sätze für die Gruppe mit der größten Lücke zum Wochenziel, bei Kraft ein schwerer Satz der ersten Hauptübung, bei Kondition 10 Minuten lockere Grundlage, bei Schnellkraft zwei frische Sätze Sprünge oder Sprints am Anfang, bei Skill und Beweglichkeit eine Runde mehr im Flow. Wäre es nur Junk-Volumen (Wochenziel schon erreicht, Lücke unter zwei Sätzen, Tag nach einem Sprungtag), entfällt es. Das gilt auch für kurze Orden, die keinen Schwerpunkt-Slot haben. Die Karte trägt die Überschrift „Mehr vom Ordensziel“, die Schwerpunkt-Karte nennt ihren Zweck. Wird eine Einheit zu lang: „Für diesen Orden entfernen“ an der Karte schaltet Schwerpunkt und Auffüllen für diese Phase ab; zurück im Plan unter Schwerpunkt „Automatisch“.</li>
-        <li>Wo der Schwerpunkt landet: Schnelligkeit und Sprungkraft am ersten und mittleren Trainingstag der Woche, Anaerob und Ausdauer am kürzesten. Unter Plan › Deine Woche schaltest du je Tag „Schwerpunkt“ aus, etwa am kurzen Hochschultag; dann landet er nur an den übrigen Tagen.</li>
-        <li><strong>Ordensstart</strong> (seit 1.51): Beim ersten Öffnen einer neuen Phase fragt die App einmal, was im Orden mitwachsen soll. Die Empfehlung (etwa ein Testdefizit) ist vorgewählt, was der Orden schon trainiert oder was seinem Ziel widerspricht, ist ausgegraut. Danach: <strong>Seiten ausgleichen</strong> ja oder nein. Mit Ja wird je Einheit eine Nebenübung für den Oberkörper und eine für die Beine einseitig (etwa Rudern mit einer Hand, Beinbeuger mit einem Bein), die Hauptübungen bleiben beidseitig. Schwächere Seite zuerst, die stärkere macht nicht mehr Wiederholungen. Kurzhantelübungen trainieren jede Seite ohnehin für sich. Einseitig baut Kraft ähnlich gut auf wie beidseitig (Speirs et al., 2016); ob kleine Seitenunterschiede die Leistung bremsen, ist nicht klar belegt (Bishop et al., 2018). Beides lässt sich im Plan bei der Phase ändern.</li>
-        <li>Im Phasenblatt steht der Schwerpunkt mit Zweck; „Automatisch“ (Vorgabe), eine eigene Wahl oder „Aus“ (dann auch kein Auffüllen). Sobald die Phase läuft, steht die automatische Wahl fest: Neue Testwerte oder Einheiten verschieben sie nicht mehr, und zurück auf „Automatisch“ kommt dieselbe Empfehlung wieder. Im Assistenten (Schritt 4) steht er unter jedem Orden, in Schritt 3 zählt er halb für die Wochen im Plan.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Orte">
-      <ul>
-        <li>Ein Ort ist ein Name plus das, was dort steht. Eine Kategorie gibt es nicht: Die App nimmt die Übung des Ordens, wenn das Equipment reicht, sonst die nächste Variante aus dem Orden, und erst dann einen Ersatz aus der Bibliothek.</li>
-        <li>„Laufen möglich“, „Sprints möglich“ und „Springseil“ sagen, was an diesem Ort geht (Vorgabe: Laufen ja, Sprints nein, Springseil ja). Sie steuern die Bestien: Fehlt die Strecke, das Rudergerät oder das Rad, werden nur die betroffenen Cardio-Elemente umgerechnet — Details unter Bestien. Ohne Springseil hat jede Seilübung einen festen Ersatz: Seilsprints → High Knees auf der Stelle, Seilspringen → Pogo Hops (leise: Mountain Climber), „Sprint oder Seilspringen“ → Sprints, „Burpees oder Seilspringen“ → Burpees; in Bestien werden Single Unders zu Pogo Hops (mutiert).</li>
-        <li><strong>Weste im Superset</strong>: Trägt eine Übung des Supersets die Weste, bekommt die andere dieselbe, wenn sie Zusatzlast verträgt (Wiederholungen dann ab 6, immer noch Muskelaufbau). Geht das nicht, laufen beide nacheinander – nie an- und ausziehen mitten im Superset.</li>
-        <li><strong>Multipresse</strong> ist ein eigenes Gerät im Profil (z. B. Hochschule mit Multipresse und Kurzhanteln, aber ohne andere Maschinen). Ohne Angabe gilt sie dort als vorhanden, wo Maschinen stehen.</li>
-        <li>Fehlen Weste oder Scheiben, läuft die Übung ohne Zusatzlast, außer der Orden sieht dafür eine eigene Fassung vor (etwa Klimmzüge bis kurz vor Schluss statt schwerer Fünfer).</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Der Aschekurier (Erzähler)">
+      <h2 className="help-cat">Sonstiges</h2>
+      <Sec title="Wer ist der Aschekurier?">
       <ul>
         <li>Unter Setup › Erzähler einschalten. Ein Flugblatt berichtet über jeden Orden: ein Widersacher als Endgegner, die Bestien sind sein Gefolge. Die Ausgabe der Woche öffnet das kleine Feder-Logo in der Ordenskarte auf <em>Heute</em> (ein Punkt heißt: neue Ausgabe), alle Ausgaben stehen im Log, am Ende eine Sonderausgabe.</li>
         <li>Einheiten treffen den Widersacher. Volle Wochen, Bestzeiten und mehr Gewicht treffen zusätzlich, einer davon doppelt (die Schwachstelle). Den W20 wirfst du selbst für den Widersacher und trägst ihn in der Wochenausgabe ein; die Zahl bleibt stehen. Der Wurf allein trifft nie: Erst die volle Woche danach ist die Antwort – nach einer Zwanzig trifft sie doppelt so hart. Besiegte Widersacher stehen in der Galerie im Log, entkommene kehren in einem späteren Orden derselben Szene zurück.</li>
@@ -270,99 +368,21 @@ export function Help() {
       </ul>
 
       </Sec>
-      <Sec title="Können">
+      <Sec title="Wo liegen meine Daten und wie sichere ich sie?">
       <ul>
-        <li><strong>Skill-Sterne</strong> (seit 1.51): Vier Dimensionen – Drücken, Ziehen, Beine, Körperbeherrschung – mit bis zu fünf Sternen (Drücken vier). Jeder Stern hat ein oder mehrere Übungen als Kriterien, etwa Ziehen ★★: 5 Klimmzüge und 10 Ring Rows mit erhöhten Füßen. Der Stern gilt, sobald du alle seine Kriterien im Training eingetragen hast: je ein erledigter Satz mit mindestens so vielen Wiederholungen oder Sekunden. Unter Setup › Können klappst du jeden Bereich auf und siehst, was geschafft ist und was fehlt.</li>
-        <li>Früher abgehakte Skills zählen beim Umstieg als geschafftes Kriterium (Klimmzug = 5 Klimmzüge). Verdiente Sterne setzen umgekehrt die passenden Skills: Fehlt der Skill, nimmt die App eine leichtere Variante (Hinweis „leichter“), und Bestien mit dieser Übung kommen mutiert. Schwert, Langschwert und Stab hakst du weiter selbst ab.</li>
-        <li>Schwerpunkt <strong>Skill</strong>: übt an zwei Tagen zu Beginn der Einheit die Dimension mit den wenigsten Sternen auf den nächsten Stern hin (bei Gleichstand zwei Dimensionen im Wechsel). Jedes Kriterium hat einen Lernpfad mit Vorstufen, etwa zum einarmigen Klimmzug: Archer-Klimmzug, einarmig mit Band, einarmig mit Finger-Hilfe (vier, drei, zwei, ein Finger), einarmige Negative, einarmiger Klimmzug im Untergriff. Die Karte übt die erste Vorstufe, die du noch nicht geschafft hast und die am Ort geht: zwei Sätze, Wiederholungen so viele wie sauber gehen, Halten mit Zielzeit. Was du in der laufenden Einheit schaffst, zählt ab der nächsten; die Karte springt nicht mitten in der Einheit um. Die Lernpfade folgen gängigen Progressionen aus dem Turnen (Low, 2016); in Studien verglichen sind sie kaum.</li>
-        <li>Übungsleitern bleiben der Lernweg zum Skill. Sie starten auf der Stufe deiner Sterne.</li>
-        <li>Schwert: Was du übst, hängt von deinem Können ab, nicht vom Orden. Der Lernweg hat sechs Stufen: Hiebe, Kombiformen, Drehhau, Klingentanz (Drehungen, tiefe Hiebe, Formen am Stück), Doppelmesser (zwei kurze Stöcke), Wanderflechte mit Heaven Six. Sitzt der Test einer Stufe, hakst du sie unter Schwert ab; ab der nächsten Einheit kommt die nächste Stufe. Ab Stufe 2 beginnt jeder Schwertblock mit kurzen Basics (Zorn-, Zwerch-, Scheitelhau) zum Einnorden; der Tag wird dadurch etwas länger, die Bestie bleibt. Der Orden bestimmt nur das Format, etwa 5 Minuten als Klammer oder 20 Minuten Lernweg. Geübt wird ohne Zusatzgewicht.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Pausen">
-      <ul>
-        <li>Die App kürzt die Pausen aus den Orden um 15 s: schwere Grundübungen nie unter 2 Minuten, alles andere nie unter 60 s. Für Muskelaufbau macht das kaum einen Unterschied, solange die Pause über etwa 60–90 s liegt (Singer et al., 2024); für Maximalkraft sind längere Pausen besser, deshalb die Untergrenze (Grgic et al., 2018). Kontrastpaare behalten ihre 3 Minuten.</li>
-              <li>Nach dem letzten Satz einer Übung läuft kein Timer, du gehst direkt zur nächsten.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Drei oder fünf Tage">
-      <ul>
-        <li>Vier Tage sind die Basis. Bei drei Tagen arbeitet die App das Wichtigste aus dem vierten Tag in die anderen ein: doppelte Bewegungsmuster fallen weg, der Rest läuft dichter mit Supersets und kürzeren Pausen.</li>
-        <li>Bei fünf Tagen kommt ein Zusatztag zwischen die schweren Tage: eine Bestie plus etwas, das es nur dann gibt, je nach Orden zum Beispiel Unterarme, Nacken, Füße, Seilspringen oder Qigong.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Ansage-Drill">
-      <ul>
-        <li>Die App ist dein Partner: Sie ruft zufällig eine Richtung, einen Hieb oder einen Schlag, per Sprache und in großer Schrift (wählbar: beides, nur Ton, nur Schrift). Du entscheidest im Moment und bewegst dich. Der Abstand zwischen den Ansagen ist zufällig, damit nichts vorhersehbar wird. Feste Farben: links blau, rechts orange, vor grün, zurück bernstein, „Nicht …!“ rot.</li>
-        <li>Varianten: Richtung (Scout), Antritt draußen (Skirmisher), Klinge (Scout, mit Schwert oder Stock; ohne kommen Richtungen), Schattenboxen (Pugilist), Stab (King, ruhig und genau statt schnell; ohne Stock entfällt er).</li>
-        <li>Stufen: Richtungen und Schattenboxen steigern sich über die Wochen im Orden (Woche 3 mit Schritten oder Serien, ab Woche 5 Gegenteil-Ansagen wie „Nicht links!“ oder Konter). Klinge und Stab folgen deinem Lernweg: Gerufen wird nur, was du schon gelernt hast. Die neueste Stufe kommt öfter dran.</li>
-        <li>Kurztag: halb so viele Runden. Entlastungs- und leichtere Wochen: eine Runde weniger.</li>
-        <li>Warum: Bewegung mit Denkanforderung ist eine plausible Brücke zur kognitiven Fitness (Tomporowski & Pesce, 2019), und Training wirkt messbar, wenn auch klein, auf die Kognition (Ludyga et al., 2020). Dass gerade dieses Format mehr bringt als normales Training, ist nicht direkt belegt. Darum heißt es hier „Entscheiden unter Zeitdruck“, nicht Gehirntraining.</li>
-      </ul>
-      </Sec>
-      <Sec title="Tagesanpassung: Kurz · Intensiv · Leise · Kein Platz · Fällt aus">
-      <ul>
-        <li>Unter ⚙ Anpassen neben dem Namen der Einheit. Kurz, Leise und Kein Platz lassen sich kombinieren, Intensiv steht allein. Die Zahl am Zahnrad zeigt, wie viele Anpassungen aktiv sind.</li>
-        <li><strong>Kurz:</strong> verdichtet statt zu streichen. Bis zu fünf Übungen (Kernübungen zuerst), Gegenspieler laufen als Superset (Brust und Rücken, Quadrizeps und Beinbeuger, Bizeps und Trizeps), Bestie eine Klasse und jede Schwertübung einen Satz kürzer, die Skill-Karte einen Satz statt zwei, Ziel 30 Minuten. Reicht das nicht, gehen die Sätze gleichmäßig runter: erst bis zwei, dann fällt die fünfte Übung, dann bis einer. Grundlagen- und Ausdauertage ohne Kraftübungen behalten ihren Inhalt und laufen kürzer. In einer Entlastungswoche gilt die Entlastung; Kurz kürzt dann nur noch auf die vier Kernübungen, ohne Supersets und ohne Ausgleich. Für Wochen, in denen du absehbar wenig Zeit hast, gibt es Herald: ein Orden, der auf 25 Minuten ausgelegt ist. Das ist kein Deload, sondern Zeit und Tagesform: Das Leben geht vor, und eine kurze Einheit ist ein echter Erfolg. Ausgeglichen wird nur, wenn das Ziel des Ordens leidet: Muskeln, die der Orden aufbaut, bleiben an der unteren Grenze deines Volumenbereichs, alle anderen bei der Erhaltung (4 Sätze pro Woche). Erst kommt ein Satz mehr an passenden Übungen dazu, dann wandern weggefallene Kernübungen auf einen anderen Tag, und wenn die Zeit knapp wird, laufen Übungen als Superset. Kein Ausgleichstag überschreitet sein Zeitlimit und wächst höchstens 15 Minuten über seine normale Dauer — drei kurze Tage machen also keinen langen vierten. Spontan gleichen nur die Tage danach aus; ist es der letzte Tag der Woche, entfällt der Ausgleich. Der Grund steht in den Details der betroffenen Übung (Dosis antippen).</li>
-        <li><strong>Intensiv:</strong> immer wählbar. Jede Gewichts- und Körpergewichtsübung bekommt den nächsten Schritt, den die App nach einem geschafften Training ohnehin gäbe: mehr Gewicht oder eine Wiederholung mehr. Bestien kommen eine Klasse länger (der Tag darf bis zu 15 Minuten länger werden), jede Schwertübung bekommt einen Satz mehr. Gespeichert wird, was du einträgst; das läuft ganz normal in die Progression.</li>
-        <li><strong>Leise:</strong> die Bestie kommt als leise Bestie, ohne Sprünge, Burpees, Split Lunges, Sprints, Läufe oder Langhantel vom Boden; Mountain Climbers und Swings bleiben. Laute Übungen im Training werden ersetzt: Deadlift durch Romanian Deadlift, Sprünge durch KB Swings oder Goblet Squats, Medizinballwürfe durch Woodchopper oder Push-Ups. Kein Laufen, keine Intervalle, Finisher bleiben Superset, kurzes Warm-up. Nur wenn es für eine Bestie keine leise Fassung gibt, wandert sie auf einen anderen Tag dieser Woche (notfalls kürzer oder mit Supersets, höchstens 5 Minuten mehr). Etwa für die Wohnung oder den Arbeitsplatz; mit Kurz zusammen wird es noch ruhiger.</li>
-        <li><strong>Kein Platz:</strong> alles auf der Stelle. Farmer's Carry wird zum Marschieren auf der Stelle (40 Schritte), Walking Lunges zu Reverse Lunges, Crawls zu Mountain Climbers; Bestien ohne Lunge Walk, Crawl, Weitsprung oder Sprint.</li>
-        <li>Kurz, Leise und Kein Platz lassen sich im Anpassen-Menü für einen Wochentag fixieren („Für jeden Freitag fixieren“), über alle Phasen; Setup › Deine Woche zeigt, was fixiert ist. Dann plant die App die Woche schon darauf hin: Ein gemerkter Kurztag gleicht über die ganze Woche aus. Kurz geht nur für einen Wochentag.</li>
-        <li><strong>Fällt aus:</strong> Eine Einheit klappt diese Woche nicht? Unter ⚙ Anpassen „Fällt aus“ wählen. Die App verdichtet die Woche: Erst wandern die Kernübungen auf die offenen Tage danach, dann bekommt jeder Muskel, der sonst unter die Erhaltung fiele (4 Sätze pro Woche), einen Satz mehr oder die passende Übung. Der Rest entfällt, Bestien und Module zuerst. Schwere Grundübungen laufen nie im Superset, und es gibt nie zwei Beintage direkt hintereinander. Kein Tag wird länger als sein Zeitlimit; wer will, erlaubt beim Auslösen bis zu 15 Minuten mehr. Findet in der Woche nur noch eine Einheit statt, wird sie Ganzkörper aus den Kernübungen beider Tage, je zwei Sätze. Fallen zwei Einheiten aus (diese oder letzte Woche), bietet die App zwei Wege an. <strong>Wiedereinstieg</strong> (etwa nach Krankheit): ab deiner nächsten Einheit vier Tage lang wie eine Entlastung — halbe Sätze, gleiche Gewichte, keine Bestien —, unabhängig von der Kalenderwoche; fällt darin noch etwas aus, wird nichts verschoben. Oder eine <strong>kurze Woche</strong>: alle offenen Einheiten auf Kurz. „Normal weiter“ beendet den Wiedereinstieg jederzeit. Etwa ein Drittel des üblichen Volumens hält Kraft und Muskeln über Wochen (Bickel et al., 2011): eine dünne Woche kostet also nichts. „Doch trainieren“ nimmt es zurück.</li>
-        <li><strong>Geschätzte Dauer, nach deinem Tempo</strong> (seit 1.51.7): Die App merkt sich, wann du jeden Satz abhakst. Der Abstand zweier Häkchen einer Übung ist ein Zyklus aus Pause und Satz; daraus lernt sie einen Faktor je Übungsart (Kraft, Körpergewicht, explosiv) und Ausrichtung des Ordens (etwa Muskel oder Athletik), als Median der letzten 30 Zyklen. Ebenso den Wechsel zwischen Übungen. Ab acht Zyklen gilt dein Wert, vorher die Übungsart über alle Orden, sonst die Standardschätzung. Nicht gezählt: Supersets, Kontrastpaare, Entlastungswochen, Intensiv-Tage und Ausreißer (etwa ein Telefonat).</li>
-        <li>Deficit Push-Ups brauchen Liegestützgriffe, Yoga-Blöcke, Ringe oder Kurzhanteln (Setup › Equipment). Fehlt das am Ort, kommen Banded Push-Ups, ohne Band normale Push-Ups mit einem Satz mehr.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Entlastungswoche">
-      <ul>
-        <li>Vorschlag der App, wenn es Zeit ist: halbe Sätze, mindestens zwei, und keine Bestien. Gewichte, Übungen und Trainingstage bleiben, wie sie sind. Angenommen oder abgelehnt wird direkt in der Einblendung; über „Weiter normal trainieren“ jederzeit widerrufbar. Ein „nein“ gilt nur für die eine Woche.</li>
-        <li>Der Rhythmus — in Phasen ab acht Wochen ab der fünften Woche alle vier Wochen — ist ein Angebot: Geht es dir gut, steht nur die leise Frage „Entlastung wäre dran. Dir geht es gut: weiter, oder trotzdem entlasten?“ mit zwei gleichrangigen Knöpfen. Empfohlen wird die Entlastung nach Signalen der letzten zwei Wochen: dreimal „zu schwer“, Befinden im Mittel unter −1 (mindestens drei Werte), zwei Kernübungen mit Rückgang, hohe Last der Woche. In der Rhythmus-Woche reicht eines davon, sonst braucht es zwei; die Empfehlung nennt sie in Worten. Die Dosis-Welle wendet zur geplanten Zeit auch ohne Entlastung. Nie in oder direkt vor einer Testwoche — die Woche davor spitzt ohnehin zu, jedes Mal gleich, damit die Testwerte vergleichbar bleiben; eine volle Entlastung würde sie schönen —, und nie dicht nach der letzten Entlastung. Liegt ein Ordenswechsel bis zu zwei Wochen neben dem Rhythmus, kommt die Entlastung in die erste Woche des neuen Ordens.</li>
-        <li>Warum kein Extra-Wachstum zu erwarten ist: Eine Woche Komplettpause mitten im Programm hat das Muskelwachstum nicht verbessert und die Unterkörper-Kraft sogar leicht verschlechtert (Coleman et al., 2024); Entlastungswochen mit weniger Volumen und Frequenz haben Wachstum und Kraftausdauer nicht gebremst (Pancar et al., 2026). Die Entlastung ist Ermüdungs- und Risikomanagement, kein Trainingsreiz.</li>
-        <li>Warum die leichte Woche besser ist als gar nicht trainieren: Beinkraft hält drei bis fünf Tage Pause aus, die Kraft oben war nach fünf Tagen schon messbar leichter (Travis et al., 2022). Weitertrainieren mit halber Last schlägt das Aussetzen.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Alltagslast">
-      <ul>
-        <li>Dauerlast: Mittlere Last über viele Wochen wirkt wie hohe. Der erste Orden eines mittleren Abschnitts läuft normal; ein Orden, der nach fünf oder mehr Wochen mittlerer Last beginnt, wechselt auf geführt wie in einer Phase mit hoher Last. Läuft ein Orden acht Wochen oder länger in hoher Last, kommt ab seiner Mitte noch eine geführte Übung dazu. Umgestellt wird nie alles: Der erste freie Lift des Tages bleibt frei.</li>
-        <li>Neue Übung, bekanntes Gewicht: Hat eine Übung noch kein Gewicht, schätzt die App es aus einer verwandten (Chest Press aus Bench Press, Front Squat aus Back Squat, Kurzhantel aus Langhantel). Die Verhältnisse sind Erfahrungswerte, Maschinen unterscheiden sich stark. Darum startet die Schätzung 15 % tiefer und steht als Schätzung an der Übung.</li>
-        <li>Die Schätzung lernt: Trainierst du zwei Übungen einer Familie selbst (beide in den letzten 12 Wochen), rechnet die App mit deinem Verhältnis statt mit dem hinterlegten, automatisch und ohne Rückfrage — und setzt dann nur 10 % tiefer an statt 15 %. Entfernte Überträge helfen Isolationsübungen aus dem Nichts: Rudern und Klimmzüge → Curls, Dips und Bankdrücken → Trizeps, Bank- und Schulterdrücken → Seitheben, Kniebeuge → Beinbeuger und Waden. Sie greifen nur, wenn die Familie selbst nichts hat, mit 25 % Abschlag; aus Dips, Klimmzügen und Push-ups nur mit Körpergewicht. Was die App gelernt hat, steht unter Setup › Deine Verhältnisse.</li>
-        <li>Die Last gilt je Woche: Liegen einzelne Wochen einer ruhigen Phase in einem Lebensabschnitt mit hoher Last (Prüfungen), laufen genau diese Wochen in der Form für hohe Last. Auf der Heute-Karte steht dann „Hohe Last“.</li>
-        <li>Ist in einer Phase viel los, läuft etwa die Hälfte der Übungen eines Tages an Maschine oder Kabel, wenn das Studio sie hat. Was ohnehin an Maschine oder Kabel läuft, zählt mit: Ein Maschinentag bleibt unverändert. Der erste große Lift des Tages bleibt frei.</li>
-        <li>Satzende: Manche Übungen in Orden mit Körpergewicht, Band und Kurzhantel (Barbarian, Mercenary, Conqueror) haben ein Zeichen am Namen. <strong>Myo-Reps</strong>: Nach dem letzten Satz kommen drei Atemzüge Pause, dann 3–5 Wiederholungen, bis zu vier Mal. <strong>Drop-Set</strong>: Nach dem letzten Satz geht es mit etwa einem Viertel weniger Gewicht sofort weiter, zweimal. <strong>Mechanischer Drop</strong>: Nach dem letzten Satz folgt ohne Pause die leichtere Variante, etwa Deficit Push-Up → Push-Up → Incline Push-Up. So kommen leichte Lasten nah genug ans Muskelversagen und wirken, ohne mehr Zeit zu kosten. In Entlastungswochen entfällt das Satzende; bei hoher Alltagslast bleibt es nur an kleinen Ergänzungsübungen.</li>
-        <li>Cluster-Satz: Ein Satz läuft in Portionen mit 20 s Pause dazwischen, zum Beispiel Deadlift als 3 einzelne Wiederholungen. Langfristig bringt das gleich viel Kraft und Muskel wie Sätze am Stück, ermüdet aber weniger und hält jede Wiederholung schnell (Davies et al., 2021). Smith nutzt Cluster an Kniebeugen und Deadlift nur in Phasen mit hoher Alltagslast; Scout macht den Hang Power Clean immer als Einzelwiederholungen.</li>
-        <li>Warm-up macht nur beweglich und bereit für den Tag, ohne Kraft- oder Aufbauübungen; Cool-down dehnt mit wenigen großen Dehnungen (45–60 s) die Teile, die trainiert wurden. Jede Einheit endet mit Trapez und Nacken lösen (seit 1.51.3, für freies Sprechen): Duoball an der Wand, ohne Ball Dehnung mit Anspannen und Loslassen. Ob das Sprechen davon messbar profitiert, ist nicht untersucht. Black Roll und Black-Roll-Ball stehen unter Setup › Equipment; fehlen sie am Ort, kommt ein Ersatz ohne Rolle. Viele Kraftorden beginnen mit einer oder zwei Isolationsübungen (etwa Cable Fly vor Bench Press): Das wärmt vor, die Grundübung danach braucht einen Aufwärmsatz weniger.</li>
-        <li><strong>Bauchatmung</strong> (seit 1.51.8): über „✎ Bearbeiten“ im Cool-down aus der Bibliothek hinzufügen. Sie steht dann ganz am Ende; die Minuten (2, 3, 5 oder 10, Standard 3) wählst du auf der Karte, die Wahl gilt für alle Einheiten. Das frühere lockere Gehen vor dem Cool-down ist entfallen.</li>
-        <li>Warm-up und Cool-down anpassen: in der Einheit aufklappen, „✎ Bearbeiten“. Mit ✕ fliegt eine Übung raus, über „+ Übung hinzufügen“ kommt eine aus dem Katalog dazu. Das gilt dauerhaft für diesen Tag des Ordens, auch in späteren Phasen. „Auf Vorgabe des Ordens zurücksetzen“ macht es rückgängig. Das Training selbst bleibt fest.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Timer">
-      <ul>
-        <li>Zeitübungen starten mit 4 Sekunden Vorlauf, die letzten 5 Sekunden piepen. Der Ton braucht einmal einen Fingertipp auf die Seite.</li>
-        <li>Übungen für links und rechts: Nach Ablauf der linken Seite startet die rechte von selbst, wieder mit 4 Sekunden Vorlauf.</li>
-      </ul>
-
-      </Sec>
-      <Sec title="Literatur">
-      <p className="muted small">Quellen der App: {REFS.refs.length} · geprüft {REFS.checked.split("-").reverse().join(".")}</p>
-      <ul className="refs small">
-        {REFS.refs.map((r) => <li key={r.short}>{r.text} <a href={r.url} target="_blank" rel="noreferrer">Link</a></li>)}
-      </ul>
-
-      </Sec>
-      <Sec title="Deine Daten">
-      <ul>
-        <li>Alles bleibt auf diesem Gerät, in diesem Browser. Öffne die App immer auf demselben Weg (am besten über das Symbol auf dem Startbildschirm).</li>
+        <li>Alles bleibt auf diesem Gerät, in diesem Browser (lokaler Speicher). Dein Trainingslog liegt nicht im Code-Repository und wird nirgends hochgeladen. Öffne die App immer auf demselben Weg (am besten über das Symbol auf dem Startbildschirm).</li>
         <li>Im Stand: „Volumen diese Woche“ zählt harte Sätze pro Muskel, geplant und erledigt, als Richtwert ohne Wertung: das helle Feld ist der Wachstumsbereich, die schmale Linie zeigt, wo in etwa die Erhaltung beginnt. „Verlauf“ zeigt jede Übung und Bestie über die Zeit.</li>
         <li>Nach 10 Tagen oder mehr ohne Training läuft die erste Woche automatisch mit −1 Satz und etwas leichteren Gewichten.</li>
         <li>Automatische Sicherung (Setup › Sichern und Wiederherstellen, Standard wöchentlich): Nach einer abgeschlossenen Einheit legt die App order-sicherung.json in den Download-Ordner. Am Rechner kannst du stattdessen eine feste Datei wählen, die bei jeder Einheit überschrieben wird. Browserdaten löschen trifft diese Dateien nicht.</li>
         <li>Wiederherstellen: Einrichtung › „Schon mal eingerichtet?“ › Sicherung laden, dann die neueste Datei wählen.</li>
       </ul>
+      </Sec>
+      <Sec title="Worauf stützt sich die App?">
+      <p className="muted small">Quellen der App: {REFS.refs.length} · geprüft {REFS.checked.split("-").reverse().join(".")}</p>
+      <ul className="refs small">
+        {REFS.refs.map((r) => <li key={r.short}>{r.text} <a href={r.url} target="_blank" rel="noreferrer">Link</a></li>)}
+      </ul>
+
       </Sec>
     </div>
   );

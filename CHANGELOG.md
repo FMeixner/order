@@ -2,6 +2,21 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.52.0] – 2026-11-30
+
+### Hinzugefügt
+- **Ernährungstipps je Orden und je Tag.** Mit gewähltem Kalorienmodus zeigt das Phasenblatt das 80/20 für den Orden (Ansatz wie Lean Bulk, Eiweiß und Fett aus dem Körpergewicht, höchstens 10 Zeilen), unter der Einheit steht „Ernährung heute“ für Kraft-, Konditions-, leichte und Ruhetage (höchstens 8 Zeilen, Trinkmenge nach Trainingsdauer). Quellen: Iraki et al., 2019; Morton et al., 2018; Helms et al., 2014; Thomas et al., 2016; EFSA, 2010.
+- **How-to & FAQ.** Die Anleitung ist jetzt nach Fragen gegliedert („Wie trage ich eine Übung ein?“, „Wann wähle ich Kurz, Intensiv …?“), in Rubriken sortiert, durchsuchbar, und als Reiter „How-to“ im Almanach.
+- **AMRAP zum Einmessen.** Im Slayer messen Deficit Push-Ups und der Montags-Slot beim ersten Mal per AMRAP ein; danach gilt eine feste Zahl (schwächster Satz) mit normaler Steigerung. Andere Orden behalten AMRAP als Intensitätstechnik.
+
+### Geändert
+- **Sprungregel mit Mindest-Landung statt Obergrenze.** Die Wiederholungen steigen, bis das nächste Gewicht auf mindestens 4 (Kraft), 6 (Muskelaufbau) oder 8 (kleine Muskeln inkl. Rumpf) landet. Bei kleinen Hantelsprüngen wie Seitheben 8→12 kg heißt das bis etwa 27 Wiederholungen.
+- **Weste nach Körpergewicht.** Körpergewichtsübungen bekommen die Weste (Gewicht aus der Equipment-Liste), sobald sie mit ihr auf der Mindestzahl landen. Im Superset entscheiden beide Übungen gemeinsam. Archer Ring Rows können wieder mit Weste laufen.
+- Nach „Schwer“ wählt die Übergabe auf eine andere Übung kein schwereres Gewicht mehr.
+
+### Entfernt
+- Infotext über dem freiwilligen Slayer-Samstag.
+
 ## [1.51.17] – 2026-11-29
 
 ### Hinzugefügt

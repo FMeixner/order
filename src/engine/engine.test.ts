@@ -96,20 +96,25 @@ describe("Progression", () => {
     expect(st.weight).toBe(10);
     expect(st.target).toBe(11);
     expect(suggest(lr, st, 1, studio).gap).toContain("12 kg");
-    expect(suggest(lr, st, 1, studio).gap).toBe("→ bis 3 × 14, dann 12 kg");
+    // Seit 1.52: Seitheben ist ein kleiner Muskel — Landung auf mindestens 8 statt lo − 2
+    expect(suggest(lr, st, 1, studio).gap).toBe("→ bis 3 × 16, dann 12 kg");
     // Wiederholungsphase: OK und Leicht +1, Sehr leicht +2, Schwer gleiches Ziel
     expect(advance(lr, st, e([12, 12, 12]), studio, "x").target).toBe(13);
     expect(advance(lr, st, e([12, 12, 12], "leicht"), studio, "x").target).toBe(13);
     expect(advance(lr, st, e([12, 12, 12], "sehrleicht"), studio, "x").target).toBe(14);
     expect(advance(lr, st, e([12, 12, 12], "schwer"), studio, "x").target).toBe(12);
     st = advance(lr, st, e([15, 15, 15]), studio, "d2");
+    expect(st.weight).toBe(10); // kleiner Muskel: erst bei 16 springen, damit 12 kg auf 8 landet (1.52)
+    st = advance(lr, st, e([16, 16, 16]), studio, "d3");
     expect(st.weight).toBe(12);
-    expect(st.target).toBe(7);
+    expect(st.target).toBe(8);
     expect(landingReps(10, 12, "ok", 12, 8)).toBe(6);
     const home2: EquipmentProfile = { ...home, dumbbells: parseWeightList("4-41,5/1,5") };
     expect(gapCeiling(home2, "dumbbell", 4, 8, 10)).toBe(20);
-    // Seitheben 12–15 mit 1,5-kg-Stufen: mit 4 kg bis 25 Wdh, dann 5,5 kg ab 10
-    expect(gapCeiling(home2, "dumbbell", 4, 12, 15)).toBe(25);
+    // Seitheben 12–15 mit 1,5-kg-Stufen: mit 4 kg bis 23 Wdh, dann 5,5 kg ab 8 (kleiner Muskel, 1.52);
+    // ohne Übungsname gilt Hypertrophie (mindestens 6): bis 20
+    expect(gapCeiling(home2, "dumbbell", 4, 12, 15, "DB Lateral Raise")).toBe(23);
+    expect(gapCeiling(home2, "dumbbell", 4, 12, 15)).toBe(20);
   });
   it("Lückenregel bei festen Wiederholungen: erst mehr Wiederholungen, dann Last", () => {
     const studio: EquipmentProfile = { ...gym, dumbbells: parseWeightList("1-10/1; 12-40/2") };
@@ -627,13 +632,13 @@ describe("Ortswechsel und OK-Steigerung", () => {
   const slot = { id: "lr", name: "DB Lateral Raise", sets: 3, reps: "12-15", prog: "double" as const };
   const entry = (r: ReturnType<typeof resolveSlot>, w: number, reps: number[], fb: "ok" | "leicht"): SessionEntry =>
     ({ key: r!.key, slotId: "lr", name: r!.name, prog: "double", feedback: fb, sets: reps.map((x) => ({ done: true, reps: x, weight: w })) });
-  it("12 kg im Studio leicht: großer Sprung auf 14 kg erst bei 17 Wdh (1.50), zuhause 13 kg mit mehr Wiederholungen", () => {
+  it("12 kg im Studio leicht: Sprung auf 14 kg, Landung auf mindestens 8 (1.52), zuhause 13 kg mit mehr Wiederholungen", () => {
     const rs = resolveSlot(slot, studio)!;
     const st = advance(rs, undefined, entry(rs, 12, [12, 12, 12], "leicht"), studio, "2026-10-01");
     const gymS = suggest(rs, st, 1, studio);
-    expect(gymS.weight).toBe(12);
-    expect(gymS.targetReps).toBe(13);
-    expect(gymS.gap).toBe("→ bis 3 × 17, dann 14 kg");
+    expect(gymS.weight).toBe(14);
+    expect(gymS.targetReps).toBeGreaterThanOrEqual(8);
+    expect(gymS.targetReps).toBeLessThanOrEqual(12);
     const rh = resolveSlot(slot, homeP)!;
     const homeS = suggest(rh, st, 1, homeP);
     expect(homeS.weight).toBe(13);

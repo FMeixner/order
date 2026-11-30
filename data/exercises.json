@@ -1295,7 +1295,8 @@
       "rings"
     ],
     "desc": "Ringrudern mit einem Arm als Zugarm, der andere bleibt fast gestreckt und hilft nur mit. Körper steif wie ein Brett, Brust zu den Ringen. Seiten im Satz nicht wechseln: erst eine Seite komplett, dann die andere.",
-    "perSide": true
+    "perSide": true,
+    "weighted": true
   },
   "Romanian Deadlift": {
     "equip": "barbell",

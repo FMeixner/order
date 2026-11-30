@@ -10,16 +10,16 @@ describe("Seitheben 12–15 mit Kurzhanteln in 1,5-kg-Stufen (1.50)", () => {
   const r = resolveSlot({ id: "w-do-5c", name: "DB Lateral Raise", sets: 3, reps: "12-15", prog: "double" } as never, home, false)!;
   const st = (target: number, fb = "ok") => ({ weight: 4, target, stage: 0, fb: [fb], topHits: 0, updated: "x" }) as never;
   const e = (reps: number, fb = "ok") => ({ key: r.key, slotId: "w-do-5c", name: r.name, prog: "double", feedback: fb, sets: [1, 2, 3].map(() => ({ done: true, reps, weight: 4 })) }) as never;
-  it("mit 4 kg steigen die Wiederholungen bis 25, die Karte nennt den Sprung", () => {
+  it("mit 4 kg steigen die Wiederholungen bis 23 (Landung auf 8, kleiner Muskel, 1.52), die Karte nennt den Sprung", () => {
     const sg = suggest(r, st(20), 3, home);
     expect([sg.weight, sg.targetReps]).toEqual([4, 20]);
-    expect(sg.gap).toBe("→ bis 3 × 25, dann 5.5 kg".replace("5.5", "5,5"));
+    expect(sg.gap).toBe("→ bis 3 × 23, dann 5,5 kg");
     expect(advance(r, st(20), e(20), home, "d")).toMatchObject({ weight: 4, target: 21 });
   });
   it("bei 25 Wdh: Sprung auf 5,5 kg, Ziel höchstens 2 unter dem Bereich", () => {
     const nx = advance(r, st(25), e(25), home, "d");
     expect(nx.weight).toBe(5.5);
-    expect(nx.target).toBeGreaterThanOrEqual(10);
+    expect(nx.target).toBeGreaterThanOrEqual(8);
     expect(nx.target).toBeLessThanOrEqual(12);
   });
   it("schon über der Grenze gespeichert (4 kg × 28): gleich 5,5 kg", () => {
@@ -58,13 +58,13 @@ describe("Archer Ring Row auf der höchsten Stufe (1.51.4)", () => {
   it("das Zug-Vermögen setzt das Ziel nicht mehr auf den Bereichsanfang zurück", () => {
     expect(capStage(r, { weight: null, target: 10, stage: 2, fb: [], topHits: 1, updated: "x" } as never, 3)).toBeNull();
   });
-  it("3 × 12: weiter mit Wiederholungen, je Seite gezählt +2 und gerade (1.51.10)", () => {
-    const e = { key: "k", slotId: "w-do-rr", name: "Archer Ring Row", prog: "ladder", stage: 2, feedback: "ok", sets: [12, 12, 12].map((reps) => ({ done: true, reps })) } as never;
-    const one = advance(r, { weight: null, target: 10, stage: 2, fb: ["ok"], topHits: 0, updated: "x" } as never, e, gym, "d");
-    expect(one.target).toBe(14);
-    expect(suggest(r, one, 1, gym)).toMatchObject({ targetReps: 14, repsLabel: "8+" });
-    const odd = suggest(r, { ...one, target: 13 }, 1, gym);
-    expect(odd.targetReps).toBe(14);
+  it("3 × 14 auf der letzten Stufe: mit 10-kg-Weste weiter, sobald sie auf der Mindestzahl landet (1.52)", () => {
+    const g10 = { ...gym, vest: [10] };
+    const e = { key: "k", slotId: "w-do-rr", name: "Archer Ring Row", prog: "ladder", stage: 2, feedback: "ok", sets: [14, 14, 14].map((reps) => ({ done: true, reps })) } as never;
+    const nx = advance(r, { weight: null, target: 10, stage: 2, fb: ["ok"], topHits: 0, updated: "x" } as never, e, g10, "d", 85);
+    expect(nx).toMatchObject({ loaded: true, weight: 10, target: 9 });
+    // ohne Körpergewicht: alte Regel (zweimal oben, dann Zusatzlast)
+    expect(advance(r, { weight: null, target: 10, stage: 2, fb: ["ok"], topHits: 0, updated: "x" } as never, e, g10, "d").loaded).toBeFalsy();
   });
 });
 
@@ -72,5 +72,19 @@ describe("Leichter nach Pause (1.51.13)", () => {
   it("A/B-Wechsel (14 Tage) ohne Abzug, ab 21 Tagen 5 %, ab 35 Tagen 10 %", async () => {
     const { pauseCut } = await import("./progression");
     expect([14, 20, 21, 28, 34, 35, 60].map(pauseCut)).toEqual([0, 0, 0.05, 0.05, 0.05, 0.1, 0.1]);
+  });
+});
+
+describe("AMRAP zum Einmessen (1.52, Slayer)", () => {
+  const gym = EQUIPMENT_PRESETS[0].make();
+  const r = resolveSlot({ id: "w-do-2", name: "Deficit Push-Up", sets: 3, reps: "AMRAP", prog: "reps", calibrate: true } as never, gym, false)!;
+  const e = (reps: number[], fb = "ok") => ({ key: r.key, slotId: "w-do-2", name: r.name, prog: "reps", feedback: fb, sets: reps.map((x) => ({ done: true, reps: x })) }) as never;
+  it("erstes Mal AMRAP, dann feste Zahl aus dem schwächsten Satz, danach +1", () => {
+    expect(suggest(r, undefined, 1, gym).repsLabel).toBe("AMRAP zum Einmessen");
+    const one = advance(r, undefined, e([18, 15, 13]), gym, "d1");
+    expect(one.target).toBe(13);
+    expect(suggest(r, one, 2, gym)).toMatchObject({ targetReps: 13, repsLabel: "13" });
+    expect(advance(r, one, e([13, 13, 13]), gym, "d2").target).toBe(14);
+    expect(advance(r, one, e([13, 13, 12], "schwer"), gym, "d2").target).toBe(13);
   });
 });

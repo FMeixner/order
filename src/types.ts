@@ -59,6 +59,9 @@ export interface Slot {
   interval?: { work: number; rest: number; rounds: number };
   /** Variantenleiter von leicht nach schwer. Der Slot startet auf Stufe 0. */
   ladder?: string[];
+  /** AMRAP nur zum Einmessen (1.52, lineare Progression): einmal so viele wie gehen, danach eine feste Zahl
+      (der schwächste Satz), gesteigert wie gewohnt (ok +1, sehr leicht +2, schwer hält) */
+  calibrate?: boolean;
   /** Nur in A-Wochen (ungerade) oder B-Wochen (gerade) */
   rotation?: "A" | "B";
   note?: string;

@@ -23,6 +23,7 @@ import { exportState } from "../store";
 import { TestWeek } from "./TestWeek";
 import { Seg } from "./common";
 import { Interview } from "./Interview";
+import { NutritionCard } from "./Nutrition";
 import { slotEligible } from "../engine/sharpen";
 import { RavenBadge, ravenOn } from "./Raven";
 
@@ -406,6 +407,8 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
           ) : (
             <div className="card muted">Kein Trainingstag eingerichtet oder Equipment-Profil fehlt. Unter Setup den Wochenplan prüfen.</div>
           )}
+          {/* Ernährung (1.52): Tag und Orden, nur mit gewähltem Kalorienmodus, ans Ende der Tageskarte */}
+          {compass.kcal && sel && <NutritionCard state={state} focus={focus} role={skipped ? null : focus.roles[sel.role] ?? null} kcal={compass.kcal} minutes={focus.roles[sel.role]?.minutes ?? 60} />}
         </>
       )}
     </div>

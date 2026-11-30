@@ -32,7 +32,11 @@ export interface Resolved {
   missingEquipment: boolean;
   loadable: boolean;
   /** Weste im Superset (1.46): dieselbe Weste wie der Partner (dessen Gewicht), Wiederholungen ab 6 */
-  vestShared?: { partner: string; kg: number | null };
+  vestShared?: { partner: string; kg: number | null; reps?: number };
+  /** AMRAP nur zum Einmessen (1.52) */
+  calibrate?: boolean;
+  /** Teil eines Supersets (1.52): Westen-Entscheidung trifft das Superset gemeinsam */
+  inSuperset?: boolean;
   /** Geführte Variante statt freier Übung (Phase mit hoher Last) */
   guided?: boolean;
   /** Vom Nutzer getauschte Übung */
@@ -218,6 +222,7 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     minutes: slot.minutes,
     max: slot.max,
     step: slot.step ?? (prog === "hold" ? 5 : prog === "minutes" ? 5 : 1),
+    calibrate: slot.calibrate,
     interval: slot.interval,
     ladder,
     ladderStart: ladder ? ladderStart(ladder, skills) : undefined,

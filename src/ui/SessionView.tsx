@@ -6,7 +6,7 @@ import { estimateRole } from "../engine/duration";
 import { swapRunBeast } from "../engine/cardio";
 import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf } from "../engine/plan";
 import { dayMods } from "../engine/dayadj";
-import { advance, estimateEnv, sharedState, suggest } from "../engine/progression";
+import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../engine/progression";
 import type { Resolved } from "../engine/resolve";
 import { allRuns } from "../engine/runs";
 import { warmupKeys } from "../engine/warmup";
@@ -62,7 +62,7 @@ export function SessionView(ctx: SessionCtx) {
       for (const it of items) for (const r of it.resolved) {
         const e = cur.entries[r.key];
         if (!e || !e.sets.some((x) => x.done)) continue;
-        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, ctx.profile, ctx.date);
+        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, ctx.profile, ctx.date, bodyweightOf(st));
       }
       const beastTimes = { ...st.beastTimes };
       const load = (r: BeastResult) => ({ ...(r.kg != null ? { kg: r.kg } : {}), ...(r.band ? { band: r.band } : {}), ...(r.tech ? { tech: r.tech } : {}), ...(r.adj ? { adj: r.adj } : {}) });

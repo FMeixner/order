@@ -6,8 +6,9 @@ import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, Weapo
 import { dayMods, withDay } from "../../engine/dayadj";
 import { blockSeconds } from "../../engine/duration";
 import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
-import { loadPhase } from "../../engine/progression";
-import { available, guidedKeys, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
+import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
+import { loadScale } from "../../engine/loads";
+import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
 import { focusFor, guidedLevel } from "../../engine/weekplan";
 import { boostOf, runSubOf, type SessionCtx, sessionId, skillSet } from "./ctx";
@@ -167,7 +168,28 @@ export function collectItems(ctx: SessionCtx): Item[] {
     // Weste (1.44/1.46): nie mitten im Superset an- oder ausziehen. Trägt nur ein Teil die Weste, bekommen die anderen
     // dieselbe Weste, wenn sie Zusatzlast vertragen (Wiederholungen dann ab 6, immer noch Muskelaufbau-Bereich);
     // sonst läuft das Superset nacheinander.
+    if (b.type === "superset") it = { ...it, resolved: it.resolved.map((r) => ({ ...r, inSuperset: true })) };
     let vest = it.resolved.filter((r) => r.equip === "plate").length;
+    // Gemeinsame Weste (1.52): Laufen alle Teile noch ohne Weste, kommt sie für alle, sobald jeder mit ihr auf seiner
+    // Mindestzahl landet (Kraft 4, Hypertrophie 6, kleine Muskeln 8) — sonst für keinen. Gewicht aus der Ausrüstung.
+    const bw = bodyweightOf(ctx.state);
+    if (b.type === "superset" && vest === 0 && bw && loadScale(ctx.profile, "plate") && it.resolved.every((r) => r.kind === "strength" && EXERCISES[r.name]?.weighted && EXERCISES[r.name]?.equip === "bodyweight")) {
+      const kg = vestKg(ctx.profile);
+      const plan = it.resolved.map((r) => {
+        const st = ctx.state.slots[r.key];
+        const top = r.ladder ? r.ladder.length - 1 : 0;
+        if (r.ladder && (st?.stage ?? 0) < top) return null;
+        const name = r.ladder ? r.ladder[top] : r.name;
+        const last = cur?.entries[r.key] ? null : Object.values(ctx.state.sessions.filter((s) => s.done).sort((a, c) => c.date.localeCompare(a.date)).find((s) => s.entries[r.key])?.entries[r.key]?.sets ?? []).map((x) => x.reps ?? 0);
+        const reps = Math.max(st?.target ?? 0, last?.length ? Math.min(...last) : 0);
+        const land = reps ? vestLanding(reps, bw, kg) : -1;
+        return land >= landFloor(name, parseReps(r.reps).lo ?? 8) ? { name, land } : null;
+      });
+      if (plan.every(Boolean)) {
+        it = { ...it, resolved: it.resolved.map((r, i) => ({ ...r, name: plan[i]!.name, equip: "plate" as const, loadable: true, prog: "double" as const, reps: r.ladder ? r.reps : loadedRange(plan[i]!.name), ladder: undefined, vestShared: { partner: it.resolved.filter((_, j) => j !== i).map((x) => x.name).join(", "), kg, reps: plan[i]!.land } })) };
+        vest = it.resolved.length;
+      }
+    }
     if (b.type === "superset" && vest > 0 && vest < it.resolved.length) {
       const lead = it.resolved.find((r) => r.equip === "plate")!;
       const kg = cur?.entries[lead.key]?.sets.find((x) => x.weight != null)?.weight ?? ctx.state.slots[lead.key]?.weight ?? null;

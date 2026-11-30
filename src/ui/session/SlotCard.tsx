@@ -106,12 +106,16 @@ export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx
     : raw;
   // Weste im Superset (1.46): dieselbe Weste wie der Partner, Wiederholungen ab 6
   const sug: Suggestion = r.vestShared
-    ? { ...sug0, ...(r.vestShared.kg != null ? { weight: r.vestShared.kg } : {}), gap: `Gleiche Weste wie bei ${r.vestShared.partner}: Wiederholungen ab 6, das bleibt Muskelaufbau.` }
+    ? r.vestShared.reps != null && !(st?.loaded)
+      ? { ...sug0, weight: r.vestShared.kg, targetReps: r.vestShared.reps, repsLabel: `${r.vestShared.reps}+`, gap: `Ab heute mit Weste, gemeinsam mit ${r.vestShared.partner}.` }
+      : { ...sug0, ...(r.vestShared.kg != null ? { weight: r.vestShared.kg } : {}), gap: `Gleiche Weste wie bei ${r.vestShared.partner}: Wiederholungen ab 6, das bleibt Muskelaufbau.` }
     : sug0;
   const entry: SessionEntry = session?.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
   const sets: SetEntry[] = Array.from({ length: r.kind === "timer" || r.kind === "interval" ? 1 : r.sets }, (_, i) => entry.sets[i] ?? { done: false });
   const desc = EXERCISES[sug.name]?.desc ?? EXERCISES[r.name]?.desc;
-  const rp = parseReps(r.reps ?? "");
+  // Eingemessenes AMRAP (1.52): ab dann eine feste Zahl wie jede andere Übung
+  const rp0 = parseReps(r.reps ?? "");
+  const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false, lo: sug.targetReps, hi: sug.targetReps } : rp0;
   const amrap = rp.amrap;
   const [more, setMore] = useState(false);
   /** Ein Gewicht pro Übung: das eingetragene, sonst der Vorschlag. Beim Top-Satz gilt es für Satz 1, die Back-off-Sätze rechnet die App. */

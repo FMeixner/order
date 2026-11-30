@@ -22,7 +22,7 @@
       "name": "Oberkörper schwer", "location": "gym", "minutes": 55,
       "warmup": ["auto", "speed_finish"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "single", "slot": {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "w-mo-4c", "core": true, "name": "Close-Grip Chin-Up", "load": "plate", "guided": "high", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "w-mo-3", "name": "Dip", "load": "plate", "home": "Ring Dip", "reise": {"name": "Chair Dip", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "w-mo-5a", "name": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
@@ -57,7 +57,7 @@
       "blocks": [
         {"type": "module", "module": "longsword", "variant": "stufe", "fallbackFlow": "mobility"},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "w-do-2", "core": true, "name": "Deficit Push-Up", "sets": 3, "reps": "AMRAP", "prog": "reps", "note": "Wenn 20+ Wdh: Weste dazu"},
+          {"id": "w-do-2", "core": true, "name": "Deficit Push-Up", "sets": 3, "reps": "AMRAP", "prog": "reps", "calibrate": true},
           {"id": "w-do-3", "core": true, "name": "Ring Row", "home": "Ring Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Füße erhöht)", "Archer Ring Row"]}
         ]},
         {"type": "single", "slot": {"id": "w-do-5c", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
@@ -81,7 +81,6 @@
     },
     "wochenende_kondition": {
       "name": "Unterkörper und Bestie", "location": "home", "minutes": 45, "cap": 55, "optional": true,
-      "note": "Freiwillig. Kurze dynamische Beinrunde, die Schultern streift, dann eine Plage.",
       "warmup": ["auto", "full_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "w-sa-1", "core": true, "name": "KB Sumo High Pull", "reise": {"name": "Band Upright Row", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "die Hüfte initiiert den Zug, Ellbogen bleiben hoch"}},

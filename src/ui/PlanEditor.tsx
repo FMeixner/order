@@ -5,6 +5,8 @@ import { coveredBy, domainName, interferes, PURPOSE_LABEL, slotEligible, type Do
 import type { DeficitWeights } from "../engine/sequence";
 import { timeBias } from "../engine/sequence";
 import { KCAL_LABEL } from "../engine/kcal";
+import { orderTips } from "../engine/nutrition";
+import { NutritionList } from "./Nutrition";
 import type { Kcal, KlammerDef, Section } from "../types";
 import { addDays, blockFocus, blockWeeks, fitScore, fmtDate, focusName, isoDate, isTestBlock, mondayOf } from "../engine/plan";
 import { uid } from "../store";
@@ -178,6 +180,7 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
               <button key={m} type="button" role="radio" aria-checked={b.kcal === m} aria-label={KCAL_LABEL[m]} title={KCAL_LABEL[m]} className={`${k ? `kl-${k.id}` : "kl-gpp"} ${b.kcal === m ? "on" : ""}`} onClick={() => setB({ ...b, kcal: b.kcal === m ? undefined : m })}><Sign kind={m} /></button>
             ))}
           </div>
+          {f && b.kcal && <NutritionList tips={orderTips(f, b.kcal, user?.bodyweight ?? null)} />}
         </Field>
       )}
 

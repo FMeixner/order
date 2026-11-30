@@ -497,11 +497,11 @@ test("Hilfe: Abschnitte zu, Suche öffnet Treffer und blendet den Rest aus", asy
   await page.getByRole("button", { name: "Anleitung" }).click();
   const dlg = page.getByRole("dialog");
   await expect(dlg.locator("details.help-sec[open]")).toHaveCount(0);
-  await dlg.getByRole("searchbox", { name: "Anleitung durchsuchen" }).fill("Zuspitzung");
+  await dlg.getByRole("searchbox", { name: "How-to durchsuchen" }).fill("Zuspitzung");
   await expect(dlg.locator("details.help-sec[open]").first()).toContainText("Zuspitzung");
   await expect(dlg.locator("details.help-sec:not([hidden])")).toHaveCount(await dlg.locator("details.help-sec[open]").count());
-  await expect(dlg.locator(".help-search span")).toHaveText(/Abschnitt/);
-  await dlg.getByRole("searchbox", { name: "Anleitung durchsuchen" }).fill("");
+  await expect(dlg.locator(".help-search span")).toHaveText(/Frage/);
+  await dlg.getByRole("searchbox", { name: "How-to durchsuchen" }).fill("");
   await expect(dlg.locator("details.help-sec[open]")).toHaveCount(0);
   await expect(dlg.locator("details.help-sec[hidden]")).toHaveCount(0);
 });

@@ -36,9 +36,17 @@ export interface Suggestion {
   gap?: string;
 }
 
-/** Doppelte Progression ohne feste Obergrenze (1.50, Friedrich): Die Wiederholungen steigen, bis der nächste
-    Gewichtssprung nach Epley am unteren Ende des Bereichs landet oder höchstens so viele darunter. */
-export const LAND_BELOW = 2;
+/** Doppelte Progression ohne feste Obergrenze (1.50, Friedrich; Mindestzahlen seit 1.52): Die Wiederholungen
+    steigen, bis der nächste Gewichtssprung nach Epley auf der Mindestzahl der Übung landet — unabhängig vom
+    Zielbereich: Kraft (Bereich ab 6 oder weniger) 4, Hypertrophie 6, kleine Muskeln (Arme, Waden, Rumpf, Nacken,
+    Unterarme, Schulter-Isolation) 8. Nie über dem unteren Ende des Bereichs. */
+const SMALL = ["Bizeps", "Trizeps", "Waden", "Rumpf", "Unterarme", "Nacken"];
+export function landFloor(name: string, lo: number): number {
+  const m = Object.entries(musclesOf(name)).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const small = !!m && (SMALL.includes(m) || (m === "Schultern" && !/press|push|jerk|handstand|pike/i.test(name)));
+  const f = lo <= 6 ? 4 : small ? 8 : 6;
+  return Math.max(1, Math.min(lo, f));
+}
 /** Ortswechsel (1.41, unverändert): leichtere Last am anderen Ort höchstens bis zu dieser Zahl, sonst lieber schwerer
     knapp unter dem Bereich; ohne schwerere Stufe am Ort höchstens MOVE_CAP. Gilt nur für den Wechsel, nicht fürs Steigern. */
 const TRANSFER_CAP = 15;
@@ -54,20 +62,20 @@ export function nextLoad(p: EquipmentProfile, equip: Resolved["equip"], w: numbe
 }
 
 /** Obergrenze der Wiederholungen bei Last w: so hoch, dass man nach dem Sprung bei lo landet (Epley), gedeckelt. */
-export function gapCeiling(p: EquipmentProfile, equip: Resolved["equip"], w: number, lo: number, hi: number): number {
+export function gapCeiling(p: EquipmentProfile, equip: Resolved["equip"], w: number, lo: number, hi: number, name = ""): number {
   const n = nextLoad(p, equip, w);
   // Schwerer gibt es an diesem Ort nicht: weiter mit Wiederholungen, ohne Obergrenze, nie zurück auf lo
   if (!n) return w > 0 && loadScale(p, equip) ? Number.POSITIVE_INFINITY : hi;
-  const land = Math.max(1, lo - LAND_BELOW);
+  const land = landFloor(name, lo);
   const need = Math.ceil(30 * ((n.next / w) * (1 + land / 30)) - 30 - 1e-9);
   return Math.max(hi, need);
 }
 
 /** Zielwiederholungen nach einem Sprung von w auf next, geschätzt aus der Leistung vorher (gleiche Reserve). */
-export function landingReps(w: number, reps: number, fb: Feedback, next: number, lo: number): number {
+export function landingReps(w: number, reps: number, fb: Feedback, next: number, lo: number, name = ""): number {
   const eff = reps + RIR[fb];
   const r = Math.floor(30 * ((w / next) * (1 + eff / 30)) - 30 - RIR.ok + 1e-9);
-  return Math.min(lo, Math.max(Math.max(1, lo - LAND_BELOW), r));
+  return Math.min(lo, Math.max(landFloor(name, lo), r));
 }
 
 /** Obergrenze bei festen Wiederholungen (weight/topset): +1 bis +2, wenn der Sprung groß ist */
@@ -113,6 +121,10 @@ export function loadPhase(r: Resolved, st: SlotState | undefined, p: EquipmentPr
   return { ...r, name, equip: "plate", loadable: true, prog: "double", reps: r.prog === "ladder" ? r.reps : loadedRange(name), ladder: undefined };
 }
 const firstLoad = (p: EquipmentProfile) => stepLoad(p, "plate", 0, 1);
+/** Weste aus der Ausrüstungsliste (1.52); ohne Weste die kleinste Zusatzlast */
+export const vestKg = (p: EquipmentProfile) => p.vest?.find((v) => v > 0) ?? firstLoad(p);
+/** Wiederholungen mit Weste, geschätzt aus denen ohne (Epley; der Anteil des Körpergewichts kürzt sich heraus) */
+export const vestLanding = (reps: number, bw: number, kg: number) => Math.floor(30 * (bw * (1 + reps / 30)) / (bw + kg) - 30 + 1e-9);
 
 export const EMPTY_STATE: SlotState = { weight: null, target: null, stage: 0, fb: [], topHits: 0, updated: "" };
 
@@ -298,7 +310,7 @@ export function transferState(r: Resolved, st: SlotState, p: EquipmentProfile): 
   const repCap = Math.max(hi, TRANSFER_CAP);
   const lastFb = st.fb[st.fb.length - 1];
   const ready = lastFb === "leicht" || lastFb === "sehrleicht" || t >= hi;
-  const floor = r.prog === "double" && ready ? Math.max(1, lo - LAND_BELOW) : lo;
+  const floor = r.prog === "double" && ready ? landFloor(r.name, lo) : lo;
   const down = snapDown(p, r.equip, w);
   const cands = [stepLoad(p, r.equip, w, 2), stepLoad(p, r.equip, w, 1), down].filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => b - a);
   const need = (c: number) => Math.ceil(30 * (perf / c) - 30 - 1e-9);
@@ -309,10 +321,12 @@ export function transferState(r: Resolved, st: SlotState, p: EquipmentProfile): 
   // Eine schwerere Stufe zählt, sobald die Leistung dort mindestens lo − 3 trägt, auch ohne „leicht“ zuletzt.
   // Nur, wenn leichter nichts im Bereich bleibt — sonst zählt die leichtere Stufe mit mehr Wiederholungen (Ortswechsel).
   const fitsBelow = cands.some((c) => c <= w && need(c) >= floor && need(c) <= hi);
-  const bigJump = (c: number) => !fitsBelow && c > w && r.prog === "double" && c / w - 1 > FIXED_GAP && need(c) >= Math.max(1, lo - LAND_BELOW) && lastFb !== "schwer" && lastFb !== "zuschwer";
+  const bigJump = (c: number) => !fitsBelow && c > w && r.prog === "double" && c / w - 1 > FIXED_GAP && need(c) >= landFloor(r.name, lo) && lastFb !== "schwer" && lastFb !== "zuschwer";
   for (const c of cands) {
     if (c > w && !ready && !bigJump(c)) continue;
-    const n = bigJump(c) ? Math.max(Math.max(1, lo - LAND_BELOW), Math.min(need(c), hi)) : need(c);
+    // Nach einer harten Einheit nie schwerer, auch wenn die Mindestzahl es erlaubte (1.52)
+    if (c > w && (lastFb === "schwer" || lastFb === "zuschwer")) continue;
+    const n = bigJump(c) ? Math.max(landFloor(r.name, lo), Math.min(need(c), hi)) : need(c);
     if ((n >= floor || bigJump(c)) && (r.prog !== "double" || n <= repCap || nextLoad(p, r.equip, c) == null)) return { ...st, weight: c, target: r.prog === "double" ? n : lo };
   }
   // Dann lieber die nächstschwerere Stufe knapp unter dem Bereich als leichteres Gewicht mit mehr Wiederholungen
@@ -400,17 +414,17 @@ export function suggest(r: Resolved, st0: SlotState | undefined, weekInBlock = 1
       const moved = st0 && s !== st0 && st0.weight != null && w0 != null && w0 < st0.weight && (s.target ?? 0) > hi ? Math.min(s.target!, Math.max(hi, MOVE_CAP)) : 0;
       // Letzte Leiterstufe ohne Zusatzlast: weiter mit Wiederholungen, ohne Obergrenze (1.51.4, wie 1.50 bei Hanteln)
       const lastRung = r.prog === "ladder" && !!r.ladder && stage >= r.ladder.length - 1 && !(EXERCISES[name]?.weighted && p && loadScale(p, "plate"));
-      const ceil = lastRung ? Infinity : Math.max(moved, p && w0 != null && r.prog === "double" ? gapCeiling(p, r.equip, w0, rp.lo, hi) : hi);
+      const ceil = lastRung ? Infinity : Math.max(moved, p && w0 != null && r.prog === "double" ? gapCeiling(p, r.equip, w0, rp.lo, hi, name) : hi);
       // Schon über der Obergrenze (etwa 28 Wdh mit 4 kg): gleich aufs nächste Gewicht, Wiederholungen darunter (1.49)
       const up = r.prog === "double" && p && w0 != null && !moved && (s.target ?? 0) > ceil ? nextLoad(p, r.equip, w0) : null;
       if (up) {
-        const land = landingReps(w0!, s.target!, s.fb[s.fb.length - 1] ?? "ok", up.next, rp.lo);
+        const land = landingReps(w0!, s.target!, s.fb[s.fb.length - 1] ?? "ok", up.next, rp.lo, name);
         jumpTo = up.next;
         targetReps = land;
         repsLabel = `${land}${hi > land ? `–${hi}` : ""}${rp.suffix}`;
         gap = `Großer Sprung: ${fmtKg(up.next)} kg statt ${fmtKg(w0!)} kg, erst ${land} Wdh, dann zurück in den Bereich`;
       } else {
-        targetReps = Math.min(ceil, Math.max(Math.max(1, rp.lo - LAND_BELOW), s.target ?? rp.lo));
+        targetReps = Math.min(ceil, Math.max(landFloor(name, rp.lo), s.target ?? rp.lo));
         const from = Math.min(rp.lo, targetReps);
         repsLabel = `${from}${!Number.isFinite(ceil) ? "+" : ceil > from ? `–${ceil}` : ""}${rp.suffix}`;
         const n = ceil > hi && p && w0 != null ? nextLoad(p, r.equip, w0) : null;
@@ -425,8 +439,12 @@ export function suggest(r: Resolved, st0: SlotState | undefined, weekInBlock = 1
     const n = ceil > rp.lo && p && w0 != null ? nextLoad(p, r.equip, w0) : null;
     if (n) gap = `→ bei „OK“ +1 Wdh bis ${r.sets} × ${ceil}, dann ${fmtKg(n.next)} kg`;
   } else if (r.prog === "reps") {
-    if (rp.amrap) {
-      repsLabel = s.target ? `AMRAP (zuletzt ${s.target})` : rp.minus ? `AMRAP, ${rp.minus} in Reserve` : "AMRAP";
+    if (rp.amrap && r.calibrate && s.target) {
+      // Eingemessen (1.52): feste Zahl statt AMRAP
+      targetReps = s.target;
+      repsLabel = `${s.target}`;
+    } else if (rp.amrap) {
+      repsLabel = s.target ? `AMRAP (zuletzt ${s.target})` : r.calibrate ? "AMRAP zum Einmessen" : rp.minus ? `AMRAP, ${rp.minus} in Reserve` : "AMRAP";
     } else if (rp.lo !== null) {
       targetReps = Math.max(rp.lo, s.target ?? rp.lo);
       repsLabel = `${targetReps}${rp.suffix}`;
@@ -459,7 +477,7 @@ export function backoffLoad(p: EquipmentProfile, r: Resolved, top: number): numb
 }
 
 /** Nach der Einheit: neuen Zustand berechnen */
-export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEntry, p: EquipmentProfile, today: string): SlotState {
+export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEntry, p: EquipmentProfile, today: string, bw?: number | null): SlotState {
   const s: SlotState = { ...(st ?? EMPTY_STATE), fb: [...(st?.fb ?? [])] };
   delete s.shifted;
   delete s.estimated;
@@ -480,19 +498,21 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
   const usedW = [...done].reverse().find((x) => x.weight != null)?.weight ?? s.weight;
   const allDone = done.length >= entry.sets.length;
 
+  // Weste getragen (gemeinsame Weste im Superset): ab jetzt läuft die Übung mit Zusatzlast (1.52)
+  if (r.equip === "plate" && EXERCISES[r.name]?.equip === "bodyweight" && (usedW ?? 0) > 0) s.loaded = true;
   switch (r.prog) {
     case "double": {
       if (r.loadable && usedW != null) {
         s.weight = usedW;
         const lo = rp.lo ?? 0;
         const hi = rp.hi ?? lo;
-        const ceil = gapCeiling(p, r.equip, usedW, lo, hi);
+        const ceil = gapCeiling(p, r.equip, usedW, lo, hi, r.name);
         const extended = ceil > hi;
         const allTop = allDone && repsDone.every((x) => x >= ceil);
         const jump = (n: number) => {
           s.weight = stepLoad(p, r.equip, usedW, n);
           // Keine schwerere Stufe: nicht zurück auf lo, sondern oben halten (1.49.1)
-          s.target = s.weight > usedW ? landingReps(usedW, minReps, fb, s.weight, lo) : Math.max(lo, Math.min(ceil, minReps));
+          s.target = s.weight > usedW ? landingReps(usedW, minReps, fb, s.weight, lo, r.name) : Math.max(lo, Math.min(ceil, minReps));
         };
         // Satz deutlich verfehlt: 2 oder mehr Wiederholungen unter dem Ziel (bzw. dem unteren Ende) → eine Stufe runter
         const aim = Math.min(lo, st?.target ?? lo);
@@ -504,7 +524,7 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
         else if (!extended && fb === "leicht") jump(1);
         // Wiederholungsphase: „OK“ und „Leicht“ +1, „Sehr leicht“ +2, „Schwer“ gleiches Ziel
         else if (extended && (fb === "leicht" || fb === "sehrleicht")) s.target = Math.min(ceil, Math.max(lo, minReps + (fb === "sehrleicht" ? 2 : 1)));
-        else if (rp.lo !== null) s.target = Math.min(ceil, Math.max(Math.max(1, lo - LAND_BELOW), minReps + (fb === "schwer" ? 0 : 1)));
+        else if (rp.lo !== null) s.target = Math.min(ceil, Math.max(landFloor(r.name, lo), minReps + (fb === "schwer" ? 0 : 1)));
       }
       break;
     }
@@ -528,13 +548,21 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
       break;
     }
     case "reps": {
-      if (rp.amrap) { s.target = Math.max(...repsDone); break; }
+      // Einmessen (1.52): das erste AMRAP setzt die feste Zahl auf den schwächsten Satz, danach normal weiter
+      if (rp.amrap && r.calibrate && s.target == null) { s.target = minReps; break; }
+      if (rp.amrap && !r.calibrate) { s.target = Math.max(...repsDone); break; }
       // Vom tatsächlich Geschafften aus: 2 × 20 bei Ziel 15 → nächstes Ziel 21, nicht 16. „Sehr leicht“ +2, „Schwer“ hält.
       const tgt = s.target ?? rp.lo ?? 0;
       if (allDone && minReps >= tgt) s.target = fb === "schwer" ? minReps : minReps + (r.step || 1) * (fb === "sehrleicht" ? 2 : 1);
       else s.target = tgt;
-      // Grenze überschritten: weiter mit Zusatzlast, wenn die Übung das kann und der Ort Last hat
-      if (EXERCISES[r.name]?.weighted && s.target > repCap(r.name) && loadScale(p, "plate")) {
+      // Mit Weste weiter, sobald man mit ihr auf der Mindestzahl landet (1.52; im Superset entscheiden beide gemeinsam,
+      // das regelt items.ts). Ohne Körpergewicht wie bisher erst über der Wiederholungsgrenze.
+      const vLand = bw && !r.inSuperset ? vestLanding(s.target, bw, vestKg(p)) : -1;
+      if (EXERCISES[r.name]?.weighted && loadScale(p, "plate") && bw && !r.inSuperset && vLand >= landFloor(r.name, rp.lo ?? 8)) {
+        s.loaded = true;
+        s.weight = vestKg(p);
+        s.target = vLand;
+      } else if (EXERCISES[r.name]?.weighted && s.target > repCap(r.name) && loadScale(p, "plate")) {
         s.loaded = true;
         s.weight = firstLoad(p);
         s.target = parseReps(loadedRange(r.name)).lo;
@@ -559,6 +587,11 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
       else if (allTop && fb !== "schwer") {
         s.topHits += 1;
         if (s.topHits >= 2 && s.stage < r.ladder.length - 1) { s.stage += 1; s.topHits = 0; s.target = rp.lo; }
+        else if (s.stage >= r.ladder.length - 1 && EXERCISES[r.ladder[s.stage]]?.weighted && loadScale(p, "plate") && bw && !r.inSuperset
+          && vestLanding(minReps, bw, vestKg(p)) >= landFloor(r.ladder[s.stage], rp.lo ?? 8)) {
+          // Letzte Stufe: mit Weste weiter, sobald sie auf der Mindestzahl landet (1.52)
+          s.loaded = true; s.topHits = 0; s.weight = vestKg(p); s.target = vestLanding(minReps, bw, vestKg(p));
+        }
         else if (s.topHits >= 2 && EXERCISES[r.ladder[s.stage]]?.weighted && loadScale(p, "plate")) {
           // Letzte Stufe zweimal oben: dieselbe Übung mit Zusatzlast
           s.loaded = true; s.topHits = 0; s.weight = firstLoad(p); s.target = rp.lo;
