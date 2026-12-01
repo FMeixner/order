@@ -1,5 +1,5 @@
 {
-  "_info": "Ernährungstipps (1.52, Friedrich: das 80/20, je Orden und je Tag). Ordensebene = Modus (Kalorien, selbst gewählt) + Ausrichtung des Ordens (Hauptklasse, ggf. Nebenklasse), höchstens 10 Zeilen. Tagesebene = Art des Tages + Modus, höchstens 8 Zeilen. Platzhalter (mit Einheit): {p} Eiweiß am Tag (g/kg × Körpergewicht), {pm} Eiweiß je Mahlzeit, {f} Fett-Untergrenze, {water} Liter, {kg} Körpergewicht, {gain} kg/Monat. Ohne Körpergewicht stehen die g/kg-Werte. Quellen: Iraki et al., 2019; Morton et al., 2018; Thomas et al., 2016; EFSA, 2010; Helms et al., 2014.",
+  "_info": "Ernährungstipps (1.52, Friedrich: das 80/20, je Orden und je Tag). Ordensebene = Modus (Kalorien, selbst gewählt) + Ausrichtung des Ordens (Hauptklasse, ggf. Nebenklasse), höchstens 10 Zeilen. Tagesebene = Art des Tages + Modus, höchstens 8 Zeilen. Platzhalter (mit Einheit): {p} Eiweiß am Tag (g/kg × Körpergewicht), {pm} Eiweiß je Mahlzeit, {f} Fett-Untergrenze, {water} Liter, {kg} Körpergewicht, {gain} kg/Monat. Ohne Körpergewicht stehen die g/kg-Werte. Salz nur bei Einheiten über 60 Minuten oder starkem Schwitzen (Thomas et al., 2016); die meisten essen ohnehin genug. Quellen: Iraki et al., 2019; Morton et al., 2018; Thomas et al., 2016; EFSA, 2010; Helms et al., 2014.",
   "modes": {
     "surplus": {
       "title": "Überschuss",
@@ -35,7 +35,7 @@
     "muskel": { "goal": "Muskelmasse aufbauen", "lines": ["Eiweiß ans obere Ende, jede Mahlzeit mit einer Eiweißquelle."] },
     "kraft": { "goal": "Kraft steigern", "lines": ["Vor schweren Tagen ausreichend Kohlenhydrate, damit die Top-Sätze sitzen."] },
     "athletik": { "goal": "Schnellkraft und Athletik", "lines": ["Explosives braucht volle Speicher: Kohlenhydrate vor Sprung- und Sprinttagen."] },
-    "kondition": { "goal": "Kondition", "lines": ["Kohlenhydrate höher, etwa 4–6 g/kg an harten Tagen; nach Bestien Salz und Flüssigkeit auffüllen."] },
+    "kondition": { "goal": "Kondition", "lines": ["Kohlenhydrate höher, etwa 4–6 g/kg an harten Tagen; nach langen Einheiten Flüssigkeit und Salz auffüllen."] },
     "ausdauer": { "goal": "Ausdauer", "lines": ["Kohlenhydrate höher, etwa 5–7 g/kg an langen Tagen; lange Einheiten nicht nüchtern."] },
     "skill": { "goal": "Technik und Skills", "lines": ["Leicht und wach trainieren: keine schwere Mahlzeit in den 2 Stunden davor."] },
     "beweglichkeit": { "goal": "Beweglichkeit", "lines": ["Wenig Energiebedarf: Erhaltung genügt meist, Eiweiß trotzdem regelmäßig."] },
@@ -56,8 +56,8 @@
       "title": "Konditions- oder Bestientag",
       "lines": [
         "1–3 h vorher kohlenhydratreich, wenig Fett und Ballaststoffe.",
-        "Danach Kohlenhydrate und {pm} Eiweiß, dazu Salz (etwa eine salzige Mahlzeit).",
-        "Trinken: etwa {water} L über den Tag, schwitzt du stark, eher mehr."
+        "Danach Kohlenhydrate und {pm} Eiweiß.",
+        "Trinken: etwa {water} L über den Tag, schwitzt du stark, eher mehr und etwas Salz dazu."
       ]
     },
     "leicht": {
@@ -80,5 +80,6 @@
     "maintenance": { "train": "Mehr Kohlenhydrate als an Ruhetagen, insgesamt im Rahmen der Erhaltung.", "rest": "Normal essen, Kohlenhydrate etwas weniger." },
     "deficit": { "train": "Die Kohlenhydrate des Tages vor und nach das Training legen.", "rest": "Heute der größere Teil des Defizits; Eiweiß bleibt hoch." }
   },
+  "salt": "Über eine Stunde Training: danach Salz mit auffüllen, etwa eine salzige Mahlzeit.",
   "note": "Kalorien zwischen Trainings- und Ruhetagen zu verschieben ist praktisch, aber kaum belegt — entscheidend ist der Wochenschnitt."
 }

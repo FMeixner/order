@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.52.1] – 2026-12-01
+
+### Geändert
+- **Salz nur bei langen Einheiten.** „Ernährung heute“ nennt Salz nur noch an Tagen über einer Stunde; sonst steht es bedingt in der Trinkzeile („schwitzt du stark …“). Ersatz ist für Vielschwitzer und lange Einheiten belegt, nicht pauschal (Thomas et al., 2016).
+- **How-to: Periodisierung ehrlich eingeordnet.** Unter „Was sind Zeichen?“ steht jetzt, wofür Zeichen und Orden da sind (Abwechslung, Motivation, Testwochen) und dass periodisiertes Training bei progressiver Steigerung nicht nachweislich mehr bringt (Currier et al., 2026, neue ACSM-Position).
+
 ## [1.52.0] – 2026-11-30
 
 ### Hinzugefügt

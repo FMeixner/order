@@ -8,7 +8,7 @@ import type { Focus, Kcal, OrderClass, Role } from "../types";
 interface Lines { title: string; lines: string[] }
 const N = nutritionJson as unknown as {
   modes: Record<Kcal, Lines>; classes: Record<OrderClass, { goal: string; lines: string[] }>; sources: string;
-  days: Record<DayKind, Lines>; dayMode: Record<Kcal, { train: string; rest: string }>; note: string;
+  days: Record<DayKind, Lines>; dayMode: Record<Kcal, { train: string; rest: string }>; note: string; salt: string;
 };
 export type DayKind = "kraft" | "kondition" | "leicht" | "ruhe";
 
@@ -61,6 +61,8 @@ export function dayTips(kind: DayKind, mode: Kcal, kg: number | null, minutes: n
   const d = N.days[kind];
   const lead = kind === "ruhe" ? N.dayMode[mode].rest : kind === "leicht" ? null : N.dayMode[mode].train;
   const lines = [...(lead ? [lead] : []), ...d.lines.map((l) => fill(l, mode, kg, kind === "ruhe" ? 0 : minutes))];
+  // Salz nur bei langen Einheiten (> 60 min); sonst steht es bedingt in der Trinkzeile (1.52.1)
+  if (kind !== "ruhe" && kind !== "leicht" && minutes > 60) lines.push(N.salt);
   if (mode !== "maintenance" && kind !== "leicht") lines.push(N.note);
   return { title: d.title, lines: lines.slice(0, 8) };
 }

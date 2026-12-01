@@ -28,3 +28,13 @@ describe("Ernährungstipps (1.52)", () => {
     for (const f of Object.values(FOCUS_BY_ID)) for (const m of ["surplus", "maintenance", "deficit"] as const) expect(orderTips(f, m, 80).lines.length).toBeGreaterThan(3);
   });
 });
+
+describe("Salz nur bei langen Einheiten (1.52.1)", () => {
+  it("Konditionstag unter einer Stunde ohne Salzzeile, darüber mit", () => {
+    const short = dayTips("kondition", "maintenance", 85, 45).lines.join(" ");
+    const long = dayTips("kondition", "maintenance", 85, 75).lines.join(" ");
+    expect(short).not.toMatch(/salzige Mahlzeit/);
+    expect(long).toMatch(/salzige Mahlzeit/);
+    expect(dayTips("kondition", "deficit", 85, 90).lines.length).toBeLessThanOrEqual(8);
+  });
+});
