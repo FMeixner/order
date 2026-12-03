@@ -515,7 +515,10 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
           s.target = s.weight > usedW ? landingReps(usedW, minReps, fb, s.weight, lo, r.name) : Math.max(lo, Math.min(ceil, minReps));
         };
         // Satz deutlich verfehlt: 2 oder mehr Wiederholungen unter dem Ziel (bzw. dem unteren Ende) → eine Stufe runter
-        const aim = Math.min(lo, st?.target ?? lo);
+        // Maßstab ist das Ziel, das wirklich vorgegeben war (nach Ortsumrechnung oder Sprung, 1.52.2) — nicht der
+        // gespeicherte Stand: Wer 8 kg × 9 nach einer Umrechnung schafft, hat nicht 3 unter 12 verfehlt.
+        const shown = st ? suggest(r, st, 1, p).targetReps : null;
+        const aim = Math.min(lo, shown ?? st?.target ?? lo);
         const missed = rp.lo !== null && minReps <= aim - 2;
         if (twiceHard) { s.weight = snapDown(p, r.equip, usedW * 0.95); s.target = rp.lo; }
         else if (missed) { s.weight = stepLoad(p, r.equip, usedW, -1); s.target = lo; }
