@@ -2,6 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.52.2] – 2026-12-03
+
+### Behoben
+- **Geschafft heißt nicht verfehlt.** Lag das vorgegebene Ziel nach einer Ortsumrechnung oder einem großen Sprung unter dem Bereich (etwa Seitheben 8 kg × 9 im Labor statt 7 kg zuhause), stufte die App trotz geschaffter Sätze eine Gewichtsstufe zurück, weil sie mit dem unteren Bereichsende verglich. Jetzt zählt das tatsächlich vorgegebene Ziel; zurück geht es erst ab 2 Wiederholungen darunter.
+
+### Geändert
+- **Slayer-Freitag: freie Grundübungen im Muskelbereich.** In den Wochen, in denen Back Squat, Bench Press, Romanian Deadlift und Barbell Row ohne Kontrastpartner laufen, gelten 10–12 Wiederholungen mit 120 s Pause. Die Kontrastpaare bleiben schwer. Die freien Fassungen haben eigene Stände; beim ersten Mal rechnet die App das Gewicht aus dem schweren Bereich um (Epley).
+
 ## [1.52.1] – 2026-12-01
 
 ### Geändert
