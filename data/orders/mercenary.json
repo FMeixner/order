@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "mercenary",
   "name": "Mercenary", "name_w": "Mercenary",
-  "tagline": "Kurzhanteln gibt es Ã¼berall. Kraft auch.",
-  "description": "Kraft mit dem, was Ã¼berall steht: zum grÃ¶Ãten Teil Kurzhantel, gewÃ¼rzt mit KÃ¶rperkraft-Skills wie Archer Pull-Ups, Archer Push-Ups und Pistols, dazu explosive Snatches. Keine schwere Last vom Boden, darum auch in vollen Wochen gut vertrÃ¤glich.",
+  "tagline": "Kurzhanteln gibt es überall. Kraft auch.",
+  "description": "Kraft mit dem, was überall steht: zum größten Teil Kurzhantel, gewürzt mit Körperkraft-Skills wie Archer Pull-Ups, Archer Push-Ups und Pistols, dazu explosive Snatches. Keine schwere Last vom Boden, darum auch in vollen Wochen gut verträglich.",
   "goals": {"primary": "hypertrophy", "secondary": ["strength", "skill"]},
   "class": {"primary": "muskel", "secondary": "kraft"},
   "nutrition": "any",
@@ -20,21 +20,21 @@
   "week_3": ["druck_beine", "zug_hinge", "power_skill"],
   "roles": {
     "druck_beine": {
-      "name": "DrÃ¼cken und Beine", "location": "home", "minutes": 45,
+      "name": "Drücken und Beine", "location": "home", "minutes": 45,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "me-a-0", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wÃ¤rmt die Schulter vor, ohne die Brust fÃ¼r das DrÃ¼cken zu ermÃ¼den.", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "me-a-0", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt die Schulter vor, ohne die Brust für das Drücken zu ermüden.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "me-a-1", "core": true, "name": "DB Bench Press", "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "me-a-2", "core": true, "name": "Goblet Reverse Lunge", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
-        {"type": "single", "slot": {"id": "me-a-3", "name": "Archer Push-Up", "sets": 3, "reps": "4-8/Seite", "prog": "reps", "rest": 90, "note": "Skill: der gestreckte Arm hilft nur so viel wie nÃ¶tig."}},
+        {"type": "single", "slot": {"id": "me-a-3", "name": "Archer Push-Up", "sets": 3, "reps": "4-8/Seite", "prog": "reps", "rest": 90, "note": "Skill: der gestreckte Arm hilft nur so viel wie nötig."}},
         {"type": "single", "slot": {"id": "me-a-4", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}}
       ]
     },
     "zug_hinge": {
-      "name": "Ziehen und HÃ¼fte", "location": "home", "minutes": 40,
+      "name": "Ziehen und Hüfte", "location": "home", "minutes": 40,
       "warmup": ["short_base", "lat_box", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "me-b-0", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: hintere Schulter warm, Griff und RÃ¼cken bleiben frisch.", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "me-b-0", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: hintere Schulter warm, Griff und Rücken bleiben frisch.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "me-b-1", "core": true, "name": "Pull-Up", "sets": 4, "reps": "4-8", "prog": "ladder", "ladder": ["Pull-Up", "Archer Pull-Up"], "rest": 150, "note": "Skill: ab acht sauberen Wiederholungen als Archer Pull-Up, je Seite."}},
         {"type": "single", "slot": {"id": "me-b-2", "core": true, "name": "Staggered Stance DB RDL", "sets": 4, "reps": "6-8/Seite", "prog": "double", "rest": 120, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "superset", "rest": 90, "slots": [

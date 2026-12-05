@@ -3,7 +3,7 @@ import { FOCI, FOCUS_BY_ID } from "../data";
 import { blockedFor, coveredBy } from "./sharpen";
 
 describe("Klassifikation der Orden (1.50)", () => {
-  it("jeder Orden hat ein PrimÃ¤rziel, alle auÃer Harlequin ein SekundÃ¤rziel; kein Fettabbau", () => {
+  it("jeder Orden hat ein Primärziel, alle außer Harlequin ein Sekundärziel; kein Fettabbau", () => {
     for (const f of FOCI) {
       expect(f.class?.primary, f.id).toBeTruthy();
       if (f.id !== "harlequin") expect(f.class?.secondary, f.id).toBeTruthy();

@@ -9,13 +9,13 @@ export type Goal =
   | "fatloss" | "skill" | "mobility" | "wellbeing" | "test";
 export type Load = "high" | "medium" | "low";
 export type BeastClass = "plage" | "bestie" | "ungeheuer" | "uralte" | "verfluchte";
-/** Kalorien-Modus eines Mesozyklus-Teils (Baustein âKalorien-Layerâ): Nutzerangabe, die App prÃ¼ft nur die VertrÃ¤glichkeit */
+/** Kalorien-Modus eines Mesozyklus-Teils (Baustein „Kalorien-Layer“): Nutzerangabe, die App prüft nur die Verträglichkeit */
 export type Kcal = "deficit" | "maintenance" | "surplus";
 
-/** Ersatz-Ãbung fÃ¼r eine Equipment-Stufe. Als Text nur der Name, als Objekt mit abweichender Dosis. */
+/** Ersatz-Übung für eine Equipment-Stufe. Als Text nur der Name, als Objekt mit abweichender Dosis. */
 export interface Choice {
   name: string;
-  /** Mit Zusatzlast (Weste oder GÃ¼rtel, austauschbar) */
+  /** Mit Zusatzlast (Weste oder Gürtel, austauschbar) */
   load?: "plate";
   reps?: string;
   sets?: number;
@@ -24,25 +24,25 @@ export interface Choice {
 }
 
 export interface Slot {
-  /** Stabile Kennung. Historie und Gewichte hÃ¤ngen daran (plus Ãbungsname). */
+  /** Stabile Kennung. Historie und Gewichte hängen daran (plus Übungsname). */
   id: string;
-  /** Mit Zusatzlast (Weste oder GÃ¼rtel, austauschbar): gilt fÃ¼r die Ãbung des Slots, nicht fÃ¼r Alternativen mit eigenem Namen */
+  /** Mit Zusatzlast (Weste oder Gürtel, austauschbar): gilt für die Übung des Slots, nicht für Alternativen mit eigenem Namen */
   load?: "plate";
-  /** Anpassung durch die App (z. B. Kurztag-Ausgleich); nur in den Details der Ãbung sichtbar */
+  /** Anpassung durch die App (z. B. Kurztag-Ausgleich); nur in den Details der Übung sichtbar */
   why?: string[];
-  /** KernÃ¼bung des Ordens: bleibt am Kurztag, fÃ¤llt sie weg, wandert sie auf einen anderen Tag */
+  /** Kernübung des Ordens: bleibt am Kurztag, fällt sie weg, wandert sie auf einen anderen Tag */
   core?: boolean;
-  /** GefÃ¼hrt bei hoher Last (1.50): âneverâ bleibt immer frei, âhighâ wird bei hoher Last immer gefÃ¼hrt â auch als
-      schwerer Partner im Kontrast. Ohne Angabe entscheidet die HÃ¤lfte-Regel (guidedKeys). */
+  /** Geführt bei hoher Last (1.50): „never“ bleibt immer frei, „high“ wird bei hoher Last immer geführt — auch als
+      schwerer Partner im Kontrast. Ohne Angabe entscheidet die Hälfte-Regel (guidedKeys). */
   guided?: "never" | "high";
-  /** Ãbung auf Stufe gym (Studio). */
+  /** Übung auf Stufe gym (Studio). */
   name: string;
-  /** Ersatz zuhause. Fehlt: wie gym. null: entfÃ¤llt. */
+  /** Ersatz zuhause. Fehlt: wie gym. null: entfällt. */
   home?: string | Choice | null;
-  /** Ersatz unterwegs. Fehlt: wie home. null: entfÃ¤llt. */
+  /** Ersatz unterwegs. Fehlt: wie home. null: entfällt. */
   reise?: string | Choice | null;
   sets?: number;
-  /** "8-10", "12", "AMRAP", "AMRAP-2", "10/Seite", "6Ã20 m" */
+  /** "8-10", "12", "AMRAP", "AMRAP-2", "10/Seite", "6×20 m" */
   reps?: string;
   prog?: Prog;
   /** Pause nach dem Satz in Sekunden */
@@ -52,28 +52,28 @@ export interface Slot {
   hold?: number;
   /** Minuten bei kind "timer" */
   minutes?: number;
-  /** Obergrenze fÃ¼r prog "minutes" oder "hold" */
+  /** Obergrenze für prog "minutes" oder "hold" */
   max?: number;
-  /** Steigerung fÃ¼r reps/hold/minutes (Wdh, s, min) oder Anzahl Gewichtsstufen bei topset */
+  /** Steigerung für reps/hold/minutes (Wdh, s, min) oder Anzahl Gewichtsstufen bei topset */
   step?: number;
   interval?: { work: number; rest: number; rounds: number };
   /** Variantenleiter von leicht nach schwer. Der Slot startet auf Stufe 0. */
   ladder?: string[];
   /** AMRAP nur zum Einmessen (1.52, lineare Progression): einmal so viele wie gehen, danach eine feste Zahl
-      (der schwÃ¤chste Satz), gesteigert wie gewohnt (ok +1, sehr leicht +2, schwer hÃ¤lt) */
+      (der schwächste Satz), gesteigert wie gewohnt (ok +1, sehr leicht +2, schwer hält) */
   calibrate?: boolean;
   /** Nur in A-Wochen (ungerade) oder B-Wochen (gerade) */
   rotation?: "A" | "B";
   note?: string;
-  /** Dosis ist ein Vorschlag, noch nicht bestÃ¤tigt */
+  /** Dosis ist ein Vorschlag, noch nicht bestätigt */
   proposal?: boolean;
   /** Erst ab dieser Blockwoche freigeschaltet */
   gate_week?: number;
-  /** Satzende (1.10): der letzte Satz lÃ¤uft verlÃ¤ngert â Myo-Reps, Drop-Set (Gewicht runter) oder mechanischer Drop
-      (leichtere Variante, chain). EntfÃ¤llt in Entlastungswochen und bei hoher Alltagslast an KernÃ¼bungen. */
+  /** Satzende (1.10): der letzte Satz läuft verlängert — Myo-Reps, Drop-Set (Gewicht runter) oder mechanischer Drop
+      (leichtere Variante, chain). Entfällt in Entlastungswochen und bei hoher Alltagslast an Kernübungen. */
   finish?: Finish;
   /** Cluster-Satz (1.11): jeder Satz in Portionen von `size` Wiederholungen mit `rest` Sekunden dazwischen.
-      Gleiche Anpassung wie normale SÃ¤tze, aber weniger ErmÃ¼dung und schnellere Wiederholungen (Davies et al., 2021).
+      Gleiche Anpassung wie normale Sätze, aber weniger Ermüdung und schnellere Wiederholungen (Davies et al., 2021).
       when "high": nur in Phasen mit hoher Alltagslast. */
   cluster?: { size: number; rest: number; when?: "high" };
 }
@@ -85,7 +85,7 @@ export type Block =
   | { type: "single"; slot: Slot; rotation?: "A" | "B" }
   | {
       type: "superset"; label?: string; slots: Slot[]; rest?: number; rotation?: "A" | "B";
-      /** Beide Ãbungen an derselben Kabelstation (gleiche HÃ¶he, gleicher Griff): darf trotz zwei Kabeln ein Superset sein */
+      /** Beide Übungen an derselben Kabelstation (gleiche Höhe, gleicher Griff): darf trotz zwei Kabeln ein Superset sein */
       sameStation?: boolean;
       /** Statt des Supersets eine Bestie aus diesem Pool, wenn eine zum Ort passt (sonst bleibt das Superset). only: nur in A- oder B-Wochen */
       finisher?: { pool: string[]; classes?: BeastClass[]; only?: "A" | "B"; note?: string };
@@ -96,15 +96,15 @@ export type Block =
       /** Nur aus dem Pool, ohne Ausweichen auf den allgemeinen Pool (Finisher statt Superset) */
       strict?: boolean;
       benchmark_every?: number; note?: string; rotation?: "A" | "B";
-      /** "easy": ruhiges Grundlagentempo, zÃ¤hlt nicht fÃ¼r die Bestzeit */
+      /** "easy": ruhiges Grundlagentempo, zählt nicht für die Bestzeit */
       pace?: "easy";
-      /** AuffÃ¼llen (1.50): Bedarf geht vor Abwechslung â die Bestie, die die LÃ¼cken der Woche (Rumpf eingeschlossen) am besten
-          schlieÃt, nur nie dieselbe wie letzte Woche */
+      /** Auffüllen (1.50): Bedarf geht vor Abwechslung — die Bestie, die die Lücken der Woche (Rumpf eingeschlossen) am besten
+          schließt, nur nie dieselbe wie letzte Woche */
       fill?: boolean;
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
     }
-  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser gefÃ¼hrte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste HÃ¤lfte der Ãbungen */ short?: true }
+  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true }
 
 /** Die drei Waffen-Module mit Lernweg: Messer, Langschwert, Stab (Stock reicht). */
 export type WeaponModule = "sword" | "longsword" | "stab";
@@ -121,13 +121,13 @@ export interface Role {
   blocks: Block[];
   optional?: boolean;
   note?: string;
-  /** Eigene Ãnderungen an Warm-up und Cool-down (aus AppState.drillEdits, nicht in den Orden-Dateien) */
+  /** Eigene Änderungen an Warm-up und Cool-down (aus AppState.drillEdits, nicht in den Orden-Dateien) */
   drillEdit?: DrillEdits;
-  /** FÃ¤llt aus (Woche verdichten): was wohin gewandert ist */
+  /** Fällt aus (Woche verdichten): was wohin gewandert ist */
   skipped?: { moved: string[]; dropped: string[]; unresolved: string[] };
 }
 
-/** Warm-up (wu) und Cool-down (cd): entfernte und hinzugefÃ¼gte Ãbungen (Drill-Ids) */
+/** Warm-up (wu) und Cool-down (cd): entfernte und hinzugefügte Übungen (Drill-Ids) */
 export interface DrillEdit { off: string[]; add: string[] }
 export type DrillEdits = { wu?: DrillEdit; cd?: DrillEdit };
 
@@ -136,34 +136,34 @@ export const ORDER_CLASS_LABEL: Record<OrderClass, string> = { muskel: "Muskel",
 
 export interface Focus {
   schema: 1;
-  /** Dosis je Achse (1.22): Ã¼berschreibt, was aus den Zielen folgt (progress | soft | maintain) */
+  /** Dosis je Achse (1.22): überschreibt, was aus den Zielen folgt (progress | soft | maintain) */
   dose?: { muscle?: "progress" | "soft" | "maintain"; cardio?: "progress" | "soft" | "maintain" };
   id: string;
   name: string;
   tagline: string;
   description: string;
   goals: { primary: Goal; secondary: Goal[] };
-  /** Klassifikation (1.50, Friedrich): genau ein PrimÃ¤r- und ein SekundÃ¤rziel. Steuert, welche Schwerpunkte der Orden
-      schon selbst abdeckt (ausgegraut) und die Bestienregel fÃ¼r Muskel- und Kraft-Orden. */
+  /** Klassifikation (1.50, Friedrich): genau ein Primär- und ein Sekundärziel. Steuert, welche Schwerpunkte der Orden
+      schon selbst abdeckt (ausgegraut) und die Bestienregel für Muskel- und Kraft-Orden. */
   class?: { primary: OrderClass; secondary?: OrderClass };
-  /** Bewusster Hybrid (1.56, Reinheits-Audit): trÃ¤gt mehrere Achsen zu Ã¤hnlichen Teilen und nimmt am Reinheits-Gate
-      (Hauptachse â¥ 40 %, eine Nebenachse) nicht teil. Monk, Troubadour, Gladiator, Conqueror (Audit) und Acrobat
-      (KÃ¶rperkunst: Skill mit muskulÃ¤ren und konditionellen Voraussetzungen). */
+  /** Bewusster Hybrid (1.56, Reinheits-Audit): trägt mehrere Achsen zu ähnlichen Teilen und nimmt am Reinheits-Gate
+      (Hauptachse ≥ 40 %, eine Nebenachse) nicht teil. Monk, Troubadour, Gladiator, Conqueror (Audit) und Acrobat
+      (Körperkunst: Skill mit muskulären und konditionellen Voraussetzungen). */
   hybrid?: boolean;
   nutrition: "deficit" | "maintenance" | "surplus" | "any";
   load_fit: Load;
   level: string;
   session_min: number;
-  /** Weibliche Fassung des Namens (King â Queen), sonst gilt name */
+  /** Weibliche Fassung des Namens (King → Queen), sonst gilt name */
   name_w?: string;
   weeks: { min: number; max: number };
   /** Letzte Blockwoche ist Testwoche */
   test_week?: boolean;
   /** Explizite Testwochen (Blockwoche, 1-basiert) */
   test_weeks?: number[];
-  /** Wochen mit â1 Satz */
+  /** Wochen mit −1 Satz */
   deload_weeks?: number[];
-  /** Nach harten Tagen Feeling Scale abfragen und nÃ¤chste Bestie anpassen */
+  /** Nach harten Tagen Feeling Scale abfragen und nächste Bestie anpassen */
   affect_rule?: boolean;
   /** Hat der Orden eine brauchbare Reise-Variante? */
   travel: boolean;
@@ -185,15 +185,15 @@ export type Equip =
 
 export interface Exercise {
   equip: Equip;
-  /** Ohne Gewicht, aber mit Zusatzlast steigerbar: nach der Wiederholungsgrenze geht es mit Weste oder GÃ¼rtel weiter */
+  /** Ohne Gewicht, aber mit Zusatzlast steigerbar: nach der Wiederholungsgrenze geht es mit Weste oder Gürtel weiter */
   weighted?: boolean;
-  /** Laufen: kann fÃ¼r einen Tag gegen eine Bestie getauscht werden */
+  /** Laufen: kann für einen Tag gegen eine Bestie getauscht werden */
   run?: boolean;
-  /** ZusÃ¤tzlich nÃ¶tig, z. B. "bar" (Klimmzugstange), "rings", "bench", "rower", "box" */
+  /** Zusätzlich nötig, z. B. "bar" (Klimmzugstange), "rings", "bench", "rower", "box" */
   needs?: string[];
-  /** Geht die Ãbung am Ort nicht: diese stattdessen, in dieser Reihenfolge (sets: zusÃ¤tzliche SÃ¤tze) */
+  /** Geht die Übung am Ort nicht: diese stattdessen, in dieser Reihenfolge (sets: zusätzliche Sätze) */
   instead?: { name: string; sets?: number; reps?: string }[];
-  /** Laut (SprÃ¼nge, Langhantel vom Boden, WÃ¼rfe): an Leise-Tagen ersetzt */
+  /** Laut (Sprünge, Langhantel vom Boden, Würfe): an Leise-Tagen ersetzt */
   loud?: boolean;
   /** Braucht Strecke (Lunge Walk, Crawl, Carry, Weitsprung): an Tagen ohne Platz ersetzt */
   space?: boolean;
@@ -207,7 +207,7 @@ export interface Exercise {
 
 export interface Beast {
   id: string;
-  /** Nie kÃ¼rzen (auch wenn die Runden es zulieÃen) */
+  /** Nie kürzen (auch wenn die Runden es zuließen) */
   noShort?: boolean;
   name: string;
   orig: string;
@@ -219,30 +219,30 @@ export interface Beast {
   cap?: number;
   /** Lastbestie: Startwert, bis es eigene Werte gibt (Gewicht je Hantel bzw. Band) */
   start?: { kg?: number; band?: string };
-  /** mutiert: Skills, deren Ãbungen durch leichtere ersetzt sind */
+  /** mutiert: Skills, deren Übungen durch leichtere ersetzt sind */
   hexed?: string[];
-  /** Doppel oder Triple: dieselbe Bestie k-mal am StÃ¼ck, ohne Pause, mit eigener Bestzeit */
+  /** Doppel oder Triple: dieselbe Bestie k-mal am Stück, ohne Pause, mit eigener Bestzeit */
   repeat?: number;
-  /** Serie: zwei Bestien hintereinander, jede Zeit zÃ¤hlt fÃ¼r ihre Bestie */
+  /** Serie: zwei Bestien hintereinander, jede Zeit zählt für ihre Bestie */
   parts?: { id: string; name: string; rounds: number; work: string; times: number }[];
 }
 
-/** Warm-up-, Cool-down- und Modul-Ãbung */
+/** Warm-up-, Cool-down- und Modul-Übung */
 export interface Drill {
   id: string;
   name: string;
   mode: "hold" | "reps" | "activity";
   value: number;
   sets?: number;
-  /** Beidseitig: Links/Rechts. Oder eigene Beschriftungen, z. B. ["vorwÃ¤rts","rÃ¼ckwÃ¤rts"] */
+  /** Beidseitig: Links/Rechts. Oder eigene Beschriftungen, z. B. ["vorwärts","rückwärts"] */
   sides?: boolean | string[];
   rotation?: "A" | "B";
   /** Steigerung pro Blockwoche (z. B. +5 s) bis max */
   weekly_step?: number;
   max?: number;
-  /** Sekunden pro Wiederholung, nur fÃ¼r die ZeitschÃ¤tzung (Flows) */
+  /** Sekunden pro Wiederholung, nur für die Zeitschätzung (Flows) */
   rep_s?: number;
-  /** AusrÃ¼stung fÃ¼r Warm-up/Cool-down (roll: Black Roll, ball: Black-Roll-Ball); fehlt sie, gilt instead oder die Ãbung fÃ¤llt weg */
+  /** Ausrüstung für Warm-up/Cool-down (roll: Black Roll, ball: Black-Roll-Ball); fehlt sie, gilt instead oder die Übung fällt weg */
   needs?: ("roll" | "ball" | "sprint")[];
   instead?: Drill;
   note?: string;
@@ -262,23 +262,23 @@ export interface EquipmentProfile {
   cableStep: number;
   machineStep: number;
   vest: number[];
-  /** SandsÃ¤cke (kg); leer oder fehlt = beliebig in 5-kg-Schritten */
+  /** Sandsäcke (kg); leer oder fehlt = beliebig in 5-kg-Schritten */
   sandbags?: number[];
-  /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. fÃ¼r Plate Cocoon oder als GÃ¼rtellast. Fehlt oder leer: keine â Langhantel-Scheiben zÃ¤hlen mit. */
+  /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. für Plate Cocoon oder als Gürtellast. Fehlt oder leer: keine — Langhantel-Scheiben zählen mit. */
   plates?: number[];
   bands: string[];
-  has: { bar: boolean; rings: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** BÃ¤nder (1.48): abhakbar; fehlt: vorhanden, wenn StÃ¤rken eingetragen sind */ bands?: boolean };
-  /** Alt (bis 0.45): SchweiÃfrei am Ort; wird beim Laden zu âLeiseâ an den Wochentagen dieses Orts */
+  has: { bar: boolean; rings: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean };
+  /** Alt (bis 0.45): Schweißfrei am Ort; wird beim Laden zu „Leise“ an den Wochentagen dieses Orts */
   sweatFree?: boolean;
-  /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/RudergerÃ¤t mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */
+  /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */
   spread?: boolean;
-  /** Nur zur Laufzeit: Leise an diesem Tag (leise Bestien und Ãbungen, kein Laufen, keine Intervalle, kurzes Warm-up) */
+  /** Nur zur Laufzeit: Leise an diesem Tag (leise Bestien und Übungen, kein Laufen, keine Intervalle, kurzes Warm-up) */
   quiet?: boolean;
-  /** Nur zur Laufzeit: Kein Platz an diesem Tag (Bestien und Ãbungen ohne Strecke) */
+  /** Nur zur Laufzeit: Kein Platz an diesem Tag (Bestien und Übungen ohne Strecke) */
   tight?: boolean;
 }
 
-/** BÃ¤nder im Profil (1.48): abgehakt (oder alt: StÃ¤rken eingetragen) und mindestens eine StÃ¤rke */
+/** Bänder im Profil (1.48): abgehakt (oder alt: Stärken eingetragen) und mindestens eine Stärke */
 export const hasBands = (p: Pick<EquipmentProfile, "has" | "bands">): boolean => p.has.bands !== false && p.bands.length > 0;
 
 export interface Section { id: string; name: string; start: string; end: string; load: Load; travel?: boolean }
@@ -291,46 +291,46 @@ export interface PlanBlock {
   label: string;
   load: Load;
   travel: boolean;
-  /** Stand der Orden-Daten zu Beginn der Phase: Ãnderungen an den Orden gelten erst ab der nÃ¤chsten Phase oder nach âÃ¼bernehmenâ */
+  /** Stand der Orden-Daten zu Beginn der Phase: Änderungen an den Orden gelten erst ab der nächsten Phase oder nach „übernehmen“ */
   frozen?: { at: string; foci: Record<string, Focus> };
-  /** Kurztag: diese Rolle nur mit drei KernÃ¼bungen, die Ã¼brigen Tage gleichen aus, wenn das Ziel leidet */
+  /** Kurztag: diese Rolle nur mit drei Kernübungen, die übrigen Tage gleichen aus, wenn das Ziel leidet */
   shortRole?: string;
-  /** Abweichender Wochenplan fÃ¼r diesen Block (z. B. Semesterferien). Fehlt: globaler Wochenplan. */
+  /** Abweichender Wochenplan für diesen Block (z. B. Semesterferien). Fehlt: globaler Wochenplan. */
   schedule?: Partial<Record<Weekday, string | null>>;
   /** Schwerpunkt-Slot 1 (Schwachstelle): Bereich (speed, power, mobility, ke, anaerob, aerob) oder "off". Fehlt: automatisch nach der letzten Testwoche. */
   sharpen?: string;
-  /** 1.47: automatische Wahl, festgehalten, sobald die Phase lÃ¤uft (bleibt stabil, auch wenn Tests oder Training die Uhren verschieben) */
+  /** 1.47: automatische Wahl, festgehalten, sobald die Phase läuft (bleibt stabil, auch wenn Tests oder Training die Uhren verschieben) */
   sharpenAuto?: { domain: string | null; purpose?: string; reason: string; /** 2 ab 1.51 */ v?: number };
-  /** Bereiche, die in dieser Phase per Checkpoint frei wurden (1.47) â die automatische Wahl Ã¼berspringt sie */
+  /** Bereiche, die in dieser Phase per Checkpoint frei wurden (1.47) — die automatische Wahl überspringt sie */
   sharpenReleased?: string[];
-  /** Schwerpunkt-Slot 2 (Vertiefung): Bereich oder "off". Fehlt: automatisch â Vertiefung des SekundÃ¤rziels, beim Allrounder stattdessen das zweite Defizit. */
+  /** Schwerpunkt-Slot 2 (Vertiefung): Bereich oder "off". Fehlt: automatisch — Vertiefung des Sekundärziels, beim Allrounder stattdessen das zweite Defizit. */
   sharpen2?: string;
-  /** Mesozyklus: gleiche Id = Teile eines Mesozyklus (zwei Ã  4â6 Wochen oder drei Ã  5). Testwoche am Meso-Ende, jeder Teil folgt aus den Successors des vorherigen. */
+  /** Mesozyklus: gleiche Id = Teile eines Mesozyklus (zwei à 4–6 Wochen oder drei à 5). Testwoche am Meso-Ende, jeder Teil folgt aus den Successors des vorherigen. */
   meso?: string;
-  /** Akzent-Modus (Baustein 5): Ziel-DomÃ¤ne, die in jedem Teil dieses Mesozyklus primÃ¤r bleibt â die Orden rotieren, die DomÃ¤ne nicht. */
+  /** Akzent-Modus (Baustein 5): Ziel-Domäne, die in jedem Teil dieses Mesozyklus primär bleibt — die Orden rotieren, die Domäne nicht. */
   accent?: AxisId;
-  /** Kalorien-Modus fÃ¼r diesen Teil (Baustein âKalorien-Layerâ). Fehlt: nicht festgelegt, die App empfiehlt nur. */
+  /** Kalorien-Modus für diesen Teil (Baustein „Kalorien-Layer“). Fehlt: nicht festgelegt, die App empfiehlt nur. */
   kcal?: Kcal;
-  /** Klammer (seit 1.0): Art der Ã¼bergeordneten Ziel-Klammer. Alle Teile mit derselben `meso`-Id tragen dieselbe Klammer. */
+  /** Klammer (seit 1.0): Art der übergeordneten Ziel-Klammer. Alle Teile mit derselben `meso`-Id tragen dieselbe Klammer. */
   klammer?: KlammerId;
   /** Von Hand gesetzt: Orden, Kalorien oder Klammer-Art bleiben beim Neuplanen stehen */
   pin?: { focus?: boolean; kcal?: boolean; klammer?: boolean };
-  /** Ordensstart-Interview (1.51) beantwortet: Schwerpunkt bestÃ¤tigt oder gewÃ¤hlt, Seiten ausgleichen ja/nein */
+  /** Ordensstart-Interview (1.51) beantwortet: Schwerpunkt bestätigt oder gewählt, Seiten ausgleichen ja/nein */
   interviewed?: boolean;
-  /** Seiten ausgleichen (1.51): je Einheit und KÃ¶rperhÃ¤lfte eine NebenÃ¼bung einseitig */
+  /** Seiten ausgleichen (1.51): je Einheit und Körperhälfte eine Nebenübung einseitig */
   unilateral?: boolean;
-  /** Grundlage-Tag (1.54): der fÃ¼nfte Tag wird Grundlage statt Orden-Bonus (im Falke: Grundlage Ã¼berhaupt erst dabei) */
+  /** Grundlage-Tag (1.54): der fünfte Tag wird Grundlage statt Orden-Bonus (im Falke: Grundlage überhaupt erst dabei) */
   zone2?: boolean;
 }
 
-/** Die Ã¼bergeordneten Klammern (data/modules/klammern.json) */
+/** Die übergeordneten Klammern (data/modules/klammern.json) */
 export type KlammerId = "muskel" | "kraft" | "athletik" | "skill" | "gpp" | "regeneration";
 export interface KlammerDef {
   id: KlammerId;
-  /** Jahresbogen: Zeichen, die sinnvoll auf dieses folgen (Aufbau â Kraft â Explosiv â Kondition â Aufbau) */
+  /** Jahresbogen: Zeichen, die sinnvoll auf dieses folgen (Aufbau → Kraft → Explosiv → Kondition → Aufbau) */
   next?: KlammerId[];
   name: string;
-  /** Stichwort hinter dem Namen, z. B. âMasseâ â âBÃ¤r Â· Masseâ */
+  /** Stichwort hinter dem Namen, z. B. „Masse“ → „Bär · Masse“ */
   tag: string;
   axes: AxisId[];
   accept: AxisId[];
@@ -352,36 +352,36 @@ export interface UserProfile {
   name: string;
   /** Bauchatmung im Cool-down (1.51.8): Minuten, Standard 3 */
   breathMin?: number;
-  /** Veraltet (bis 0.15): Seitengewichtung fÃ¼r Asymmetrien, wird beim Laden entfernt */
+  /** Veraltet (bis 0.15): Seitengewichtung für Asymmetrien, wird beim Laden entfernt */
   asym?: unknown;
-  /** FÃ¼r die Einordnung der Testwoche. Optional, bleibt auf dem GerÃ¤t. */
+  /** Für die Einordnung der Testwoche. Optional, bleibt auf dem Gerät. */
   birthYear?: number | null;
   sex?: "m" | "w" | null;
   /** Skillcheck: Skills aus data/modules/skills.json, die sauber sitzen. null = noch nicht angegeben (kein Filter). */
   skills?: string[] | null;
-  /** Trainingserfahrung: steuert Richtwerte (SÃ¤tze pro Muskel) und blendet fÃ¼r Einsteiger Fachliches aus */
+  /** Trainingserfahrung: steuert Richtwerte (Sätze pro Muskel) und blendet für Einsteiger Fachliches aus */
   level?: "einsteiger" | "fortgeschritten" | "erfahren" | null;
-  /** Eigener Richtwert SÃ¤tze pro Muskel und Woche, statt des Werts nach Erfahrung */
+  /** Eigener Richtwert Sätze pro Muskel und Woche, statt des Werts nach Erfahrung */
   volumeRange?: [number, number] | null;
-  /** KÃ¶rpergewicht in kg (1.33, fÃ¼r SchÃ¤tzungen aus KÃ¶rpergewichtsÃ¼bungen); fehlt: letzter Wert der Testwoche */
+  /** Körpergewicht in kg (1.33, für Schätzungen aus Körpergewichtsübungen); fehlt: letzter Wert der Testwoche */
   bodyweight?: number | null;
   /** Konditionsminuten je Woche (Spanne), sonst nach Niveau */
   cardioRange?: [number, number] | null;
   /** Skills trainieren: Bestien mit fehlenden Skills kommen als hexed-Variante */
-  /** @deprecated entfernt in 0.23, nur noch fÃ¼r alte Sicherungen */
+  /** @deprecated entfernt in 0.23, nur noch für alte Sicherungen */
   skillTraining?: boolean;
   /** Allrounder: Schwerpunkt-Slot und Blockfolge folgen den Defiziten. Spezialist: kein Slot, Blockfolge wie geplant. */
   focusMode?: "allround" | "special";
-  /** Hausorden: aus diesen Orden schlÃ¤gt der Coach vor (leer oder fehlend: alle) */
+  /** Hausorden: aus diesen Orden schlägt der Coach vor (leer oder fehlend: alle) */
   pool?: string[];
   /** Ordensnamen: passend zum Profil (Standard) oder immer die Grundform */
   orderNames?: "auto" | "base";
-  /** Veraltet (0.1): wird beim Laden in has.sword der Heim-Profile Ã¼bernommen */
+  /** Veraltet (0.1): wird beim Laden in has.sword der Heim-Profile übernommen */
   doppelmesser?: boolean;
 }
 
-/** Feedback nach einer Ãbung */
-/** RÃ¼ckmeldung nach der Ãbung. âzuschwerâ: Ziel verfehlt (Zahl im letzten Satz nachgefragt), âschwerâ: geschafft, aber am Limit */
+/** Feedback nach einer Übung */
+/** Rückmeldung nach der Übung. „zuschwer“: Ziel verfehlt (Zahl im letzten Satz nachgefragt), „schwer“: geschafft, aber am Limit */
 export type Feedback = "zuschwer" | "schwer" | "ok" | "leicht" | "sehrleicht";
 export const FEEDBACK_LABEL: Record<Feedback, string> = { zuschwer: "Zu schwer", schwer: "Schwer", ok: "OK", leicht: "Leicht", sehrleicht: "Sehr leicht" };
 
@@ -392,31 +392,31 @@ export interface SlotState {
   fb: Feedback[];
   topHits: number;
   updated: string;
-  /** Nur zur Laufzeit: Gewicht ist aus einer verwandten Ãbung geschÃ¤tzt (nie gespeichert) */
+  /** Nur zur Laufzeit: Gewicht ist aus einer verwandten Übung geschätzt (nie gespeichert) */
   estimated?: { from: string; kg: number; reps: number; how?: "measured" | "family" | "bridge"; bw?: boolean };
   /** Nur zur Laufzeit: Gewicht wurde aus einem anderen Wiederholungsbereich umgerechnet (nie gespeichert) */
   shifted?: { kg: number; reps: number };
-  /** Ãbung ohne Gewicht hat die Wiederholungsgrenze erreicht: weiter mit Zusatzlast */
+  /** Übung ohne Gewicht hat die Wiederholungsgrenze erreicht: weiter mit Zusatzlast */
   loaded?: boolean;
 }
 
-export interface SetEntry { done: boolean; reps?: number; weight?: number | null; seconds?: number; /** Wann der Satz abgehakt wurde (ISO mit Uhrzeit) â Voraussetzung fÃ¼rs Zuordnen von Herzraten */ doneAt?: string }
+export interface SetEntry { done: boolean; reps?: number; weight?: number | null; seconds?: number; /** Wann der Satz abgehakt wurde (ISO mit Uhrzeit) — Voraussetzung fürs Zuordnen von Herzraten */ doneAt?: string }
 
 export interface SessionEntry {
-  key: string; // Slot-SchlÃ¼ssel slotId|Ãbungsname
+  key: string; // Slot-Schlüssel slotId|Übungsname
   slotId: string;
   name: string;
   prog: Prog;
   sets: SetEntry[];
   feedback?: Feedback;
-  /** TatsÃ¤chlich gezeigte Stufe (Leiter) oder Sekunden/Minuten-Ziel */
+  /** Tatsächlich gezeigte Stufe (Leiter) oder Sekunden/Minuten-Ziel */
   stage?: number;
-  /** AufwÃ¤rmsÃ¤tze abgehakt (zÃ¤hlen nicht fÃ¼r Volumen und Progression) */
+  /** Aufwärmsätze abgehakt (zählen nicht für Volumen und Progression) */
   warm?: boolean[];
 }
 
 /** Ergebnis einer Bestie in einer Einheit. Lastbestien: Gewicht (kg, je Hantel) oder Band, dazu die Zeit im Timecap. */
-export interface BeastResult { id: string; seconds: number | null; easy?: boolean; kg?: number; band?: string; tech?: "gut" | "schlecht"; /** Wiederholungen an ein anderes Gewicht angepasst (Faktor), zÃ¤hlt nicht als Rekord */ adj?: number }
+export interface BeastResult { id: string; seconds: number | null; easy?: boolean; kg?: number; band?: string; tech?: "gut" | "schlecht"; /** Wiederholungen an ein anderes Gewicht angepasst (Faktor), zählt nicht als Rekord */ adj?: number }
 export interface BeastRun { beast?: BeastResult; parts?: BeastResult[] }
 export interface BeastTime { date: string; seconds: number; kg?: number; band?: string; tech?: "gut" | "schlecht"; adj?: number }
 
@@ -432,12 +432,12 @@ export interface Session {
   drills: Record<string, boolean[]>;
   /** alt: eine Bestie je Einheit. Neu: beastRuns je Bestien-Block */
   beast?: BeastResult;
-  /** Serie: Zeit je Teil, jede zÃ¤hlt fÃ¼r die Bestzeit ihrer Bestie */
+  /** Serie: Zeit je Teil, jede zählt für die Bestzeit ihrer Bestie */
   beastParts?: BeastResult[];
   /** Ergebnisse je Bestien-Block (Block-Id): Einzelbestie oder Teile einer Serie */
   beastRuns?: Record<string, BeastRun>;
-  /** Fassung beim AbschlieÃen (1.51.12): So bleibt die Einheit, wie sie gemacht wurde â auch wenn sich danach
-      Ausgleich, Kurz, Wiedereinstieg oder Tageszuordnung Ã¤ndern */
+  /** Fassung beim Abschließen (1.51.12): So bleibt die Einheit, wie sie gemacht wurde — auch wenn sich danach
+      Ausgleich, Kurz, Wiedereinstieg oder Tageszuordnung ändern */
   plan?: Role;
   note?: string;
   done: boolean;
@@ -446,11 +446,11 @@ export interface Session {
 export interface AppState {
   /** Zeitstrahl (1.23): ganzes Jahr oder ab heute */
   yearView?: "year" | "ahead";
-  /** Ideenparkplatz (1.26): Ideen fÃ¼r spÃ¤ter, ohne Sperre; offene erscheinen in der Testwoche und in âJahr planenâ */
+  /** Ideenparkplatz (1.26): Ideen für später, ohne Sperre; offene erscheinen in der Testwoche und in „Jahr planen“ */
   ideas?: { date: string; text: string; done?: boolean }[];
-  /** Notiz an der Ãbung (1.34), z. B. SitzhÃ¶he: SchlÃ¼ssel `${profileId}|${Ãbungsname}`, gilt Ã¼ber alle Orden und Wochen */
+  /** Notiz an der Übung (1.34), z. B. Sitzhöhe: Schlüssel `${profileId}|${Übungsname}`, gilt über alle Orden und Wochen */
   exNotes?: Record<string, string>;
-  /** Eigene PÃ¤ckchengrÃ¶Ãen je BestienÃ¼bung (Wiederholungen am StÃ¼ck = ein halber Satz) */
+  /** Eigene Päckchengrößen je Bestienübung (Wiederholungen am Stück = ein halber Satz) */
   packets?: Record<string, number>;
   /** Ansage-Drill: Sprache und Schrift, nur Sprache oder nur Schrift */
   callMode?: "both" | "sound" | "text";
@@ -458,68 +458,68 @@ export interface AppState {
   onboarded: boolean;
   user: UserProfile;
   equipment: EquipmentProfile[];
-  schedule: Partial<Record<Weekday, string | null>>; // Wochentag â Equipment-Profil-ID
-  roleOrder: Record<string, string[]>; // blockId â Rollen in Reihenfolge der Trainingstage
+  schedule: Partial<Record<Weekday, string | null>>; // Wochentag → Equipment-Profil-ID
+  roleOrder: Record<string, string[]>; // blockId → Rollen in Reihenfolge der Trainingstage
   plan: PlanBlock[];
   slots: Record<string, SlotState>;
-  /** 1.44: Wochentage, an denen Schwerpunkt und âMehr vom Ordenszielâ landen dÃ¼rfen; fehlt: alle Trainingstage */
+  /** 1.44: Wochentage, an denen Schwerpunkt und „Mehr vom Ordensziel“ landen dürfen; fehlt: alle Trainingstage */
   sharpenDays?: Weekday[];
-  /** 1.35: festgeschriebene Schwerpunkte, die âAutomatischâ entsprechen, einmal zurÃ¼ck auf automatisch */
+  /** 1.35: festgeschriebene Schwerpunkte, die „Automatisch“ entsprechen, einmal zurück auf automatisch */
   autoSlots?: boolean;
   sessions: Session[];
   beastTimes: Record<string, BeastTime[]>;
-  /** 1RM je Ãbung, selbst eingetragen (sonst geschÃ¤tzt aus dem Log) */
+  /** 1RM je Übung, selbst eingetragen (sonst geschätzt aus dem Log) */
   oneRM?: Record<string, { kg: number; date: string }>;
-  /** Entlastungswochen (âblockId:weekâ â Entscheidung): âjaâ = halbe SÃ¤tze, keine Bestien; âneinâ = Empfehlung abgelehnt */
+  /** Entlastungswochen („blockId:week“ → Entscheidung): „ja“ = halbe Sätze, keine Bestien; „nein“ = Empfehlung abgelehnt */
   deload?: Record<string, "ja" | "nein">;
-  /** Kurz-Woche nach AusfÃ¤llen (1.51.7): `${Phase}:${Woche}` â angenommen oder abgelehnt */
+  /** Kurz-Woche nach Ausfällen (1.51.7): `${Phase}:${Woche}` → angenommen oder abgelehnt */
   shortWeek?: Record<string, "ja" | "nein">;
-  /** Wiedereinstieg (1.51.8): angenommen am Datum, rollend vier Tage ab der ersten Einheit; off = abgewÃ¤hlt */
+  /** Wiedereinstieg (1.51.8): angenommen am Datum, rollend vier Tage ab der ersten Einheit; off = abgewählt */
   reentry?: { from: string; off?: boolean };
   tests: Record<string, TestResult[]>;
   /** Checkpoints (1.47): ein Versuch in der Schwerpunkt-Karte, alle vier Wochen; blockId = Phase */
   checkpoints?: Record<string, TestResult[]>;
   who5: { date: string; blockId: string; score: number; /** Woche im Orden (1.37: alle zwei Wochen) */ week?: number }[];
   feeling: { date: string; sessionId: string; value: number }[];
-  /** Eigene Ãbungswahl: "slotId:Stufe" â Ãbungsname. Ãberlebt Updates der Orden-Dateien. */
+  /** Eigene Übungswahl: "slotId:Stufe" → Übungsname. Überlebt Updates der Orden-Dateien. */
   swaps: Record<string, string>;
-  /** Eigene Warm-up- und Cool-down-Listen je Tag: "focusId:rolle" â Ãnderungen. Gilt dauerhaft fÃ¼r diesen Tag des Ordens. */
+  /** Eigene Warm-up- und Cool-down-Listen je Tag: "focusId:rolle" → Änderungen. Gilt dauerhaft für diesen Tag des Ordens. */
   drillEdits?: Record<string, DrillEdits>;
-  /** Testwoche: abgehakte Warm-up- und Cool-down-Ãbungen je Testtag (SchlÃ¼ssel `<blockId>:<Ort>`) */
+  /** Testwoche: abgehakte Warm-up- und Cool-down-Übungen je Testtag (Schlüssel `<blockId>:<Ort>`) */
   testDrills?: Record<string, Record<string, boolean[]>>;
-  /** Bewusst ausgelassene Tests (ohne Material), SchlÃ¼ssel `${blockId}:${testId}` */
+  /** Bewusst ausgelassene Tests (ohne Material), Schlüssel `${blockId}:${testId}` */
   testSkips?: Record<string, true>;
-  /** Tagesanpassung je Einheit (Session-Id): eigene Wahl fÃ¼r Kurz, Leicht, Leise; fehlt sie, gilt das Gemerkte */
+  /** Tagesanpassung je Einheit (Session-Id): eigene Wahl für Kurz, Leicht, Leise; fehlt sie, gilt das Gemerkte */
   dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean }>;
-  /** Je Wochentag gemerkt, gilt in allen Phasen: Kurz (hÃ¶chstens ein Tag) und Leise */
+  /** Je Wochentag gemerkt, gilt in allen Phasen: Kurz (höchstens ein Tag) und Leise */
   dayFlags?: Partial<Record<Weekday, { short?: boolean; quiet?: boolean; tight?: boolean }>>;
-  /** Lebensabschnitte des Jahres (Name frei, Zeitraum, Alltagslast): Grundlage fÃ¼r den Vorschlag der Phasen. Fehlt: aus den Phasen abgeleitet. */
+  /** Lebensabschnitte des Jahres (Name frei, Zeitraum, Alltagslast): Grundlage für den Vorschlag der Phasen. Fehlt: aus den Phasen abgeleitet. */
   sections?: Section[];
-  /** Abschnitte seit dem letzten Vorschlag der Phasen geÃ¤ndert */
+  /** Abschnitte seit dem letzten Vorschlag der Phasen geändert */
   sectionsChanged?: boolean;
-  /** Richtung des Jahres fÃ¼r Empfehlungen: allround, Defizite zuerst oder ein Bereich */
+  /** Richtung des Jahres für Empfehlungen: allround, Defizite zuerst oder ein Bereich */
   yearAim?: string;
-  /** Mehrere Jahresziele mit PrioritÃ¤t 1â3 (seit 1.3); leer: Richtung aus yearAim (Allround oder Defizite zuerst) */
+  /** Mehrere Jahresziele mit Priorität 1–3 (seit 1.3); leer: Richtung aus yearAim (Allround oder Defizite zuerst) */
   yearAims?: { aim: AxisId; prio: 1 | 2 | 3 }[];
   /** Testwochen beim Vorschlag der Phasen: nach jeder Klammer, zweimal im Jahr oder keine. Fehlt: DEFAULT_TEST_POLICY. */
   testPolicy?: "each" | "twice" | "none";
-  /** Intensiv (Session-Id â true): Bestien eine Klasse lÃ¤nger, SchwertÃ¼bungen +1 Satz */
+  /** Intensiv (Session-Id → true): Bestien eine Klasse länger, Schwertübungen +1 Satz */
   energy?: Record<string, boolean>;
-  /** Einheiten, in denen heute nicht gelaufen werden kann (Session-Id â true): Lauf wird zur Bestie */
+  /** Einheiten, in denen heute nicht gelaufen werden kann (Session-Id → true): Lauf wird zur Bestie */
   noRun?: Record<string, boolean>;
-  /** Laufen ersetzen je Einheit: GerÃ¤t (skaliert) oder Bestie statt Laufblock. LÃ¶st noRun ab (noRun = "beast"). */
+  /** Laufen ersetzen je Einheit: Gerät (skaliert) oder Bestie statt Laufblock. Löst noRun ab (noRun = "beast"). */
   runSub?: Record<string, "row" | "bike" | "rope" | "stair" | "beast">;
-  /** Bestie oder ruhige Alternative (1.51): `${Session-Id}|${Block-Id}` â true = Alternative gewÃ¤hlt */
+  /** Bestie oder ruhige Alternative (1.51): `${Session-Id}|${Block-Id}` → true = Alternative gewählt */
   beastAlt?: Record<string, boolean>;
-  /** Anderer Trainingsort fÃ¼r eine Einheit (Session-Id â Equipment-Profil-ID): Ãbungen und Gewichtsstufen folgen dem Profil */
+  /** Anderer Trainingsort für eine Einheit (Session-Id → Equipment-Profil-ID): Übungen und Gewichtsstufen folgen dem Profil */
   profileFor?: Record<string, string>;
   /** Darstellung: automatisch nach System, hell oder dunkel */
   theme?: "auto" | "light" | "dark";
   /** Datum der letzten Sicherung (ISO) */
   lastBackup?: string | null;
-  /** Automatische Sicherung nach abgeschlossenen Einheiten: aus, nach jeder Einheit, wÃ¶chentlich (Standard) */
+  /** Automatische Sicherung nach abgeschlossenen Einheiten: aus, nach jeder Einheit, wöchentlich (Standard) */
   autoBackup?: "off" | "session" | "week";
-  /** ErzÃ¤hler (der Rabe): an/aus, Name und Pronomen der Figur, eigene Welt (nur auf dem GerÃ¤t) */
+  /** Erzähler (der Rabe): an/aus, Name und Pronomen der Figur, eigene Welt (nur auf dem Gerät) */
   narrative?: {
     on: boolean;
     hero?: string;
@@ -528,29 +528,29 @@ export interface AppState {
     pack?: Record<string, unknown> | null;
     /** Zuletzt gelesener Bericht, damit ein neuer Bericht aufgeklappt erscheint */
     seen?: string;
-    /** WÃ¼rfe des Widersachers je Ordenswoche (âblockId:Wocheâ â 1â20). Du wÃ¼rfelst selbst; einmal eingetragen, bleibt die Zahl stehen. */
+    /** Würfe des Widersachers je Ordenswoche („blockId:Woche“ → 1–20). Du würfelst selbst; einmal eingetragen, bleibt die Zahl stehen. */
     rolls?: Record<string, number>;
   };
 }
 
-export interface TestResult { date: string; blockId: string; value: number; raw: string; /** gewÃ¤hlte Variante, z. B. "squat" oder "legpress" */ variant?: string }
+export interface TestResult { date: string; blockId: string; value: number; raw: string; /** gewählte Variante, z. B. "squat" oder "legpress" */ variant?: string }
 
 export interface TestDef {
   id: string; name: string; unit: string; attempts: number; better: "higher" | "lower"; desc?: string;
-  /** Kleinste VerÃ¤nderung Ã¼ber dem Messfehler, in der Einheit des Tests */
+  /** Kleinste Veränderung über dem Messfehler, in der Einheit des Tests */
   swc?: number;
-  /** Varianten, zwischen denen man beim Test wÃ¤hlt (z. B. Kniebeuge oder Beinpresse) */
+  /** Varianten, zwischen denen man beim Test wählt (z. B. Kniebeuge oder Beinpresse) */
   variants?: { id: string; name: string }[];
-  /** Timer (1.36): hold = Zeit lÃ¤uft bis Stopp, fixed = feste Dauer mit Autostopp; beide mit 4 s in Position */
+  /** Timer (1.36): hold = Zeit läuft bis Stopp, fixed = feste Dauer mit Autostopp; beide mit 4 s in Position */
   timer?: { mode: "hold" } | { mode: "fixed"; seconds: number };
-  /** Verlauf (1.37): in welche Ãbung der Wert einzieht; reps = 5RM-Gewicht als Satz mit so vielen Wiederholungen */
+  /** Verlauf (1.37): in welche Übung der Wert einzieht; reps = 5RM-Gewicht als Satz mit so vielen Wiederholungen */
   log?: { reps?: number; exercise: string | Record<string, string> };
-  /** AusrÃ¼stung (1.47): fehlt sie im Profil des Testtags, entfÃ¤llt der Test von selbst */
+  /** Ausrüstung (1.47): fehlt sie im Profil des Testtags, entfällt der Test von selbst */
   needs?: keyof EquipmentProfile["has"];
 }
 
-/** Norm fÃ¼r einen Test, gÃ¼ltig fÃ¼r ein Geschlecht und eine Altersspanne.
-    tier A: BevÃ¶lkerungs- oder Altersnorm. tier B: Orientierung (ausgewÃ¤hlte Stichprobe, z. B. Wettkampfsportler). */
+/** Norm für einen Test, gültig für ein Geschlecht und eine Altersspanne.
+    tier A: Bevölkerungs- oder Altersnorm. tier B: Orientierung (ausgewählte Stichprobe, z. B. Wettkampfsportler). */
 export interface Norm {
   test: string;
   variant?: string;
@@ -559,7 +559,7 @@ export interface Norm {
   tier: "A" | "B";
   src: string;
   type: "pct" | "bands" | "cat" | "ms";
-  /** Umrechnung des Messwerts: cm2m (cm â m), sr26 (Sit and Reach mit 26 cm Versatz), rel1rm (5RM â 1RM Ã· KÃ¶rpergewicht) */
+  /** Umrechnung des Messwerts: cm2m (cm → m), sr26 (Sit and Reach mit 26 cm Versatz), rel1rm (5RM → 1RM ÷ Körpergewicht) */
   conv?: "cm2m" | "sr26" | "rel1rm";
   better?: "higher" | "lower";
   /** Nur zur Orientierung anzeigen, nicht in die Wertung */
@@ -577,7 +577,7 @@ export interface Cup {
   tests: TestDef[]; who5?: boolean; benchmark?: { label: string; pool: string[] };
 }
 
-/** Einheitlicher Standard fÃ¼r die Testwochen-Regel (Plan, Coach, Onboarding) */
+/** Einheitlicher Standard für die Testwochen-Regel (Plan, Coach, Onboarding) */
 /** Seit 1.53 keine Testwochen mehr: Messpunkte stecken in den Einheiten (messpunkte.ts). */
 export const DEFAULT_TEST_POLICY = "none" as const;
 

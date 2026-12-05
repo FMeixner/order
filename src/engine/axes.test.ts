@@ -28,16 +28,16 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
       expect(AXIS_ORDER.filter((a) => p[a] >= 10).length, id).toBeLessThanOrEqual(4);
     }
   });
-  it("Reinheits-Gate (1.56): Nicht-Hybride mit Hauptachse â¥ 40 %, hÃ¶chstens einer weiteren Achse â¥ 20 %", () => {
+  it("Reinheits-Gate (1.56): Nicht-Hybride mit Hauptachse ≥ 40 %, höchstens einer weiteren Achse ≥ 20 %", () => {
     for (const f of FOCI.filter((x) => !x.medley && !x.hybrid)) {
       const p = orderProfile(f);
       const main = [...AXIS_ORDER].sort((a, b) => p[b] - p[a])[0];
-      // Alchemist: bewusstes 1.54-Ziel âBeweglichkeit 38 %â, Floor 35
+      // Alchemist: bewusstes 1.54-Ziel „Beweglichkeit 38 %“, Floor 35
       expect(p[main], f.id).toBeGreaterThanOrEqual(f.id === "alchemist" ? 35 : 40);
       expect(AXIS_ORDER.filter((a) => a !== main && p[a] >= 20).length, f.id).toBeLessThanOrEqual(1);
     }
   });
-  it("Reinheits-Gate (1.56): Hybride sind bewusst gefÃ¼hrt und nehmen nicht teil", () => {
+  it("Reinheits-Gate (1.56): Hybride sind bewusst geführt und nehmen nicht teil", () => {
     expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "conqueror", "gladiator", "monk", "troubadour"]);
   });
 });

@@ -15,18 +15,18 @@ import type { AppState, Block, EquipmentProfile, Focus, Slot } from "../types";
 import { Collapse, Modal } from "./common";
 import { GOAL_LABEL, LOAD_FIT_LABEL, levelLabel } from "./PlanEditor";
 
-const NUTR: Record<string, string> = { deficit: "leichtes Defizit", maintenance: "Erhaltung", surplus: "leichter Ãberschuss", any: "frei" };
+const NUTR: Record<string, string> = { deficit: "leichtes Defizit", maintenance: "Erhaltung", surplus: "leichter Überschuss", any: "frei" };
 
 type Ctx = { profile?: EquipmentProfile; skills?: Set<string> | null };
 
-/** Eine Ãbung so, wie sie mit dem Profil tatsÃ¤chlich dran wÃ¤re, ohne Ersatzliste */
+/** Eine Übung so, wie sie mit dem Profil tatsächlich dran wäre, ohne Ersatzliste */
 function slotLine(s: Slot, c: Ctx): string | null {
   const r = c.profile ? resolveSlot(s, c.profile, false, undefined, c.skills) : null;
   if (c.profile && !r) return null;
   const name = r ? (r.ladder ? r.ladder[r.ladderStart ?? ladderStart(r.ladder, c.skills)] : r.name) : s.ladder ? s.ladder[0] : s.name;
   const kind = r?.kind ?? s.kind;
-  const dose = kind === "timer" ? `${r?.minutes ?? s.minutes} Min` : kind === "hold" ? `${r?.sets ?? s.sets} Ã ${r?.hold ?? s.hold} s` : kind === "interval" && s.interval ? `${s.interval.rounds} Ã ${s.interval.work} s` : `${r?.sets ?? s.sets} Ã ${r?.reps ?? s.reps}`;
-  return `${name} Â· ${dose}`;
+  const dose = kind === "timer" ? `${r?.minutes ?? s.minutes} Min` : kind === "hold" ? `${r?.sets ?? s.sets} × ${r?.hold ?? s.hold} s` : kind === "interval" && s.interval ? `${s.interval.rounds} × ${s.interval.work} s` : `${r?.sets ?? s.sets} × ${r?.reps ?? s.reps}`;
+  return `${name} · ${dose}`;
 }
 
 
@@ -35,25 +35,25 @@ function BlockLines({ b, c }: { b: Block; c: Ctx }) {
   switch (b.type) {
     case "single": { const l = slotLine(b.slot, c); return l ? <li>{l}{rot}</li> : null; }
     case "superset": return <li>Im Wechsel{rot}: <ul>{b.slots.map((s) => { const l = slotLine(s, c); return l ? <li key={s.id}>{l}</li> : null; })}</ul></li>;
-    case "contrast": return <li>Kontrast{rot}: {slotLine(b.heavy, c)} â {b.transfer ?? 30} s â {b.explosive.name} {b.explosive.reps}, {(b.rest ?? 180) % 60 === 0 ? `${(b.rest ?? 180) / 60} Min` : `${Math.floor((b.rest ?? 180) / 60)}:${String((b.rest ?? 180) % 60).padStart(2, "0")} Min`} Pause</li>;
+    case "contrast": return <li>Kontrast{rot}: {slotLine(b.heavy, c)} → {b.transfer ?? 30} s → {b.explosive.name} {b.explosive.reps}, {(b.rest ?? 180) % 60 === 0 ? `${(b.rest ?? 180) / 60} Min` : `${Math.floor((b.rest ?? 180) / 60)}:${String((b.rest ?? 180) % 60).padStart(2, "0")} Min`} Pause</li>;
     case "beast": return <li>Bestie{rot}: {b.pool ? `aus ${b.pool.length} festgelegten` : (b.classes ?? []).map((x) => CLASS_LABEL[x]).join(" oder ")}{b.pace === "easy" ? ", ruhiges Grundlagentempo" : ""}{b.benchmark_every ? `, jede ${b.benchmark_every}. Woche Wiederholung` : ""}</li>;
     case "module":
-      if (b.module === "call") return <li>{CALLS[b.variant]?.name ?? b.variant}{rot}: {CALLS[b.variant]?.rounds} Runden Ã  {CALLS[b.variant]?.work} s, Ansagen: {(CALLS[b.variant]?.levels ?? []).map((l) => l.name).join(" â ")}</li>;
-      if (b.module === "flow") return <li>{FLOWS[b.variant]?.name ?? b.variant}{rot}: <ul>{(FLOWS[b.variant]?.drills ?? []).map((d) => <li key={d.id}>{d.name} Â· {d.mode === "reps" ? `${d.value}Ã` : `${d.value} s`}{d.sides ? " je Seite" : ""}</li>)}</ul></li>;
+      if (b.module === "call") return <li>{CALLS[b.variant]?.name ?? b.variant}{rot}: {CALLS[b.variant]?.rounds} Runden à {CALLS[b.variant]?.work} s, Ansagen: {(CALLS[b.variant]?.levels ?? []).map((l) => l.name).join(" → ")}</li>;
+      if (b.module === "flow") return <li>{FLOWS[b.variant]?.name ?? b.variant}{rot}: <ul>{(FLOWS[b.variant]?.drills ?? []).map((d) => <li key={d.id}>{d.name} · {d.mode === "reps" ? `${d.value}×` : `${d.value} s`}{d.sides ? " je Seite" : ""}</li>)}</ul></li>;
     {
       // Sonderrolle: Waffen-Module immer zeigen, auch wenn das Profil keins hat; der Ersatz steht dahinter
       if (!isWeaponModule(b.module)) return null;
       const sk = c.skills ? [...c.skills] : null;
-      const lv = PATHS[b.module].leveled.includes(b.variant) ? ` Â· Stufe ${PATHS[b.module].levels[pathLevel(b.module, sk)].name}` : "";
+      const lv = PATHS[b.module].leveled.includes(b.variant) ? ` · Stufe ${PATHS[b.module].levels[pathLevel(b.module, sk)].name}` : "";
       const alt = b.fallbackFlow ? FLOWS[b.fallbackFlow]?.name : b.fallback ? slotLine(b.fallback, c) : null;
-      return <li><strong>{MODULE_LABEL[b.module]}{lv}</strong>{rot}: {pathList(b.module, b.variant, sk).map((d) => d.name).join(", ")}{alt ? <span className="muted"> Â· ohne Schwert und Stock: {alt}</span> : null}</li>;
+      return <li><strong>{MODULE_LABEL[b.module]}{lv}</strong>{rot}: {pathList(b.module, b.variant, sk).map((d) => d.name).join(", ")}{alt ? <span className="muted"> · ohne Schwert und Stock: {alt}</span> : null}</li>;
     }
   }
 }
 
 /** Kurzfassung eines Blocks: nur Namen, ohne Dosis */
 function blockNames(b: Block, c: Ctx): string[] {
-  const nm = (s: Slot) => slotLine(s, c)?.split(" Â· ")[0] ?? null;
+  const nm = (s: Slot) => slotLine(s, c)?.split(" · ")[0] ?? null;
   switch (b.type) {
     case "single": return [nm(b.slot)].filter(Boolean) as string[];
     case "superset": return b.slots.map(nm).filter(Boolean) as string[];
@@ -63,9 +63,9 @@ function blockNames(b: Block, c: Ctx): string[] {
   }
 }
 
-/** Zeichen eines Ordens fÃ¼rs Almanach (1.3.1): Orden sind Mehrzweck. Voll: Zeichen, deren Ziel er trÃ¤gt.
-    Blass: Zeichen, in deren Verlauf er kuratiert mitlÃ¤uft (frÃ¼h oder spÃ¤t). Ohne beides das Zeichen seines
-    Hauptziels, blass (Herald: BÃ¤r, unter 35 Minuten nur teilweise). */
+/** Zeichen eines Ordens fürs Almanach (1.3.1): Orden sind Mehrzweck. Voll: Zeichen, deren Ziel er trägt.
+    Blass: Zeichen, in deren Verlauf er kuratiert mitläuft (früh oder spät). Ohne beides das Zeichen seines
+    Hauptziels, blass (Herald: Bär, unter 35 Minuten nur teilweise). */
 function zeichenOf(f: Focus): { k: (typeof KLAMMERN)[number]; lead: boolean }[] {
   const lead = KLAMMERN.filter((k) => bindOf(f, k) === "lead");
   const curated = KLAMMERN.filter((k) => !lead.includes(k) && (k.early.includes(f.id) || k.late.includes(f.id)));
@@ -81,17 +81,17 @@ export function FocusDetail({ f, profile, skills, days }: { f: Focus; profile?: 
   const n = days && days >= 1 ? days : 4;
   const sf = shapeFocus(f, n);
   const roles = defaultRoles(sf, n);
-  // Dauer nur, wenn sie fest ist (Monk): sonst bestimmt das Zeichen, wie lange ein Orden lÃ¤uft
+  // Dauer nur, wenn sie fest ist (Monk): sonst bestimmt das Zeichen, wie lange ein Orden läuft
   const facts = [GOAL_LABEL[f.goals.primary], ...(f.weeks.min === f.weeks.max ? [`fest ${f.weeks.min} Wochen`] : []), `etwa ${f.session_min} Min`, levelLabel(f.level)];
   return (
     <div className="stack focus-detail">
       {f.tagline && <p><strong>{f.tagline}</strong></p>}
-      <p className="muted small">{facts.join(" Â· ")}</p>
+      <p className="muted small">{facts.join(" · ")}</p>
       {!f.medley && <div className="stack tight"><AxisBars profile={orderProfile(f)} /><AxisLegend profile={orderProfile(f)} /></div>}
       {f.medley && (
         <div className="card">
           <strong>Die Reihe</strong>
-          <ol className="slot-list">{f.medley.map((id, i) => <li key={i}><strong>{focusName(id)}</strong> Â· {FOCUS_BY_ID[id]?.tagline}</li>)}</ol>
+          <ol className="slot-list">{f.medley.map((id, i) => <li key={i}><strong>{focusName(id)}</strong> · {FOCUS_BY_ID[id]?.tagline}</li>)}</ol>
         </div>
       )}
       {roles.map((rk, i) => {
@@ -109,12 +109,12 @@ export function FocusDetail({ f, profile, skills, days }: { f: Focus; profile?: 
           <p>{f.description}</p>
           <div className="kv">
             <span>Ziel</span><span>{f.class ? `${ORDER_CLASS_LABEL[f.class.primary]}${f.class.secondary ? `, dazu ${ORDER_CLASS_LABEL[f.class.secondary]}` : ""}` : `${GOAL_LABEL[f.goals.primary]}${f.goals.secondary.length ? `, dazu ${f.goals.secondary.map((g) => GOAL_LABEL[g]).join(", ")}` : ""}`}</span>
-            <span>ErnÃ¤hrung</span><span>{NUTR[f.nutrition]}</span>
+            <span>Ernährung</span><span>{NUTR[f.nutrition]}</span>
             <span>Passt</span><span>{LOAD_FIT_LABEL[f.load_fit]}</span>
             <span>Unterwegs</span><span>{f.travel ? "ja" : "nein"}</span>
             {f.sources?.length ? <><span>Grundlagen</span><span>{f.sources.join("; ")}</span></> : null}
           </div>
-          <p className="muted small">Gezeigt fÃ¼r {n} Trainingstage{profile ? <> mit deinem Profil â{profile.name}â</> : null}. Mit einem anderen Profil tauscht die App die Ãbungen passend aus.</p>
+          <p className="muted small">Gezeigt für {n} Trainingstage{profile ? <> mit deinem Profil „{profile.name}“</> : null}. Mit einem anderen Profil tauscht die App die Übungen passend aus.</p>
         </div>
       </Collapse>
     </div>
@@ -132,10 +132,10 @@ export function FociBrowser({ state }: { state: AppState }) {
           <div className="focus-tag">{f.tagline}</div>
           {!f.medley && <div className="focus-axes"><AxisBars profile={orderProfile(f)} height={30} /></div>}
           <div className="focus-meta row">
-            {GOAL_LABEL[f.goals.primary]} Â· {f.session_min} Min
+            {GOAL_LABEL[f.goals.primary]} · {f.session_min} Min
             <Sign kind={`load-${f.load_fit}`} />{f.travel && <Sign kind="travel" />}
-            {/* Zeichen, deren Ziel der Orden trÃ¤gt */}
-            {zeichenOf(f).map((z) => <span key={z.k.id} className={`kl-${z.k.id}`} style={{ color: "var(--k)", display: "inline-flex", opacity: z.lead ? 1 : 0.55 }} title={`${z.lead ? "trÃ¤gt" : "lÃ¤uft mit in"} ${z.k.name} Â· ${z.k.tag}`}><KlammerIcon id={z.k.id} size={14} /></span>)}
+            {/* Zeichen, deren Ziel der Orden trägt */}
+            {zeichenOf(f).map((z) => <span key={z.k.id} className={`kl-${z.k.id}`} style={{ color: "var(--k)", display: "inline-flex", opacity: z.lead ? 1 : 0.55 }} title={`${z.lead ? "trägt" : "läuft mit in"} ${z.k.name} · ${z.k.tag}`}><KlammerIcon id={z.k.id} size={14} /></span>)}
           </div>
         </button>
       ))}

@@ -33,7 +33,7 @@
     "vite-plugin-singlefile": "^2.3.3",
     "vitest": "^5.0.2"
   },
-  "description": "Order: Trainingsjahr in BlÃ¶cken. Orden wÃ¤hlen, Equipment eintragen, trainieren.",
+  "description": "Order: Trainingsjahr in Blöcken. Orden wählen, Equipment eintragen, trainieren.",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
