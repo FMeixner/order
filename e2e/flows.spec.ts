@@ -209,8 +209,14 @@ test("Leise an allen Tagen (alter schweißfreier Ort): nur leise Bestien", async
   await page.goto("./");
   for (const day of await page.locator(".day-btn").all()) {
     await day.click();
-    // 1.55: Karten starten zugeklappt — erst aufklappen, dann die Bestienkarten prüfen
-    for (const row of await page.locator(".ex-row").all()) await row.click();
+    // 1.55: Karten starten zugeklappt — erst aufklappen, dann die Bestienkarten prüfen.
+    // Aufgeklappte Zeilen sind kein .ex-row mehr, die Liste schrumpft also beim Öffnen:
+    // deshalb immer die erste verbleibende Zeile antippen — nth() über eine schrumpfende
+    // Liste wartet auf ein Element, das es nie wieder gibt (CI-Rot vom 5.12.).
+    for (let n = await page.locator(".ex-row").count(); n > 0; n--) {
+      await page.locator(".ex-row").first().click();
+      await expect(page.locator(".ex-row")).toHaveCount(n - 1);
+    }
     for (const card of await page.locator(".card.beast").all()) await expect(card).not.toContainText(/jump|burpee|split lunge|sprint|\brun\b/i);
   }
 });
