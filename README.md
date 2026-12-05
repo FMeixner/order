@@ -22,17 +22,17 @@ Läuft im Browser und lässt sich auf dem Handy wie eine App installieren. Alle 
 | Paladin | Sehnen, Gelenke und Belastbarkeit neben Schwert und Schreibtisch |
 | Smith | Maximalkraft mit Top-Satz und Back-off |
 | Olympian | Schnelligkeit und Sprungkraft |
-| Scout | Reaktion, Drehgeschwindigkeit, Seilsprints |
+| Scout | Reaktion, Richtungswechsel, Sprints und Sprünge |
 | Pilgrim | Herz-Kreislauf und Ausdauer |
 | Troubadour | Kraft und Ausdauer im Gleichgewicht |
 | Herald | Einheiten unter 30 Minuten |
 | Monk | Kraft, Yoga, Meditation |
-| King | Harte Tage und bewusste Erholung, gesteuert über das Erleben |
-| Alchemist | Statische Kraft, Beweglichkeit, Ruhe |
+| King | Harte, wechselnde Bestien, Kraft dazwischen |
+| Alchemist | Beweglichkeit und Haltung, getragen von Atem |
 | Acrobat | Körpergewichts-Skills und Flow |
 | Dancer | Belastbare Endpositionen, Beweglichkeit unter Last |
 | Huntsman | Parkour und wechselnde Circuits |
-| Pugilist | Rumpf, Nacken, Runden |
+| Pugilist | Kampfrunden: Technik und Beinarbeit unter Ermüdung |
 | Assassin | Fett verlieren, Kraft halten |
 | Slayer | Muskelaufbau mit Kontrastpaaren, Gewichtsweste als Steigerung |
 | Conqueror | Unterwegs belastbar bleiben |

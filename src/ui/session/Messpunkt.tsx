@@ -25,11 +25,10 @@ export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
   return (
     <div className="card messpunkt">
       <div className="row between">
-        <div className="row" style={{ gap: 8 }}>{axis && <AxisIcon id={axis} />}<strong>Messpunkt: {t.name}</strong></div>
+        <div className="row" style={{ gap: 8 }}>{axis && <AxisIcon id={axis} />}<strong>Messpunkt · {t.name.split(/[:,]/)[0]}</strong></div>
         {!saved && <button className="btn ghost small" onClick={() => setLater(true)}>Nicht heute</button>}
       </div>
-      <div className="muted small">{def.how}</div>
-      {t.desc && <details className="small"><summary className="muted">So geht's</summary><p className="muted small">{t.desc}</p></details>}
+      <details className="small"><summary className="muted">So geht's</summary><p className="muted small">{def.how}{t.desc ? ` ${t.desc}` : ""}</p></details>
       {saved ? (
         <div className="small">Heute: <strong>{fmtVal(saved.value, t.unit)}</strong>{prev ? <span className="muted"> · davor {fmtVal(prev.value, t.unit)}</span> : null}{vo2 ? <span className="muted"> · VO₂max ≈ {num(vo2)} ml/kg/min</span> : null}</div>
       ) : (

@@ -13,8 +13,9 @@ describe("Explosives vor Ausdauer (1.32)", () => {
     const found = FOCI.flatMap((f) => explosiveViolations(f).map((v) => `${f.id} | ${v.key}`));
     expect(found.sort()).toEqual([...KNOWN].sort());
   });
-  it("kraftvolles Ende: kurzes Explosives ganz am Schluss nur bei explosivem Beginn, höchstens eine Rolle je Orden (Scout Seil)", () => {
-    expect(FOCUS_BY_ID.scout.roles.seil.blocks.map((b) => (b.type === "single" ? b.slot.name : b.type))).toEqual(["Seilsprints", "Hollow Hold", "Tibialis Raise", "beast", "Pogo Hops"]);
+  it("kraftvolles Ende: kurzes Explosives ganz am Schluss nur bei explosivem Beginn, höchstens eine Rolle je Orden", () => {
+    // Scout Seil seit 1.54: Sprünge zuerst, keine Bestie mehr
+    expect(FOCUS_BY_ID.scout.roles.seil.blocks.map((b) => (b.type === "single" ? b.slot.name : b.type))).toEqual(["Pogo Hops", "Seilsprints", "Tibialis Raise"]);
     const jump = { type: "single", slot: { id: "j", name: "Pogo Hops", sets: 3, reps: "20" } };
     const beast = { type: "beast", id: "x" };
     const mk = (roles: Record<string, unknown[]>) => ({ ...FOCUS_BY_ID.knight, high_load: undefined, roles: Object.fromEntries(Object.entries(roles).map(([k, blocks]) => [k, { name: k, location: "home", minutes: 30, blocks }])) }) as unknown as Focus;
@@ -37,7 +38,7 @@ describe("Explosives vor Ausdauer (1.32)", () => {
 describe("Falke: nach einem Sprungtag keine uralte oder verfluchte Bestie", () => {
   it("Seil-Tag nach dem Reaktionstag (Sprünge, Würfe) im Falken", async () => {
     const { EQUIPMENT_PRESETS, emptyState } = await import("../store");
-    const { afterExplosiveDay, dayRoleMap, pickBeast, beastClass, beastMinutes } = await import("./plan");
+    const { dayRoleMap } = await import("./plan");
     const { focusFor } = await import("./weekplan");
     const s = emptyState();
     const pb = { id: "b1", focusId: "scout", label: "", start: "2026-11-02", end: "2026-12-27", load: "medium" as const, travel: false, klammer: "athletik" as const, meso: "m" };
@@ -46,10 +47,7 @@ describe("Falke: nach einem Sprungtag keine uralte oder verfluchte Bestie", () =
     const days = dayRoleMap(st, pb, f, 1);
     expect(days.find((d) => d.role === "reaktion")?.day).toBe("Mo");
     expect(days.find((d) => d.role === "seil")?.day).toBe("Di");
-    expect(afterExplosiveDay(st, pb, 1, "sc-s-bst")).toBe(true);
-    expect(afterExplosiveDay(st, { ...pb, klammer: undefined }, 1, "sc-s-bst")).toBe(false);
-    // Auch wenn der Block selbst uralte Bestien zuließe
-    const b = pickBeast({ type: "beast", id: "sc-s-bst", classes: ["uralte", "verfluchte"] }, { blockId: "b1", week: 1, profile: st.equipment[0], state: st, reduced: false, downgrade: false });
-    if (b) expect(["uralte", "verfluchte"]).not.toContain(beastClass(beastMinutes(b, undefined).min));
+    // Seil-Tag hat seit 1.54 keine Bestie mehr — die Regel (keine uralte Bestie nach einem Sprungtag) hat dort nichts mehr zu tun
+    expect(f.roles.seil.blocks.some((x) => x.type === "beast")).toBe(false);
   });
 });

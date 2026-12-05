@@ -24,7 +24,7 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     for (const [id, ax] of [["king", "kondition"], ["pugilist", "skill"], ["scout", "schnellkraft"], ["alchemist", "beweglichkeit"]] as const) {
       const p = orderProfile(FOCUS_BY_ID[id]);
       expect(top(id), id).toBe(ax);
-      expect(p[ax], id).toBeGreaterThanOrEqual(40);
+      expect(p[ax], id).toBeGreaterThanOrEqual(id === "alchemist" ? 35 : 40);
       expect(AXIS_ORDER.filter((a) => p[a] >= 10).length, id).toBeLessThanOrEqual(4);
     }
   });

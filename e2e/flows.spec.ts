@@ -53,7 +53,7 @@ test("Kurz: spontan für heute, als Wochentag merken, kurze Einheit", async ({ p
   await page.getByRole("button", { name: "Anpassen für heute" }).click();
   await page.getByRole("button", { name: "Kurz", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kurz", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/etwa \d+ Min · Kurz/)).toBeVisible();
+  await expect(page.getByText(/etwa \d+ Min · \d+ Übung(en)? · Kurz/)).toBeVisible();
   // Kurz behält die Kernübungen, kürzt nur — nie mehr Übungen als vorher
   expect(await page.locator(".slot-name").count()).toBeLessThanOrEqual(before);
   await page.getByText(/^Kurz: jeden /).click();
@@ -252,7 +252,7 @@ test("Intensiv: Schalter im Anpassen-Menü, löst Leise, Hinweis in der Einheit"
   await page.getByRole("button", { name: "Leise", exact: true }).click();
   await page.getByRole("button", { name: "Intensiv", exact: true }).click();
   await expect(page.getByRole("button", { name: "Leise", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByText(/etwa \d+ Min · Intensiv/)).toBeVisible();
+  await expect(page.getByText(/etwa \d+ Min · \d+ Übung(en)? · Intensiv/)).toBeVisible();
   const st = await stored(page);
   expect(Object.values(st.energy ?? {})).toContain(true);
 });
@@ -334,7 +334,8 @@ test("Laufen ersetzen: Auslaufen wird Rudergerät, gleiche Zeit", async ({ page 
   await expect(page.getByText("Lockeres Auslaufen")).toBeVisible();
   await page.getByRole("button", { name: "Anpassen für heute" }).click();
   await page.getByRole("radio", { name: "Rudergerät" }).click();
-  await expect(page.locator(".slot-name").filter({ hasText: "Rudergerät" })).toBeVisible();
+  // 1.54: noch eingeklappt – die Zeile zeigt schon den Ersatz
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Rudergerät" })).toBeVisible();
   await expect(page.getByText("Lockeres Auslaufen")).toHaveCount(0);
 });
 

@@ -28,8 +28,9 @@
         {"type": "single", "slot": {"id": "mg-a-4", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "superset", "rest": 90, "slots": [
           {"id": "mg-e-1", "core": true, "name": "Goblet Squat", "sets": 3, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
-          {"id": "mg-e-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 3, "reps": "5-8", "prog": "reps"}
+          {"id": "mg-e-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "5-8", "prog": "reps"}
         ]},
+        {"type": "single", "slot": {"id": "mg-e-3", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "prog": "reps", "reps": "10-15/Seite"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "Kraft-Erhalt für die hintere Kette, ruhig und tief."}},
         {"type": "single", "slot": {"id": "mg-a-3", "name": "Resonanzatmung (6 pro Minute)", "kind": "timer", "minutes": 6, "max": 12, "step": 1, "prog": "minutes"}}
       ]
     },

@@ -30,6 +30,11 @@ import { RavenBadge, ravenOn } from "./Raven";
 type Update = (fn: (s: AppState) => AppState) => void;
 
 
+const WD_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const MON_SHORT = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"];
+/** „Samstag · 5. Dez“ (1.54) */
+function heroDate(iso: string): string { const d = new Date(`${iso}T12:00:00`); return `${WD_LONG[d.getDay()]} · ${d.getDate()}. ${MON_SHORT[d.getMonth()]}`; }
+
 export function Today({ state, update, today, goPlan, onOptimize }: { state: AppState; update: Update; today: string; goPlan: () => void; onOptimize?: () => void }) {
   // Woche(n) geschafft: Jede voll erledigte Woche vor der heutigen zählt als vorbei — auch mehrere hintereinander
   // (schnelles Nachtragen oder Durchklicken) und über eine Phasengrenze hinweg. Die Ansicht springt in die
@@ -185,23 +190,27 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
   const skipped = role0?.skipped;
   const lastOpen = sel ? days.slice(days.findIndex((d) => d.day === sel.day) + 1).filter((d) => !doneRoles.has(d.role) && !focus.roles[d.role]?.skipped).length : 0;
   const skip = (on: boolean, grow = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow), weekMatch));
-  const activeAdj = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, mods?.short, mods?.intense, mods?.quiet, mods?.tight, (hasRun || hasBeast) && !!runSub].filter(Boolean).length : 0;
   const modsLabel = chips.filter((c) => c.on).map((c) => c.label).join(" · ");
+  // 1.54: die Tages-Chips stehen offen unter der Überschrift (wie im Mockup); Ort, Laufen, Fällt aus u. a. unter „Mehr“
+  const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub].filter(Boolean).length : 0;
   const adjustButton = (
-    <button className={`btn ghost small adjust-btn ${activeAdj ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust} aria-label="Anpassen für heute">
-      <span aria-hidden>⚙</span> Anpassen{activeAdj ? ` · ${activeAdj}` : ""}
+    <button className={`btn ghost small adjust-btn ${moreActive ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust} aria-label="Anpassen für heute">
+      <span aria-hidden>⋯</span> Mehr{moreActive ? ` · ${moreActive}` : ""}
     </button>
   );
+  const quickChips = canAdjust && sel ? (
+    <div className="day-mods quick" role="group" aria-label="Heute">
+      {chips.map((c) => (
+        <button key={c.k} className={`mod-chip ${c.on ? "on" : ""}`} aria-pressed={c.on} disabled={c.disabled} title={c.info} onClick={() => flip(c.k)}>{c.label}</button>
+      ))}
+      {adjustButton}
+    </div>
+  ) : null;
   const adjustPanel = adjust && sel ? (
     <div className="card stack adjust-panel">
       {canAdjust && (
         <div className="stack">
-          <div className="day-mods" role="group" aria-label="Heute">
-            {chips.map((c) => (
-              <button key={c.k} className={`mod-chip ${c.on ? "on" : ""}`} aria-pressed={c.on} disabled={c.disabled} title={c.info} onClick={() => flip(c.k)}>{c.label}</button>
-            ))}
-            {!doneRoles.has(sel.role) && <button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button>}
-          </div>
+          {!doneRoles.has(sel.role) && <div className="day-mods" role="group" aria-label="Ausfall"><button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button></div>}
           {mods?.skip && lastOpen > 0 && (
             <label className="check small">
               <input type="checkbox" checked={!!mods.grow} onChange={(e) => skip(true, e.target.checked)} />
@@ -275,7 +284,7 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
         </div>
       )}
       {state.user.skills == null && state.user.level !== "einsteiger" && (
-        <div className="note small">Tipp: Unter Setup › Können angeben, was sitzt (Klimmzug, Pistol Squat, Muscle-Up …). Dann passt die App Übungen und Bestien an.</div>
+        <div className="note small">Tipp: Unter Setup › Können angeben, was sitzt – dann passen Übungen und Bestien.</div>
       )}
       {entlastet && isCur && (
         <div className="note small row between wrap">
@@ -328,6 +337,7 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
       <div className="card hero">
         <div className="hero-top">
           <div>
+            <div className="hero-date">{heroDate(today)}</div>
             <div className="hero-name">
               <div className="hero-focus">{focusName(baseFocus.id)}</div>
               {ravenOn(state) && <RavenBadge key={`${block.id}:${today}`} state={state} update={update} block={block} today={today} />}
@@ -338,8 +348,6 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
               {compass.kcal && <span className="compass-item" title={`Kalorien: ${KCAL_LABEL[compass.kcal]}`}><Sign kind={compass.kcal} size={13} />{KCAL_LABEL[compass.kcal]}</span>}
               {compass.load === "high" && <span className="compass-item warn" title="Diese Woche hohe Alltagslast: mehr geführte Übungen, Satzende-Techniken nur an Ergänzungen">Hohe Last</span>}
               {compass.load !== "high" && compass.dauer && <span className="compass-item warn" title="Mittlere Last schon seit Wochen: Dieser Orden läuft mit mehr geführten Übungen">Dauerlast</span>}
-              {compass.next && <span className="compass-item">{compass.next.weeks === 0 ? "nächste Woche" : `in ${compass.next.weeks} Wo.`}: {compass.next.label}</span>}
-              {!compass.klammer && !compass.kcal && !compass.next && (block.label || focus.tagline)}
             </div>
           </div>
           <div className="week-nav">
@@ -401,9 +409,9 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
               </div>
             </div>
           ) : sel && profile && future ? (
-            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={adjustButton} headPanel={adjustPanel} />
+            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
           ) : sel && profile ? (
-            <SessionView key={sessionId(block.id, week, sel.role) + profile.id} state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={adjustButton} headPanel={adjustPanel} />
+            <SessionView key={sessionId(block.id, week, sel.role) + profile.id} state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
           ) : (
             <div className="card muted">Kein Trainingstag eingerichtet oder Equipment-Profil fehlt. Unter Setup den Wochenplan prüfen.</div>
           )}

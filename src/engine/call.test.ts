@@ -57,8 +57,9 @@ describe("Ansage-Drill", () => {
     for (let i = 0; i < 200; i++) { const c = nextCue(pool, prev); expect(c).not.toBe(prev); prev = c; }
     for (let i = 0; i < 50; i++) { const g = nextGap(CALLS.schritte); expect(g).toBeGreaterThanOrEqual(1500); expect(g).toBeLessThanOrEqual(4000); }
   });
-  it("in den Orden: Scout, Skirmisher, Pugilist, King", () => {
+  it("in den Orden: Scout, Skirmisher, Pugilist (King seit 1.54 ohne, Stimme übt Anima)", () => {
     const uses = (id: string) => FOCI.find((f) => f.id === id)!.roles && Object.values(FOCI.find((f) => f.id === id)!.roles).some((r) => r.blocks.some((b) => b.type === "module" && b.module === "call"));
-    for (const id of ["scout", "skirmisher", "pugilist", "king"]) expect(uses(id), id).toBe(true);
+    for (const id of ["scout", "skirmisher", "pugilist"]) expect(uses(id), id).toBe(true);
+    expect(uses("king")).toBe(false);
   });
 });

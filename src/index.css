@@ -885,3 +885,20 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .mess-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .mess-row:last-child { border-bottom: none; }
 .sc-axes { margin-top: 6px; max-width: 220px; }
+
+/* Eingeklappte Übungen (1.54): eine Zeile je Übung, offen nur die aktuelle */
+.ex-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r-card); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ex-row .ex-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row .ex-dose { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ex-row .ex-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--on-accent); }
+.ex-row.done { opacity: .7; }
+.ex-row.done .ex-dot { background: var(--teal); border-color: var(--teal); }
+.ex-open { display: flex; flex-direction: column; }
+.ex-handle { align-self: center; width: 64px; height: 22px; margin-bottom: 2px; border: none; border-radius: 11px; background: var(--surface2); color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
+.session > .ex-row + .ex-row { margin-top: -4px; }
+.hero-date { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.day-mods.quick { margin: 2px 0 4px; }
+.session-title.end { justify-content: flex-end; margin-top: -6px; }
+.day-mods.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.day-mods.quick .mod-chip { flex: none; height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; }
+.day-mods.quick .adjust-btn { height: 36px; border-radius: 999px; padding: 0 12px; }

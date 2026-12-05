@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.54.0] – 2026-12-05
+
+### Hinzugefügt
+- **Grundlage-Tag.** Eine gemeinsame Einheit für alle Orden: 30 Minuten locker in Zone 2 auf Rad, Rudergerät oder zu Fuß, wächst bis 45 Minuten. Ab sechs Trainingstagen ist sie dabei; für den fünften Tag wählst du im Ordensstart (oder in der Phase) zwischen Orden-Bonus und Grundlage. Im Falke nur auf Wunsch. Der Pulstest kommt an diesem Tag gleich am Anfang.
+
+### Geändert
+- **Heute, schlichter.** Oben Datum, Orden und Woche; je Einheit eine Zeile mit Ort, Dauer und Zahl der Übungen und den Achsen-Symbolen. Kurz, Intensiv, Leise und Kein Platz stehen als Chips direkt darunter, alles Weitere unter „Mehr“. Übungen sind eingeklappt: Offen ist nur die nächste, die anderen stehen als Zeile mit Dosis da und gehen per Antippen auf. Messpunkte zeigen nur noch Titel und Eingabe, die Anleitung steht unter „So geht's“.
+- **King** konzentriert sich auf harte, wechselnde Bestien mit Kraft dazwischen. Der Redner-Tag heißt „Haltung und Kraft“ (Stab, Pullover, Deficit Push-Up, Face Pull, Chin Tuck); Atmung bleibt als kurzer Ausklang an Chaos A. Ansage-Drill und Stimme übt Anima. Statt des eigenen Bonus gibt es den Grundlage-Tag.
+- **Alchemist** heißt im Kern „Ruhiger Stand, weite Gelenke“: Beweglichkeit und Haltung, getragen von Atem. Der Grundlage-Tag des Ordens wird zu „Weite“ (Jefferson Curl, KB Cossack Squat, Pancake mit Last, Dead Hang, Rückwärtsgehen); Grundlage gibt es über den gemeinsamen Grundlage-Tag.
+- **Pugilist** übt Kampfrunden, die unter Ermüdung halten: Der Nacken-und-Rumpf-Tag wird zu Konditionsrunden B (Klinge auf Ansage, Beinarbeit, Bestie); Nacken einmal pro Woche; Rumpf wandert an den Krafttag; der Bonus hat eine Bestie statt zwei.
+- **Scout** bleibt bei Reaktion und Richtungswechsel: neu der 5-10-5 Shuttle, der Seil-Tag heißt „Sprints und Sprünge“ (Pogo Hops zuerst, keine Bestie), der Klingen-Tag hat nur noch Klinge auf Ansage und Landmine Rotational Press; die Bestie der Woche steht am Ende des Krafttags.
+- Laufende Phasen bleiben, wie sie sind; die neuen Fassungen gelten nach „Übernehmen“ im Plan.
+
 ## [1.53.0] – 2026-12-05
 
 ### Hinzugefügt

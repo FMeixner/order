@@ -46,6 +46,13 @@ export function SessionView(ctx: SessionCtx) {
   const warm = roleDrills(role, "wu", ctx.profile, state.user, week);
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short);
   const [feeling, setFeeling] = useState<number | null>(null);
+  // Eingeklappte Übungen (1.54): offen ist die erste nicht erledigte; ist sie fertig, springt die nächste auf
+  const prog = items.map((it) => itemProgress(it, session));
+  const firstOpen = session?.done ? -1 : prog.findIndex((p, i) => foldable(items[i]) && !p.done);
+  const [manual, setManual] = useState<Record<number, boolean>>({});
+  // Erledigtes klappt die Karte selbst zur Zeile ein (SlotCard/BeastCard); die nächste offene springt von selbst auf
+  const isOpen = (i: number) => prog[i].done || (manual[i] ?? i === firstOpen);
+  const toggle = (i: number) => setManual((m) => ({ ...m, [i]: !isOpen(i) }));
   // Messpunkte (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche
   const mess = useMemo(() => {
     if (session?.done && session.date < ctx.date) return {};
@@ -91,7 +98,7 @@ export function SessionView(ctx: SessionCtx) {
     <div className="stack session">
       <div className="session-head">
         <FocusLine role={role} ctx={ctx} items={items} />
-        <div className="session-title"><span className="muted small">etwa {minutesFor(ctx)} Min{ctx.modsLabel ? ` · ${ctx.modsLabel}` : ""}</span>{ctx.headAction}</div>
+        {ctx.headAction && <div className="session-title end">{ctx.headAction}</div>}
         {ctx.headPanel}
         {role.note && <p className="note">{role.note}</p>}
         {session?.done && <p className="note ok">Abgeschlossen am {session.date.split("-").reverse().join(".")}. Änderungen sind noch möglich, die Progression ist aber schon fortgeschrieben.</p>}
@@ -102,9 +109,11 @@ export function SessionView(ctx: SessionCtx) {
       {mess.start && <Messpunkt ctx={ctx} def={mess.start} />}
 
       <WarmCtx.Provider value={warmMap}>
-        {items.map((it, i) => (
-          <ItemCard key={i} it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />
-        ))}
+        {items.map((it, i) => {
+          const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
+          if (!foldable(it)) return <div key={i}>{card}</div>;
+          return <ExFold key={i} it={it} p={prog[i]} open={isOpen(i)} onToggle={() => toggle(i)}>{card}</ExFold>;
+        })}
       </WarmCtx.Provider>
 
       {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
@@ -260,6 +269,39 @@ function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: Session
 }
 
 
+/* ---------- Eingeklappte Übungskarten (1.54) ---------- */
+const foldable = (it: Item) => it.block.type === "single" || it.block.type === "superset" || it.block.type === "contrast" || (it.block.type === "beast" && !it.alt);
+
+/** Sätze erledigt / geplant; Bestie: Zeit eingetragen */
+function itemProgress(it: Item, session?: Session): { n: number; of: number; done: boolean } {
+  if (it.block.type === "beast") {
+    const run = session?.beastRuns?.[it.block.id];
+    const ok = !!(run?.beast?.seconds || run?.parts?.some((x) => x.seconds));
+    return { n: ok ? 1 : 0, of: 1, done: ok };
+  }
+  const of = it.resolved.reduce((t, r) => t + (r.kind === "timer" ? 1 : r.kind === "interval" ? 1 : r.sets), 0);
+  const n = it.resolved.reduce((t, r) => t + (session?.entries[r.key]?.sets.filter((x) => x.done).length ?? 0), 0);
+  return { n: Math.min(n, of), of, done: of > 0 && n >= of };
+}
+
+function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const names = it.block.type === "beast" ? (it.beast ? `${it.beast.name}` : "Bestie") : it.resolved.map((r) => r.name).join(" + ");
+  const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "im Wechsel";
+  if (open) return p.done ? <>{children}</> : (
+    <div className="ex-open">
+      <button className="ex-handle" onClick={onToggle} aria-label={`${names} einklappen`}><span aria-hidden>⌃</span></button>
+      {children}
+    </div>
+  );
+  return (
+    <button className={`ex-row${p.done ? " done" : ""}`} onClick={onToggle} aria-expanded={false}>
+      <span className="ex-dot" aria-hidden>{p.done ? "✓" : ""}</span>
+      <span className="ex-name">{names}</span>
+      <span className="ex-dose">{p.n > 0 && !p.done ? `${p.n}/${p.of} · ` : ""}{dose}</span>
+    </button>
+  );
+}
+
 /* ---------- Vorschau einer künftigen Woche: nur Übungen und Dosis, keine Eingaben ---------- */
 function previewDose(r: Resolved): string {
   if (r.kind === "timer") return `${r.minutes ?? 10} Min`;
@@ -272,10 +314,12 @@ const BLOCK_TITLE: Partial<Record<Block["type"], string>> = { superset: "Superse
 /** Fokus der Einheit und was der Tag an Ausrüstung braucht (zwischen Tagesknöpfen und Warm-up) */
 function FocusLine({ role, ctx, items }: { role: { name: string }; ctx: SessionCtx; items: Item[] }) {
   const gear = dayGear(items);
+  const n = items.filter((it) => it.resolved.length || it.beast).length;
+  // 1.54: eine Zeile wie im Mockup — Ort · Dauer · Übungen; Ausrüstung im Tooltip
   return (
     <div className="session-focus">
-      <div className="row between"><strong>{role.name}</strong><AxisChips axes={roleMainAxes(ctx.focus.roles[ctx.roleKey] ?? (role as Role))} /></div>
-      <span className="muted small">{ctx.profile.name}{gear.length ? ` · ${gear.join(", ")}` : " · nur Körpergewicht"}</span>
+      <div className="row between"><strong className="session-name">{role.name}</strong><AxisChips axes={roleMainAxes(ctx.focus.roles[ctx.roleKey] ?? (role as Role))} /></div>
+      <span className="muted small" title={gear.length ? `Ausrüstung: ${gear.join(", ")}` : "nur Körpergewicht"}>{ctx.profile.name} · etwa {minutesFor(ctx)} Min · {n} {n === 1 ? "Übung" : "Übungen"}{ctx.modsLabel ? ` · ${ctx.modsLabel}` : ""}</span>
     </div>
   );
 }
@@ -289,7 +333,7 @@ export function SessionPreview(ctx: SessionCtx) {
     <div className="stack session">
       <div className="session-head">
         <FocusLine role={role} ctx={ctx} items={items} />
-        <div className="session-title"><span className="muted small">etwa {minutesFor(ctx)} Min{ctx.modsLabel ? ` · ${ctx.modsLabel}` : ""}</span>{ctx.headAction}</div>
+        {ctx.headAction && <div className="session-title end">{ctx.headAction}</div>}
         {ctx.headPanel}
       </div>
       <section className="card preview">
