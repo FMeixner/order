@@ -572,7 +572,8 @@ export interface Cup {
 }
 
 /** Einheitlicher Standard für die Testwochen-Regel (Plan, Coach, Onboarding) */
-export const DEFAULT_TEST_POLICY = "each" as const;
+/** Seit 1.53 keine Testwochen mehr: Messpunkte stecken in den Einheiten (messpunkte.ts). */
+export const DEFAULT_TEST_POLICY = "none" as const;
 
 /** Ansage-Drill (data/modules/calls.json): eine Stufe mit ihren Ansagen */
 export interface CallLevel { name: string; weeks?: number; cues: string[] }

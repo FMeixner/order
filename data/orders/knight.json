@@ -1,9 +1,10 @@
 {
   "schema": 1,
   "id": "knight",
-  "name": "Knight", "name_w": "Dame",
-  "tagline": "Klassischer Muskelaufbau.",
-  "description": "Muskelaufbau im Studio, wie er sein soll: jeder Muskel mehrmals pro Woche, Übungen mit Betonung der Dehnposition, sauber gesteigert. Erst wächst das Volumen, dann die Last — und dann beginnt die nächste Welle.",
+  "name": "Knight",
+  "name_w": "Dame",
+  "tagline": "Push, Pull, Legs – Oberkörper betont.",
+  "description": "Muskelaufbau im Studio als Push, Pull, Legs mit Ganzkörper-Anteil: jeder Muskel zweimal pro Woche, der Oberkörper bekommt etwa 60 % der Sätze. Jede Einheit beginnt mit einer Isolationsübung, dann die Grundübungen, dann der Rest. Der vierte Tag ist Pump für Schultern und Arme zuhause, mit einer Bestie. Split oder Ganzkörper ist bei gleichem Volumen gleichwertig – die Aufteilung folgt hier deiner Woche.",
   "goals": {"primary": "hypertrophy", "secondary": ["strength"]},
   "class": {"primary": "muskel", "secondary": "kraft"},
   "nutrition": "surplus",
@@ -14,78 +15,67 @@
   "travel": true,
   "modules": ["correctives"],
   "successors": ["paladin", "smith", "troubadour", "slayer"],
-  "sources": ["Schoenfeld, Ogborn & Krieger (2016)"],
-  "week_4": ["upper_a", "lower_a", "upper_b", "lower_b"],
-  "week_3": ["upper_a", "lower_a", "upper_b"],
+  "sources": ["Schoenfeld, Ogborn & Krieger (2016)", "Ramos-Campo et al. (2024)", "Currier et al. (2026)"],
+  "week_4": ["push", "pull", "legs", "pump"],
+  "week_3": ["push", "pull", "legs"],
   "roles": {
-    "upper_a": {
-      "name": "Oberkörper A", "location": "gym", "minutes": 45,
-      "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+    "push": {
+      "name": "Push", "location": "gym", "minutes": 50, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "cl-ua-4", "name": "Cable Lateral Raise", "home": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "cl-ua-1", "core": true, "name": "Incline DB Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "cl-ua-2", "core": true, "name": "Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "superset", "rest": 90, "slots": [
-          {"id": "cl-ua-3", "core": true, "name": "Seated Cable Row", "home": "Double DB Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
-          {"id": "cl-ua-r1", "name": "Band Pallof Press", "sets": 3, "reps": "12/Seite", "prog": "reps"}
-        ]},
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "cl-ua-5a", "name": "Cable Overhead Triceps Extension", "home": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"},
-          {"id": "cl-ua-5b", "name": "Incline DB Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"}
-        ]}
-      ]
-    },
-    "lower_a": {
-      "name": "Unterkörper A", "location": "gym", "minutes": 50,
-      "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
-      "blocks": [
-        {"type": "single", "slot": {"id": "cl-la-3", "name": "Seated Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "reise": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "cl-la-1", "core": true, "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "cl-la-2", "core": true, "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "cl-la-4", "name": "Standing Calf Raise", "home": {"name": "Single-Leg Calf Raise", "reps": "12-20/Seite", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
-        {"type": "single", "slot": {"id": "cl-la-5", "name": "Cable Crunch", "home": {"name": "Ab Wheel Rollout", "reps": "8-12", "prog": "reps"}, "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
-        {"type": "beast", "id": "cl-la-bst", "classes": ["plage"]}
-      ]
-    },
-    "upper_b": {
-      "name": "Oberkörper B", "location": "gym", "minutes": 55,
-      "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
-      "blocks": [
-        {"type": "single", "slot": {"id": "cl-ub-4", "name": "Cable Fly (tief nach hoch)", "home": "DB Fly", "reise": {"name": "Band Fly", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
         {"type": "single", "slot": {"id": "cl-ub-1", "core": true, "name": "Bench Press", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "cl-ub-2", "core": true, "name": "Chest-Supported Row", "home": "Double DB Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "cl-ub-3", "core": true, "name": "Seated DB Shoulder Press", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "cl-ub-5a", "name": "Reverse Pec Deck", "home": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double"},
-          {"id": "cl-ub-5b", "name": "Hammer Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"}
-        ]},
-        {"type": "single", "slot": {"id": "cl-ub-6", "name": "Lat Pulldown (Untergriff)", "home": {"name": "Chin-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "cl-ub-kl", "name": "Klingen-Seitheben", "sets": 3, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Langer Stock oder Schwert, mit Handgelenkgewicht schwerer; ohne Klinge im Profil: Seitheben mit Kurzhantel."}}
+        {"type": "single", "slot": {"id": "cl-ua-1", "core": true, "name": "Incline DB Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ua-5a", "name": "Cable Overhead Triceps Extension", "home": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-lb-1", "name": "Leg Press", "home": "Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
+        {"type": "single", "slot": {"id": "cl-la-4", "name": "Standing Calf Raise", "home": {"name": "Single-Leg Calf Raise", "reps": "12-20/Seite", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}}
       ]
     },
-    "lower_b": {
-      "name": "Unterkörper B", "location": "gym", "minutes": 55,
-      "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
+    "pull": {
+      "name": "Pull", "location": "gym", "minutes": 55, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
-        {"type": "single", "slot": {"id": "cl-lb-3", "name": "Leg Extension", "home": {"name": "Sissy Squat", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "cl-lb-6", "core": true, "name": "Lying Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "reise": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "cl-lb-1", "core": true, "name": "Leg Press", "home": "Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
-        {"type": "single", "slot": {"id": "cl-lb-2", "core": true, "name": "Hip Thrust", "home": "DB Hip Thrust", "reise": {"name": "Single-Leg Glute Bridge", "prog": "reps"}, "sets": 4, "reps": "8-12", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "cl-lb-4", "name": "Seated Calf Raise", "home": "DB Seated Calf Raise", "reise": null, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
-        {"type": "single", "slot": {"id": "cl-lb-5", "name": "Hanging Leg Raise", "reise": {"name": "Reverse Crunch", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "reps", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-ub-5a", "name": "Reverse Pec Deck", "home": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "cl-ua-2", "core": true, "name": "Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ub-2", "core": true, "name": "Chest-Supported Row", "home": "Double DB Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ua-5b", "name": "Incline DB Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-la-3", "name": "Seated Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "reise": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "kn-p-bss", "name": "Bulgarian Split Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12/Seite", "prog": "double", "rest": 90, "note": "Bewusst am Pull-Tag: so liegt zwischen Split Squats und der schweren Kniebeuge ein Tag mehr."}}
+      ]
+    },
+    "legs": {
+      "name": "Legs", "location": "gym", "minutes": 45, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
+      "blocks": [
+        {"type": "single", "slot": {"id": "cl-lb-3", "name": "Leg Extension", "home": {"name": "Sissy Squat", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "cl-la-1", "core": true, "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "cl-la-2", "core": true, "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120, "note": "Einzige Hüftbeuge der Woche."}},
+        {"type": "single", "slot": {"id": "cl-lb-2", "name": "Hip Thrust", "home": "DB Hip Thrust", "reise": {"name": "Single-Leg Glute Bridge", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "kn-l-chin", "name": "Chin-Up", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "AMRAP-2", "prog": "reps", "rest": 90}}
+      ]
+    },
+    "pump": {
+      "name": "Oberkörper-Pump + Bestie", "location": "home", "minutes": 55, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "blocks": [
+        {"type": "single", "slot": {"id": "cl-ub-kl", "name": "Klingen-Seitheben", "sets": 3, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Langer Stock oder Schwert, mit Handgelenkgewicht schwerer; ohne Klinge im Profil: Seitheben mit Kurzhantel."}},
+        {"type": "single", "slot": {"id": "cl-ub-3", "core": true, "name": "Seated DB Shoulder Press", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "kn-o-dip", "name": "Ring Dip", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "6-12", "prog": "double", "rest": 120}},
+        {"type": "superset", "rest": 60, "slots": [
+          {"id": "cl-ub-5b", "name": "Hammer Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"},
+          {"id": "kn-o-tri", "name": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"}
+        ]},
+        {"type": "single", "slot": {"id": "cl-lb-4", "name": "DB Seated Calf Raise", "reise": null, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-lb-5", "name": "Hanging Leg Raise", "reise": {"name": "Reverse Crunch", "prog": "reps"}, "sets": 2, "reps": "10-15", "prog": "reps", "rest": 60}},
         {"type": "beast", "id": "cl-bst", "classes": ["plage"]}
       ]
     },
     "bonus": {
-      "name": "Bonus: Unterarme und Griff", "location": "gym", "minutes": 30,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Unterarme und Bestie", "location": "gym", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "superset", "rest": 60, "slots": [
-          {"id": "bx-kn-fa", "name": "Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"},
-          {"id": "bx-kn-fb", "name": "Reverse Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"}
+          {"id": "bx-kn-fa", "name": "Wrist Curl", "sets": 2, "reps": "12-20", "prog": "double"},
+          {"id": "bx-kn-fb", "name": "Reverse Wrist Curl", "sets": 2, "reps": "12-20", "prog": "double"}
         ]},
-        {"type": "single", "slot": {"id": "bx-kn-h", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "rest": 60, "max": 90, "step": 5}},
-        {"type": "beast", "id": "bx-kn-bst", "classes": ["plage"]}
+        {"type": "single", "slot": {"id": "bx-kn-h", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 2, "prog": "hold", "rest": 60, "max": 90, "step": 5}},
+        {"type": "single", "slot": {"id": "kn-b-rd", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 60}},
+        {"type": "beast", "id": "bx-kn-bst", "classes": ["bestie", "ungeheuer"]}
       ]
     }
   }

@@ -88,8 +88,8 @@ export function deloadAdvice(state: AppState, b: PlanBlock, week: number, today:
   const { signals, tooHard } = deloadSignals(state, b, week, today);
   // Ab zwei Signalen: Empfehlung mit Begründung, „Entlasten“ hervorgehoben
   if (week >= 3 && signals.length >= 2) return { why: "signale", count: tooHard, signals, quiet: false };
-  // Rhythmus: ab der fünften Woche alle vier Wochen. Mit einem Signal eine Empfehlung, ohne Signal nur die leise Frage.
-  if (kTotal >= 8 && rhythmWeeks(state.plan, b, kTotal).includes(kWeek)) return { why: "rhythmus", count: tooHard, signals, quiet: signals.length === 0 };
+  // Rhythmus (seit 1.53 nur nach Bedarf): in einer Rhythmus-Woche reicht ein Signal für die Empfehlung; ohne Signal keine Frage.
+  if (kTotal >= 8 && signals.length >= 1 && rhythmWeeks(state.plan, b, kTotal).includes(kWeek)) return { why: "rhythmus", count: tooHard, signals, quiet: false };
   return null;
 }
 

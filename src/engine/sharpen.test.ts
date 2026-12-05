@@ -43,11 +43,17 @@ describe("Schwerpunkt-Slot", () => {
     const p2 = slotsFor(s2, s2.plan[1]);
     expect(p2.s1.domain).toBe("power"); // Pilgrim trainiert Ausdauer selbst
   });
-  it("Nie gegen den Orden: Ausdauer stört Muskelaufbau und geht in die Blockfolge", () => {
-    const s = base(aerobKe, [blk("knight")]);
+  it("Nie gegen den Orden: Ausdauer stört Schnellkraft und geht in die Blockfolge", () => {
+    const s = base(aerobKe, [blk("olympian")]);
     const p = slotsFor(s, s.plan[1]);
     expect(p.s1.domain).not.toBe("aerob");
     expect(p.deferred.map((d) => d.id)).toContain("aerob");
+  });
+  it("Lockere Ausdauer ist im Muskelaufbau frei (1.53, Schumann et al., 2022)", async () => {
+    const { interferes } = await import("./sharpen");
+    expect(interferes(FOCUS_BY_ID.knight, "aerob")).toBe(false);
+    expect(interferes(FOCUS_BY_ID.knight, "anaerob")).toBe(true);
+    expect(interferes(FOCUS_BY_ID.olympian, "aerob")).toBe(true);
   });
   it("Jahresgesamtschau: Folgephasen wechseln den Bereich, wenn kein Testdefizit drängt", () => {
     const b1: PlanBlock = { id: "p1", focusId: "smith", label: "", start: "2026-12-07", end: "2027-01-17", load: "medium", travel: false };

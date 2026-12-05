@@ -30,7 +30,7 @@ describe("Mehr vom Ordensziel", () => {
   it("Junk-Grenze: Platzhalter ohne Inhalt fällt aus der Einheit; mit Inhalt trägt die Karte die Überschrift", () => {
     const { st, b } = mk("knight");
     const f = FOCUS_BY_ID.knight;
-    const role = "lower_b";
+    const role = "legs";
     const withMarker = { ...f, roles: { ...f.roles, [role]: { ...f.roles[role], blocks: [...f.roles[role].blocks, { type: "module" as const, module: "sharpen" as const, variant: "ordensziel" }] } } };
     const items = collectItems({ state: st, block: b, focus: withMarker, week: 1, roleKey: role, profile: st.equipment[0], date: "2026-11-16", reduced: false } as never);
     const fill = items.find((x) => x.fill);

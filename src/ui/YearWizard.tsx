@@ -12,7 +12,7 @@ import { uid } from "../store";
 import { domainName, PURPOSE_LABEL, yearSlots, type YearSlot } from "../engine/sharpen";
 import type { AppState, Kcal, KlammerId, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
-import { Modal, Seg } from "./common";
+import { Modal } from "./common";
 import { Bereiche } from "./Bereiche";
 import { OrderMark } from "./OrderIcon";
 import { AimsPicker, SectionList } from "./SectionsCard";
@@ -23,7 +23,6 @@ import { unpinBeasts } from "./session/items";
 
 type Update = (fn: (s: AppState) => AppState) => void;
 type Policy = "each" | "twice" | "none";
-const POLICY: { value: Policy; label: string }[] = [{ value: "each", label: "nach jedem Zeichen" }, { value: "twice", label: "zweimal im Jahr" }, { value: "none", label: "keine" }];
 const STEPS = ["Ziel", "Zeichen", "Bereiche", "Orden"];
 const KCAL_OPTS: Kcal[] = ["deficit", "maintenance", "surplus"];
 
@@ -37,7 +36,8 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   const [aims, setAims] = useState<AimPrio[]>(state.yearAims ?? (aim0 !== "allround" && aim0 !== "deficits" ? [{ aim: aim0, prio: 1 }] : []));
   const [mode, setMode] = useState<"allround" | "deficits">(aim0 === "deficits" || (fromTest?.length && !state.yearAims?.length) ? "deficits" : "allround");
   const aim: Aim = aims.find((a) => a.prio === 1)?.aim ?? mode;
-  const [policy, setPolicy] = useState<Policy>(state.testPolicy ?? DEFAULT_TEST_POLICY);
+  // Seit 1.53 keine Testwochen: Messpunkte stecken in den Einheiten
+  const policy: Policy = DEFAULT_TEST_POLICY;
   const [pool, setPool] = useState<string[]>(state.user.pool ?? []);
   const [sections, setSections] = useState<Section[]>(state.sections ?? []);
   // Zuordnung: Die Zeichen folgen den Abschnitten, die zuletzt zugeordnet wurden. Ändern sich die Abschnitte oben,
@@ -96,8 +96,6 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
           <>
             <div className="field-label">Ziele des Jahres · bis zu drei, in Reihenfolge antippen</div>
             <AimsPicker aims={aims} mode={mode} deficits={deficits} onChange={(a, m) => { setAims(a); setMode(m); }} />
-            <div className="field-label">Testwochen</div>
-            <Seg value={policy} options={POLICY} onChange={setPolicy} />
             <div className="row between"><div className="field-label">Hausorden {pool.length ? `· ${pool.length}` : "· alle"}</div>{pool.length > 0 && <button className="btn ghost small" onClick={() => setPool([])}>Alle</button>}</div>
             <div className="pool-grid" role="group" aria-label="Hausorden">
               {FOCI.map((f) => {

@@ -12,10 +12,11 @@ describe("Klassifikation der Orden (1.50)", () => {
     expect(FOCUS_BY_ID.slayer.class).toEqual({ primary: "muskel", secondary: "athletik" });
     expect(FOCUS_BY_ID.assassin.class?.primary).toBe("kondition");
   });
-  it("Slayer: Sprungkraft und Schnelligkeit ausgegraut (trainiert er schon), Ausdauer stört; Olympian darf nachlegen", () => {
+  it("Slayer: Sprungkraft und Schnelligkeit ausgegraut (trainiert er schon), lockere Ausdauer frei (1.53); Olympian darf nachlegen", () => {
     expect(coveredBy(FOCUS_BY_ID.slayer, "power")).toBe(true);
     expect(coveredBy(FOCUS_BY_ID.slayer, "speed")).toBe(true);
-    expect(blockedFor(FOCUS_BY_ID.slayer, "aerob")).toBe(true);
+    expect(blockedFor(FOCUS_BY_ID.slayer, "aerob")).toBe(false);
+    expect(blockedFor(FOCUS_BY_ID.olympian, "aerob")).toBe(true);
     expect(coveredBy(FOCUS_BY_ID.olympian, "speed")).toBe(false);
     expect(coveredBy(FOCUS_BY_ID.pilgrim, "anaerob")).toBe(true);
   });

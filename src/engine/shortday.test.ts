@@ -61,9 +61,9 @@ describe("Kurztag", () => {
   it("leidet das Ziel nicht, bleiben die anderen Tage unverändert", () => {
     const f = FOCUS_BY_ID.knight;
     const wr = defaultRoles(f, 4);
-    const { focus, report } = shortDay(f, "lower_a", user, wr);
+    const { focus, report } = shortDay(f, "legs", user, wr);
     expect(report.changes).toEqual([]);
-    for (const k of wr.filter((x) => x !== "lower_a")) expect(focus.roles[k]).toEqual(f.roles[k]);
+    for (const k of wr.filter((x) => x !== "legs")) expect(focus.roles[k]).toEqual(f.roles[k]);
   });
   it("Assassin: Kurztag am Dienstag behält alle vier Kernübungen, höchstens 30 Minuten", () => {
     const f = FOCUS_BY_ID.assassin;
@@ -78,10 +78,10 @@ describe("Kurztag", () => {
   });
   it("Kurz in der Entlastungswoche: keine Supersets dazu, keine anderen Tage verändert", () => {
     const f = FOCUS_BY_ID.knight;
-    const out = shortDeload(f, "upper_a");
-    const added = out.roles.upper_a.blocks.filter((b) => b.type === "superset").length;
-    expect(added).toBeLessThanOrEqual(f.roles.upper_a.blocks.filter((b) => b.type === "superset").length);
-    for (const k of Object.keys(f.roles).filter((k) => k !== "upper_a")) expect(out.roles[k]).toBe(f.roles[k]);
+    const out = shortDeload(f, "push");
+    const added = out.roles.push.blocks.filter((b) => b.type === "superset").length;
+    expect(added).toBeLessThanOrEqual(f.roles.push.blocks.filter((b) => b.type === "superset").length);
+    for (const k of Object.keys(f.roles).filter((k) => k !== "push")) expect(out.roles[k]).toBe(f.roles[k]);
   });
   it("Grundlagentag ohne Kraftübungen: Inhalt bleibt, Dauer geht Richtung 30 Minuten", () => {
     const f = FOCUS_BY_ID.pilgrim;

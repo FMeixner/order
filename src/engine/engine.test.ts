@@ -549,11 +549,12 @@ describe("Wochenform", () => {
     }
     const k3 = shapeFocus(FOCUS_BY_ID.knight, 3);
     const names = k3.week_3.flatMap((k) => k3.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : [])));
+    // PPL (1.53): der Pump-Tag geht in Push, Pull, Legs auf, seine Bestie bleibt
     expect(names).toContain("Leg Press");
-    expect(k3.week_3.some((k) => k3.roles[k].blocks.some((b) => b.type === "superset" && b.slots.length === 2))).toBe(true);
+    expect(names).toContain("Seated DB Shoulder Press");
   });
   it("fünf Tage: Zusatztag in der Mitte", () => {
-    expect(defaultRoles(FOCUS_BY_ID.knight, 5)).toEqual(["upper_a", "lower_a", "bonus", "upper_b", "lower_b"]);
+    expect(defaultRoles(FOCUS_BY_ID.knight, 5)).toEqual(["push", "pull", "bonus", "legs", "pump"]);
   });
   it("Harlequin: jede Woche ein anderer Orden", async () => {
     const { focusFor, medleySequence } = await import("./weekplan");

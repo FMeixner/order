@@ -59,5 +59,9 @@
     "… habe ich mich beim Aufwachen frisch und ausgeruht gefühlt",
     "… war mein Alltag voller Dinge, die mich interessieren"
   ],
-  "who5_scale": ["Zu keinem Zeitpunkt", "Ab und zu", "Etwas weniger als die Hälfte der Zeit", "Etwas mehr als die Hälfte der Zeit", "Meistens", "Die ganze Zeit"]
+  "who5_scale": ["Zu keinem Zeitpunkt", "Ab und zu", "Etwas weniger als die Hälfte der Zeit", "Etwas mehr als die Hälfte der Zeit", "Meistens", "Die ganze Zeit"],
+  "messpunkte": [
+    {"id": "t-row2k", "name": "2000 m Rudern, all-out", "unit": "mmss", "attempts": 1, "better": "lower", "swc": 4, "needs": "rower", "desc": "Concept2 im Studio, gleiche Dämpfereinstellung wie beim letzten Mal. Gleichmäßig anlaufen, die letzten 500 m alles. Eingabe m:ss.z, z. B. 7:12.0. Daraus schätzt die App deine VO₂max (Hagerman-Formel): ein Verlauf, keine Labormessung."},
+    {"id": "t-hr10", "name": "Pulstest: 10 Min Rudern, feste Wattzahl", "unit": "bpm", "attempts": 1, "better": "lower", "swc": 3, "needs": "rower", "desc": "Locker, immer dieselbe Wattzahl (z. B. 120 W) am selben Gerät. Eingetragen wird der mittlere Puls der letzten 5 Minuten. Sinkt er, ist die Grundlage besser (Buchheit, 2014)."}
+  ]
 }

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { autoBackup } from "./backup";
 import { isoDate } from "./engine/plan";
 import { useAppState } from "./store";
+import { dropFutureTests } from "./engine/stack";
 import { Almanac } from "./ui/Almanac";
 import { Onboarding } from "./ui/Onboarding";
 import { PlanList } from "./ui/PlanEditor";
@@ -22,12 +23,13 @@ import { Today } from "./ui/Today";
 import { unlockAudio } from "./audio";
 import { Help } from "./ui/Help";
 import { Dashboard } from "./ui/Dashboard";
+import { YearSoFarCard } from "./ui/AxisStand";
 import { TabIcon } from "./ui/Signs";
 import { Modal } from "./ui/common";
 
 type Tab = "heute" | "plan" | "stand" | "almanach" | "setup";
 const TABS: { k: Tab; l: string }[] = [
-  { k: "heute", l: "Heute" }, { k: "plan", l: "Plan" }, { k: "stand", l: "Stand" }, { k: "almanach", l: "Almanach" },
+  { k: "heute", l: "Heute" }, { k: "plan", l: "Jahr" }, { k: "stand", l: "Stand" }, { k: "almanach", l: "Almanach" },
 ];
 
 export default function App() {
@@ -59,6 +61,10 @@ export default function App() {
   const todayIso = isoDate(new Date());
   useEffect(() => {
     if (freezePlan(state.plan, todayIso)) update((s) => ({ ...s, plan: freezePlan(s.plan, todayIso) ?? s.plan }));
+  }, [state.plan, todayIso, update]);
+  // 1.53: keine Testwochen mehr — künftige Testwochen gehen an die Phase davor zurück
+  useEffect(() => {
+    if (dropFutureTests(state.plan, todayIso)) update((s) => ({ ...s, plan: dropFutureTests(s.plan, todayIso) ?? s.plan }));
   }, [state.plan, todayIso, update]);
   const [tab, setTab] = useState<Tab>("heute");
   const [help, setHelp] = useState(false);
@@ -111,6 +117,7 @@ export default function App() {
                 )}
                 <button className="btn primary" onClick={() => setWizard(0)}>Jahr planen</button>
               </div>
+              <YearSoFarCard state={state} today={today} />
               <PlanList plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
                 deficits={deficits} deficitNames={deficitNames} slotInfo={(b) => slotsFor(state, b)} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
                 onKlammer={() => setWizard(3)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}

@@ -85,7 +85,6 @@ export function newMeso(plan: PlanBlock[], today: string, newId: () => string, f
     out.push({ id: newId(), focusId: "", label: "", start: at, end, load: sections ? loadOfWindow(sections, at, end) : "medium", travel: sections ? travelOfWindow(sections, at, end) : false, meso, ...(accent ? { accent } : {}) });
     at = addDays(at, 7 * w);
   }
-  out.push({ id: newId(), focusId: TEST_BLOCK, label: "Testwoche", start: at, end: addDays(at, 6), load: "medium", travel: false });
   return out;
 }
 
@@ -114,4 +113,18 @@ export function mergeNext(plan: PlanBlock[], id: string, today: string): PlanBlo
   // In einer Klammer: Verbinden zweier Teile derselben Klammer lässt die Klammer stehen
   if (b.klammer && b.meso && n.meso === b.meso) return plan.filter((x) => x.id !== n.id).map((x) => (x.id === id ? { ...x, end: n.end } : x));
   return plan.filter((x) => x.id !== n.id).map((x) => x.id === id ? { ...x, end: n.end, meso: undefined, accent: undefined } : b!.meso && x.meso === b!.meso ? { ...x, meso: undefined, accent: undefined } : x);
+}
+
+/** Seit 1.53 keine Testwochen mehr: Künftige Testwochen (noch nicht begonnen) gehen an die Phase davor zurück.
+    Ohne Phase davor fällt die Woche einfach weg. Laufende und vergangene Testwochen bleiben für den Verlauf.
+    Gibt null zurück, wenn nichts zu tun ist. */
+export function dropFutureTests(plan: PlanBlock[], today: string): PlanBlock[] | null {
+  const future = plan.filter((x) => isTestBlock(x) && x.start > today);
+  if (!future.length) return null;
+  let out = plan;
+  for (const t of future) {
+    const prev = out.find((x) => !isTestBlock(x) && x.end === addDays(t.start, -1));
+    out = out.filter((x) => x.id !== t.id).map((x) => (prev && x.id === prev.id ? { ...x, end: t.end } : x));
+  }
+  return out;
 }

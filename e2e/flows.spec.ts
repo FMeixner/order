@@ -93,14 +93,14 @@ test("Deine Woche: Einheiten tauschen, fixierte Tage nur als Hinweis, Ordenssymb
   const first = await roleSel.nth(0).inputValue();
   await roleSel.nth(0).selectOption(second);
   await expect(roleSel.nth(1)).toHaveValue(first);
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
   await expect(page.locator(".stack-card .order-mark").first()).toBeAttached();
 });
 
 test("Plan: Phase antippen zeigt den Orden, Bearbeiten erst im zweiten Schritt", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
   await page.locator(".sc-name").first().click();
   await expect(page.getByRole("dialog")).toContainText("Assassin");
   await expect(page.getByRole("button", { name: "Speichern" })).toHaveCount(0);
@@ -108,23 +108,18 @@ test("Plan: Phase antippen zeigt den Orden, Bearbeiten erst im zweiten Schritt",
   await expect(page.getByRole("button", { name: "Speichern" })).toBeVisible();
 });
 
-test("Plan als Stapel: Woche länger, Testwoche am Ende, Phase anhängen mit Empfehlung, Bearbeiten-Seite", async ({ page }) => {
+test("Plan als Stapel: Woche länger, Phase anhängen mit Empfehlung, Bearbeiten-Seite (ohne Testwoche, 1.53)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
   const card = page.locator(".stack-card").first();
   await expect(card.locator(".sc-weeks")).toHaveText("10 Wo.");
   await card.getByRole("button", { name: "Eine Woche länger" }).click();
   await expect(card.locator(".sc-weeks")).toHaveText("11 Wo.");
   await card.getByRole("button", { name: "Phase bearbeiten" }).click();
-  await page.getByRole("dialog").getByText("Testwoche am Ende").click();
+  await expect(page.getByRole("dialog").getByText("Testwoche am Ende")).toHaveCount(0);
   await page.getByRole("dialog").getByRole("button", { name: "Speichern" }).click();
-  // Keine eigene Testwochen-Karte mehr: das Symbol am Orden öffnet sie
-  await expect(page.locator(".stack-card.test")).toHaveCount(0);
-  await expect(card.locator(".sc-weeks")).toHaveText("11 Wo.");
-  await card.getByRole("button", { name: /^Testwoche/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Excalibur-Cup");
-  await page.getByRole("dialog").getByRole("button", { name: "Schließen" }).click();
+  await expect(card.locator(".sc-axes")).toBeVisible();
   await page.getByRole("button", { name: "+ Phase anhängen" }).click();
   const next = page.locator(".stack-card").nth(1);
   await next.getByRole("button", { name: "Phase bearbeiten" }).click();
@@ -133,19 +128,18 @@ test("Plan als Stapel: Woche länger, Testwoche am Ende, Phase anhängen mit Emp
   await expect(dlg.getByRole("button", { name: "In zwei Phasen teilen" })).toBeVisible();
   await dlg.getByRole("button", { name: "Abbrechen" }).click();
   const st = await stored(page);
-  expect(st.plan.length).toBe(3);
-  expect(st.plan.some((b) => b.focusId === "test")).toBe(true);
+  expect(st.plan.length).toBe(2);
+  expect(st.plan.some((b) => b.focusId === "test")).toBe(false);
 });
 
 test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
   page.on("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Jahr planen" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("checkbox", { name: "Ausdauer" }).click();
-  await dlg.getByRole("radio", { name: "nach jedem Zeichen" }).click();
   await dlg.getByRole("button", { name: "Weiter" }).click();
   await dlg.getByRole("button", { name: "Vorlage Semester-Rhythmus" }).click();
   await expect(dlg.locator(".sec-row").nth(3)).toBeVisible();
@@ -160,14 +154,14 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   await expect(dlg.locator(".kl-part").first()).toBeVisible();
   await dlg.getByRole("button", { name: "Übernehmen" }).click();
   const st = await stored(page);
-  expect(st.plan.length).toBeGreaterThan(4);
-  expect(st.plan.some((b) => b.focusId === "test")).toBe(true);
+  expect(st.plan.length).toBeGreaterThan(3);
+  expect(st.plan.some((b) => b.focusId === "test")).toBe(false);
   expect(st.plan.find((b) => b.start <= new Date().toISOString().slice(0, 10))?.focusId).toBe("assassin");
   expect(st.plan.some((b) => b.klammer === "regeneration" && b.pin?.klammer)).toBe(true);
   expect(st.sectionsChanged).toBe(false);
   expect(st.yearAim).toBe("ausdauer");
   expect(st.yearAims).toEqual([{ aim: "ausdauer", prio: 1 }]);
-  expect(st.testPolicy).toBe("each");
+  expect(st.testPolicy).toBe("none");
   await expect(page.locator(".yp-kl").first()).toBeVisible();
 });
 
@@ -309,7 +303,7 @@ test("Satz antippen speichert das Ziel, „Zu schwer“ fragt den letzten Satz",
   await expect(card.getByRole("button", { name: "Sehr leicht" })).toBeVisible();
 });
 
-test("Onboarding Dein Jahr: Vorlage, Schwerpunkt, Testwochen, Vorschlag als Stapel", async ({ page }) => {
+test("Onboarding Dein Jahr: Vorlage, Schwerpunkt, Vorschlag als Stapel (ohne Testwochen, 1.53)", async ({ page }) => {
   await seed(page, { ...fixture(), onboarded: false, plan: [], user: { ...fixture().user, skills: [] } });
   await page.goto("./");
   page.on("dialog", (d) => d.accept());
@@ -320,15 +314,14 @@ test("Onboarding Dein Jahr: Vorlage, Schwerpunkt, Testwochen, Vorschlag als Stap
   await expect(page.locator(".sec-row").nth(3)).toBeVisible();
   await page.getByRole("radio", { name: "Schwerpunkt" }).click();
   await page.getByRole("radio", { name: "Kraft", exact: true }).click();
-  await page.getByRole("radio", { name: "zweimal im Jahr" }).click();
+  await expect(page.getByRole("radio", { name: "zweimal im Jahr" })).toHaveCount(0);
   await page.getByRole("button", { name: "Vorschlag erstellen" }).click();
   await expect(page.locator(".stack-card").first()).toBeVisible();
   const st = await stored(page);
   expect(st.plan.length).toBeGreaterThan(2);
   expect(st.plan.every((b) => b.focusId)).toBe(true);
-  expect(st.plan.filter((b) => b.focusId === "test").length).toBe(2);
+  expect(st.plan.filter((b) => b.focusId === "test").length).toBe(0);
   expect(st.yearAim).toBe("kraft");
-  expect(st.testPolicy).toBe("twice");
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("button", { name: "Los geht's" }).click();
   expect((await stored(page)).onboarded).toBe(true);
@@ -384,15 +377,16 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
-test("Stand: Dashboard zeigt Jahr, Bereiche und Testwoche; Setup liegt oben rechts", async ({ page }) => {
+test("Stand: Achsen oben, Jahr, Bereiche aufklappbar, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Bereiche" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Achsen" })).toBeVisible();
+  await page.getByRole("button", { name: /Bereiche im Detail/ }).click();
   await expect(page.getByRole("table", { name: "Bereiche" }).getByRole("row")).toHaveCount(10);
   await page.getByRole("row", { name: /Kraftausdauer/ }).click();
   await expect(page.getByText(/viele Wiederholungen/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Testwoche" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Messpunkte" })).toBeVisible();
   await page.getByRole("button", { name: "Setup", exact: true }).click();
   await expect(page.getByText("Equipment-Profile")).toBeVisible();
 });
@@ -404,7 +398,7 @@ test.describe("Zeitstrahl", () => {
     st.plan = st.plan.map((b) => ({ ...b, meso: "m1", klammer: "muskel", kcal: "deficit" }));
     await seed(page, st);
     await page.goto("./");
-    await page.getByRole("button", { name: "Plan" }).click();
+    await page.getByRole("button", { name: "Jahr", exact: true }).click();
     const yp = page.locator(".yp").first();
     await expect(yp).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -446,7 +440,7 @@ test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die 
 test("Ideenparkplatz: Idee notieren, abhaken, in der Testwoche sichtbar", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  await page.getByRole("button", { name: "Plan" }).click();
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
   await page.getByRole("button", { name: "Idee notieren" }).click();
   await page.getByLabel("Idee").fill("Kettlebell-Sport ausprobieren");
   await page.getByLabel("Idee").press("Enter");

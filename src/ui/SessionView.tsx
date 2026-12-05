@@ -1,10 +1,10 @@
 /* Eine Einheit: Ansicht der laufenden Woche und Vorschau künftiger Wochen. */
 import { useEffect, useMemo, useState } from "react";
 import { FLOWS, FOCUS_BY_ID, SHARPEN } from "../data";
-import type { BeastResult, Block, Session, WeaponModule } from "../types";
+import type { BeastResult, Block, Role, Session, WeaponModule } from "../types";
 import { estimateRole } from "../engine/duration";
 import { swapRunBeast } from "../engine/cardio";
-import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf } from "../engine/plan";
+import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
 import { dayMods } from "../engine/dayadj";
 import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../engine/progression";
 import type { Resolved } from "../engine/resolve";
@@ -21,8 +21,11 @@ import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
 import { collectItems, type Item, pinBeasts } from "./session/items";
 import { PURPOSE_LABEL, slotsFor } from "../engine/sharpen";
 import { dayGear } from "./session/gear";
-import { Checkpoint } from "./session/Checkpoint";
-import { checkpointDue } from "../engine/fitness";
+import { Messpunkt } from "./session/Messpunkt";
+import { AxisChips } from "./Axes";
+import { roleMainAxes } from "../engine/axes";
+import { messFor } from "../engine/messpunkte";
+import { isDeloaded } from "../engine/deload";
 import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 
@@ -43,6 +46,12 @@ export function SessionView(ctx: SessionCtx) {
   const warm = roleDrills(role, "wu", ctx.profile, state.user, week);
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short);
   const [feeling, setFeeling] = useState<number | null>(null);
+  // Messpunkte (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche
+  const mess = useMemo(() => {
+    if (session?.done && session.date < ctx.date) return {};
+    const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
+    return messFor(state, ctx.profile, ctx.date, { noEnd });
+  }, [state, block, week, roleKey, ctx.date, ctx.profile, focus, session]);
 
   const mut = (fn: (s: Session) => Session) =>
     update((st) => {
@@ -90,11 +99,15 @@ export function SessionView(ctx: SessionCtx) {
 
       <DrillSection kind="wu" drills={warm} ctx={ctx} session={session} mut={mut} />
 
+      {mess.start && <Messpunkt ctx={ctx} def={mess.start} />}
+
       <WarmCtx.Provider value={warmMap}>
         {items.map((it, i) => (
           <ItemCard key={i} it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />
         ))}
       </WarmCtx.Provider>
+
+      {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
 
       <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} />
 
@@ -172,11 +185,10 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
     return () => clearTimeout(id);
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Collapse title={title} meta={`${drills.length} Übungen${b.module === "sharpen" && !it.fill && checkpointDue(ctx.state, ctx.block.start, b.variant, ctx.date) ? " · Checkpoint" : ""}`} tone="amber" open={open} onOpenChange={setOpen}>
+    <Collapse title={title} meta={`${drills.length} Übungen`} tone="amber" open={open} onOpenChange={setOpen}>
       {it.sword && <div className="muted small">Statt {MODULE_LABEL[it.sword.module]}: „{ctx.profile.name}“ hat kein Schwert und keinen Stock. Mit Stock kommt hier dein {MODULE_LABEL[it.sword.module]}-Block.</div>}
       {b.module === "flow" && <div className="muted small">Jede Zeile ist eine Kette: einmal durch ist eine Wiederholung. Erst alle Wiederholungen einer Seite, dann die andere.</div>}
       {b.module === "sharpen" && <div className="muted small">{SHARPEN[b.variant]?.why}</div>}
-      {b.module === "sharpen" && !it.fill && <Checkpoint ctx={ctx} domain={b.variant} />}
       {isWeaponModule(b.module) && PATHS[b.module].leveled.includes(b.variant) && <PathLevel module={b.module} skills={ctx.state.user.skills} />}
       <DrillList drills={drills} done={session?.drills ?? {}} prefix={prefix} onToggle={(k, i) => mut((s) => toggleDrill(s, k, i))} />
       {(b.module === "sharpen" || it.fill) && <DropSlot ctx={ctx} />}
@@ -262,7 +274,7 @@ function FocusLine({ role, ctx, items }: { role: { name: string }; ctx: SessionC
   const gear = dayGear(items);
   return (
     <div className="session-focus">
-      <strong>{role.name}</strong>
+      <div className="row between"><strong>{role.name}</strong><AxisChips axes={roleMainAxes(ctx.focus.roles[ctx.roleKey] ?? (role as Role))} /></div>
       <span className="muted small">{ctx.profile.name}{gear.length ? ` · ${gear.join(", ")}` : " · nur Körpergewicht"}</span>
     </div>
   );

@@ -61,15 +61,17 @@ describe("Entlastungswoche", () => {
     expect(beastsOf(nein, 2)).toHaveLength(beastsOf(s0, 2).length);
   });
 
-  it("Rhythmus: ab Woche 5 alle vier Wochen, nur in Phasen ab 8 Wochen", () => {
+  it("Rhythmus: ab Woche 5 alle vier Wochen, nur in Phasen ab 8 Wochen — seit 1.53 nur mit Signal", () => {
     expect(blockWeeks(KNIGHT)).toBe(8);
     const s = st();
-    expect(deloadAdvice(s, KNIGHT, 5, "2026-11-16")).toEqual({ why: "rhythmus", count: 0, signals: [], quiet: true });
+    expect(deloadAdvice(s, KNIGHT, 5, "2026-11-16")).toBeNull();
+    const hoch = { ...s, sections: [{ id: "x", name: "Prüfungen", start: "2026-11-16", end: "2026-11-22", load: "high" as const }] };
+    expect(deloadAdvice(hoch, KNIGHT, 5, "2026-11-16")).toEqual({ why: "rhythmus", count: 0, signals: ["hohe Last diese Woche"], quiet: false });
     expect(deloadAdvice(s, KNIGHT, 4, "2026-11-16")).toBeNull();
     expect(deloadAdvice(s, KNIGHT, 6, "2026-11-16")).toBeNull();
     const kurz = { ...KNIGHT, end: "2026-11-30" }; // 6 Wochen
     expect(blockWeeks(kurz)).toBe(6);
-    expect(deloadAdvice(s, kurz, 5, "2026-11-16")).toBeNull();
+    expect(deloadAdvice({ ...hoch }, kurz, 5, "2026-11-16")).toBeNull();
   });
 
   it("Nie in oder direkt vor einer Testwoche, nie dicht nach der letzten Entlastung", () => {
@@ -78,8 +80,8 @@ describe("Entlastungswoche", () => {
     expect(deloadAdvice(s, ASSASSIN, 7, "2026-11-30")).toBeNull(); // Woche davor
     const davor = setDeload(s, ASSASSIN, 2, "ja");
     expect(deloadAdvice(davor, ASSASSIN, 5, "2026-11-16")).toBeNull(); // drei Wochen Abstand nicht genug
-    const weit = setDeload(s, ASSASSIN, 1, "ja");
-    expect(deloadAdvice(weit, ASSASSIN, 5, "2026-11-16")).toMatchObject({ why: "rhythmus", quiet: true });
+    const weit = { ...setDeload(s, ASSASSIN, 1, "ja"), sections: [{ id: "x", name: "Prüfungen", start: "2026-11-16", end: "2026-11-22", load: "high" as const }] };
+    expect(deloadAdvice(weit, ASSASSIN, 5, "2026-11-16")).toMatchObject({ why: "rhythmus", quiet: false });
   });
 
   it("Signale: dreimal „zu schwer“ in zwei Wochen, sonst nicht", () => {
@@ -102,10 +104,10 @@ describe("Entlastungswoche", () => {
     expect(deloadAdvice(abgelehnt, KNIGHT, 4, heute)).toBeNull();
   });
 
-  it("Rhythmus-Woche: ohne Signal leise, mit einem Signal Empfehlung mit Begründung", () => {
+  it("Rhythmus-Woche: ohne Signal keine Frage (1.53), mit einem Signal Empfehlung mit Begründung", () => {
     const s = st();
     const heute = "2026-11-18"; // Woche 5
-    expect(deloadAdvice(s, KNIGHT, 5, heute)).toMatchObject({ quiet: true, signals: [] });
+    expect(deloadAdvice(s, KNIGHT, 5, heute)).toBeNull();
     const hoch = { ...s, sections: [{ id: "x", name: "Prüfungen", start: "2026-11-16", end: "2026-11-22", load: "high" as const }] };
     expect(deloadAdvice(hoch, KNIGHT, 5, heute)).toMatchObject({ why: "rhythmus", quiet: false, signals: ["hohe Last diese Woche"] });
   });

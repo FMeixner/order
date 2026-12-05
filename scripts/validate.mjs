@@ -68,7 +68,7 @@ for (const [g, members] of Object.entries(swaps)) {
 }
 const normsFile = read("modules/norms.json");
 // Auch zurückgezogene Tests (1.47, „retired“): Normen, Päckchen und alte Testwochen beziehen sich weiter auf sie
-const allTests = (() => { const tw = read("modules/testweek.json"); return [...tw.cups.flatMap((c) => c.tests), ...(tw.retired ?? [])]; })();
+const allTests = (() => { const tw = read("modules/testweek.json"); return [...tw.cups.flatMap((c) => c.tests), ...(tw.retired ?? []), ...(tw.messpunkte ?? [])]; })();
 const testIds = new Set(allTests.map((t) => t.id));
 const testVariants = Object.fromEntries(allTests.map((t) => [t.id, (t.variants ?? []).map((v) => v.id)]));
 for (const n of normsFile.norms) {

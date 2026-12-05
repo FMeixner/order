@@ -1,12 +1,12 @@
-/* Stand: das Dashboard. Oben das Jahr (wo bin ich), dann die Bereiche in einer Tabelle (Test · Zustand · Schwachstelle),
-   dann die letzte Testwoche, darunter Volumen und Verlauf. Details bleiben einen Tipp entfernt. */
+/* Stand: das Dashboard. Oben die Achsen (trainiert · Plan · Leistung, 1.53), dann das Jahr, die Bereiche im Detail
+   (aufklappbar), die Messpunkte, darunter Befinden, Volumen und Verlauf. Details bleiben einen Tipp entfernt. */
 import { useMemo, useState } from "react";
 import { balanceOf } from "../engine/balance";
 import { mesoBalance } from "../engine/bilanz";
 import { standOf, type StandRow } from "../engine/dashboard";
 import { reviewLine, reviewWeek, weekReview } from "../engine/weekreview";
 import { AFFECT_MIN, affectSummary, affectTone, affectWord } from "../engine/affect";
-import { addDays, blockAt, daysBetween, fmtDate } from "../engine/plan";
+import { addDays, blockAt, fmtDate } from "../engine/plan";
 import type { ResidualClock } from "../engine/residual";
 import type { AppState } from "../types";
 import { Collapse, Modal } from "./common";
@@ -15,6 +15,7 @@ import { GOAL_LABEL } from "./PlanEditor";
 import { ProgressView } from "./Progress";
 import { VolumeCard } from "./VolumeCard";
 import { YearTimeline } from "./YearPicture";
+import { AxisStandCard, MesspunkteCard } from "./AxisStand";
 
 const WATCH = { gut: "ok", bald: "soon", fehlt: "due" } as const;
 const ARROW = { better: "↑", same: "→", worse: "↓" } as const;
@@ -34,16 +35,15 @@ export function Dashboard({ state, update, today, clocks, onOptimize, goPlan }: 
   const attention = st.rows.filter((r) => r.watch !== "gut");
   return (
     <div className="stack dash">
+      <AxisStandCard state={state} today={today} />
+
       <section className="card stack">
         <div className="row between"><h2>Dein Jahr</h2><button className="btn ghost small" onClick={goPlan}>Plan öffnen</button></div>
         <YearTimeline plan={state.plan} sections={state.sections} today={today} balance view={state.yearView ?? "year"} onView={(yearView) => update((s) => ({ ...s, yearView }))} />
       </section>
 
-      <section className="card stack">
-        <div className="row between wrap">
-          <h2>Bereiche</h2>
-          <span className="muted small">{attention.length ? `${attention.length} brauchen Aufmerksamkeit` : "alles im Lot"}</span>
-        </div>
+      <Collapse title="Bereiche im Detail" meta={attention.length ? `${attention.length} brauchen Aufmerksamkeit` : "alles im Lot"}>
+      <section className="stack">
         <div className="dash-grid" role="table" aria-label="Bereiche">
           <div className="dash-row dash-head" role="row"><span role="columnheader">Bereich</span><span role="columnheader">Stand</span><span role="columnheader">Zustand</span></div>
           {st.rows.map((r) => (
@@ -77,29 +77,17 @@ export function Dashboard({ state, update, today, clocks, onOptimize, goPlan }: 
           </div>
         )}
       </section>
+      </Collapse>
+
+      <MesspunkteCard state={state} today={today} />
 
       <AffectCard state={state} today={today} />
 
       <ReviewCard state={state} today={today} />
 
-      <section className="card stack">
-        <h2>Testwoche</h2>
-        {st.test ? (
-          <>
-            <div className="dash-kpis">
-              <div><b>{fmtDate(st.test.date)}</b><span>zuletzt</span></div>
-              <div><b>{st.test.tests}</b><span>Tests</span></div>
-              <div><b className="up">{st.test.better}</b><span>besser</span></div>
-              <div><b className={st.test.worse ? "down" : ""}>{st.test.worse}</b><span>schwächer</span></div>
-            </div>
-            <div className="row wrap">
-              <button className="btn small" onClick={() => setEvalOpen(true)}>Auswertung</button>
-              <button className="btn primary small" onClick={onOptimize}>Orden nach Schwachstellen optimieren</button>
-            </div>
-          </>
-        ) : <div className="muted small">Noch keine Testwoche. Nach der ersten weiß die App, wo du stehst und was dir fehlt.</div>}
-        {st.nextTest && <div className="muted small">Nächste Testwoche: ab {fmtDate(st.nextTest.start)}{st.nextTest.start > today ? ` (in ${Math.ceil(daysBetween(today, st.nextTest.start) / 7)} Wochen)` : " — läuft"}.</div>}
-      </section>
+      {st.test && (
+        <div className="row wrap small muted">Letzte Testwoche {fmtDate(st.test.date)}: <button className="btn ghost small" onClick={() => setEvalOpen(true)}>Auswertung</button><button className="btn ghost small" onClick={onOptimize}>Orden nach Schwachstellen optimieren</button></div>
+      )}
 
       <VolumeCard state={state} today={today} />
 

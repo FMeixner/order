@@ -1,6 +1,8 @@
 import { ORDER_CLASS_LABEL } from "../types";
 import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
+import { AxisBars, AxisLegend } from "./Axes";
+import { orderProfile } from "../engine/axes";
 import { CALLS, FLOWS, FOCI, FOCUS_BY_ID, KLAMMERN } from "../data";
 import { bindOf } from "../engine/klammer";
 import { primaryAxis } from "../engine/kcal";
@@ -85,6 +87,7 @@ export function FocusDetail({ f, profile, skills, days }: { f: Focus; profile?: 
     <div className="stack focus-detail">
       {f.tagline && <p><strong>{f.tagline}</strong></p>}
       <p className="muted small">{facts.join(" · ")}</p>
+      {!f.medley && <div className="stack tight"><AxisBars profile={orderProfile(f)} /><AxisLegend profile={orderProfile(f)} /></div>}
       {f.medley && (
         <div className="card">
           <strong>Die Reihe</strong>
@@ -109,7 +112,6 @@ export function FocusDetail({ f, profile, skills, days }: { f: Focus; profile?: 
             <span>Ernährung</span><span>{NUTR[f.nutrition]}</span>
             <span>Passt</span><span>{LOAD_FIT_LABEL[f.load_fit]}</span>
             <span>Unterwegs</span><span>{f.travel ? "ja" : "nein"}</span>
-            {f.test_week || f.test_weeks ? <><span>Testwoche</span><span>{f.test_weeks ? `Woche ${f.test_weeks.join(", ")}` : "letzte Woche"}</span></> : null}
             {f.sources?.length ? <><span>Grundlagen</span><span>{f.sources.join("; ")}</span></> : null}
           </div>
           <p className="muted small">Gezeigt für {n} Trainingstage{profile ? <> mit deinem Profil „{profile.name}“</> : null}. Mit einem anderen Profil tauscht die App die Übungen passend aus.</p>
@@ -128,6 +130,7 @@ export function FociBrowser({ state }: { state: AppState }) {
           <OrderMark id={f.id} />
           <div className="focus-name">{focusName(f.id)}</div>
           <div className="focus-tag">{f.tagline}</div>
+          {!f.medley && <div className="focus-axes"><AxisBars profile={orderProfile(f)} height={30} /></div>}
           <div className="focus-meta row">
             {GOAL_LABEL[f.goals.primary]} · {f.session_min} Min
             <Sign kind={`load-${f.load_fit}`} />{f.travel && <Sign kind="travel" />}

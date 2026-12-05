@@ -55,7 +55,7 @@ export const GUIDED: Record<string, { to: string; reps?: string }> = Object.from
   Object.entries((guidedJson as unknown as { map: Record<string, string | { to: string; reps?: string }> }).map)
     .map(([k, v]) => [k, typeof v === "string" ? { to: v } : v]),
 );
-export const TESTWEEK = testweekJson as unknown as { cups: Cup[]; retired: TestDef[]; who5: string[]; who5_intro: string; who5_scale: string[] };
+export const TESTWEEK = testweekJson as unknown as { cups: Cup[]; retired: TestDef[]; /** Nur als Messpunkt (1.53), in keiner Testwoche */ messpunkte: TestDef[]; who5: string[]; who5_intro: string; who5_scale: string[] };
 /** Tauschgruppen: Übungen mit ähnlichem Bewegungsmuster */
 export const SWAP_GROUPS = (swapsJson as unknown as { groups: Record<string, string[]> }).groups;
 export const NORMS = (normsJson as unknown as { norms: Norm[] }).norms;

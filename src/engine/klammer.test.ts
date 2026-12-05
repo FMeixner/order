@@ -37,7 +37,8 @@ describe("Klammern: Platzierung", () => {
 });
 
 describe("Klammern: Jahr planen", () => {
-  const out = planYear([], YEAR, T, ids(), { aim: "allround" });
+  // Testwochen nur noch auf ausdrücklichen Wunsch (1.53: Standard „keine“)
+  const out = planYear([], YEAR, T, ids(), { aim: "allround", testPolicy: "each" });
   const ks = klammernOf(out);
 
   it("lückenlos, jede Klammer mit Testwoche am Ende und 1–3 Orden", () => {
@@ -112,7 +113,7 @@ describe("Klammern: Dauerlast und Entlastung", () => {
   });
 
   it("Entlastungs-Rhythmus zählt über die Klammer, nicht den Teil", () => {
-    const out = planYear([], [sec(T, 13, "medium")], T, ids(), { aim: "allround" });
+    const out = planYear([], [sec(T, 13, "medium")], T, ids(), { aim: "allround", testPolicy: "each" });
     const k = klammernOf(out)[0];
     expect(k.parts.length).toBe(2);
     const second = k.parts[1];
@@ -200,8 +201,8 @@ describe("Klammern: Fuchs (Skill)", () => {
 
   it("Nebenziel Beweglichkeit zieht Dancer in den Fuchs", () => {
     const sk = [sec(T, 13, "medium", "Frühling")];
-    const without = planYear([], sk, T, ids(), { aim: "skill", kinds: { 0: "skill" } });
-    const withMob = planYear([], sk, T, ids(), { aim: "skill", aims: [{ aim: "skill", prio: 1 }, { aim: "beweglichkeit", prio: 2 }], kinds: { 0: "skill" } });
+    const without = planYear([], sk, T, ids(), { aim: "skill", kinds: { 0: "skill" }, testPolicy: "each" });
+    const withMob = planYear([], sk, T, ids(), { aim: "skill", aims: [{ aim: "skill", prio: 1 }, { aim: "beweglichkeit", prio: 2 }], kinds: { 0: "skill" }, testPolicy: "each" });
     const has = (p: PlanBlock[]) => p.some((b) => b.focusId === "dancer");
     expect(has(without)).toBe(false);
     expect(has(withMob)).toBe(true);
@@ -284,7 +285,7 @@ describe("Ortsregel: Studio-Orden ohne Studio", () => {
 describe("Hirsch als Atempause", () => {
   it("ohne Ziel Erholung/Beweglichkeit: Hirsch höchstens 6 Wochen, danach ein Zeichen mit Testwoche", async () => {
     const { HIRSCH_MAX } = await import("./klammer");
-    const p = planYear([], [sec(T, 14, "medium", "A")], T, ids(), { aim: "allround", kinds: { 0: "regeneration" } });
+    const p = planYear([], [sec(T, 14, "medium", "A")], T, ids(), { aim: "allround", kinds: { 0: "regeneration" }, testPolicy: "each" });
     const ks = klammernOf(p);
     const h = ks.find((k) => k.kind === "regeneration")!;
     expect(h.parts.reduce((s, x) => s + blockWeeks(x), 0)).toBeLessThanOrEqual(HIRSCH_MAX);

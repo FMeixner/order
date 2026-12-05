@@ -96,9 +96,13 @@ export function isAWeek(week: number): boolean {
 }
 /** Testwoche im Orden: feste Verlaufstests immer; die letzte Phase-Woche entfällt bei einer Mesozyklus-Hälfte — die Messung kommt ans Ende des Paares */
 export function isTestWeek(f: Focus, b: PlanBlock, week: number): boolean {
+  // Seit 1.53 keine Testwochen mehr: Nur Wochen, die vor der Umstellung begonnen haben, bleiben Testwochen (Verlauf)
+  if (addDays(mondayOf(b.start), 7 * (week - 1)) >= NO_TESTWEEKS_FROM) return false;
   if (f.test_weeks?.includes(week)) return true;
   return !!f.test_week && !b.meso && week === blockWeeks(b) && blockWeeks(b) >= 4;
 }
+/** Ab dieser Woche gibt es keine Testwochen mehr (1.53): Messpunkte stecken in den Einheiten */
+export const NO_TESTWEEKS_FROM = "2026-12-07";
 export function isDeloadWeek(f: Focus, week: number): boolean {
   return !!f.deload_weeks?.includes(week);
 }

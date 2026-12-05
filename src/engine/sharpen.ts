@@ -46,7 +46,9 @@ export const SLOT_BUDGET = 0.25;
 export function slotEligible(f: Focus): boolean {
   return f.session_min >= 45 && !f.medley?.length;
 }
-export const interferes = (f: Focus, d: DomainId) => (d === "aerob" || d === "anaerob") && INTERFERE_GOALS.includes(f.goals.primary);
+/** Interferenz (1.53): Lockere Ausdauer stört Muskelaufbau und Maximalkraft im Mittel kaum (Schumann et al., 2022), nur die Schnellkraft —
+    sie bleibt in Bär und Stier wählbar, im Falke nicht. Harte Intervalle bleiben in allen Kraftorden außen vor. */
+export const interferes = (f: Focus, d: DomainId) => (d === "anaerob" && INTERFERE_GOALS.includes(f.goals.primary)) || (d === "aerob" && (f.goals.primary === "power" || f.goals.primary === "speed"));
 /** Schwerpunkte, die eine Ordensklasse schon abdeckt (1.50): Athletik = Sprungkraft und Schnelligkeit usw. */
 const CLASS_DOMAINS: Partial<Record<string, DomainId[]>> = { athletik: ["speed", "power"], kondition: ["anaerob"], ausdauer: ["aerob"], skill: ["skill"] };
 /** Trainiert der Orden diesen Bereich schon als Sekundärziel? Dann ist der Slot dafür ausgegraut und wird nicht gewählt. */

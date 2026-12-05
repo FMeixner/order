@@ -18,7 +18,7 @@ Läuft im Browser und lässt sich auf dem Handy wie eine App installieren. Alle 
 
 | Orden | Schwerpunkt |
 |---|---|
-| Knight | Muskelaufbau, Oberkörper/Unterkörper, jeder Muskel 2× pro Woche |
+| Knight | Muskelaufbau, Push · Pull · Legs mit Ganzkörper-Anteil, Oberkörper betont, jeder Muskel 2× pro Woche |
 | Paladin | Sehnen, Gelenke und Belastbarkeit neben Schwert und Schreibtisch |
 | Smith | Maximalkraft mit Top-Satz und Back-off |
 | Olympian | Schnelligkeit und Sprungkraft |

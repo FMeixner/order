@@ -117,20 +117,19 @@ describe("Lenkung: Der Schwerpunkt hält, was sonst verfällt (Jahresplan)", () 
     expect(["speed", "power", "anaerob", "aerob", "skill", null]).toContain(y.domain);
   });
 
-  it("Slayer (Muskel, dazu Athletik) bekommt seit 1.51 Skill: Sprungkraft und Schnelligkeit trainiert er schon, Ausdauer stört", () => {
+  it("Slayer (Muskel, dazu Athletik): Sprungkraft und Schnelligkeit trainiert er schon; seit 1.53 hält er rote Ausdauer warm", () => {
     const { plan } = slayerWithModules(["mobility"]);
     const y = yearSlots(base([], plan), plan[0].start).get(plan[0].id)!;
-    expect(y.domain).toBe("skill");
+    expect(y.domain).toBe("aerob");
   });
 
-  it("alles Slot-fähige frisch: Sekundärziel; rote Ausdauer stört Muskelaufbau und bekommt keinen Slot", () => {
+  it("rote Ausdauer stört Muskelaufbau nicht mehr (1.53) und bekommt den Slot", () => {
     const { plan, drillId } = slayerWithModules(["mobility", "aerob"]);
     const sMob = sess({ id: "b", date: "2026-10-01", drills: { [drillId("mobility")]: [true] } });
     const sBeast = sess({ id: "c", date: "2026-10-01", beast: { id: "ng-vidar", seconds: 600 } });
     const sAerob = sess({ id: "d", date: "2026-08-01", drills: { [drillId("aerob")]: [true] } });
     const y = yearSlots(base([sAerob, sMob, sBeast], plan), plan[0].start).get(plan[0].id)!;
-    expect(y.domain).not.toBe("aerob");
-    expect(y.domain).toBe("skill"); // seit 1.51: Athletik deckt Slayer selbst ab, Skill bleibt
+    expect(y.domain).toBe("aerob");
   });
 });
 

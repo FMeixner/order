@@ -2,6 +2,21 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.53.0] – 2026-12-05
+
+### Hinzugefügt
+- **Achsen überall.** Acht Achsen mit festem Symbol und fester Farbe — Muskel, Kraft, Schnellkraft, Kondition, Ausdauer, Skill, Beweglichkeit, Ruhe. Das Profil eines Ordens rechnet die App aus seinem Inhalt (Trainingszeit der Woche je Achse), nicht aus dem Etikett. Die Einheit zeigt oben ihre Achsen, jeder Orden im Almanach seine Balken, jede Phase im Jahr ein Farbband.
+- **Stand: Achsen-Karte oben.** Je Achse, was du in vier Wochen trainiert hast, gegen den Plan im Jahr um heute, mit Leistung aus Log oder Messpunkt; ein Kreis markiert eine Lücke. Die Bereiche-Tabelle steht aufklappbar darunter.
+- **Jahr: „Bisher im Jahr“.** Ein Farbband aus deinen erledigten Einheiten — auch in Fettverlust- oder Urlaubsphasen sichtbar, was das Jahr schon enthielt.
+- **Messpunkte statt Testwoche.** Getestet wird mitten im Training, nur was das Log nicht schon misst: alle vier Wochen Standweitsprung frisch nach dem Warm-up (an Tagen mit Sprintstrecke 30 m Sprint), Burpees 1 Minute und ein Pulstest (10 Minuten Rudern bei fester Wattzahl, Buchheit, 2014) vor dem Cool-down; alle acht Wochen 2000 m Rudern am Concept2 mit VO₂max-Schätzung (Hagerman-Formel). Je Einheit höchstens einer am Anfang und einer am Ende, „Nicht heute“ schiebt ihn weiter. Im Stand stehen alle Messpunkte mit letztem Wert und nächstem Termin.
+
+### Geändert
+- **Knight: Push, Pull, Legs mit Ganzkörper-Anteil.** Vier Tage, Oberkörper etwa 60 %, jeder Muskel zweimal pro Woche; Tag 4 ist Oberkörper-Pump zuhause mit Bestie, der Bonustag Unterarme und eine längere Bestie. Split oder Ganzkörper ist bei gleichem Volumen gleichwertig (Ramos-Campo et al., 2024). Wo eine Übung bleibt, zieht ihr Verlauf mit.
+- **Keine Testwochen mehr.** Künftige Testwochen gehen an die Phase davor zurück, Orden mit eingebauter Testwoche laufen durch, die Zuspitzung davor entfällt. „Jahr planen“ fragt nicht mehr nach Testwochen. Vergangene Testwochen und ihre Auswertung bleiben.
+- **Entlastung nur nach Bedarf.** Ohne Signal kommt keine Entlastung und keine Frage mehr; in der Rhythmus-Woche reicht ein Signal für die Empfehlung.
+- **Lockere Ausdauer in Bär und Stier frei.** Der Schwerpunkt „Ausdauer“ ist jetzt auch in Muskel- und Kraftorden wählbar — sie stört dort im Mittel kaum (Schumann et al., 2022), am selben Tag am besten nach dem Krafttraining (Murlasits et al., 2018). Im Falke und für harte Intervalle bleibt die Sperre.
+- Reiter „Plan“ heißt jetzt „Jahr“.
+
 ## [1.52.2] – 2026-12-03
 
 ### Behoben

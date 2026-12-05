@@ -106,7 +106,7 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
   const [ownWeek, setOwnWeek] = useState(!!block.schedule && Object.values(block.schedule).some(Boolean));
   const [all, setAll] = useState(false);
   // Testwoche am Ende: die letzte Woche der Phase wird Testwoche (ab 3 Wochen)
-  const [test, setTest] = useState(!!(plan && testAfter(plan, block)));
+  const test = !!(plan && testAfter(plan, block));
   const f = blockFocus(b);
   const weeks = blockWeeks(b);
   const valid = b.start <= b.end && (!!f || isTestBlock(b));
@@ -129,7 +129,6 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
   const draftPlan = plan ? (plan.some((x) => x.id === b.id) ? plan.map((x) => (x.id === b.id ? b : x)) : [...plan, b]) : [b];
   const k = b.klammer ? KLAMMER_BY_ID[b.klammer] : undefined;
   const parts = b.meso && plan ? plan.filter((x) => x.meso === b.meso && !isTestBlock(x)).sort((x, y) => x.start.localeCompare(y.start)) : [];
-  const lastPart = parts.length > 0 && parts[parts.length - 1].id === b.id;
   // In einer Klammer: Zielbindung, Variation, Verlauf (rankInKlammer); sonst die Empfehlung wie bisher
   const ranked: { id: string; bind?: "lead" | "accept" | "none"; why?: string }[] = k
     ? rankInKlammer(draftPlan, b.id, user?.pool, steer, aimsOf(aim, aims), gymDays).slice(0, 5).map((r) => ({ id: r.f.id, bind: r.bind }))
@@ -157,7 +156,6 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
           {flags.map((x) => <div key={x} className="row small"><Sign kind={x === "off-goal" ? "off" : "warn"} /> {FLAG_TEXT[x]}</div>)}
         </div>
       )}
-      {lastPart && f && (f.goals.primary === "power" || f.goals.primary === "speed") && <div className="row small"><Sign kind="warn" /> Schnellkraft klingt bis zur Testwoche ab</div>}
       {locked ? (
         <p className="muted small">{f ? focusName(f.id) : "–"} läuft schon. Einen anderen Orden wählst du für die nächste Phase.</p>
       ) : (
@@ -189,9 +187,6 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
         <label className="row small" style={{ gap: 8 }}><input type="checkbox" checked={!!b.unilateral} onChange={(e) => setB({ ...b, unilateral: e.target.checked || undefined })} /> Seiten ausgleichen: je Einheit eine Nebenübung für Oberkörper und Beine einseitig</label>
       </>)}
 
-      {plan && b.end >= day && (blockWeeks(b) >= 3 || test) && (!b.meso || lastPart) && (
-        <Check checked={test} onChange={setTest} label="Testwoche am Ende (die letzte Woche wird zur Testwoche)" />
-      )}
 
       {onStructure && inPlan && b.end >= day && (weeks >= 2 || nx) && (
         <div className="row wrap">

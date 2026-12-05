@@ -6,6 +6,8 @@ import { flagsOf, klammerName, klammernOf, type KlammerView } from "../engine/kl
 import { FlagSign, KlammerIcon, Sign } from "./Signs";
 import { blockWeeks, fmtDate, focusName, isTestBlock, newerFocus, refreeze } from "../engine/plan";
 import { canShrink, isPast, resizeBlock, testAfter } from "../engine/stack";
+import { blockProfile } from "../engine/axes";
+import { AxisBand } from "./Axes";
 import type { PlanBlock, Section } from "../types";
 import { OrderMark } from "./OrderIcon";
 import { Modal } from "./common";
@@ -83,6 +85,7 @@ export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onK
                   {t && <button className="sc-ico test" onClick={() => setTestView(t)} aria-label={`Testwoche ${fmtDate(t.start)}`} title={`Testwoche ab ${fmtDate(t.start)}`}><OrderMark id="test" /></button>}
                 </div>
                 <div className="block-dates">{fmtDate(b.start)} – {fmtDate(t?.end ?? b.end)}</div>
+                {(() => { const p = blockProfile(b); return p ? <div className="sc-axes"><AxisBand profile={p} /></div> : null; })()}
               </div>
               {!past && (
                 <div className="sc-actions">

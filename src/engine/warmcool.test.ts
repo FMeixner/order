@@ -16,8 +16,8 @@ describe("Warm-up und Cool-down (1.5)", () => {
     for (const l of ["cd_general", "cd_upper", "cd_lower"]) for (const d of DRILL_LISTS[l]) if (d.mode === "hold") expect(d.value).toBeGreaterThanOrEqual(45);
   });
   it("Oberkörpertag dehnt den Oberkörper, Unterkörpertag den Unterkörper", () => {
-    expect(FOCUS_BY_ID.knight.roles.upper_a.cooldown).toEqual(["cd_upper"]);
-    expect(FOCUS_BY_ID.knight.roles.lower_a.cooldown).toEqual(["cd_lower"]);
+    expect(FOCUS_BY_ID.knight.roles.push.cooldown).toEqual(["cd_upper"]);
+    expect(FOCUS_BY_ID.knight.roles.legs.cooldown).toEqual(["cd_lower"]);
   });
   it("Ohne Black Roll: Brustwirbelsäule im Stehen statt auf der Rolle", () => {
     const user = emptyState().user;
@@ -31,9 +31,9 @@ describe("Warm-up und Cool-down (1.5)", () => {
 });
 
 describe("Isolation zum Einstieg", () => {
-  it("Knight Oberkörper B beginnt mit Cable Fly, dann Bench Press", () => {
-    const bl = FOCUS_BY_ID.knight.roles.upper_b.blocks;
-    expect(bl[0].type === "single" && bl[0].slot.name).toBe("Cable Fly (tief nach hoch)");
+  it("Knight Push beginnt mit Cable Lateral Raise, dann Bench Press", () => {
+    const bl = FOCUS_BY_ID.knight.roles.push.blocks;
+    expect(bl[0].type === "single" && bl[0].slot.name).toBe("Cable Lateral Raise");
     expect(bl[1].type === "single" && bl[1].slot.name).toBe("Bench Press");
   });
   it("höchstens zwei Isolationsübungen vor der ersten Grundübung", () => {

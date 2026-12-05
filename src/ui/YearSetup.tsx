@@ -15,7 +15,6 @@ import { SectionList } from "./SectionsCard";
 type Update = (fn: (s: AppState) => AppState) => void;
 type Dir = "allround" | "focus" | "unsure";
 const DIRS: { value: Dir; label: string }[] = [{ value: "allround", label: "Allround" }, { value: "focus", label: "Schwerpunkt" }, { value: "unsure", label: "Weiß nicht" }];
-const POLICY: { value: "each" | "twice" | "none"; label: string }[] = [{ value: "each", label: "nach jedem Zeichen" }, { value: "twice", label: "zweimal im Jahr" }, { value: "none", label: "keine" }];
 
 const days = (a: string, b: string) => Math.round((new Date(`${b}T12:00`).getTime() - new Date(`${a}T12:00`).getTime()) / 864e5);
 
@@ -26,7 +25,7 @@ export function YearSetup({ state, update, today }: { state: AppState; update: U
   const aim = (state.yearAim as Aim | undefined) ?? "allround";
   const [dir, setDir] = useState<Dir>(aim === "allround" ? (state.yearAim ? "allround" : "unsure") : "focus");
   const [manual, setManual] = useState(false);
-  const policy = state.testPolicy ?? DEFAULT_TEST_POLICY;
+  const policy = DEFAULT_TEST_POLICY;
   const proposed = state.plan.length > 0;
 
   const setSections = (s: Section[]) => update((st) => ({ ...st, sections: s, sectionsChanged: st.plan.length > 0 }));
@@ -60,11 +59,8 @@ export function YearSetup({ state, update, today }: { state: AppState; update: U
           {AXES.map((a) => <button key={a.id} role="radio" aria-checked={aim === a.id} className={aim === a.id ? "on" : ""} onClick={() => setAim(a.id as Aim)}>{a.name}</button>)}
         </div>
       )}
-      {dir === "unsure" && <p className="muted small">Dann Allround: alle Bereiche im Wechsel. Nach der ersten Testwoche weiß die App, was dir fehlt.</p>}
+      {dir === "unsure" && <p className="muted small">Dann Allround: alle Bereiche im Wechsel. Nach den ersten Messpunkten weiß die App, was dir fehlt.</p>}
 
-      <div className="field-label">3 · Testwochen</div>
-      <Seg value={policy} options={POLICY} onChange={(testPolicy) => update((st) => ({ ...st, testPolicy, sectionsChanged: st.plan.length > 0 }))} />
-      <p className="muted small">Eine Testwoche schließt ein Zeichen ab: drei Tage Tests statt Training.</p>
 
       <button className={`btn ${!proposed || state.sectionsChanged ? "primary" : "ghost"}`} disabled={!sections.length} onClick={() => { if (!proposed || confirm("Phasen neu vorschlagen? Deine Änderungen im Plan gehen verloren.")) propose(); }}>
         {proposed ? "Neu vorschlagen" : "Vorschlag erstellen"}
