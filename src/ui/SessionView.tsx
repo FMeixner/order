@@ -112,7 +112,8 @@ export function SessionView(ctx: SessionCtx) {
           // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
           const bst = it.beast;
           if (it.block.type === "beast" && !it.alt && bst?.parts?.length) {
-            const run = session?.beastRuns?.[it.block.id];
+            const blk = it.block;
+            const run = session?.beastRuns?.[blk.id];
             const next = items.slice(i + 1).find((x) => x.beast)?.beast?.name;
             return bst.parts.map((pt, u) => {
               const sec = run?.parts?.[u]?.id === pt.id ? run.parts[u].seconds ?? null : null;
@@ -120,7 +121,7 @@ export function SessionView(ctx: SessionCtx) {
               const k = `${i}:${u}`;
               return (
                 <ExFold key={k} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
-                  <BeastCard blockId={it.block.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={it.block.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
+                  <BeastCard blockId={blk.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={blk.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
                 </ExFold>
               );
             });
