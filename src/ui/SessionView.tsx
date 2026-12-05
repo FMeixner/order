@@ -46,13 +46,12 @@ export function SessionView(ctx: SessionCtx) {
   const warm = roleDrills(role, "wu", ctx.profile, state.user, week);
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short);
   const [feeling, setFeeling] = useState<number | null>(null);
-  // Eingeklappte Übungen (1.54): offen ist die erste nicht erledigte; ist sie fertig, springt die nächste auf
+  // Eingeklappte Übungen (1.54; 1.55): alle Karten starten komplett zugeklappt, Antippen öffnet
   const prog = items.map((it) => itemProgress(it, session));
-  const firstOpen = session?.done ? -1 : prog.findIndex((p, i) => foldable(items[i]) && !p.done);
-  const [manual, setManual] = useState<Record<number, boolean>>({});
-  // Erledigtes klappt die Karte selbst zur Zeile ein (SlotCard/BeastCard); die nächste offene springt von selbst auf
-  const isOpen = (i: number) => prog[i].done || (manual[i] ?? i === firstOpen);
-  const toggle = (i: number) => setManual((m) => ({ ...m, [i]: !isOpen(i) }));
+  const [manual, setManual] = useState<Record<string, boolean>>({});
+  // Erledigtes zeigt die Karte selbst als Zeile (SlotCard/BeastCard), solange sie zugeklappt ist
+  const isOpen = (k: string, done: boolean) => done || (manual[k] ?? false);
+  const toggle = (k: string, done: boolean) => setManual((m) => ({ ...m, [k]: !isOpen(k, done) }));
   // Messpunkte (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche
   const mess = useMemo(() => {
     if (session?.done && session.date < ctx.date) return {};
@@ -110,9 +109,25 @@ export function SessionView(ctx: SessionCtx) {
 
       <WarmCtx.Provider value={warmMap}>
         {items.map((it, i) => {
+          // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
+          const bst = it.beast;
+          if (it.block.type === "beast" && !it.alt && bst?.parts?.length) {
+            const run = session?.beastRuns?.[it.block.id];
+            const next = items.slice(i + 1).find((x) => x.beast)?.beast?.name;
+            return bst.parts.map((pt, u) => {
+              const sec = run?.parts?.[u]?.id === pt.id ? run.parts[u].seconds ?? null : null;
+              const p = { n: sec != null ? 1 : 0, of: 1, done: sec != null };
+              const k = `${i}:${u}`;
+              return (
+                <ExFold key={k} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
+                  <BeastCard blockId={it.block.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={it.block.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
+                </ExFold>
+              );
+            });
+          }
           const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
           if (!foldable(it)) return <div key={i}>{card}</div>;
-          return <ExFold key={i} it={it} p={prog[i]} open={isOpen(i)} onToggle={() => toggle(i)}>{card}</ExFold>;
+          return <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
         })}
       </WarmCtx.Provider>
 
@@ -194,7 +209,7 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
     return () => clearTimeout(id);
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Collapse title={title} meta={`${drills.length} Übungen`} tone="amber" open={open} onOpenChange={setOpen}>
+    <Collapse title={title} meta={`${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open} onOpenChange={setOpen}>
       {it.sword && <div className="muted small">Statt {MODULE_LABEL[it.sword.module]}: „{ctx.profile.name}“ hat kein Schwert und keinen Stock. Mit Stock kommt hier dein {MODULE_LABEL[it.sword.module]}-Block.</div>}
       {b.module === "flow" && <div className="muted small">Jede Zeile ist eine Kette: einmal durch ist eine Wiederholung. Erst alle Wiederholungen einer Seite, dann die andere.</div>}
       {b.module === "sharpen" && <div className="muted small">{SHARPEN[b.variant]?.why}</div>}

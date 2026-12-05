@@ -128,7 +128,7 @@ export default function App() {
           {wizard !== null && (
             <YearWizard state={state} update={update} today={today} aim={yearAimOf(state, deficits)} deficits={deficits} steer={steer} clocks={clocks} startAt={wizard} fromTest={fromTest ? deficitNames : undefined} onClose={() => { setWizard(null); setFromTest(false); }} />
           )}
-          {tab === "stand" && <Dashboard state={state} update={update} today={today} clocks={clocks} onOptimize={() => { setFromTest(true); setWizard(0); }} goPlan={() => setTab("plan")} />}
+          {tab === "stand" && <Dashboard state={state} update={update} today={today} clocks={clocks} goPlan={() => setTab("plan")} />}
           {tab === "almanach" && <Almanac state={state} update={update} today={today} />}
           {tab === "setup" && <Setup state={state} update={update} replace={replace} restartOnboarding={() => update((s) => ({ ...s, onboarded: false }))} />}
         </main>

@@ -156,15 +156,17 @@ function LoadField({ beast, ctx, cur, onChange }: { beast: Beast; ctx: BeastCtx;
   );
 }
 
-export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nextBeast, watchBase, cardio }: { blockId: string; beast: Beast | null; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub }) {
+export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nextBeast, watchBase, cardio, only }: { blockId: string; beast: Beast | null; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub; /** Serie (Doppel/Triple): nur dieser Teil — jede Bestie bekommt ihre eigene Karte (1.55) */ only?: number }) {
   const t = useTimer();
   const beast = beast0 && cardio ? swapRunBeast(beast0, cardio) : beast0;
   // Ergebnis dieses Bestien-Blocks (alte Einheiten: beast/beastParts) — vor dem Null-Fall, damit die Hooks immer laufen
   const runOf = (s?: Session): BeastRun => s?.beastRuns?.[blockId] ?? (!s?.beastRuns && (s?.beast?.id === beast?.id || s?.beastParts?.length) ? { beast: s?.beast, parts: s?.beastParts } : {});
   const run = runOf(session);
+  // Serie (1.55): jede Bestie ist ihre eigene Karte — „fertig“ gilt je Teil
+  const partDone = (u: number) => !!(beast?.parts?.[u] && run.parts?.[u]?.id === beast.parts[u].id && run.parts[u].seconds != null);
   // Fertig: die Zeit steht — dann klappt die Karte nach kurzer Zeit ein wie eine Übungskarte
   const done = !!beast && (beast.parts
-    ? beast.parts.every((pt, u) => (run.parts?.[u]?.id === pt.id ? run.parts[u] : undefined)?.seconds != null)
+    ? only != null ? partDone(only) : beast.parts.every((_pt, u) => partDone(u))
     : (run.beast?.id === beast.id ? run.beast : undefined)?.seconds != null);
   const [folded, setFolded] = useState<boolean>(done);
   useEffect(() => {
@@ -246,10 +248,11 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nex
       </>
     );
   };
-  // Zwei Bestien in einem Slot (1.51.3, Friedrich): je Bestie eine eigene Karte mit Dauer, Timer, Runden und Bestzeit
+  // Zwei Bestien in einem Slot (1.51.3, Friedrich; 1.55 eigene Karten): je Bestie eine Karte mit Dauer, Timer, Runden und Bestzeit
   if (parts.length) return (
     <>
-      {parts.map((pt, u) => {
+      {(only != null ? [only] : parts.map((_pt, u) => u)).map((u) => {
+        const pt = parts[u];
         const pb = beastById(pt.id)!;
         const sec = curPart(u)?.seconds;
         if (folded && sec != null) return (

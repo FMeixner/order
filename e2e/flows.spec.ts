@@ -7,6 +7,9 @@ test("Einheit abschließen: Satz eintragen, abschließen, im Log", async ({ page
   await page.goto("./");
   // Unabhängig vom Wochentag: den Krafttag wählen
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  // 1.55: alle Karten starten zugeklappt — erst Antippen öffnet die Übung
+  await expect(page.locator(".slot")).toHaveCount(0);
+  await page.locator(".ex-row").first().click();
   await page.getByRole("button", { name: "Satz 1" }).first().click();
   await page.getByRole("button", { name: "Einheit abschließen" }).click();
   // Die Ansicht springt zur nächsten offenen Einheit; der erledigte Tag trägt ein Häkchen
@@ -49,13 +52,13 @@ test("Kurz: spontan für heute, als Wochentag merken, kurze Einheit", async ({ p
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
-  const before = await page.locator(".slot-name").count();
+  const before = await page.locator(".ex-row").count();
   await page.getByRole("button", { name: "Anpassen für heute" }).click();
   await page.getByRole("button", { name: "Kurz", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kurz", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/etwa \d+ Min · \d+ Übung(en)? · Kurz/)).toBeVisible();
-  // Kurz behält die Kernübungen, kürzt nur — nie mehr Übungen als vorher
-  expect(await page.locator(".slot-name").count()).toBeLessThanOrEqual(before);
+  // Kurz behält die Kernübungen, kürzt nur — nie mehr Zeilen als vorher (1.55: zugeklappte Karten)
+  expect(await page.locator(".ex-row").count()).toBeLessThanOrEqual(before);
   await page.getByText(/^Kurz: jeden /).click();
   const st = await stored(page);
   expect(Object.values(st.dayFlags ?? {}).filter((f) => f?.short).length).toBe(1);
@@ -73,7 +76,7 @@ test("Fällt aus: Woche verdichten, Bericht, doch trainieren", async ({ page }) 
   let st = await stored(page);
   expect(Object.values(st.dayAdj ?? {}).some((x) => (x as { skip?: boolean }).skip)).toBe(true);
   await page.getByRole("button", { name: "Doch trainieren" }).click();
-  await expect(page.locator(".slot-name").first()).toBeVisible();
+  await expect(page.locator(".ex-row").first()).toBeVisible();
   st = await stored(page);
   expect(Object.values(st.dayAdj ?? {}).some((x) => (x as { skip?: boolean }).skip)).toBe(false);
 });
@@ -206,6 +209,8 @@ test("Leise an allen Tagen (alter schweißfreier Ort): nur leise Bestien", async
   await page.goto("./");
   for (const day of await page.locator(".day-btn").all()) {
     await day.click();
+    // 1.55: Karten starten zugeklappt — erst aufklappen, dann die Bestienkarten prüfen
+    for (const row of await page.locator(".ex-row").all()) await row.click();
     for (const card of await page.locator(".card.beast").all()) await expect(card).not.toContainText(/jump|burpee|split lunge|sprint|\brun\b/i);
   }
 });
@@ -261,6 +266,7 @@ test("Bestien bleiben nach dem ersten Klick fest, auch wenn sich das Warm-up än
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Bonus" }).click();
+  await page.locator(".ex-row").filter({ hasNotText: "Bestie" }).first().click();
   await page.getByRole("button", { name: "Satz 1" }).first().click();
   const pins = async () => {
     const st = await stored(page);
@@ -282,6 +288,8 @@ test("Satz antippen speichert das Ziel, „Zu schwer“ fragt den letzten Satz",
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Oberkörper", hasNotText: "Swing" }).click();
+  // 1.55: die Übung liegt zu — erst ihre Zeile aufklappen
+  await page.locator(".ex-row").filter({ hasText: "Face Pull" }).first().click();
   const card = page.locator(".slot").filter({ has: page.getByText("Face Pull", { exact: true }) });
   const dose = (await card.locator(".slot-dose strong").innerText()).match(/× (\d+)/)![1];
   for (let i = 1; i <= 4; i++) await card.getByRole("button", { name: `Satz ${i}`, exact: true }).click();
@@ -423,6 +431,7 @@ test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die 
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  await page.locator(".ex-row").first().click();
   await page.getByRole("button", { name: "Satz 1" }).first().click();
   await page.getByRole("radiogroup", { name: "Befinden" }).getByRole("radio", { name: "+3" }).click();
   await page.getByRole("button", { name: "Einheit abschließen" }).click();
@@ -464,6 +473,7 @@ test("Notiz an der Übung: anlegen, bleibt nach dem Neuladen, gilt nur am eigene
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  await page.locator(".ex-row").first().click();
   const slot = page.locator(".slot").first();
   const name = (await slot.locator(".slot-name").textContent())!;
   await slot.getByRole("button", { name: "Notiz zur Übung" }).click();
@@ -473,6 +483,7 @@ test("Notiz an der Übung: anlegen, bleibt nach dem Neuladen, gilt nur am eigene
   await expect(slot.getByRole("button", { name: "Notiz zur Übung" })).toHaveCount(0);
   await page.reload();
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  await page.locator(".ex-row").first().click();
   await expect(page.locator(".slot").first().locator(".ex-note")).toHaveText("Sitz 4");
   const st = await stored(page);
   const key = Object.keys(st.exNotes ?? {})[0];

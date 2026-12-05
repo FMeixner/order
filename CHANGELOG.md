@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.55.0] – 2026-12-05
+
+### Geändert
+- **Zugeklappter Start.** Übungen, Bestien und Messpunkte starten in der Einheit komplett zugeklappt als Zeile mit der Dosis; keine Übung öffnet sich mehr von selbst. Antippen öffnet die Karte, Erledigtes klappt wieder ein.
+- **Schwert auf Teal.** Die Karten der Schwert-Module (Schwert, Langschwert, Stab) stehen in Teal statt Bernstein, wie die anderen Module; Flow und Sharpen bleiben Bernstein.
+- **Messpunkte als Karten.** Jeder Messpunkt ist eine eigene klappbare Karte im Stil der Übungen: Titel mit Achsen-Symbol, „Heute“ und „zuletzt“ in der Zeile, „So geht's“, Timer und Eingabe im aufgeklappten Innenraum.
+- **Zwei Bestien, zwei Karten.** Eine Einheit mit zwei Bestienteilen zeigt zwei eigene Karten mit je eigenem Fortschritt statt einer geteilten Karte.
+- **Testwoche und Cups vorerst ausgesetzt.** Im Stand gibt es nur noch Messpunkte (keine Zeile „Letzte Testwoche“, keine Auswertung), im Almanach ist der Reiter „Cups“ weg. Vergangene Testwochen bleiben im Heute-View sichtbar und bedienbar; die Hilfe beschreibt sie unter „Wie lief eine Testwoche (bis 1.52)?“.
+
 ## [1.54.0] – 2026-12-05
 
 ### Hinzugefügt

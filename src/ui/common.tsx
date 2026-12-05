@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
 
-export function Collapse({ title, meta, children, defaultOpen = false, tone, extra, open: openProp, onOpenChange }: {
+export function Collapse({ title, meta, children, defaultOpen = false, tone, extra, open: openProp, onOpenChange, className }: {
   title: ReactNode; meta?: ReactNode; children: ReactNode; defaultOpen?: boolean; tone?: "amber" | "teal";
   /** Kleiner Knopf direkt neben dem Titel (z. B. ✎); öffnet nicht mit */
-  extra?: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void;
+  extra?: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void; className?: string;
 }) {
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
@@ -16,7 +16,7 @@ export function Collapse({ title, meta, children, defaultOpen = false, tone, ext
     </>
   );
   return (
-    <section className={`card collapse ${tone ?? ""}`}>
+    <section className={`card collapse ${tone ?? ""}${className ? ` ${className}` : ""}`}>
       {extra
         ? <div className="collapse-head" role="button" tabIndex={0} aria-expanded={open} onClick={toggle} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } }}>{inner}</div>
         : <button className="collapse-head" onClick={toggle} aria-expanded={open}>{inner}</button>}

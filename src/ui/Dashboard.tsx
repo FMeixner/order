@@ -9,8 +9,7 @@ import { AFFECT_MIN, affectSummary, affectTone, affectWord } from "../engine/aff
 import { addDays, blockAt, fmtDate } from "../engine/plan";
 import type { ResidualClock } from "../engine/residual";
 import type { AppState } from "../types";
-import { Collapse, Modal } from "./common";
-import { Evaluation } from "./Evaluation";
+import { Collapse } from "./common";
 import { GOAL_LABEL } from "./PlanEditor";
 import { ProgressView } from "./Progress";
 import { VolumeCard } from "./VolumeCard";
@@ -25,9 +24,8 @@ const detail = (r: StandRow) => [
   r.def.required ? `${String(r.weeks).replace(".", ",")} Wochen im nächsten halben Jahr (Richtwert 4)` : null,
 ].filter(Boolean).join(" · ");
 
-export function Dashboard({ state, update, today, clocks, onOptimize, goPlan }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks: ResidualClock[]; onOptimize: () => void; goPlan: () => void }) {
+export function Dashboard({ state, update, today, clocks, goPlan }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks: ResidualClock[]; goPlan: () => void }) {
   const st = useMemo(() => standOf(state, today, clocks), [state, today, clocks]);
-  const [evalOpen, setEvalOpen] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const streaks = mesoBalance(state.plan).streaks;
   const bal = balanceOf(state.plan, today, addDays(today, 26 * 7 - 1));
@@ -85,17 +83,11 @@ export function Dashboard({ state, update, today, clocks, onOptimize, goPlan }: 
 
       <ReviewCard state={state} today={today} />
 
-      {st.test && (
-        <div className="row wrap small muted">Letzte Testwoche {fmtDate(st.test.date)}: <button className="btn ghost small" onClick={() => setEvalOpen(true)}>Auswertung</button><button className="btn ghost small" onClick={onOptimize}>Orden nach Schwachstellen optimieren</button></div>
-      )}
-
       <VolumeCard state={state} today={today} />
 
       <Collapse title="Verlauf" meta={blockAt(state.plan, today)?.kcal === "deficit" ? "Defizit-Phase: Halten ist das Ziel." : "Gewichte und Bestzeiten"}>
         <ProgressView state={state} />
       </Collapse>
-
-      {evalOpen && st.test && <Modal title="Auswertung der Testwoche" onClose={() => setEvalOpen(false)} wide><Evaluation state={state} blockId={st.test.blockId} defaultOpen /></Modal>}
     </div>
   );
 }
