@@ -2,10 +2,11 @@
   "schema": 1,
   "id": "conqueror",
   "name": "Conqueror", "name_w": "Conqueress",
-  "tagline": "Unterwegs belastbar, stark zurück.",
-  "description": "Für Reisezeiten: Belastbarkeit und Ausdauer werden besser, Kraft bleibt — mit Körpergewicht, Band und wenigen Langhantel-Übungen, wo es eine gibt. Eine Bestie kehrt regelmäßig als Zwischenwert wieder, damit du siehst, wo du stehst. Alles läuft an jedem Ort gleich.",
+  "tagline": "Unterwegs belastbar, stark zurÃ¼ck.",
+  "description": "FÃ¼r Reisezeiten: Belastbarkeit und Ausdauer werden besser, Kraft bleibt â mit KÃ¶rpergewicht, Band und wenigen Langhantel-Ãbungen, wo es eine gibt. Eine Bestie kehrt regelmÃ¤Ãig als Zwischenwert wieder, damit du siehst, wo du stehst. Alles lÃ¤uft an jedem Ort gleich.",
   "goals": {"primary": "conditioning", "secondary": ["strength", "endurance"]},
   "class": {"primary": "kondition", "secondary": "kraft"},
+  "hybrid": true,
   "nutrition": "maintenance",
   "load_fit": "high",
   "level": "intermediate",
@@ -31,7 +32,7 @@
         {"type": "single", "slot": {"id": "c-s-2", "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "c-s-3", "name": "Farmer's Carry", "reise": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 90}},
         {"type": "superset", "rest": 60, "finisher": {"pool": ["ng-ubba", "ng-garm", "ng-fjalar", "ng-njord", "ng-mani"]}, "slots": [
-          {"id": "c-s-5a", "name": "Pike Push-Up", "sets": 3, "reps": "6-15", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Füße erhöht)", "Wall Handstand Push-Up (Teilbereich)"]},
+          {"id": "c-s-5a", "name": "Pike Push-Up", "sets": 3, "reps": "6-15", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (FÃ¼Ãe erhÃ¶ht)", "Wall Handstand Push-Up (Teilbereich)"]},
           {"id": "c-s-5b", "name": "Hanging Leg Raise", "sets": 3, "reps": "8-12", "prog": "reps"}
         ]}
       ]
@@ -47,7 +48,7 @@
           {"id": "c-u-a4", "name": "Band Pallof Press", "sets": 3, "reps": "12/Seite", "prog": "reps"}
         ]},
         {"type": "single", "rotation": "B", "slot": {"id": "c-u-b1", "core": true, "name": "Single-Leg RDL", "sets": 3, "reps": "10-12/Seite", "prog": "reps", "rest": 60}},
-        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Füße erhöht)", "Wall Handstand Push-Up (Teilbereich)"], "rest": 90, "finish": {"kind": "mech", "chain": ["Pike Push-Up", "Push-Up", "Incline Push-Up"]}}},
+        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (FÃ¼Ãe erhÃ¶ht)", "Wall Handstand Push-Up (Teilbereich)"], "rest": 90, "finish": {"kind": "mech", "chain": ["Pike Push-Up", "Push-Up", "Incline Push-Up"]}}},
         {"type": "superset", "rotation": "B", "label": "Superset", "rest": 60, "finisher": {"pool": ["ng-nott", "ng-elli", "ng-thorsson", "ng-fjalar"]}, "slots": [
           {"id": "c-u-b3", "core": true, "name": "Band Pulldown", "sets": 3, "reps": "10-12", "prog": "reps"},
           {"id": "c-u-b4", "name": "Band Face Pull", "sets": 3, "reps": "15", "prog": "reps"}
@@ -67,7 +68,7 @@
       "name": "Ausdauer", "location": "reise", "minutes": 40,
       "warmup": ["run_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "single", "rotation": "A", "slot": {"id": "c-e-A", "name": "Intervalle 4 × 4 Min", "kind": "interval", "interval": {"work": 240, "rest": 180, "rounds": 4}, "prog": "none", "note": "85–95 % der maximalen Herzfrequenz, dazwischen locker. Lauf, Rad oder Rudern."}},
+        {"type": "single", "rotation": "A", "slot": {"id": "c-e-A", "name": "Intervalle 4 Ã 4 Min", "kind": "interval", "interval": {"work": 240, "rest": 180, "rounds": 4}, "prog": "none", "note": "85â95 % der maximalen Herzfrequenz, dazwischen locker. Lauf, Rad oder Rudern."}},
         {"type": "single", "rotation": "B", "slot": {"id": "c-e-B", "name": "Lockerer Lauf", "kind": "timer", "minutes": 35, "max": 50, "step": 5, "prog": "minutes", "note": "Sprechtempo."}}
       ]
     },

@@ -3,12 +3,13 @@
   "id": "troubadour",
   "name": "Troubadour", "name_w": "Trobairitz",
   "tagline": "Kraft und Ausdauer, eins zu eins.",
-  "description": "Kraft und Ausdauer zu gleichen Teilen, an getrennten Tagen — und beide werden besser. Das ausgewogene Gerüst für alle, die nichts verlieren und alles weiterbringen wollen. Die Sorge vor dem Interferenzeffekt ist für Muskelmasse und Maximalkraft weitgehend unbegründet.",
+  "description": "Kraft und Ausdauer zu gleichen Teilen, an getrennten Tagen â und beide werden besser. Das ausgewogene GerÃ¼st fÃ¼r alle, die nichts verlieren und alles weiterbringen wollen. Die Sorge vor dem Interferenzeffekt ist fÃ¼r Muskelmasse und Maximalkraft weitgehend unbegrÃ¼ndet.",
   "goals": {"primary": "strength", "secondary": ["endurance", "wellbeing"]},
   "class": {"primary": "kraft", "secondary": "ausdauer"},
+  "hybrid": true,
   "nutrition": "maintenance",
   "load_fit": "high",
-  "level": "beginner–intermediate",
+  "level": "beginnerâintermediate",
   "session_min": 45,
   "weeks": {"min": 8, "max": 12},
   "travel": true,
@@ -43,7 +44,7 @@
       ]
     },
     "kraft_b": {
-      "name": "Kraft B", "location": "gym", "minutes": 50,
+      "name": "Masse B", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "lo-b-1", "core": true, "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 4, "reps": "8", "prog": "double", "rest": 150}},

@@ -3,9 +3,10 @@
   "id": "gladiator",
   "name": "Gladiator", "name_w": "Gladiatrix",
   "tagline": "Die Grube vergisst keine Zeit.",
-  "description": "Kondition als Wettkampf, nicht als Hintergrundrauschen. Die Sandsack-Familie hebt und trägt — das Gewicht lebt, der Rumpf lernt mitzugehen. Seil, Burpees und Swing-Supersets jagen den Puls, Langhantel und Rudern halten die Kraft, Antritt, Sprung und Wurf werden gemessen. Ausdauer und Kraft werden besser; die Bestie hinter den Lasten bleibt kurz und gemein.",
+  "description": "Kondition als Wettkampf, nicht als Hintergrundrauschen. Die Sandsack-Familie hebt und trÃ¤gt â das Gewicht lebt, der Rumpf lernt mitzugehen. Seil, Burpees und Swing-Supersets jagen den Puls, Langhantel und Rudern halten die Kraft, Antritt, Sprung und Wurf werden gemessen. Ausdauer und Kraft werden besser; die Bestie hinter den Lasten bleibt kurz und gemein.",
   "goals": {"primary": "conditioning", "secondary": ["strength", "endurance"]},
   "class": {"primary": "kondition", "secondary": "kraft"},
+  "hybrid": true,
   "nutrition": "maintenance",
   "load_fit": "medium",
   "level": "intermediate",
@@ -42,33 +43,33 @@
         ]},
         {"type": "single", "slot": {"id": "gl-ru-3", "name": "Sandbag Push Press", "home": {"name": "DB Shoulder Press", "prog": "double"}, "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "5/Seite", "prog": "weight", "rest": 75}},
         {"type": "single", "slot": {"id": "gl-ru-4", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}},
-        {"type": "single", "slot": {"id": "gl-ru-5", "name": "Lockeres Auslaufen", "kind": "timer", "minutes": 5, "prog": "none", "note": "Sprechtempo: ganze Sätze gehen noch"}}
+        {"type": "single", "slot": {"id": "gl-ru-5", "name": "Lockeres Auslaufen", "kind": "timer", "minutes": 5, "prog": "none", "note": "Sprechtempo: ganze SÃ¤tze gehen noch"}}
       ]
     },
     "eisen": {
       "name": "Eisen", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "gl-ei-1", "name": "Hang Power Clean", "sets": 4, "reps": "3", "prog": "none", "rest": 150, "note": "Techniktag-Echo: sauber vor schwer, keine Ermüdungsjagd"}},
+        {"type": "single", "slot": {"id": "gl-ei-1", "name": "Hang Power Clean", "sets": 4, "reps": "3", "prog": "none", "rest": 150, "note": "Techniktag-Echo: sauber vor schwer, keine ErmÃ¼dungsjagd"}},
         {"type": "single", "slot": {"id": "gl-ei-2", "name": "Back Squat", "sets": 3, "reps": "5", "prog": "double", "rest": 180}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "gl-ei-3", "name": "Romanian Deadlift", "sets": 3, "reps": "8", "prog": "double"},
           {"id": "gl-ei-r1", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "gl-ei-4", "name": "Rudern 6 × 250 m", "kind": "interval", "interval": {"work": 60, "rest": 60, "rounds": 6}, "prog": "none", "note": "aerobe Uhr nebenbei: zügig, nicht investiert"}}
+        {"type": "single", "slot": {"id": "gl-ei-4", "name": "Rudern 6 Ã 250 m", "kind": "interval", "interval": {"work": 60, "rest": 60, "rounds": 6}, "prog": "none", "note": "aerobe Uhr nebenbei: zÃ¼gig, nicht investiert"}}
       ]
     },
     "spiel": {
       "name": "Spiel", "location": "home", "minutes": 45,
       "warmup": ["short_base", "run_prep", "jump_prep"], "cooldown": ["cd_calm"],
       "blocks": [
-        {"type": "single", "slot": {"id": "gl-sp-1", "name": "5-10-5 Shuttle", "sets": 4, "reps": "1", "prog": "none", "rest": 120, "note": "auf Zeit, besserer Lauf zählt — die Tafel merkt es sich"}},
+        {"type": "single", "slot": {"id": "gl-sp-1", "name": "5-10-5 Shuttle", "sets": 4, "reps": "1", "prog": "none", "rest": 120, "note": "auf Zeit, besserer Lauf zÃ¤hlt â die Tafel merkt es sich"}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "gl-sp-3a", "name": "Pogo Hops", "sets": 3, "reps": "10", "prog": "none"},
           {"id": "gl-sp-3b", "name": "Skater Jumps", "sets": 3, "reps": "10/Seite", "prog": "none"}
         ]},
-        {"type": "single", "slot": {"id": "gl-sp-4", "name": "Medicine Ball Chest Pass", "home": "Clap Push-Up", "sets": 3, "reps": "8", "prog": "none", "rest": 90, "note": "Explosiv-Ausleitung: Werfen mit Ganzkörperdrehung"}},
-        {"type": "single", "slot": {"id": "gl-sp-2", "name": "Sprint oder Seilspringen 10 × 30 s", "kind": "interval", "interval": {"work": 30, "rest": 45, "rounds": 10}, "prog": "none"}}
+        {"type": "single", "slot": {"id": "gl-sp-4", "name": "Medicine Ball Chest Pass", "home": "Clap Push-Up", "sets": 3, "reps": "8", "prog": "none", "rest": 90, "note": "Explosiv-Ausleitung: Werfen mit GanzkÃ¶rperdrehung"}},
+        {"type": "single", "slot": {"id": "gl-sp-2", "name": "Sprint oder Seilspringen 10 Ã 30 s", "kind": "interval", "interval": {"work": 30, "rest": 45, "rounds": 10}, "prog": "none"}}
       ]
     },
     "bonus": {

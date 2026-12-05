@@ -3,9 +3,9 @@
   "id": "assassin",
   "name": "Assassin",
   "tagline": "Leichter werden, stark bleiben.",
-  "description": "Der Orden für das Defizit: Die Last bleibt, das Volumen sinkt, die Bewegung wird schärfer. Der größte Teil der Woche ist Kraft mit wenigen, gut gewählten Übungen; ein Teil gehört dem Messer und einer Bestie. Drop-Sets am Ende mancher Übungen halten den Muskelreiz, wo das Volumen fehlt. Stark bleiben ist hier der Erfolg.",
+  "description": "Der Orden fÃ¼r das Defizit: Die Last bleibt, das Volumen sinkt, die Bewegung wird schÃ¤rfer. Der grÃ¶Ãte Teil der Woche ist Kraft mit wenigen, gut gewÃ¤hlten Ãbungen; ein Teil gehÃ¶rt dem Messer und einer Bestie. Drop-Sets am Ende mancher Ãbungen halten den Muskelreiz, wo das Volumen fehlt. Stark bleiben ist hier der Erfolg.",
   "goals": {"primary": "fatloss", "secondary": ["strength", "skill"]},
-  "class": {"primary": "kondition", "secondary": "kraft"},
+  "class": {"primary": "muskel", "secondary": "kraft"},
   "nutrition": "deficit",
   "load_fit": "medium",
   "level": "intermediate",
@@ -19,10 +19,10 @@
   "week_3": ["kraft_a", "skill_kondition", "kraft_b"],
   "roles": {
     "kraft_a": {
-      "name": "Unterkörper und Trizeps", "location": "gym", "minutes": 50, "cap": 60,
+      "name": "UnterkÃ¶rper und Trizeps", "location": "gym", "minutes": 50, "cap": 60,
       "warmup": ["short_base", "lower_prep", "hip9090"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ka-2", "core": true, "name": "Lying Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "ka-2", "core": true, "name": "Lying Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wÃ¤rmt das Gelenk vor und ermÃ¼det den Muskel leicht vor, die GrundÃ¼bung danach braucht weniger AufwÃ¤rmen."}},
         {"type": "single", "slot": {"id": "ka-1", "core": true, "name": "Leg Press", "home": "Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "kb-2c", "name": "KB Cossack Squat", "home": "KB Cossack Squat", "reise": {"name": "Cossack Squat", "reps": "8-10/Seite", "prog": "reps"}, "sets": 3, "reps": "6-8/Seite", "prog": "double"},
@@ -33,11 +33,11 @@
       ]
     },
     "arme_schultern": {
-      "name": "Oberkörper Zug", "location": "gym", "minutes": 45,
+      "name": "OberkÃ¶rper Zug", "location": "gym", "minutes": 45,
       "warmup": ["short_base", "thoracic_standing", "windmill", "shoulder_prep"], "cooldown": ["cd_di"],
       "blocks": [
-        {"type": "single", "slot": {"id": "kas-fp", "core": true, "name": "Face Pull", "home": {"name": "Band Face Pull", "prog": "reps"}, "sets": 4, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "kas-icc", "core": true, "name": "Incline Cable Curl", "home": "Incline DB Curl", "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "kas-fp", "core": true, "name": "Face Pull", "home": {"name": "Band Face Pull", "prog": "reps"}, "sets": 4, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wÃ¤rmt das Gelenk vor und ermÃ¼det den Muskel leicht vor, die GrundÃ¼bung danach braucht weniger AufwÃ¤rmen."}},
+        {"type": "single", "slot": {"id": "kas-icc", "core": true, "name": "Incline Cable Curl", "home": "Incline DB Curl", "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: wÃ¤rmt das Gelenk vor und ermÃ¼det den Muskel leicht vor, die GrundÃ¼bung danach braucht weniger AufwÃ¤rmen."}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "kb-3", "core": true, "name": "Chest Press Machine", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double"},
           {"id": "kas-r1", "name": "Ab Wheel Rollout", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
@@ -51,12 +51,12 @@
       "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_mdf", "cd_ball"],
       "blocks": [
         {"type": "module", "module": "sword", "variant": "einzelmesser", "fallbackFlow": "mobility"},
-        {"type": "single", "slot": {"name": "Neck Curl Complex (leichte KB)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "ass-skill_-neck"}},
+        {"type": "single", "slot": {"name": "Neck Curl Complex (leichte KB)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwÃ¤rts, 5 links, 5 rÃ¼ckwÃ¤rts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "ass-skill_-neck"}},
         {"type": "beast", "id": "sk-beast", "classes": ["bestie", "ungeheuer"]}
       ]
     },
     "kraft_b": {
-      "name": "Oberkörper und Swing", "location": "gym", "minutes": 55, "cap": 60,
+      "name": "OberkÃ¶rper und Swing", "location": "gym", "minutes": 55, "cap": 60,
       "warmup": ["short_base", "lat_box", "dislocate", "hip9090"], "cooldown": ["cd_mdf"],
       "blocks": [
         {"type": "single", "slot": {"id": "kb-1", "core": true, "name": "KB Swing", "home": "KB Swing", "reise": {"name": "Band Pull-Through", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "15", "prog": "double", "rest": 60, "note": "zuerst, solange die Technik frisch ist"}},
