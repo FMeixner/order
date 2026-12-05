@@ -18,11 +18,12 @@ export function Interview({ state, block, update }: { state: AppState; block: Pl
   const [step, setStep] = useState<1 | 2>(1);
   const [pick, setPick] = useState<string>(block.sharpen ?? auto.domain ?? "off");
   const [uni, setUni] = useState(!!block.unilateral);
+  const [z2, setZ2] = useState(!!block.zone2);
   const name = focusName(f.id);
   const finish = () => update((st) => ({
     ...st,
     plan: st.plan.map((b) => b.id !== block.id ? b : {
-      ...b, interviewed: true, unilateral: uni || undefined,
+      ...b, interviewed: true, unilateral: uni || undefined, zone2: z2 || undefined,
       // Die Empfehlung bleibt automatisch (sie hält sich stabil, sobald die Phase läuft); alles andere ist eigene Wahl
       sharpen: pick === (auto.domain ?? "off") && !block.sharpen ? undefined : pick,
     }),
@@ -59,6 +60,12 @@ export function Interview({ state, block, update }: { state: AppState; block: Pl
           <p><b>Seiten ausgleichen?</b> Je Einheit wird eine Nebenübung für Oberkörper und eine für Beine einseitig, etwa Rudern mit einer Hand statt mit zwei. Die Hauptübungen bleiben beidseitig.</p>
           <p className="muted small">Sinnvoll, wenn eine Seite spürbar schwächer ist. Fang mit der schwächeren Seite an, die stärkere macht nicht mehr Wiederholungen. Einseitiges Training baut Kraft ähnlich gut auf wie beidseitiges (Speirs et al., 2016); ob kleine Seitenunterschiede die Leistung bremsen, ist allerdings nicht klar belegt (Bishop et al., 2018).</p>
           <Seg value={uni ? "ja" : "nein"} options={[{ value: "nein", label: "Nein" }, { value: "ja", label: "Ja, Seiten ausgleichen" }]} onChange={(v) => setUni(v === "ja")} />
+          {f.roles.zone2 && (
+            <>
+              <p><b>Fünfter Tag?</b> Der Bonus des Ordens oder ein Grundlage-Tag: 30 Minuten locker auf Rad, Rudergerät oder zu Fuß. Ab sechs Tagen ist die Grundlage {f.goals.primary === "power" || f.goals.primary === "speed" ? "hier nur auf Wunsch dabei" : "ohnehin dabei"}.</p>
+              <Seg value={z2 ? "z2" : "bonus"} options={[{ value: "bonus", label: "Orden-Bonus" }, { value: "z2", label: "Grundlage" }]} onChange={(v) => setZ2(v === "z2")} />
+            </>
+          )}
           <div className="row">
             <button className="btn ghost" onClick={() => setStep(1)}>Zurück</button>
             <button className="btn primary" onClick={finish}>Los geht's</button>

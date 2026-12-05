@@ -1,5 +1,5 @@
 /* Lädt alle Inhalte aus /data. Eine neue Datei in data/orders/ ist nach dem nächsten Build automatisch ein neuer Orden. */
-import type { Beast, CallVariant, Cup, Drill, Exercise, Focus, Goal, KlammerDef, KlammerId, Norm, TestDef } from "./types";
+import type { Beast, CallVariant, Cup, Drill, Exercise, Focus, Goal, KlammerDef, KlammerId, Norm, Role, TestDef } from "./types";
 import exercisesJson from "../data/exercises.json";
 import beastsJson from "../data/beasts.json";
 import correctivesJson from "../data/modules/correctives.json";
@@ -17,12 +17,17 @@ import callsJson from "../data/modules/calls.json";
 import sharpenJson from "../data/modules/sharpen.json";
 import bandsJson from "../data/modules/bands.json";
 import klammernJson from "../data/modules/klammern.json";
+import grundlageJson from "../data/modules/grundlage.json";
 
 const fociModules = import.meta.glob("../data/orders/*.json", { eager: true, import: "default" }) as Record<string, Focus>;
 
 const ORDER = ["knight", "paladin", "smith", "olympian", "scout", "pilgrim", "troubadour", "herald", "monk", "king", "alchemist", "acrobat", "dancer", "huntsman", "pugilist", "assassin", "slayer", "conqueror", "harlequin"];
 
-export const FOCI: Focus[] = Object.values(fociModules).sort((a, b) => {
+/** Grundlage-Tag (1.54): eine gemeinsame Rolle `zone2`, in jeden Orden eingehängt — außer Harlequin und Orden mit eigener Ausdauer als Hauptziel */
+export const ZONE2_ROLE = (grundlageJson as unknown as { role: Role }).role;
+const withZone2 = (f: Focus): Focus => (f.medley?.length || f.goals.primary === "endurance" || f.roles.zone2 ? f : { ...f, roles: { ...f.roles, zone2: ZONE2_ROLE } });
+
+export const FOCI: Focus[] = Object.values(fociModules).map(withZone2).sort((a, b) => {
   const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.name.localeCompare(b.name);
 });

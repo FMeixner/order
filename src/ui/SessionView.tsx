@@ -50,7 +50,7 @@ export function SessionView(ctx: SessionCtx) {
   const mess = useMemo(() => {
     if (session?.done && session.date < ctx.date) return {};
     const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
-    return messFor(state, ctx.profile, ctx.date, { noEnd });
+    return messFor(state, ctx.profile, ctx.date, { noEnd, zone2: roleKey === "zone2" });
   }, [state, block, week, roleKey, ctx.date, ctx.profile, focus, session]);
 
   const mut = (fn: (s: Session) => Session) =>

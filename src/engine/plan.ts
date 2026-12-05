@@ -117,10 +117,13 @@ export function trainingDays(state: AppState, b: PlanBlock | null = null): Weekd
 }
 
 /** Rollen in der Reihenfolge der Trainingstage */
-export function defaultRoles(f: Focus, nDays: number): string[] {
+export function defaultRoles(f: Focus, nDays: number, zone2First = false): string[] {
   if (nDays <= 3) return f.week_3.slice(0, Math.max(1, nDays));
   const base = [...f.week_4];
-  const extras = Object.keys(f.roles).filter((r) => !base.includes(r));
+  // Grundlage-Tag (1.54): nach dem eigenen Bonus; auf Wunsch statt ihm; im Falke (Schnellkraft) nur auf Wunsch
+  const falke = f.goals.primary === "power" || f.goals.primary === "speed";
+  let extras = Object.keys(f.roles).filter((r) => !base.includes(r) && r !== "zone2");
+  if (f.roles.zone2) extras = zone2First ? ["zone2", ...extras] : falke ? extras : [...extras, "zone2"];
   // Ab fünf Tagen: Zusatztage zwischen die schweren Tage, damit nicht vier harte Tage am Stück kommen
   const out = [...base];
   extras.slice(0, Math.max(0, nDays - 4)).forEach((x, i) => out.splice(Math.min(out.length, 2 + i * 3), 0, x));
@@ -132,7 +135,7 @@ export function rolesFor(state: AppState, b: PlanBlock, focus?: Focus): string[]
   if (!f) return [];
   const n = trainingDays(state, b).length;
   const custom = state.roleOrder[b.id];
-  const def = defaultRoles(f, n);
+  const def = defaultRoles(f, n, !!b.zone2);
   // Eigene Verteilung gilt, solange sie zur Zahl der Einheiten passt (bei mehr Tagen als Einheiten bleiben Tage frei)
   if (custom && custom.length === def.length && custom.every((r) => f.roles[r])) return custom;
   return def;

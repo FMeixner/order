@@ -38,8 +38,13 @@ export function messDue(state: Pick<AppState, "tests" | "checkpoints">, d: MessD
 }
 
 /** Messpunkte einer Einheit: höchstens einer am Anfang und einer am Ende */
-export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[] } = {}): Partial<Record<MessPos, MessDef>> {
+export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[]; zone2?: boolean } = {}): Partial<Record<MessPos, MessDef>> {
   const out: Partial<Record<MessPos, MessDef>> = {};
+  // Grundlage-Tag (1.54): nur der Pulstest, und zwar am Anfang — er ersetzt die ersten zehn Minuten
+  if (opts.zone2) {
+    const hr = MESSPUNKTE.find((d) => d.id === "t-hr10")!;
+    return hr.ok(profile) && messDue(state, hr, date) ? { start: { ...hr, pos: "start", how: "Die ersten 10 Minuten der Grundlage: feste Wattzahl, Puls der letzten 5 Minuten eintragen." } } : {};
+  }
   for (const d of MESSPUNKTE) {
     if (out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
     if (d.pos === "end" && opts.noEnd) continue;

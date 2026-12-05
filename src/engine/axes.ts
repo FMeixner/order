@@ -11,7 +11,7 @@ export type AxisShares = Record<AxisId, number>;
 const zero = (): AxisShares => ({ muskel: 0, kraft: 0, schnellkraft: 0, kondition: 0, ausdauer: 0, skill: 0, beweglichkeit: 0, ruhe: 0 });
 
 const POW = /beschleunig|fliegend|shuttle|medicine|pogo|skater|chest pass|jump|sprung|throw|wurf|sprint|slam|clean|snatch|swing|bound|hop|plyo|toss|broad|push press|jerk|explosiv/i;
-const SKILL = /handstand|muscle-up|l-sit|planche|lever|pistol|skin the cat|cartwheel|kip|turkish|get-up|juggl|balance|crow|vault|landung|precision|parkour|flow/i;
+const SKILL = /beinarbeit|schatten|technik|handstand|muscle-up|l-sit|planche|lever|pistol|skin the cat|cartwheel|kip|turkish|get-up|juggl|balance|crow|vault|landung|precision|parkour|flow/i;
 const MOB = /atg|sissy|pullover|nordic|tibialis|copenhagen|windmill|halo|cossack|spanish|wall sit|german hang|dead hang|external rotation|außenrotation|wrist curl|neck|nacken|side bend|pancake|hüftbeuger|spagat|brücke|jefferson|stretch|dehn|mobil|cars|couch|pigeon|90\/90|yoga/i;
 const REST = /atem|atmung|scan|meditat|ruhe/i;
 const EASY = /grundlage|zone|locker|gehen|walk|auslauf/i;
@@ -24,7 +24,8 @@ function slotAxis(s: Slot): [AxisId, number][] {
   if (kind === "interval") {
     const i = s.interval ?? { work: 30, rest: 30, rounds: 8 };
     const m = ((i.work + i.rest) * i.rounds) / 60 * Math.max(1, sets);
-    return [[POW.test(n) && i.work <= 15 ? "schnellkraft" : "kondition", m]];
+    if (SKILL.test(n)) return [["skill", m]];
+    return [[POW.test(n) && i.work <= 20 ? "schnellkraft" : "kondition", m]];
   }
   if (kind === "timer") {
     const m = (s.minutes ?? 10) * Math.max(1, s.sets ?? 1);
@@ -58,7 +59,8 @@ function blockAxis(b: Block): [AxisId, number][] {
     case "module": {
       const m = 10;
       if (b.module === "flow") return [["beweglichkeit", m]];
-      if (b.module === "call") return [["ruhe", m]];
+      // Ansage-Drill: Reaktion auf Zuruf — Schritte sind Schnelligkeit, sonst Technik
+      if (b.module === "call") return [[b.variant === "schritte" ? "schnellkraft" : "skill", m]];
       if (b.module === "sharpen") return [];
       return [["skill", m]];
     }

@@ -54,3 +54,23 @@ describe("Keine Testwochen mehr (1.53)", () => {
     expect(dropFutureTests(out, "2026-12-08")).toBeNull();
   });
 });
+
+describe("Grundlage-Tag (1.54)", async () => {
+  const { defaultRoles } = await import("./plan");
+  it("als sechster Tag automatisch, auf Wunsch statt Orden-Bonus, im Falke nur auf Wunsch", () => {
+    expect(defaultRoles(FOCUS_BY_ID.knight, 6)).toContain("zone2");
+    expect(defaultRoles(FOCUS_BY_ID.knight, 5)).not.toContain("zone2");
+    expect(defaultRoles(FOCUS_BY_ID.knight, 5, true)).toContain("zone2");
+    expect(defaultRoles(FOCUS_BY_ID.olympian, 6)).not.toContain("zone2");
+    expect(defaultRoles(FOCUS_BY_ID.olympian, 5, true)).toContain("zone2");
+    expect(FOCUS_BY_ID.pilgrim.roles.zone2).toBeUndefined();
+  });
+  it("King ohne eigenen Bonus: Grundlage ist der fünfte Tag", () => {
+    expect(defaultRoles(FOCUS_BY_ID.king, 5)).toContain("zone2");
+  });
+  it("am Grundlage-Tag nur der Pulstest, am Anfang", () => {
+    const m = messFor(emptyState(), gym, "2026-12-08", { zone2: true });
+    expect(m.start?.id).toBe("t-hr10");
+    expect(m.end).toBeUndefined();
+  });
+});

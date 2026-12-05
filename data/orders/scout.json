@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "scout",
   "name": "Scout",
-  "tagline": "Reaktiv in jede Richtung.",
-  "description": "Kurze, frische Einheiten: Reaktion auf Ansage, Seilsprints, die Klinge schnell mit Drehhau-Serien und gerufenen Hieben, dazu Kraft mit Hang Power Clean, Kniebeuge und Nordic Curls. Reaktion und Drehtempo leben von Qualität: volle Geschwindigkeit nur frisch, jeder Reiz zählt.",
+  "tagline": "Schnell reagieren, Richtung wechseln.",
+  "description": "Kurze, frische Einheiten mit voller Geschwindigkeit: Reaktion auf Ansage, Richtungswechsel, Sprints und Sprünge, die Klinge auf Zuruf, dazu ein Krafttag mit Hang Power Clean, Kniebeuge und Nordic Curls. Reaktion und Tempo leben von Qualität: volle Geschwindigkeit nur frisch, jeder Reiz zählt.",
   "goals": {"primary": "speed", "secondary": ["power", "strength"]},
   "class": {"primary": "athletik", "secondary": "kraft"},
   "nutrition": "maintenance",
@@ -11,7 +11,6 @@
   "level": "intermediate",
   "session_min": 40,
   "weeks": {"min": 8, "max": 10},
-  "test_week": true,
   "travel": true,
   "modules": ["correctives", "beast", "sword"],
   "successors": ["olympian", "huntsman", "troubadour"],
@@ -20,39 +19,31 @@
   "week_3": ["reaktion", "seil", "kraft"],
   "roles": {
     "reaktion": {
-      "name": "Reaktion", "location": "reise", "minutes": 35,
-      "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
+      "name": "Reaktion", "location": "reise", "minutes": 35, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "module", "module": "call", "variant": "schritte"},
         {"type": "single", "slot": {"id": "sc-r-2", "name": "Skater Jumps", "sets": 4, "reps": "6-8/Seite", "prog": "none", "rest": 90}},
+        {"type": "single", "slot": {"id": "sc-r-4", "name": "5-10-5 Shuttle", "sets": 4, "reps": "1", "prog": "none", "rest": 120, "note": "Volle Geschwindigkeit, besserer Lauf zählt."}},
         {"type": "single", "slot": {"id": "sc-r-3", "name": "Medicine Ball Chest Pass", "sets": 4, "reps": "3", "prog": "none", "rest": 90, "note": "An die Wand, aus dem Ansage-Takt des Partners — wirf, wenn er ruft."}}
       ]
     },
     "seil": {
-      "name": "Seilsprints", "location": "reise", "minutes": 45,
-      "warmup": ["short_base", "run_prep", "jump_prep", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Sprints und Sprünge", "location": "reise", "minutes": 40, "warmup": ["short_base", "run_prep", "jump_prep", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
+        {"type": "single", "slot": {"id": "sc-s-2", "name": "Pogo Hops", "sets": 3, "reps": "20", "prog": "none", "rest": 60}},
         {"type": "single", "slot": {"id": "sc-s-1", "name": "Seilsprints", "kind": "interval", "interval": {"work": 20, "rest": 40, "rounds": 8}, "prog": "none"}},
-        {"type": "single", "slot": {"id": "sc-s-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}},
-        {"type": "single", "slot": {"id": "sc-s-3", "name": "Tibialis Raise", "sets": 3, "reps": "15-25", "prog": "reps", "rest": 45}},
-        {"type": "beast", "id": "sc-s-bst", "classes": ["plage"]},
-        {"type": "single", "slot": {"id": "sc-s-2", "name": "Pogo Hops", "sets": 3, "reps": "20", "prog": "none", "rest": 60}}
+        {"type": "single", "slot": {"id": "sc-s-3", "name": "Tibialis Raise", "sets": 3, "reps": "15-25", "prog": "reps", "rest": 45}}
       ]
     },
     "schwert": {
-      "name": "Klinge schnell", "location": "home", "minutes": 45,
-      "warmup": ["short_base", "shoulder_prep", "sword_prep"], "cooldown": ["cd_mdf"],
+      "name": "Klinge schnell", "location": "home", "minutes": 30, "warmup": ["short_base", "shoulder_prep", "sword_prep"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "module", "module": "sword", "variant": "intervalle", "fallbackFlow": "mobility"},
         {"type": "module", "module": "call", "variant": "klinge"},
-        {"type": "single", "slot": {"id": "sc-w-2", "name": "Landmine Rotational Press", "home": "KB Half-Kneeling Press", "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "sc-w-pp", "name": "Pike Push-Up", "sets": 3, "reps": "6-12", "prog": "reps", "rest": 75, "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve."}},
-        {"type": "single", "slot": {"id": "sc-w-r1", "name": "Band Woodchopper", "sets": 3, "reps": "12/Seite", "prog": "reps", "rest": 45}}
+        {"type": "single", "slot": {"id": "sc-w-2", "name": "Landmine Rotational Press", "home": "KB Half-Kneeling Press", "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90}}
       ]
     },
     "kraft": {
-      "name": "Kraft und Hüfte", "location": "gym", "minutes": 50,
-      "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
+      "name": "Kraft und Hüfte", "location": "gym", "minutes": 60, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "sc-k-1", "name": "Hang Power Clean", "reise": {"name": "KB Swing", "prog": "none"}, "sets": 4, "reps": "3", "prog": "none", "rest": 120, "cluster": {"size": 1, "rest": 20}}},
         {"type": "single", "slot": {"id": "sc-k-2", "core": true, "name": "Back Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "5", "prog": "double", "rest": 180}},
@@ -64,7 +55,8 @@
         {"type": "superset", "rest": 75, "slots": [
           {"id": "sc-k-5a", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Deficit Push-Up", "Archer Push-Up"], "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
           {"id": "sc-k-5b", "name": "Pull-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "5-8", "prog": "reps"}
-        ]}
+        ]},
+        {"type": "beast", "id": "sc-k-b", "classes": ["plage"]}
       ]
     }
   }

@@ -315,6 +315,8 @@ export interface PlanBlock {
   interviewed?: boolean;
   /** Seiten ausgleichen (1.51): je Einheit und Körperhälfte eine Nebenübung einseitig */
   unilateral?: boolean;
+  /** Grundlage-Tag (1.54): der fünfte Tag wird Grundlage statt Orden-Bonus (im Falke: Grundlage überhaupt erst dabei) */
+  zone2?: boolean;
 }
 
 /** Die übergeordneten Klammern (data/modules/klammern.json) */

@@ -20,4 +20,12 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     expect(top("skirmisher")).toBe("schnellkraft");
     expect(orderProfile(FOCUS_BY_ID.knight).muskel).toBeGreaterThanOrEqual(60);
   });
+  it("entschlackt (1.54): King, Pugilist, Scout mit klarer Hauptachse, Alchemist Beweglichkeit vorn", () => {
+    for (const [id, ax] of [["king", "kondition"], ["pugilist", "skill"], ["scout", "schnellkraft"], ["alchemist", "beweglichkeit"]] as const) {
+      const p = orderProfile(FOCUS_BY_ID[id]);
+      expect(top(id), id).toBe(ax);
+      expect(p[ax], id).toBeGreaterThanOrEqual(40);
+      expect(AXIS_ORDER.filter((a) => p[a] >= 10).length, id).toBeLessThanOrEqual(4);
+    }
+  });
 });
