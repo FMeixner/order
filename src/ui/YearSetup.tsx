@@ -1,7 +1,7 @@
 /* Onboarding „Dein Jahr“: Start und Abschnitte → Richtung → Testwochen → fertiger Stapel zum Feinschliff.
    Die App schlägt Phasen und Orden aus den Abschnitten vor; wer lieber selbst plant, legt Phasen direkt an. */
 import { useState } from "react";
-import { AXES } from "../engine/balance";
+import { TRAIN_AXES } from "../engine/balance";
 import { addDays, mondayOf, trainingDays } from "../engine/plan";
 import { planYear } from "../engine/klammer";
 import { uid } from "../store";
@@ -53,10 +53,10 @@ export function YearSetup({ state, update, today }: { state: AppState; update: U
       <SectionList sections={sections} onChange={setSections} start={today} />
 
       <div className="field-label">2 · Richtung des Jahres</div>
-      <Seg value={dir} options={DIRS} onChange={(d) => { setDir(d); if (d !== "focus") setAim("allround"); else if (aim === "allround") setAim(AXES[0].id as Aim); }} />
+      <Seg value={dir} options={DIRS} onChange={(d) => { setDir(d); if (d !== "focus") setAim("allround"); else if (aim === "allround") setAim(TRAIN_AXES[0].id as Aim); }} />
       {dir === "focus" && (
         <div className="chips" role="radiogroup" aria-label="Schwerpunkt">
-          {AXES.map((a) => <button key={a.id} role="radio" aria-checked={aim === a.id} className={aim === a.id ? "on" : ""} onClick={() => setAim(a.id as Aim)}>{a.name}</button>)}
+          {TRAIN_AXES.map((a) => <button key={a.id} role="radio" aria-checked={aim === a.id} className={aim === a.id ? "on" : ""} onClick={() => setAim(a.id as Aim)}>{a.name}</button>)}
         </div>
       )}
       {dir === "unsure" && <p className="muted small">Dann Allround: alle Bereiche im Wechsel. Nach den ersten Messpunkten weiß die App, was dir fehlt.</p>}

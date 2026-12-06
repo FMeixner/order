@@ -24,6 +24,10 @@ export const AXES = [
    Trainingsachsen in types.ts auf sieben reduziert wurden. Nutzerdaten (etwa der Akzent einer Phase)
    bleiben gegen diesen Typ hier typsicher. */
 export type AxisId = "muskel" | "kraft" | "schnellkraft" | "kondition" | "ausdauer" | "skill" | "beweglichkeit" | "ruhe";
+/** Die sieben Trainingsachsen (1.58): Auswahloberflächen und Zielbindung laufen über diese.
+    „ruhe“ bleibt als Rechenwert der Jahresbalance (Wellbeing, Erholung) und ist kein wählbares Ziel mehr. */
+export type TrainAxisId = Exclude<AxisId, "ruhe">;
+export const TRAIN_AXES = AXES.filter((a) => a.id !== "ruhe") as readonly { id: TrainAxisId; name: string; goals: readonly string[] }[];
 
 const PRIMARY = 0.7;
 const axisOf = (g: Goal): AxisId | null => AXES.find((a) => (a.goals as readonly string[]).includes(g))?.id ?? null;

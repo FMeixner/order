@@ -7,7 +7,7 @@
    - Ein anstrengender Orden läuft auch mal sechs Wochen, aber im Maintenance oder Überschuss.
    - Defizit-Fenster gehören in niedriglastige Phasen mit Ordnern, die im Defizit arbeiten können.
    Wie überall: Vorschlag und Warnung, nie Sperre oder Einplanung. */
-import { AXES } from "./balance";
+import { AXES, type AxisId as BalanceAxisId } from "./balance";
 import type { AxisId } from "../types";
 import type { Block, Focus, Kcal, Load, PlanBlock, SlotKind } from "../types";
 
@@ -73,12 +73,14 @@ export function kcalCheck(b: PlanBlock, f: Focus | null): string[] {
 
 /** Welche Ziel-Domäne trägt der Orden als Hauptziel? (null: Hauptziel liegt auf keiner Achse) */
 export function primaryAxis(f: Focus): AxisId | null {
-  return AXES.find((a) => (a.goals as readonly string[]).includes(f.goals.primary))?.id ?? null;
+  const id = AXES.find((a) => (a.goals as readonly string[]).includes(f.goals.primary))?.id;
+  // „ruhe“ (Wellbeing) ist seit 1.58 keine Trainingsachse: primary bleibt auf den sieben Achsen
+  return id === "ruhe" ? null : id ?? null;
 }
 
 /** Trägt ein Orden die Ziel-Domäne als Akzent? Hauptziel auf der Achse — und genug Volumen, um sie zu tragen:
     Zeitoptimierte Orden (kurze Einheiten) halten eine Domäne nicht über einen ganzen Akzent-Teil (Friedrichs Herald-Entscheidung). */
-export function carriesAccent(f: Focus, axis: AxisId): boolean {
+export function carriesAccent(f: Focus, axis: BalanceAxisId): boolean {
   return primaryAxis(f) === axis && f.session_min >= 35;
 }
 

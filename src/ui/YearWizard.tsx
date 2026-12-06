@@ -33,7 +33,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   fromTest?: string[];
 }) {
   const [step, setStep] = useState(startAt);
-  const [aims, setAims] = useState<AimPrio[]>(state.yearAims ?? (aim0 !== "allround" && aim0 !== "deficits" ? [{ aim: aim0, prio: 1 }] : []));
+  const [aims, setAims] = useState<AimPrio[]>(state.yearAims ?? (aim0 !== "allround" && aim0 !== "deficits" && aim0 !== "ruhe" ? [{ aim: aim0, prio: 1 }] : []));
   const [mode, setMode] = useState<"allround" | "deficits">(aim0 === "deficits" || (fromTest?.length && !state.yearAims?.length) ? "deficits" : "allround");
   const aim: Aim = aims.find((a) => a.prio === 1)?.aim ?? mode;
   // Seit 1.53 keine Testwochen: Messpunkte stecken in den Einheiten

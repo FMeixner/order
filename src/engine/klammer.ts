@@ -12,7 +12,7 @@
 import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID } from "../data";
 import type { AppState, AxisId, Focus, Kcal, KlammerDef, KlammerId, Load, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
-import { goalVector } from "./balance";
+import { goalVector, type AxisId as BalanceAxisId } from "./balance";
 import { primaryAxis } from "./kcal";
 import { addDays, fitScore, isTestBlock, mondayOf, parseIso, TEST_BLOCK, trainingDays } from "./plan";
 import { loadOfWindow, setTestWeek, testAfter, travelOfWindow } from "./stack";
@@ -118,12 +118,13 @@ export function kindScore(k: KlammerDef, load: Load, travel: boolean, win: { sta
   const carriers = candidates(ctx.pool).filter((f) => fitScore(f, load).score >= 0 && bindOf(f, k) === "lead").length;
   if (carriers === 0) s -= 10; // praktisch ausgeschlossen: ein Zeichen ohne Träger ist leer, auch wenn es Ziel Nr. 1 ist
   const { aim } = ctx;
-  const lead = (a: AxisId) => (k.axes.includes(a) ? 1 : k.accept.includes(a) ? 1 / 3 : 0);
+  // lead nimmt auch Werte aus der Jahresbalance an (acht Werte); die Klammern tragen nur die sieben Trainingsachsen (1.58)
+  const lead = (a: BalanceAxisId) => (k.axes.some((x) => x === a) ? 1 : k.accept.some((x) => x === a) ? 1 / 3 : 0);
   if (ctx.aims?.length) {
     // Mehrere Ziele mit Priorität: 1 zählt dreifach, 2 doppelt, 3 einfach
     for (const a of ctx.aims) s += (4 - a.prio) * lead(a.aim);
   } else if (aim !== "allround" && aim !== "deficits") s += 3 * lead(aim);
-  if (aim === "deficits") s += ctx.deficits.reduce((a, d) => a + d.w * (k.axes.includes(d.axis) ? 2 : k.accept.includes(d.axis) ? 1 : 0), 0);
+  if (aim === "deficits") s += ctx.deficits.reduce((a, d) => a + d.w * (k.axes.some((x) => x === d.axis) ? 2 : k.accept.some((x) => x === d.axis) ? 1 : 0), 0);
   s += 1.2 * monthShare(win.start, win.end, k.months);
   // Kalender: Im Sommer ohne hohe Last ist Zeit für ein Defizit — Zeichen, die eins tragen können, rücken vor
   // Unterwegs isst man, was es gibt: kein Defizit-Fenster auf Reisen
@@ -131,9 +132,9 @@ export function kindScore(k: KlammerDef, load: Load, travel: boolean, win: { sta
   if (load === "high" && k.id === "regeneration") s += 1;
   if (load === "low" && (k.id === "muskel" || k.id === "kraft")) s += 0.5;
   if (travel) s += k.travel ? 1.5 : -2;
-  s += 0.8 * ctx.steer.filter((d) => k.axes.includes(d.axis)).length;
+  s += 0.8 * ctx.steer.filter((d) => k.axes.some((x) => x === d.axis)).length;
   const top = ctx.aims?.find((a) => a.prio === 1)?.aim ?? (aim !== "allround" && aim !== "deficits" ? aim : undefined);
-  if (ctx.prev === k.id) s -= top && k.axes.includes(top) ? 1 : 2.5;
+  if (ctx.prev === k.id) s -= top && k.axes.some((x) => x === top) ? 1 : 2.5;
   // Jahresbogen (1.18): Was aufgebaut ist, wird als Nächstes umgewandelt — Masse → Kraft → Explosivität → Kondition → Masse.
   // Das vorige Zeichen bereitet dieses vor (Phasen-Potenzierung; Issurin, 2010). Ein Bonus, kein Zwang: Ziel, Last und Saison wiegen schwerer.
   if (ctx.prev && KLAMMER_BY_ID[ctx.prev]?.next?.includes(k.id)) s += 1;
@@ -159,8 +160,9 @@ export function bindOf(f: Focus, k: KlammerDef): Bind {
   return k.axes.some((a) => (v[a] ?? 0) > 0) ? "accept" : "none";
 }
 
-/** Jahresziele als Liste: mehrere mit Priorität, sonst das eine Ziel als Priorität 1 */
-export const aimsOf = (aim: Aim, aims?: AimPrio[]): AimPrio[] => aims?.length ? aims : aim !== "allround" && aim !== "deficits" ? [{ aim, prio: 1 }] : [];
+/** Jahresziele als Liste: mehrere mit Priorität, sonst das eine Ziel als Priorität 1.
+    „ruhe“ zählt seit 1.58 nicht mehr als Ziel (kein Orden trägt es, keine Klammer nimmt es an) — alte Richtungen landen im Modus ohne Ziel. */
+export const aimsOf = (aim: Aim, aims?: AimPrio[]): AimPrio[] => aims?.length ? aims : aim !== "allround" && aim !== "deficits" && aim !== "ruhe" ? [{ aim, prio: 1 }] : [];
 
 /** Stelle im Verlauf: erster Teil früh, letzter spät, dazwischen mittig */
 export const posOf = (i: number, n: number): "early" | "mid" | "late" | "single" => (n === 1 ? "single" : i === 0 ? "early" : i === n - 1 ? "late" : "mid");
