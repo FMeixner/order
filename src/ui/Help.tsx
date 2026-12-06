@@ -336,3 +336,72 @@ export function Help() {
         <li>Oben in der Testwoche zeigt › die erste Woche des nächsten Ordens als Vorschau; ‹ führt zurück.</li>
         <li>Unter jedem Testtag steht die Tagesbilanz, sobald ein Wert gespeichert ist: Wert, Punkte gegen die Altersnorm (0–100, etwa ein Perzentil) und der Vergleich mit deinem letzten Test. So weißt du schon nach dem ersten Cup, wo du stehst.</li>
         <li>Ist jeder Cup eingetragen (oder die Woche vorbei), steht oben das Ergebnis der Testwoche: Bereiche gegen die Norm, was besser wurde, beim Erzähler der Ausgang des Turniers. Darunter „Orden nach Schwachstellen optimieren“: öffnet „Jahr planen“ mit den Defiziten aus den Tests. Die ausführliche Auswertung mit Vorschlägen bleibt darunter aufklappbar.</li>
+        <li><strong>Zuspitzung</strong> in der Woche davor: Sätze auf etwa 60 % (aufgerundet, mindestens zwei), Gewichte und Wiederholungen bleiben, keine Satzende-Techniken, Bestien eine Klasse kürzer; Sprünge und Sprints bleiben vollständig — wenige, frische Versuche. So kommst du ausgeruht, aber nicht eingerostet in die Tests. Volumen runter, Intensität halten: So brachte ein Tapering in einer Meta-Analyse die größten Leistungsgewinne (Bosquet et al., 2007) — untersucht vor allem an Ausdauersportlern; für Krafttests ist die Übertragung plausibel, aber weniger belegt. Gilt in jeder Phase gleich, damit Testwochen vergleichbar bleiben.</li>
+        <li>Nach der Testwoche kommt keine eigene Entlastung und kein „Willkommen zurück“: Die Testwoche ist die Pause.</li>
+        <li>Für den Normvergleich braucht die App Geburtsjahr und Geschlecht (Setup › Profil) und dein Körpergewicht aus dem Balmung-Cup. Normen gibt es noch nicht für jedes Alter; dann zählt nur dein eigener Verlauf.</li>
+      </ul>
+
+      </Sec>
+      <h2 className="help-cat">Stand und Rückblick</h2>
+      <Sec title="Was zeigt der Stand?">
+      <ul>
+        <li><strong>Laufender Stand</strong> (seit 1.47): Kraft und Kraftausdauer misst dein Training selbst, nicht die Testwoche. Nach jeder Einheit schätzt die App je Übung mit Gewicht das Maximum (Epley, Sätze bis 12 Wiederholungen) und zeigt es gegen deinen eigenen Bestwert, ohne Norm – so verfälscht ein Wechsel zwischen Maschine und freier Übung nichts. Für die Kraftausdauer rechnet sie Liegestütze und Zugübungen in Liegestütz- bzw. Klimmzug-Äquivalente um (Leiterstufen und Weste eingerechnet) und vergleicht sie mit den Sportabzeichen-Normen. Wie viele Wiederholungen noch drin waren, kommt aus deiner Bewertung: zu schwer 0, schwer 1, ok 2, leicht 4, sehr leicht 6. Diese Einschätzung ist ungenau, besonders weit weg vom Versagen (Halperin et al., 2022) – der Stand ist eine Schätzung, der Pfeil vergleicht mit den sechs Wochen davor.</li>
+        <li><strong>Checkpoints</strong>: Ist Sprungkraft oder Schnelligkeit dein Schwerpunkt, steht frühestens alle vier Wochen ein Versuch frisch in der Schwerpunkt-Karte (Standweitsprung bzw. 30-m-Sprint, „Nicht heute“ verschiebt ihn). Zweimal in Folge besser als der Wert davor, jenseits des Messfehlers: Der Bereich hat genug bekommen, der Schwerpunkt wechselt zum nächsten. Handgestoppte Sprintzeiten streuen stark; per Video gemessen ist der Sprint verlässlicher.</li>
+        <li>Der Reiter „Stand“ ist seit 1.58 eine Landkarte aus sieben Achsen (dein Jahr mit dem Zeitstrahl steht seit 1.57 allein im Jahr-Reiter). Jede Achsenzeile zeigt, was du in vier Wochen trainiert hast, gegen den Plan im Jahr um heute; ein Kreis markiert eine Lücke, ein Dreieck eine Schwachstelle aus den Tests. Antippen klappt <strong>Uhr</strong> (Tage seit dem letzten Reiz, Budget), <strong>Test</strong> (Punkte ≈ Perzentil der Altersnorm aus der letzten Testwoche, ~ ist eine Schätzung, der Pfeil die Richtung seit dem Test davor) und die <strong>geplanten Wochen</strong> auf. Die Bereiche stehen als Unterzeilen unter ihrer Achse: Kraftausdauer und Intervalle unter Kondition, Grundausdauer unter Ausdauer, Sehnen unter Kraft.</li>
+        <li>Darunter: woran der Schwerpunkt-Slot gerade arbeitet, die Waage Spezialist ↔ Allrounder, die Messpunkte mit letztem Wert und nächstem Termin, und aufklappbar der Verlauf deiner Gewichte und Bestzeiten.</li>
+        <li><strong>Letzte Woche</strong>: die zuletzt abgeschlossene Trainingswoche in einer Zeile (oder die laufende, sobald sie geschafft ist) — Einheiten, verdichtet (Fällt aus mit Ausgleich) oder entfallen, Befinden und gesteigerte Gewichte. Antippen zeigt jede Einheit mit Tag, Dauer und Befinden. Nichts zum Abhaken, kein Zähler.</li>
+        <li><strong>Volumen diese Woche</strong>: je Muskel die harten Sätze der laufenden Woche, geplant als Umriss, erledigt gefüllt, dahinter dein Richtwert als helles Feld und die Erhaltung als Linie; darunter die Konditionsminuten. Unter der Erhaltung färbt sich der Balken bernsteinfarben, sonst grün. Mehr als das Feld ist keine Warnung wert: Die Planung lässt die Bestien gar nicht weit darüber schießen. Im Defizit reicht das Feld von der Erhaltung bis zum unteren Richtwert, in Entlastungs- und Testwochen zählt das Volumen nicht.</li>
+        <li>Setup liegt jetzt oben rechts hinter dem Regler-Symbol.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Wozu frage ich nach dem Befinden?">
+      <ul>
+        <li>Am Ende jeder Einheit fragt die App: „Wie hat sich die Einheit angefühlt?“ — auf der Feeling Scale von −5 (sehr schlecht) über 0 (neutral) bis +5 (sehr gut) (Hardy &amp; Rejeski, 1989). Freiwillig; ohne Wahl wird nichts gespeichert. Wie sich Training anfühlt, sagt das Dabeibleiben besser voraus als jeder Vorsatz (Ekkekakis et al., 2011).</li>
+        <li><strong>Wohlbefinden (WHO-5)</strong> alle zwei Wochen: in Woche 2, 4, 6 … eines Ordens, sobald alle Einheiten der Woche erledigt sind, erscheinen unter der letzten Einheit fünf Fragen zu den letzten zwei Wochen („Diesmal nicht“ überspringt). Die Auswertung der Testwoche nimmt den jüngsten Wert der vier Wochen davor; unter 52 setzt der Vorschlag auf Erholung.</li>
+        <li>Im Stand zeigt die Karte „Befinden“ das Mittel der letzten vier Wochen (unter −1 zäh, bis +1 neutral, darüber gut) und je Tag der laufenden Phase die letzten sechs Werte. Fühlt sich ein Tag dreimal in Folge zäh an, steht ein Hinweis da. Die App ändert dabei nichts von selbst; kürzen oder tauschen kannst du unter „Anpassen“.</li>
+        <li>Im King wirkt das Befinden zusätzlich: Zweimal hintereinander −1 oder schlechter, und die nächste Bestie fällt eine Klasse leichter aus.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Was zeigen die Bereiche?">
+      <ul>
+        <li>Neun Bereiche — Kraft, Muskel, Schnellkraft, Kraftausdauer, Intervalle, Grundausdauer, Beweglichkeit, Sehnen, Skill — mit einem Zustand: <strong>gut</strong>, <strong>bald</strong> oder <strong>fehlt</strong>. Seit 1.58 stehen sie in der Achsen-Landkarte des Standes als Unterzeilen unter ihrer Achse (und in „Jahr planen“, Schritt 3); das Symbol links neben „Jahr planen“ zählt „bald“ und „fehlt“ und führt zum Stand.</li>
+        <li>Dahinter stehen zwei Messungen (im Klapp-Detail der Achse): wie lange der letzte Reiz her ist (Schnellkraft hält etwa eine Woche, Kraftausdauer und Intervalle zwei, Grundausdauer, Beweglichkeit und Sehnen drei, Kraft und Muskel einen Monat) und wie viele Wochen das nächste halbe Jahr den Bereich trägt (Hauptziel voll, Nebenziel halb, Schwerpunkt-Slot halb; Richtwert vier).</li>
+        <li>„fehlt“: keine Woche im Plan. „bald“: fällig, noch nie trainiert, knapp im Plan oder bald fällig. Muskel und Sehnen haben keinen Richtwert.</li>
+        <li>Was „bald“ oder „fehlt“ ist, ziehen die Vorschläge: Zeichen, Orden und der Schwerpunkt-Slot (Erhalt) bevorzugen, was es hält. Darunter steht, womit du einen Bereich ohne Umplanen bedienst.</li>
+        <li>Abwechslung: Kein Hauptziel mehr als zweimal in Folge (ein Zeichen zählt als eins) — Harlequin unterbricht die Reihe. Die Waage zeigt, ob das nächste halbe Jahr eher Spezialist oder Allrounder ist. Alles bleibt Hinweis, nichts wird gesperrt.</li>
+      </ul>
+
+      </Sec>
+      <h2 className="help-cat">Sonstiges</h2>
+      <Sec title="Wer ist der Aschekurier?">
+      <ul>
+        <li>Unter Setup › Erzähler einschalten. Ein Flugblatt berichtet über jeden Orden: ein Widersacher als Endgegner, die Bestien sind sein Gefolge. Die Ausgabe der Woche öffnet das kleine Feder-Logo in der Ordenskarte auf <em>Heute</em> (ein Punkt heißt: neue Ausgabe), alle Ausgaben stehen im Log, am Ende eine Sonderausgabe.</li>
+        <li>Einheiten treffen den Widersacher. Volle Wochen, Bestzeiten und mehr Gewicht treffen zusätzlich, einer davon doppelt (die Schwachstelle). Den W20 wirfst du selbst für den Widersacher und trägst ihn in der Wochenausgabe ein; die Zahl bleibt stehen. Der Wurf allein trifft nie: Erst die volle Woche danach ist die Antwort – nach einer Zwanzig trifft sie doppelt so hart. Besiegte Widersacher stehen in der Galerie im Log, entkommene kehren in einem späteren Orden derselben Szene zurück.</li>
+        <li>Ruhige Wochen kosten nichts. Der Widersacher fällt nie vor dem letzten Akt; mit etwa 90 % der Einheiten ist er besiegt, sonst entkommt er gezeichnet.</li>
+        <li>Die Testwoche wird zum Turnier der Klingen. Jede Klinge muss neu verdient werden: besser, gehalten (im Messfehler) oder diesmal nicht.</li>
+        <li>Eigene Welt: eine JSON-Datei im Aufbau von <code>data/narrative/generic.json</code> unter Setup › Erzähler laden. Sie bleibt auf dem Gerät und in deiner Sicherung.</li>
+      </ul>
+
+      </Sec>
+      <Sec title="Wo liegen meine Daten und wie sichere ich sie?">
+      <ul>
+        <li>Alles bleibt auf diesem Gerät, in diesem Browser (lokaler Speicher). Dein Trainingslog liegt nicht im Code-Repository und wird nirgends hochgeladen. Öffne die App immer auf demselben Weg (am besten über das Symbol auf dem Startbildschirm).</li>
+        <li>Im Stand: „Volumen diese Woche“ zählt harte Sätze pro Muskel, geplant und erledigt, als Richtwert ohne Wertung: das helle Feld ist der Wachstumsbereich, die schmale Linie zeigt, wo in etwa die Erhaltung beginnt. „Verlauf“ zeigt jede Übung und Bestie über die Zeit.</li>
+        <li>Nach 10 Tagen oder mehr ohne Training läuft die erste Woche automatisch mit −1 Satz und etwas leichteren Gewichten.</li>
+        <li>Automatische Sicherung (Setup › Sichern und Wiederherstellen, Standard wöchentlich): Nach einer abgeschlossenen Einheit legt die App order-sicherung.json in den Download-Ordner. Am Rechner kannst du stattdessen eine feste Datei wählen, die bei jeder Einheit überschrieben wird. Browserdaten löschen trifft diese Dateien nicht.</li>
+        <li>Wiederherstellen: Einrichtung › „Schon mal eingerichtet?“ › Sicherung laden, dann die neueste Datei wählen.</li>
+      </ul>
+      </Sec>
+      <Sec title="Worauf stützt sich die App?">
+      <p className="muted small">Quellen der App: {REFS.refs.length} · geprüft {REFS.checked.split("-").reverse().join(".")}</p>
+      <ul className="refs small">
+        {REFS.refs.map((r) => <li key={r.short}>{r.text} <a href={r.url} target="_blank" rel="noreferrer">Link</a></li>)}
+      </ul>
+
+      </Sec>
+    </div>
+  );
+}
+
