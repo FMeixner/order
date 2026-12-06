@@ -850,3 +850,64 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-note { display: block; background: none; border: 0; padding: 0; margin: -2px 0 2px; color: var(--muted); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .ex-note-input { width: 100%; margin: 0 0 4px; padding: 6px 10px; font-size: 14px; }
 
+/* Testwoche 1.36: Timer und eingeklappte Tests */
+.test-timer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.test-timer-num { font-family: var(--mono); font-size: 34px; font-weight: 600; min-width: 3ch; }
+.test-timer-num.prep { font-size: 18px; color: var(--amber); }
+.test-done { padding: 10px 0; }
+.days.wide { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+.days.wide .day-btn { align-items: flex-start; text-align: left; padding: 10px; gap: 2px; }
+.days.wide .day-btn .day { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.days.wide .day-btn .day-role { font-size: 13.5px; font-weight: 500; }
+.help-cat { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.2rem 0 0.3rem; }
+
+/* Achsenmodell (1.53): eine Farbe je Achse, überall gleich */
+:root { --ax-muskel: #8b84e8; --ax-kraft: #4a98e6; --ax-schnellkraft: #e2683c; --ax-kondition: #e0608a; --ax-ausdauer: #25b085; --ax-skill: #86b545; --ax-beweglichkeit: #5dcaa5; --ax-ruhe: #93a6c2; }
+.ax-ico { flex: none; display: block; }
+.ax-chips { display: inline-flex; gap: 6px; }
+.ax-chip { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--k) 18%, transparent); }
+.ax-bars { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.ax-bar { display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-end; }
+.ax-fill { width: 100%; max-width: 22px; border-radius: 4px; background: var(--border); }
+.ax-band { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); }
+.ax-band.tall { height: 14px; border-radius: 7px; }
+.ax-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.ax-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
+.messpunkt { border-color: color-mix(in srgb, var(--ax-schnellkraft) 35%, transparent); }
+.ax-row { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ax-row:last-child { border-bottom: none; }
+.ax-track { position: relative; height: 8px; border-radius: 4px; background: var(--border); }
+.ax-track .done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.ax-track .soll { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--amber); }
+.ax-gap { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--amber); display: inline-block; }
+.focus-axes { width: 100%; max-width: 260px; margin: 6px 0 4px; }
+.mess-list { display: grid; }
+.mess-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.mess-row:last-child { border-bottom: none; }
+.sc-axes { margin-top: 6px; max-width: 220px; }
+
+/* Eingeklappte Übungen (1.54): eine Zeile je Übung, offen nur die aktuelle */
+.ex-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--r-card); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ex-row .ex-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row .ex-dose { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.ex-row .ex-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--on-accent); }
+.ex-row.done { opacity: .7; }
+.ex-row.done .ex-dot { background: var(--teal); border-color: var(--teal); }
+.ex-open { display: flex; flex-direction: column; }
+.ex-handle { align-self: center; width: 64px; height: 22px; margin-bottom: 2px; border: none; border-radius: 11px; background: var(--surface2); color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
+.session > .ex-row + .ex-row { margin-top: -4px; }
+.day-mods.quick { margin: 2px 0 4px; }
+.session-title.end { justify-content: flex-end; margin-top: -6px; }
+.day-mods.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.day-mods.quick .mod-chip { flex: none; height: 36px; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; }
+.day-mods.quick .adjust-btn { height: 36px; border-radius: 999px; padding: 0 12px; }
+
+/* Achsen-Landkarte (1.58): Zeilenkopf als klickbarer Button, Zustandspunkt, Unterzeilen und Klapp-Detail */
+.ax-head { display: grid; gap: 6px; width: 100%; background: none; border: none; padding: 0; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ber-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-lit); display: inline-block; flex: none; }
+.ber-dot.ok { background: var(--teal); }
+.ber-dot.soon { background: var(--amber); }
+.ber-dot.due { background: var(--red); }
+.ax-sub { display: flex; align-items: center; gap: 6px; padding: 2px 0 2px 24px; font-size: 12.5px; color: var(--muted); }
+.ax-sub > span:first-of-type { margin-left: 0; }
+.ax-detail { padding: 2px 0 10px; }
