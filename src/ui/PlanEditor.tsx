@@ -265,7 +265,8 @@ export function PlanList({ plan, profiles, days, user, sections, deficits, slotI
   for (let i = 1; i < sorted.length; i++) if (sorted[i].start <= sorted[i - 1].end) gaps.push(`Überschneidung bei ${fmtDate(sorted[i].start)}`);
   return (
     <div className="stack">
-      <YearTimeline plan={plan} sections={sections} today={today} view={yearView} onView={onYearView} onBlock={open} onJump={jump} onKlammer={onKlammer} onTest={(b) => setTestView(b)} />
+      {/* Seit 1.57 steht die Jahresbilanz hier im Jahr-Reiter (vorher im Stand, der das Jahr doppelt zeigte) */}
+      <YearTimeline plan={plan} sections={sections} today={today} balance view={yearView} onView={onYearView} onBlock={open} onJump={jump} onKlammer={onKlammer} onTest={(b) => setTestView(b)} />
       <PlanStack plan={plan} today={today} sections={sections} onChange={onChange} onKlammer={onKlammer}
         onView={(b) => setView(b)} onEdit={(b) => setEdit(b)} testView={testView} setTestView={setTestView} />
       {gaps.length > 0 && <div className="note warn row"><Sign kind="warn" /> {gaps.join("; ")}</div>}

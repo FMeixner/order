@@ -1,5 +1,6 @@
-/* Stand: das Dashboard. Oben die Achsen (trainiert · Plan · Leistung, 1.53), dann das Jahr, die Bereiche im Detail
-   (aufklappbar), die Messpunkte, darunter Befinden, Volumen und Verlauf. Details bleiben einen Tipp entfernt. */
+/* Stand: das Dashboard. Oben die Achsen (trainiert · Plan · Leistung, 1.53), dann die Bereiche im Detail
+   (aufklappbar), die Messpunkte, darunter die Woche (Befinden und Rückblick in einer Karte, 1.57), Volumen und
+   Verlauf. Das Jahr steht seit 1.57 nur im Jahr-Reiter. Details bleiben einen Tipp entfernt. */
 import { useMemo, useState } from "react";
 import { balanceOf } from "../engine/balance";
 import { mesoBalance } from "../engine/bilanz";
@@ -13,7 +14,6 @@ import { Collapse } from "./common";
 import { GOAL_LABEL } from "./PlanEditor";
 import { ProgressView } from "./Progress";
 import { VolumeCard } from "./VolumeCard";
-import { YearTimeline } from "./YearPicture";
 import { AxisStandCard, MesspunkteCard } from "./AxisStand";
 
 const WATCH = { gut: "ok", bald: "soon", fehlt: "due" } as const;
@@ -24,7 +24,7 @@ const detail = (r: StandRow) => [
   r.def.required ? `${String(r.weeks).replace(".", ",")} Wochen im nächsten halben Jahr (Richtwert 4)` : null,
 ].filter(Boolean).join(" · ");
 
-export function Dashboard({ state, update, today, clocks, goPlan }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks: ResidualClock[]; goPlan: () => void }) {
+export function Dashboard({ state, today, clocks }: { state: AppState; today: string; clocks: ResidualClock[] }) {
   const st = useMemo(() => standOf(state, today, clocks), [state, today, clocks]);
   const [open, setOpen] = useState<string | null>(null);
   const streaks = mesoBalance(state.plan).streaks;
@@ -34,11 +34,6 @@ export function Dashboard({ state, update, today, clocks, goPlan }: { state: App
   return (
     <div className="stack dash">
       <AxisStandCard state={state} today={today} />
-
-      <section className="card stack">
-        <div className="row between"><h2>Dein Jahr</h2><button className="btn ghost small" onClick={goPlan}>Plan öffnen</button></div>
-        <YearTimeline plan={state.plan} sections={state.sections} today={today} balance view={state.yearView ?? "year"} onView={(yearView) => update((s) => ({ ...s, yearView }))} />
-      </section>
 
       <Collapse title="Bereiche im Detail" meta={attention.length ? `${attention.length} brauchen Aufmerksamkeit` : "alles im Lot"}>
       <section className="stack">
@@ -79,9 +74,7 @@ export function Dashboard({ state, update, today, clocks, goPlan }: { state: App
 
       <MesspunkteCard state={state} today={today} />
 
-      <AffectCard state={state} today={today} />
-
-      <ReviewCard state={state} today={today} />
+      <WeekCard state={state} today={today} />
 
       <VolumeCard state={state} today={today} />
 
@@ -94,11 +87,14 @@ export function Dashboard({ state, update, today, clocks, goPlan }: { state: App
 
 const signed = (x: number) => (x > 0 ? `+${String(x).replace(".", ",")}` : String(x).replace(".", ",").replace("-", "−"));
 
-/** Befinden (1.24): Mittel der letzten vier Wochen, je Tagestyp die letzten Werte, Hinweis bei zähen Tagen */
-function AffectCard({ state, today }: { state: AppState; today: string }) {
+/** Woche (1.57): Befinden (1.24) und Wochenrückblick (1.27) in einer Karte. Keine Pflicht, kein Zähler,
+    beide Überschriften bleiben, der Rückblick klappt wie gehabt auf. */
+function WeekCard({ state, today }: { state: AppState; today: string }) {
   const a = useMemo(() => affectSummary(state, today), [state, today]);
+  const r = useMemo(() => { const t = reviewWeek(state, today); return t ? weekReview(state, t.block, t.week) : null; }, [state, today]);
+  const [open, setOpen] = useState(false);
   return (
-    <section className="card stack" aria-label="Befinden">
+    <section className="card stack" aria-label="Befinden und letzte Woche">
       <div className="row between wrap">
         <h2>Befinden</h2>
         {a.n >= AFFECT_MIN && a.mean4w != null && <span className="aff-mean"><b>{signed(a.mean4w)}</b> {affectWord(a.mean4w)} <span className="muted small">· 4 Wochen</span></span>}
@@ -106,34 +102,25 @@ function AffectCard({ state, today }: { state: AppState; today: string }) {
       {a.n < AFFECT_MIN ? <div className="muted small">Noch zu wenige Einheiten mit Befinden.</div> : <>
         {a.byRole.length > 0 && (
           <div className="aff-list">
-            {a.byRole.map((r) => (
-              <div key={r.role} className="aff-row">
-                <span className="aff-name">{r.name}</span>
-                <span className="aff-dots" aria-label={`letzte Werte: ${r.values.map(signed).join(", ")}`}>{r.values.map((v, i) => <i key={i} className={affectTone(v)} title={signed(v)} />)}</span>
-                <span className="aff-val">{signed(r.mean)}</span>
+            {a.byRole.map((row) => (
+              <div key={row.role} className="aff-row">
+                <span className="aff-name">{row.name}</span>
+                <span className="aff-dots" aria-label={`letzte Werte: ${row.values.map(signed).join(", ")}`}>{row.values.map((v, i) => <i key={i} className={affectTone(v)} title={signed(v)} />)}</span>
+                <span className="aff-val">{signed(row.mean)}</span>
               </div>
             ))}
           </div>
         )}
         {a.flag && <div className="note small">{a.flag}</div>}
       </>}
-    </section>
-  );
-}
-
-/** Wochenrückblick (1.27): eine Zeile, antippen zeigt die Einheiten und was gestiegen ist. Keine Pflicht, kein Zähler. */
-function ReviewCard({ state, today }: { state: AppState; today: string }) {
-  const r = useMemo(() => { const t = reviewWeek(state, today); return t ? weekReview(state, t.block, t.week) : null; }, [state, today]);
-  const [open, setOpen] = useState(false);
-  if (!r || (!r.done && !r.condensed)) return null;
-  return (
-    <section className="card stack" aria-label="Letzte Woche">
-      <button className="review-head" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="review-title"><h2>Letzte Woche</h2><span className="muted small">ab {fmtDate(r.monday)}</span></span>
-        <span className="review-line">{reviewLine(r)}</span>
-        <span className={`chev ${open ? "open" : ""}`} aria-hidden>›</span>
-      </button>
-      {open && (
+      {r && (r.done || r.condensed) && (
+        <button className="review-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="review-title"><h2>Letzte Woche</h2><span className="muted small">ab {fmtDate(r.monday)}</span></span>
+          <span className="review-line">{reviewLine(r)}</span>
+          <span className={`chev ${open ? "open" : ""}`} aria-hidden>›</span>
+        </button>
+      )}
+      {r && (r.done || r.condensed) && open && (
         <div className="stack tight">
           <div className="review-list">
             {r.sessions.map((s) => (

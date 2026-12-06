@@ -896,7 +896,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-open { display: flex; flex-direction: column; }
 .ex-handle { align-self: center; width: 64px; height: 22px; margin-bottom: 2px; border: none; border-radius: 11px; background: var(--surface2); color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
 .session > .ex-row + .ex-row { margin-top: -4px; }
-.hero-date { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .day-mods.quick { margin: 2px 0 4px; }
 .session-title.end { justify-content: flex-end; margin-top: -6px; }
 .day-mods.quick { display: flex; flex-wrap: wrap; gap: 8px; }

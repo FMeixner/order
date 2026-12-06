@@ -30,12 +30,7 @@ import { RavenBadge, ravenOn } from "./Raven";
 type Update = (fn: (s: AppState) => AppState) => void;
 
 
-const WD_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-const MON_SHORT = ["Jan", "Feb", "März", "Apr", "Mai", "Juni", "Juli", "Aug", "Sep", "Okt", "Nov", "Dez"];
-/** „Samstag · 5. Dez“ (1.54) */
-function heroDate(iso: string): string { const d = new Date(`${iso}T12:00:00`); return `${WD_LONG[d.getDay()]} · ${d.getDate()}. ${MON_SHORT[d.getMonth()]}`; }
-
-export function Today({ state, update, today, goPlan, onOptimize }: { state: AppState; update: Update; today: string; goPlan: () => void; onOptimize?: () => void }) {
+export function Today({ state, update, today, goPlan, onOptimize, deficitNames }: { state: AppState; update: Update; today: string; goPlan: () => void; onOptimize?: () => void; deficitNames?: string[] }) {
   // Woche(n) geschafft: Jede voll erledigte Woche vor der heutigen zählt als vorbei — auch mehrere hintereinander
   // (schnelles Nachtragen oder Durchklicken) und über eine Phasengrenze hinweg. Die Ansicht springt in die
   // erste Woche, die noch nicht komplett ist.
@@ -334,10 +329,17 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
           </span>
         </div>
       ))}
+      {/* 1.57: In der letzten Woche eines Ordens genau ein Vorschlag — den nächsten Orden nach Schwachstellen
+          planen (der Assistent führt die Defizite mit). Nie automatisch, immer nur dieser Tipp. */}
+      {isCur && !test && !peeking && !extTest && curWeek === total && onOptimize && (
+        <div className="note small row between wrap">
+          <span>Nächster Orden: nach Schwachstellen planen{deficitNames && deficitNames.length > 0 ? ` — aktuell ${deficitNames.slice(0, 3).join(", ")}` : ""}?</span>
+          <button className="btn small primary" onClick={onOptimize}>Nach Schwachstellen planen</button>
+        </div>
+      )}
       <div className="card hero">
         <div className="hero-top">
           <div>
-            <div className="hero-date">{heroDate(today)}</div>
             <div className="hero-name">
               <div className="hero-focus">{focusName(baseFocus.id)}</div>
               {ravenOn(state) && <RavenBadge key={`${block.id}:${today}`} state={state} update={update} block={block} today={today} />}
@@ -415,7 +417,8 @@ export function Today({ state, update, today, goPlan, onOptimize }: { state: App
           ) : (
             <div className="card muted">Kein Trainingstag eingerichtet oder Equipment-Profil fehlt. Unter Setup den Wochenplan prüfen.</div>
           )}
-          {/* Ernährung (1.52): Tag und Orden, nur mit gewähltem Kalorienmodus, ans Ende der Tageskarte */}
+          {/* Ernährung (1.57): nur die Tagesebene, ans Ende der Tageskarte; die Ordensebene steht im Phasenblatt.
+              Nur mit gewähltem Kalorienmodus. */}
           {compass.kcal && sel && <NutritionCard state={state} focus={focus} role={skipped ? null : focus.roles[sel.role] ?? null} kcal={compass.kcal} minutes={focus.roles[sel.role]?.minutes ?? 60} />}
         </>
       )}

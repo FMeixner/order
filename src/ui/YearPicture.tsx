@@ -139,6 +139,8 @@ export function YearPicture({ plan, sections, today, window: win, labels, onBloc
         })}
         {inside && <span className={`yp-now ${pct(today) < 8 ? "at-start" : pct(today) > 92 ? "at-end" : ""}`} style={{ left: `${pct(today)}%` }} aria-hidden><b>{short(today)}</b></span>}
       </div>
+      {/* Legende (1.57): schraffierte Wochen sind Dauerlast, nicht hohe Last — sonst bleibt die Fläche rätselhaft */}
+      <div className="muted small" style={{ marginTop: 4 }}>Lastspur: Farbe = Laststufe, schraffiert = Dauerlast (viele Wochen mittlerer Last)</div>
       {k && <Detail k={k} secs={secs} onJump={onJump ?? onBlock} onKlammer={onKlammer} onTest={onTest} />}
     </div>
   );

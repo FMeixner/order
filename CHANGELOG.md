@@ -2,6 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.57.0] – 2026-12-06
+
+### Geändert
+- **Tageskarte entschlackt.** Das Datum im Kopf der Tageskarte ist weg (Wochentag und Datum stehen im System), die Ernährung zeigt nur noch die Tagesebene mit dem Ansatz im Köpfchen — die Ordensebene steht allein im Phasenblatt, wo sie hingehört, und wiederholt sich nicht mehr an jedem Tag.
+- **Jahr nur noch im Jahr-Reiter.** Der Stand zeigt den Zeitstrahl nicht mehr doppelt; die Jahresbilanz steht dafür unter dem Zeitstrahl im Jahr-Reiter. Die Lastspur erklärt sich jetzt selbst: Farbe ist die Laststufe, schraffierte Wochen bedeuten Dauerlast (viele Wochen mittlerer Last).
+- **Ein Tipp zur Schwachstellen-Planung.** In der letzten Woche jedes Ordens schlägt die Heute-Ansicht vor, den nächsten Orden nach Schwachstellen zu planen — ein Tipp mit den aktuellen Defiziten, ein Tipp öffnet „Jahr planen“ wie nach der Testwoche. Nie automatisch, immer nur der eine Vorschlag.
+- **Befinden und letzte Woche in einer Karte.** Zwei Karten werden eins; beide Überschriften bleiben, der Rückblick klappt auf wie gehabt.
+
 ## [1.56.0] – 2026-12-05
 
 ### Geändert

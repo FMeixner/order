@@ -392,7 +392,7 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
-test("Stand: Achsen oben, Jahr, Bereiche aufklappbar, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
+test("Stand: Achsen oben, Bereiche aufklappbar, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
@@ -408,7 +408,7 @@ test("Stand: Achsen oben, Jahr, Bereiche aufklappbar, Messpunkte; Setup liegt ob
 
 test.describe("Zeitstrahl", () => {
   test.use({ colorScheme: "dark", viewport: { width: 390, height: 844 } });
-  test("ganzes Jahr ohne Scrollen, Ab heute gemerkt, Zeichen antippen zeigt Details, Stand zeigt die Jahresbilanz", async ({ page }) => {
+  test("ganzes Jahr ohne Scrollen, Ab heute gemerkt, Zeichen antippen zeigt Details, Jahresbilanz im Jahr-Reiter (1.57)", async ({ page }) => {
     const st = fixture();
     st.plan = st.plan.map((b) => ({ ...b, meso: "m1", klammer: "muskel", kcal: "deficit" }));
     await seed(page, st);
@@ -426,11 +426,24 @@ test.describe("Zeitstrahl", () => {
     await expect(page.locator(".yp-detail")).toContainText("Defizit");
     await page.locator(".yp-chip").first().click();
     await expect(page.locator(".stack-card.flash")).toHaveCount(1);
-    await page.getByRole("button", { name: "Stand", exact: true }).click();
     await expect(page.getByLabel("Jahresbilanz")).toContainText("Bär · Masse");
     await expect(page.getByLabel("Jahresbilanz")).toContainText("10 Wo.");
+    await page.getByRole("button", { name: "Stand", exact: true }).click();
+    await expect(page.locator(".yp")).toHaveCount(0);
     await page.screenshot({ path: "test-results/timeline-stand.png", fullPage: true });
   });
+});
+
+test("Letzte Ordenswoche: Vorschlag, den nächsten Orden nach Schwachstellen zu planen (1.57)", async ({ page }) => {
+  const st = fixture();
+  const end = new Date(`${st.plan[0].start}T12:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 6);
+  st.plan[0] = { ...st.plan[0], end: end.toISOString().slice(0, 10) };
+  await seed(page, st);
+  await page.goto("./");
+  await expect(page.getByText(/Nächster Orden: nach Schwachstellen planen/)).toBeVisible();
+  await page.getByRole("button", { name: "Nach Schwachstellen planen" }).click();
+  await expect(page.getByRole("tab", { name: /1 · Ziel/ })).toBeVisible();
 });
 
 test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die Karte", async ({ page }) => {
