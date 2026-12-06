@@ -392,15 +392,15 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
-test("Stand: Achsen oben, Bereiche aufklappbar, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
+test("Stand: Achsen-Landkarte mit Unterzeilen, Klapp-Detail, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Achsen" })).toBeVisible();
-  await page.getByRole("button", { name: /Bereiche im Detail/ }).click();
-  await expect(page.getByRole("table", { name: "Bereiche" }).getByRole("row")).toHaveCount(10);
-  await page.getByRole("row", { name: /Kraftausdauer/ }).click();
-  await expect(page.getByText(/viele Wiederholungen/)).toBeVisible();
+  await expect(page.getByText("Kraftausdauer")).toBeVisible();
+  await expect(page.getByText("viele Wiederholungen")).toBeVisible();
+  await page.getByText("Kraft", { exact: true }).click();
+  await expect(page.getByText(/Wochen im nächsten halben Jahr/).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Messpunkte" })).toBeVisible();
   await page.getByRole("button", { name: "Setup", exact: true }).click();
   await expect(page.getByText("Equipment-Profile")).toBeVisible();

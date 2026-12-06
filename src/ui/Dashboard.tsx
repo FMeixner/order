@@ -1,10 +1,11 @@
-/* Stand: das Dashboard. Oben die Achsen (trainiert · Plan · Leistung, 1.53), dann die Bereiche im Detail
-   (aufklappbar), die Messpunkte, darunter die Woche (Befinden und Rückblick in einer Karte, 1.57), Volumen und
-   Verlauf. Das Jahr steht seit 1.57 nur im Jahr-Reiter. Details bleiben einen Tipp entfernt. */
+/* Stand: das Dashboard. Oben die Achsen-Landkarte (1.58: sieben Achsen, Bereiche als Unterzeilen, Uhr · Test ·
+   Wochen im Klapp-Detail), darunter Schwachstellen, Schwerpunkt, Abwechslung und die Waage Spezialist ↔ Allrounder,
+   die Messpunkte, die Woche (Befinden und Rückblick in einer Karte, 1.57), Volumen und Verlauf. Das Jahr steht
+   seit 1.57 nur im Jahr-Reiter. */
 import { useMemo, useState } from "react";
 import { balanceOf } from "../engine/balance";
 import { mesoBalance } from "../engine/bilanz";
-import { standOf, type StandRow } from "../engine/dashboard";
+import { standOf } from "../engine/dashboard";
 import { reviewLine, reviewWeek, weekReview } from "../engine/weekreview";
 import { AFFECT_MIN, affectSummary, affectTone, affectWord } from "../engine/affect";
 import { addDays, blockAt, fmtDate } from "../engine/plan";
@@ -16,61 +17,27 @@ import { ProgressView } from "./Progress";
 import { VolumeCard } from "./VolumeCard";
 import { AxisStandCard, MesspunkteCard } from "./AxisStand";
 
-const WATCH = { gut: "ok", bald: "soon", fehlt: "due" } as const;
-const ARROW = { better: "↑", same: "→", worse: "↓" } as const;
-const detail = (r: StandRow) => [
-  r.score != null ? `${r.est ? "Schätzung " : ""}${r.score} Punkte (≈ Perzentil der Altersnorm)` : r.live ? "ohne Norm, gegen deinen eigenen Bestwert" : "noch kein Wert",
-  r.days != null ? `letzter Reiz vor ${r.days} Tagen, hält etwa ${r.budget}` : null,
-  r.def.required ? `${String(r.weeks).replace(".", ",")} Wochen im nächsten halben Jahr (Richtwert 4)` : null,
-].filter(Boolean).join(" · ");
-
 export function Dashboard({ state, today, clocks }: { state: AppState; today: string; clocks: ResidualClock[] }) {
   const st = useMemo(() => standOf(state, today, clocks), [state, today, clocks]);
-  const [open, setOpen] = useState<string | null>(null);
   const streaks = mesoBalance(state.plan).streaks;
   const bal = balanceOf(state.plan, today, addDays(today, 26 * 7 - 1));
-  const anyScore = st.rows.some((r) => r.score != null);
-  const attention = st.rows.filter((r) => r.watch !== "gut");
   return (
     <div className="stack dash">
-      <AxisStandCard state={state} today={today} />
+      <AxisStandCard state={state} today={today} stand={st} />
 
-      <Collapse title="Bereiche im Detail" meta={attention.length ? `${attention.length} brauchen Aufmerksamkeit` : "alles im Lot"}>
-      <section className="stack">
-        <div className="dash-grid" role="table" aria-label="Bereiche">
-          <div className="dash-row dash-head" role="row"><span role="columnheader">Bereich</span><span role="columnheader">Stand</span><span role="columnheader">Zustand</span></div>
-          {st.rows.map((r) => (
-            <div key={r.def.id} className="dash-item">
-              <button className="dash-row" role="row" aria-expanded={open === r.def.id} onClick={() => setOpen(open === r.def.id ? null : r.def.id)}>
-                <span role="cell" className="dash-name">{r.def.name}{r.weak && <i className="dash-weak" title="Schwachstelle aus den Tests" aria-label="Schwachstelle" />}</span>
-                <span role="cell" className="dash-test">
-                  {r.score != null ? <>
-                    <span className="bar-track"><span className={`bar-fill ${r.est ? "est" : r.score < 40 ? "low" : r.score >= 70 ? "high" : ""}`} style={{ width: `${r.score}%` }} /></span>
-                    <span className="dash-score">{r.est ? "~" : ""}{r.score}{r.change && <em className={r.change}>{ARROW[r.change]}</em>}</span>
-                  </> : r.stars ? <span className="dash-score">{r.stars.have}★ <span className="muted small">von {r.stars.max}</span></span> : r.live && r.change ? <span className="dash-score">Log<em className={r.change}>{ARROW[r.change]}</em></span> : <span className="muted">–</span>}
-                </span>
-                <span role="cell" className={`ber-pill ${WATCH[r.watch]}`}><i />{r.watch === "gut" ? "gut" : r.why}</span>
-              </button>
-              {open === r.def.id && <div className="dash-detail muted small">{r.def.hint}. {detail(r)}.{r.live && <> Laufend aus dem Log (Schätzung): {r.live.join(" · ")}.</>}</div>}
-            </div>
-          ))}
+      {(st.weak.length > 0 || st.slot) && (
+        <div className="note small">
+          {st.weak.length > 0 && <div><strong>Schwachstellen:</strong> {st.weak.join(", ")}</div>}
+          {st.slot && <div><strong>Schwerpunkt jetzt:</strong> {st.slot.name}{st.slot.purpose ? ` (${st.slot.purpose})` : ""}</div>}
         </div>
-        {(anyScore || st.rows.some((r) => r.live)) && <div className="muted small">Test: Punkte ≈ Perzentil deiner Altersnorm, 50 ist der Durchschnitt. <i className="dash-weak inline" /> Schwachstelle · ~ Schätzung · ↑↓ gegenüber dem Test davor bzw. den 6 Wochen davor (Log).</div>}
-        {(st.weak.length > 0 || st.slot) && (
-          <div className="note small">
-            {st.weak.length > 0 && <div><strong>Schwachstellen:</strong> {st.weak.join(", ")}</div>}
-            {st.slot && <div><strong>Schwerpunkt jetzt:</strong> {st.slot.name}{st.slot.purpose ? ` (${st.slot.purpose})` : ""}</div>}
-          </div>
-        )}
-        {streaks.length > 0 && <div className="note warn small">{streaks.map((s) => `${GOAL_LABEL[s.goal]} ${s.labels.length}-mal in Folge`).join("; ")} — Abwechslung fehlt.</div>}
-        {bal.score != null && (
-          <div className="balance-scale" role="img" aria-label={`Nächstes halbes Jahr: ${bal.label}`}>
-            <div className="balance-track"><div className="balance-marker" style={{ left: `${bal.score * 100}%` }} /></div>
-            <div className="row between small muted"><span>Spezialist</span><span>{bal.label}</span><span>Allrounder</span></div>
-          </div>
-        )}
-      </section>
-      </Collapse>
+      )}
+      {streaks.length > 0 && <div className="note warn small">{streaks.map((s) => `${GOAL_LABEL[s.goal]} ${s.labels.length}-mal in Folge`).join("; ")} — Abwechslung fehlt.</div>}
+      {bal.score != null && (
+        <div className="balance-scale" role="img" aria-label={`Nächstes halbes Jahr: ${bal.label}`}>
+          <div className="balance-track"><div className="balance-marker" style={{ left: `${bal.score * 100}%` }} /></div>
+          <div className="row between small muted"><span>Spezialist</span><span>{bal.label}</span><span>Allrounder</span></div>
+        </div>
+      )}
 
       <MesspunkteCard state={state} today={today} />
 

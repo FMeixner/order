@@ -159,7 +159,6 @@
       "id": "regeneration", "next": [],
       "name": "Hirsch",
       "axes": [
-        "ruhe",
         "beweglichkeit"
       ],
       "accept": [

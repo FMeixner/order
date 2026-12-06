@@ -5,7 +5,7 @@
    Die Phasen werden nach Tagen im gewählten Zeitraum gewichtet.
    Balance = normierte Shannon-Entropie der Verteilung: 0 = nur ein Bereich, 1 = alle gleich. */
 import { FOCUS_BY_ID } from "../data";
-import type { AxisId, Focus, Goal, PlanBlock } from "../types";
+import type { Focus, Goal, PlanBlock } from "../types";
 import { EQUIPMENT_PRESETS } from "../store";
 import { estimateRole } from "./duration";
 import { addDays } from "./plan";
@@ -20,9 +20,10 @@ export const AXES = [
   { id: "beweglichkeit", name: "Beweglichkeit", goals: ["mobility"] },
   { id: "ruhe", name: "Erholung", goals: ["wellbeing"] },
 ] as const satisfies readonly { id: AxisId; name: string; goals: readonly string[] }[];
-/* Die Ids der Achsen sind derselbe Wertebereich wie AxisId in types.ts (oben per satisfies geprüft);
-   der Typ selbst kommt aus types.ts, damit auch Nutzerdaten (etwa der Akzent einer Phase) typsicher sind. */
-export type { AxisId };
+/* 1.58: Die Jahresbalance behält „ruhe“ (Erholung, Wellbeing) als eigenen Wertebereich, während die
+   Trainingsachsen in types.ts auf sieben reduziert wurden. Nutzerdaten (etwa der Akzent einer Phase)
+   bleiben gegen diesen Typ hier typsicher. */
+export type AxisId = "muskel" | "kraft" | "schnellkraft" | "kondition" | "ausdauer" | "skill" | "beweglichkeit" | "ruhe";
 
 const PRIMARY = 0.7;
 const axisOf = (g: Goal): AxisId | null => AXES.find((a) => (a.goals as readonly string[]).includes(g))?.id ?? null;

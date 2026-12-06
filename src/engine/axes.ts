@@ -1,16 +1,16 @@
-/* Achsenmodell (1.53): Die acht Achsen (AxisId) sind die eine Landkarte der Oberfläche. Das Profil eines Ordens wird aus
-   seinem Inhalt berechnet — geschätzte Trainingszeit der Woche je Achse —, nicht aus dem Etikett. So kann eine
+/* Achsenmodell (1.53): Die sieben Achsen (AxisId, seit 1.58 ohne Ruhe) sind die eine Landkarte der Oberfläche. Das Profil
+   eines Ordens wird aus seinem Inhalt berechnet — geschätzte Trainingszeit der Woche je Achse —, nicht aus dem Etikett. So kann eine
    Klasse nicht mehr anderes versprechen, als der Orden trainiert. Warm-up und Cool-down zählen nicht. */
 import type { AppState, AxisId, Block, Focus, PlanBlock, Role, Slot } from "../types";
 import { BEAST_BY_ID, FOCUS_BY_ID } from "../data";
 import { addDays, blockFocus, blockWeeks } from "./plan";
 import { parseReps } from "./resolve";
 
-export const AXIS_ORDER: AxisId[] = ["muskel", "kraft", "schnellkraft", "kondition", "ausdauer", "skill", "beweglichkeit", "ruhe"];
+export const AXIS_ORDER: AxisId[] = ["muskel", "kraft", "schnellkraft", "kondition", "ausdauer", "skill", "beweglichkeit"];
 export type AxisShares = Record<AxisId, number>;
-const zero = (): AxisShares => ({ muskel: 0, kraft: 0, schnellkraft: 0, kondition: 0, ausdauer: 0, skill: 0, beweglichkeit: 0, ruhe: 0 });
+const zero = (): AxisShares => ({ muskel: 0, kraft: 0, schnellkraft: 0, kondition: 0, ausdauer: 0, skill: 0, beweglichkeit: 0 });
 
-const POW = /beschleunig|fliegend|shuttle|medicine|pogo|skater|chest pass|jump|sprung|throw|wurf|sprint|slam|clean|snatch|swing|bound|hop|plyo|toss|broad|push press|jerk|explosiv/i;
+const POW = /beschleunig|fliegend|shuttle|medicine|pogo|skater|chest pass|jump|sprung|throw|wurf|sprint|slam|clean|snatch|swing|bound|hop|plyo|toss|broad|push press|jerk|explosiv|reaktiv|reaktion|ansage/i;
 const SKILL = /beinarbeit|schatten|technik|handstand|muscle-up|l-sit|planche|lever|pistol|skin the cat|cartwheel|kip|turkish|get-up|juggl|balance|crow|vault|landung|precision|parkour|flow/i;
 const MOB = /atg|sissy|pullover|nordic|tibialis|copenhagen|windmill|halo|cossack|spanish|wall sit|german hang|dead hang|external rotation|außenrotation|wrist curl|neck|nacken|side bend|pancake|hüftbeuger|spagat|brücke|jefferson|stretch|dehn|mobil|cars|couch|pigeon|90\/90|yoga/i;
 const REST = /atem|atmung|scan|meditat|ruhe/i;
@@ -29,7 +29,9 @@ function slotAxis(s: Slot): [AxisId, number][] {
   }
   if (kind === "timer") {
     const m = (s.minutes ?? 10) * Math.max(1, s.sets ?? 1);
-    return [[REST.test(n) ? "ruhe" : EASY.test(n) ? "ausdauer" : MOB.test(n) ? "beweglichkeit" : "kondition", m]];
+    // 1.58: Ruhe ist keine Achse mehr. Atem, Scan und Meditation bleiben spielbar, zählen aber auf keine Achse.
+    if (REST.test(n)) return [];
+    return [[EASY.test(n) ? "ausdauer" : MOB.test(n) ? "beweglichkeit" : "kondition", m]];
   }
   const rest = s.rest ?? 75;
   if (kind === "hold") {
@@ -59,8 +61,9 @@ function blockAxis(b: Block): [AxisId, number][] {
     case "module": {
       const m = 10;
       if (b.module === "flow") return [["beweglichkeit", m]];
-      // Ansage-Drill: Reaktion auf Zuruf — Schritte sind Schnelligkeit, sonst Technik
-      if (b.module === "call") return [[b.variant === "schritte" ? "schnellkraft" : "skill", m]];
+      // Ansage-Drill (1.58): Reaktion auf Zuruf ist Reaktivkraft, der Kern der Schnellkraft (Bührle/Schmidtbleicher) —
+      // außer Schattenboxen (Technikfluss) und Stab (ausdrücklich ruhig und genau statt schnell).
+      if (b.module === "call") return [[b.variant === "schatten" || b.variant === "stab" ? "skill" : "schnellkraft", m]];
       if (b.module === "sharpen") return [];
       return [["skill", m]];
     }

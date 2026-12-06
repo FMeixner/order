@@ -10,7 +10,6 @@ export const AXIS_META: Record<AxisId, { name: string; d: string }> = {
   ausdauer: { name: "Ausdauer", d: "M2 12c3-6 6-6 9 0s6 6 9 0" },
   skill: { name: "Skill", d: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6L3.4 9.3l6-.7z" },
   beweglichkeit: { name: "Beweglichkeit", d: "M5 19C5 11 11 5 19 5" },
-  ruhe: { name: "Ruhe", d: "M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z" },
 };
 export const axisColor = (a: AxisId) => `var(--ax-${a})`;
 
@@ -37,7 +36,7 @@ export function AxisChips({ axes }: { axes: AxisId[] }) {
 
 const label = (p: AxisShares) => AXIS_ORDER.filter((a) => p[a] > 0).map((a) => `${AXIS_META[a].name} ${p[a]} %`).join(", ");
 
-/** Profil als acht Balken mit Icon darunter (Almanach) */
+/** Profil als sieben Balken mit Icon darunter (Almanach) */
 export function AxisBars({ profile, height = 44 }: { profile: AxisShares; height?: number }) {
   return (
     <div className="ax-bars" role="img" aria-label={label(profile)} title={label(profile)}>

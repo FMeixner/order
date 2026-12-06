@@ -342,8 +342,8 @@ export interface KlammerDef {
   travel: boolean;
 }
 
-/** Achsen der Jahresbalance; als Typ hier, damit PlanBlock ihn ohne Engine-Import nutzen kann (Wertebereich identisch mit AxisId aus balance.ts). */
-export type AxisId = "muskel" | "kraft" | "schnellkraft" | "kondition" | "ausdauer" | "skill" | "beweglichkeit" | "ruhe";
+/** Achsen des Trainings (seit 1.58 sieben: Ruhe ist keine eigene Achse mehr). Die Jahresbalance in balance.ts hat seitdem einen eigenen Wertebereich, der „ruhe“ für Erholung behält. */
+export type AxisId = "muskel" | "kraft" | "schnellkraft" | "kondition" | "ausdauer" | "skill" | "beweglichkeit";
 
 export type Weekday = "Mo" | "Di" | "Mi" | "Do" | "Fr" | "Sa" | "So";
 export const WEEKDAYS: Weekday[] = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];

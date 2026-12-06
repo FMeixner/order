@@ -1,5 +1,5 @@
 /* Ernährungstipps (1.52, Friedrich): das 80/20 der Ernährung, auf zwei Ebenen.
-   - Orden: Kalorienmodus (selbst gewählt) × Ausrichtung des Ordens, höchstens 10 Zeilen.
+   - Orden: Kalorienmodus (selbst gewählt) × Ausrichtung des Ordens, höchstens 10 Zeilen; seit 1.58 kuratiert je Orden (orders-Sektion überschreibt die Klasse).
    - Tag: Art des Tages (Kraft, Kondition/Bestie, leicht, Ruhetag) × Modus, höchstens 8 Zeilen.
    Zahlen mit dem Körpergewicht, sonst in g/kg. Texte in data/modules/nutrition.json. */
 import nutritionJson from "../../data/modules/nutrition.json";
@@ -9,6 +9,8 @@ interface Lines { title: string; lines: string[] }
 const N = nutritionJson as unknown as {
   modes: Record<Kcal, Lines>; classes: Record<OrderClass, { goal: string; lines: string[] }>; sources: string;
   days: Record<DayKind, Lines>; dayMode: Record<Kcal, { train: string; rest: string }>; note: string; salt: string;
+  /** Per-Orden-Kuration (1.58): überschreibt goal und Zeilen der Klasse; ohne Eintrag gilt die Klasse */
+  orders?: Record<string, { goal?: string; lines: string[] }>;
 };
 export type DayKind = "kraft" | "kondition" | "leicht" | "ruhe";
 
@@ -35,14 +37,15 @@ function approach(mode: Kcal, cls?: OrderClass): string {
   return "Erhaltung";
 }
 
-/** Ordensebene: höchstens 10 Zeilen */
+/** Ordensebene: höchstens 10 Zeilen. Eigene Kuration des Ordens (1.58), sonst die Klasse */
 export function orderTips(f: Focus, mode: Kcal, kg: number | null): Lines {
   const cls = f.class?.primary, sec = f.class?.secondary;
-  const head = cls ? `Ziel: ${N.classes[cls].goal}${sec && N.classes[sec] ? `, nebenbei ${N.classes[sec].goal}` : ""}.` : null;
+  const own = N.orders?.[f.id];
+  const head = own?.goal ? `Ziel: ${own.goal}.` : cls ? `Ziel: ${N.classes[cls].goal}${sec && N.classes[sec] ? `, nebenbei ${N.classes[sec].goal}` : ""}.` : null;
   const lines = [
     ...(head ? [head] : []),
     ...N.modes[mode].lines.map((l) => fill(l, mode, kg, 0)),
-    ...(cls ? N.classes[cls].lines : []),
+    ...(own ? own.lines : cls ? N.classes[cls].lines : []),
     N.sources,
   ].slice(0, 10);
   return { title: `${f.name}: ${approach(mode, cls)}`, lines };

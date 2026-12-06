@@ -6,7 +6,7 @@
    - Im Plan (Vorschau, aus dem Plan): effektive Wochen in den nächsten 26 Wochen (Hauptziel voll,
      Nebenziel halb). Pflichtbereiche brauchen HALF_MIN Wochen; darunter „knapp“, ohne Woche „fehlt“.
    Die Regeln dahinter bleiben, wo sie waren (residual.ts, bilanz.ts); hier wird nur zusammengeführt. */
-import type { AppState, PlanBlock } from "../types";
+import type { AppState, AxisId, PlanBlock } from "../types";
 import { blockWeights, HALF_MIN } from "./bilanz";
 import { addDays, isTestBlock, parseIso } from "./plan";
 import { residualClocks, type ClockId, type ResidualClock } from "./residual";
@@ -21,7 +21,7 @@ export interface BereichDef { id: string; name: string; hint: string; clock?: Cl
 export const BEREICHE: BereichDef[] = [
   { id: "kraft", name: "Kraft", hint: "Maximalkraft", clock: "kraft", domains: ["strength"], required: true },
   { id: "masse", name: "Muskel", hint: "Masse, läuft mit der Kraft", domains: ["masse"], required: false },
-  { id: "schnellkraft", name: "Spritzigkeit", hint: "Sprungkraft und Tempo", clock: "schnellkraft", domains: ["speed", "power"], required: true },
+  { id: "schnellkraft", name: "Schnellkraft", hint: "Sprünge, Würfe, Sprints, Reaktivkraft", clock: "schnellkraft", domains: ["speed", "power"], required: true },
   { id: "ke", name: "Kraftausdauer", hint: "viele Wiederholungen", clock: "ke", domains: ["ke"], required: true },
   { id: "anaerob", name: "Intervalle", hint: "kurz und hart (anaerob)", clock: "anaerob", domains: ["anaerob"], required: true },
   { id: "aerob", name: "Grundausdauer", hint: "lang und locker (aerob)", clock: "aerob", domains: ["aerob"], required: true },
@@ -32,6 +32,14 @@ export const BEREICHE: BereichDef[] = [
 
 /** Im Blick (1.3.2): ein Zustand aus Frische und Plan — gut, bald, fehlt */
 export type Watch = "gut" | "bald" | "fehlt";
+
+/** Landkarte (1.58): Wo jeder Bereich unter den sieben Achsen liegt. Die Achsenzeile zeigt den Zustand
+    ihres schlechtesten Bereichs; Kraftausdauer und Intervalle laufen unter Kondition, Grundausdauer unter
+    Ausdauer, Sehnen unter Kraft, Muskelmasse unter Muskel. */
+export const BEREICH_TO_AXIS: Record<string, AxisId> = {
+  kraft: "kraft", masse: "muskel", schnellkraft: "schnellkraft", ke: "kondition", anaerob: "kondition",
+  aerob: "ausdauer", mobility: "beweglichkeit", sehnen: "kraft", skill: "skill",
+};
 
 export interface BereichRow {
   def: BereichDef;

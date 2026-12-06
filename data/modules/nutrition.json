@@ -1,5 +1,5 @@
 {
-  "_info": "Ernährungstipps (1.52, Friedrich: das 80/20, je Orden und je Tag). Ordensebene = Modus (Kalorien, selbst gewählt) + Ausrichtung des Ordens (Hauptklasse, ggf. Nebenklasse), höchstens 10 Zeilen. Tagesebene = Art des Tages + Modus, höchstens 8 Zeilen. Platzhalter (mit Einheit): {p} Eiweiß am Tag (g/kg × Körpergewicht), {pm} Eiweiß je Mahlzeit, {f} Fett-Untergrenze, {water} Liter, {kg} Körpergewicht, {gain} kg/Monat. Ohne Körpergewicht stehen die g/kg-Werte. Salz nur bei Einheiten über 60 Minuten oder starkem Schwitzen (Thomas et al., 2016); die meisten essen ohnehin genug. Quellen: Iraki et al., 2019; Morton et al., 2018; Thomas et al., 2016; EFSA, 2010; Helms et al., 2014.",
+  "_info": "Ernährungstipps (1.52, Friedrich: das 80/20, je Orden und je Tag). Ordensebene = Modus (Kalorien, selbst gewählt) + Ausrichtung des Ordens (Hauptklasse, ggf. Nebenklasse), höchstens 10 Zeilen. Tagesebene = Art des Tages + Modus, höchstens 8 Zeilen. Platzhalter (mit Einheit): {p} Eiweiß am Tag (g/kg × Körpergewicht), {pm} Eiweiß je Mahlzeit, {f} Fett-Untergrenze, {water} Liter, {kg} Körpergewicht, {gain} kg/Monat. Ohne Körpergewicht stehen die g/kg-Werte. Salz nur bei Einheiten über 60 Minuten oder starkem Schwitzen (Thomas et al., 2016); die meisten essen ohnehin genug. Quellen: Iraki et al., 2019; Morton et al., 2018; Thomas et al., 2016; EFSA, 2010; Helms et al., 2014. Per-Orden-Kuration (1.58): orders.<id> mit goal und lines überschreibt die Klassen-Zeilen; ohne Eintrag gilt die Klasse.",
   "modes": {
     "surplus": {
       "title": "Überschuss",
@@ -32,15 +32,60 @@
     }
   },
   "classes": {
-    "muskel": { "goal": "Muskelmasse aufbauen", "lines": ["Eiweiß ans obere Ende, jede Mahlzeit mit einer Eiweißquelle."] },
-    "kraft": { "goal": "Kraft steigern", "lines": ["Vor schweren Tagen ausreichend Kohlenhydrate, damit die Top-Sätze sitzen."] },
-    "athletik": { "goal": "Schnellkraft und Athletik", "lines": ["Explosives braucht volle Speicher: Kohlenhydrate vor Sprung- und Sprinttagen."] },
-    "kondition": { "goal": "Kondition", "lines": ["Kohlenhydrate höher, etwa 4–6 g/kg an harten Tagen; nach langen Einheiten Flüssigkeit und Salz auffüllen."] },
-    "ausdauer": { "goal": "Ausdauer", "lines": ["Kohlenhydrate höher, etwa 5–7 g/kg an langen Tagen; lange Einheiten nicht nüchtern."] },
-    "skill": { "goal": "Technik und Skills", "lines": ["Leicht und wach trainieren: keine schwere Mahlzeit in den 2 Stunden davor."] },
-    "beweglichkeit": { "goal": "Beweglichkeit", "lines": ["Wenig Energiebedarf: Erhaltung genügt meist, Eiweiß trotzdem regelmäßig."] },
-    "wohlbefinden": { "goal": "Erholung und Wohlbefinden", "lines": ["Regelmäßig essen, viel Gemüse und Ballaststoffe, Alkohol knapp halten."] },
-    "mischung": { "goal": "von allem etwas", "lines": ["Kohlenhydrate dem Tag anpassen: mehr an harten, weniger an leichten Tagen."] }
+    "muskel": {
+      "goal": "Muskelmasse aufbauen",
+      "lines": [
+        "Eiweiß ans obere Ende, jede Mahlzeit mit einer Eiweißquelle."
+      ]
+    },
+    "kraft": {
+      "goal": "Kraft steigern",
+      "lines": [
+        "Vor schweren Tagen ausreichend Kohlenhydrate, damit die Top-Sätze sitzen."
+      ]
+    },
+    "athletik": {
+      "goal": "Schnellkraft und Athletik",
+      "lines": [
+        "Explosives braucht volle Speicher: Kohlenhydrate vor Sprung- und Sprinttagen."
+      ]
+    },
+    "kondition": {
+      "goal": "Kondition",
+      "lines": [
+        "Kohlenhydrate höher, etwa 4–6 g/kg an harten Tagen; nach langen Einheiten Flüssigkeit und Salz auffüllen."
+      ]
+    },
+    "ausdauer": {
+      "goal": "Ausdauer",
+      "lines": [
+        "Kohlenhydrate höher, etwa 5–7 g/kg an langen Tagen; lange Einheiten nicht nüchtern."
+      ]
+    },
+    "skill": {
+      "goal": "Technik und Skills",
+      "lines": [
+        "Leicht und wach trainieren: keine schwere Mahlzeit in den 2 Stunden davor."
+      ]
+    },
+    "beweglichkeit": {
+      "goal": "Beweglichkeit",
+      "lines": [
+        "Wenig Energiebedarf: Erhaltung genügt meist, Eiweiß trotzdem regelmäßig."
+      ]
+    },
+    "wohlbefinden": {
+      "goal": "Erholung und Wohlbefinden",
+      "lines": [
+        "Regelmäßig essen, viel Gemüse und Ballaststoffe, Alkohol knapp halten."
+      ]
+    },
+    "mischung": {
+      "goal": "von allem etwas",
+      "lines": [
+        "Kohlenhydrate dem Tag anpassen: mehr an harten, weniger an leichten Tagen."
+      ]
+    }
   },
   "sources": "Gute Eiweißquellen: Fisch, Skyr und Quark, Eier, Tofu, Hülsenfrüchte.",
   "days": {
@@ -76,10 +121,203 @@
     }
   },
   "dayMode": {
-    "surplus": { "train": "Heute ruhig 300–400 kcal mehr als an Ruhetagen, vor allem Kohlenhydrate.", "rest": "Heute etwas weniger als an Trainingstagen; das Wochenmittel zählt." },
-    "maintenance": { "train": "Mehr Kohlenhydrate als an Ruhetagen, insgesamt im Rahmen der Erhaltung.", "rest": "Normal essen, Kohlenhydrate etwas weniger." },
-    "deficit": { "train": "Die Kohlenhydrate des Tages vor und nach das Training legen.", "rest": "Heute der größere Teil des Defizits; Eiweiß bleibt hoch." }
+    "surplus": {
+      "train": "Heute ruhig 300–400 kcal mehr als an Ruhetagen, vor allem Kohlenhydrate.",
+      "rest": "Heute etwas weniger als an Trainingstagen; das Wochenmittel zählt."
+    },
+    "maintenance": {
+      "train": "Mehr Kohlenhydrate als an Ruhetagen, insgesamt im Rahmen der Erhaltung.",
+      "rest": "Normal essen, Kohlenhydrate etwas weniger."
+    },
+    "deficit": {
+      "train": "Die Kohlenhydrate des Tages vor und nach das Training legen.",
+      "rest": "Heute der größere Teil des Defizits; Eiweiß bleibt hoch."
+    }
   },
   "salt": "Über eine Stunde Training: danach Salz mit auffüllen, etwa eine salzige Mahlzeit.",
-  "note": "Kalorien zwischen Trainings- und Ruhetagen zu verschieben ist praktisch, aber kaum belegt — entscheidend ist der Wochenschnitt."
+  "note": "Kalorien zwischen Trainings- und Ruhetagen zu verschieben ist praktisch, aber kaum belegt — entscheidend ist der Wochenschnitt.",
+  "orders": {
+    "acrobat": {
+      "goal": "Körperkunst: Kraft, Beweglichkeit und Kontrolle in einer Linie",
+      "lines": [
+        "Leicht in die Skill-Einheiten: letzte große Mahlzeit zwei bis drei Stunden vorher.",
+        "Gewicht haushalten — der Körper trägt sich selbst durch jede Figur; überschüssige Masse macht alle Bewegungen schwerer.",
+        "Koordination leidet zuerst an Flüssigkeitsmangel: auch an langen Sessions genug trinken."
+      ]
+    },
+    "alchemist": {
+      "goal": "Beweglichkeit und Wohlbefinden, kräftig genug für jeden Flow",
+      "lines": [
+        "Regelmäßige Mahlzeiten ohne Zeitdruck: Verdauung und Flows mögen Ruhe.",
+        "Viel Gemüse und Ballaststoffe; Wasser gehört zum Training wie die Matte.",
+        "Alkohol knapp halten — er stört Schlaf und Gleichgewicht mehr als jede Mahlzeit."
+      ]
+    },
+    "assassin": {
+      "goal": "Fett verlieren und dabei Kraft, Muskeln und Können halten",
+      "lines": [
+        "Im Defizit zählt Eiweiß doppelt: hoch halten, Muskeln sind der Auftrag.",
+        "Kalorien vor allem um die Trainingstage herum; Ruhetage bleiben knapp.",
+        "Der Cut endet mit dem Orden, nicht vorher — Wochenmittel, kein Einzeltag."
+      ]
+    },
+    "barbarian": {
+      "goal": "Masse und Kraft wachsen lassen",
+      "lines": [
+        "Harte Sätze wollen gegessen sein: Hungertage passen nicht zur Axt.",
+        "Kohlenhydrate um die schweren Tage, sonst bleibt der Zorn ohne Boden.",
+        "Surplus ehrlich meinen — mit Zucker allein wächst kein Muskel."
+      ]
+    },
+    "conqueror": {
+      "goal": "Kondition und Kraft zusammen aufbauen",
+      "lines": [
+        "Volumen macht Hunger: Kohlenhydrate einplanen, nicht verbieten.",
+        "Lange Einheiten nicht nüchtern; danach Eiweiß, Flüssigkeit und Salz.",
+        "In harten Phasen kann das Gewicht leicht fallen — halten, wenn Muskeln zählen."
+      ]
+    },
+    "dancer": {
+      "goal": "Beweglichkeit mit Kraft und Ausdruck",
+      "lines": [
+        "Leicht und regelmäßig essen; lange Flows vertragen keine schwere Mahlzeit.",
+        "Eiweiß bleibt fest im Tagesplan — Beweglichkeit lebt vom Muskel.",
+        "Wach und locker in die Proben: Kaffee nach dem Training, nicht als Frühstück."
+      ]
+    },
+    "gladiator": {
+      "goal": "Intervalle und Kraft, Runde für Runde",
+      "lines": [
+        "Kohlenhydrate vor den harten Runden, sonst endet der Kampf im Leerlauf.",
+        "Danach nicht verhungern lassen: erste Mahlzeit mit Eiweiß binnen zwei Stunden.",
+        "Kraft und Ausdauer gleichzeitig verträgt kein Defizit — Erhaltung, wenn beides zählt."
+      ]
+    },
+    "harlequin": {
+      "goal": "von allem etwas, Woche für Woche anders",
+      "lines": [
+        "Jeder Tag hat seinen Job: Kohlenhydrate an harten, Knappheit an leichten Tagen.",
+        "Eiweiß ist die Konstante, egal welcher Orden gerade durchs Programm zieht."
+      ]
+    },
+    "herald": {
+      "goal": "Masse aufbauen und dabei wach bleiben",
+      "lines": [
+        "Aufbau mit Maß: lieber ein kleiner, konsequenter Überschuss.",
+        "Eiweiß über den Tag streuen — jede Mahlzeit zählt, nicht nur die große.",
+        "Schlaf ist die Hälfte der Masse: spät nichts Schweres mehr essen."
+      ]
+    },
+    "huntsman": {
+      "goal": "Können und Kondition für die Jagd",
+      "lines": [
+        "Tage draußen: Die Trinkflasche ist Ausrüstung, nicht optional.",
+        "Kohlenhydrate für die Jagd; danach richtig sättigen statt snacken.",
+        "Hunger meldet sich im Gelände spät — Uhr essen, nicht Gefühl."
+      ]
+    },
+    "king": {
+      "goal": "Kondition mit Kraft als Fundament",
+      "lines": [
+        "Konditions-Hunger ernst nehmen: gegessen wird, was die Runden kosten.",
+        "Krafttage wollen volle Speicher, keine vollen Mägen.",
+        "Zucker ist kein Ersatz für Schlaf, auch im Königshaus."
+      ]
+    },
+    "knight": {
+      "goal": "Masse und Kraft für die Rüstung",
+      "lines": [
+        "Konsequenter Überschuss statt Zuckerdeko: Masse wächst aus Eiweiß, Reis und Geduld.",
+        "Kohlenhydrate um die schweren Tage, Eiweiß in jede Mahlzeit.",
+        "Wer schwer werden will, isst auch an Ruhetagen — nur etwas weniger."
+      ]
+    },
+    "mercenary": {
+      "goal": "Masse, Kraft und Können im Vertrag",
+      "lines": [
+        "Aufbau ist der Auftrag: klein und stetig schlägt groß und kurz.",
+        "Skill-Stunden mit leerem Magen, Krafttage mit vollen Speichern.",
+        "Aufträge kosten Schlaf — spät noch Eiweiß statt Alkohol."
+      ]
+    },
+    "monk": {
+      "goal": "Wohlbefinden und Beweglichkeit als Praxis",
+      "lines": [
+        "Schlicht und überwiegend pflanzlich: Hülsenfrüchte, Getreide, Gemüse, wenig Lärm.",
+        "Eiweiß kommt nicht von allein: Tofu, Tempeh, Linsen oder Quark fest einplanen.",
+        "Wenig Zucker und Alkohol — Klarheit ist Teil der Praxis."
+      ]
+    },
+    "olympian": {
+      "goal": "Schnellkraft und Athletik für Sprünge und Sprints",
+      "lines": [
+        "Explosiv braucht volle Speicher: Sprung- und Sprinttage nie nüchtern.",
+        "Leicht bleiben — Sprünge bestrafen jedes unnötige Kilo.",
+        "Hunger klein, Eiweiß sicher: Athletik isst unauffällig, aber regelmäßig."
+      ]
+    },
+    "paladin": {
+      "goal": "Beweglichkeit mit Kraft als Schild",
+      "lines": [
+        "Krafttage mit vollen Speichern, Flows mit leerem Magen.",
+        "Kontrolle ist das Ziel, Masse nur Ballast: Gewicht im Auge behalten.",
+        "Wasser und Elektrolyte bei langen Ausflügen; der Schwertarm trinkt mit."
+      ]
+    },
+    "pilgrim": {
+      "goal": "Ausdauer für den langen Weg",
+      "lines": [
+        "Lange Tage brauchen Kohlenhydrate, auch unterwegs.",
+        "Nach langen Wegen nachessen — der Hunger meldet sich oft zu spät.",
+        "Auf Tour zählt das Gewicht des Rucksacks, nicht deins; trotzdem nicht abdriften lassen."
+      ]
+    },
+    "pugilist": {
+      "goal": "Boxen: Technik und Runden",
+      "lines": [
+        "Rundenkost: Kohlenhydrate vorher, leicht genug, um arbeiten zu können.",
+        "Direkt danach Eiweiß — die Hände erholen mit.",
+        "Nicht ins Gewicht boxen: Der Pugilist hungert nicht, er trainiert."
+      ]
+    },
+    "scout": {
+      "goal": "Schnelligkeit und Reaktion",
+      "lines": [
+        "Sprint- und Ansage-Tage frisch angehen, nie nüchtern.",
+        "Gewicht halten statt schneiden — Schnelligkeit lebt vom Muskel.",
+        "Wenig Ballast im Gepäck und auf den Rippen."
+      ]
+    },
+    "skirmisher": {
+      "goal": "Schnellkraft und Können im Geplänkel",
+      "lines": [
+        "Nach kurzen, harten Sätzen kommt schneller Hunger: zügig essen.",
+        "Beweglichkeit braucht regelmäßige Mahlzeiten, keine Diät.",
+        "Wach bleiben: viel Wasser, wenig Alkohol."
+      ]
+    },
+    "slayer": {
+      "goal": "Masse und Athletik gegen die Bestie",
+      "lines": [
+        "Bestien verbrauchen viel und schnell: ordentlich essen, ordentlich schlafen.",
+        "Aufbau und Ausdauer beißen sich nicht — solange der Überschuss bleibt.",
+        "Vor der Jagd keine Experimente: Bekanntes essen, Neues danach."
+      ]
+    },
+    "smith": {
+      "goal": "Maximalkraft als Handwerk",
+      "lines": [
+        "Schwere Tage, volle Speicher: Top-Sätze sitzen nicht auf leerem Magen.",
+        "Eiweiß hoch, den Rest nach Umfang — Schmiedearbeit verzeiht keine Diät.",
+        "Kaffee vor dem Heben ist Werkzeug, danach ist es nur Kaffee."
+      ]
+    },
+    "troubadour": {
+      "goal": "Kraft und Ausdauer fürs weite Land",
+      "lines": [
+        "Kraft verlangt Essen, Ausdauer verbrennt es: nach langen Tagen nachschütten.",
+        "Eiweiß als Reiseproviant — auch unterwegs bekommt jede Mahlzeit ihre Portion."
+      ]
+    }
+  }
 }
