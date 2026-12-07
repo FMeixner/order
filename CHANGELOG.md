@@ -7,6 +7,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ### Behoben
 - **Der Messpunkte-Hinweis verstellte dem Test die Sicht.** Die Durchklick-Prüfung der Achsen-Landkarte sah mit „Kraftausdauer“ zwei Texte (die Unterzeile und den Hinweis darunter) und brach ab; die Prüfung sieht jetzt die Zeile selbst.
 - **Side Hyperextension zurück in den Slayer-Montag.** Die Übung ist im Katalog vollständig beschrieben (45°-Bank, erst eine Seite komplett, dann die andere), aber der Montag-Superset rief sie nie auf: Skipping Jumps lief mit dem Russian Twist. Jetzt sind Skipping Jumps und Side Hyperextension wieder das Paar; der Russian Twist bleibt als Reise-Variante.
+- **Muskel-Zuordnung nachgereicht.** Der Katalogtest verlangt für jede Kraftübung mindestens einen Muskel; die frisch verknüpfte Side Hyperextension zählt jetzt auf den Rumpf.
 
 ## [1.58.0] – 2026-12-06
 

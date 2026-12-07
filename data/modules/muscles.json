@@ -71,6 +71,7 @@
     "Tibialis Raise": {"Waden": 0.5},
     "Jefferson Curl": {"Beinbeuger": 0.5, "Rumpf": 0.5},
     "Leg Press": {"Quadrizeps": 1, "Gesäß": 0.5},
+    "Side Hyperextension": {"Rumpf": 1},
     "Single-Leg Leg Press": {"Quadrizeps": 1, "Gesäß": 0.5},
     "Turkish Get-Up": {"Schultern": 0.5, "Rumpf": 1},
     "Skin the Cat": {"Rücken": 0.5, "Rumpf": 0.5},
