@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.59.2] – 2026-12-07
+
+### Geändert
+- **Supersets über den Stift bearbeiten.** Über den Übungen steht jetzt „Übungen ✎“, wie beim Warm-up. Erst der Stift blendet „Mit nächster als Superset“ und „… lösen“ unter den Übungen ein; „Ordensfassung“ steht dann einmal oben statt unter jeder Karte. Ohne Stift bleibt die Liste schlank.
+
 ## [1.59.1] – 2026-12-07
 
 ### Behoben

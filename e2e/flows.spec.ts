@@ -611,4 +611,8 @@ test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile m
   const row = page.locator(".ex-row", { hasText: "Skipping Jumps" });
   await expect(row).toContainText("Side Hyperextension");
   await expect(row).toContainText("//");
+  // Koppeln und Lösen erst nach dem Stift (1.59.2)
+  await expect(page.getByRole("button", { name: /Mit nächster als Superset/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Supersets bearbeiten" }).click();
+  await expect(page.getByRole("button", { name: "Side Hyperextension lösen" })).toBeVisible();
 });

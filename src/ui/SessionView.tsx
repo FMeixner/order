@@ -50,6 +50,8 @@ export function SessionView(ctx: SessionCtx) {
   // Eingeklappte Übungen (1.54; 1.55): alle Karten starten komplett zugeklappt, Antippen öffnet
   const prog = items.map((it) => itemProgress(it, session));
   const [manual, setManual] = useState<Record<string, boolean>>({});
+  // Supersets bearbeiten (1.59.2): Koppeln und Lösen nur im Bearbeiten-Modus, wie beim Warm-up
+  const [editPairs, setEditPairs] = useState(false);
   // Erledigtes zeigt die Karte selbst als Zeile (SlotCard/BeastCard), solange sie zugeklappt ist
   const isOpen = (k: string, done: boolean) => done || (manual[k] ?? false);
   const toggle = (k: string, done: boolean) => setManual((m) => ({ ...m, [k]: !isOpen(k, done) }));
@@ -108,6 +110,8 @@ export function SessionView(ctx: SessionCtx) {
 
       {mess.start && <Messpunkt ctx={ctx} def={mess.start} />}
 
+      <PairHead ctx={ctx} edit={editPairs} setEdit={setEditPairs} />
+
       <WarmCtx.Provider value={warmMap}>
         {items.map((it, i) => {
           // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
@@ -130,7 +134,8 @@ export function SessionView(ctx: SessionCtx) {
           const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
           if (!foldable(it)) return <div key={i}>{card}</div>;
           const next = items.slice(i + 1).find(foldable);
-          return <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)} actions={<PairBar it={it} next={next} ctx={ctx} />}>{card}</ExFold>;
+          const fold = <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
+          return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={next} ctx={ctx} /></div> : fold;
         })}
       </WarmCtx.Provider>
 
@@ -302,15 +307,14 @@ function itemProgress(it: Item, session?: Session): { n: number; of: number; don
   return { n: Math.min(n, of), of, done: of > 0 && n >= of };
 }
 
-function ExFold({ it, p, open, onToggle, actions, children }: { it: Item; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; actions?: React.ReactNode; children: React.ReactNode }) {
+function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   const list = it.block.type === "beast" ? [it.beast ? `${it.beast.name}` : "Bestie"] : it.resolved.map((r) => r.name);
   const names = list.join(" // ");
   const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "im Wechsel";
-  if (open) return p.done ? <>{children}{actions}</> : (
+  if (open) return p.done ? <>{children}</> : (
     <div className="ex-open">
       <button className="ex-handle" onClick={onToggle} aria-label={`${names} einklappen`}><span aria-hidden>⌃</span></button>
       {children}
-      {actions}
     </div>
   );
   // Superset (1.59): eine Übung je Zeile, „//“ statt „+“; der Kreis sitzt mittig vor dem Block
@@ -323,25 +327,42 @@ function ExFold({ it, p, open, onToggle, actions, children }: { it: Item; p: { n
   );
 }
 
-/** Eigene Supersets (1.59): unter der offenen Karte koppeln (mit der nächsten Übung) oder lösen; gilt für den ganzen Orden.
-    „Ordensfassung“ setzt den Tag auf die Supersets des Ordens zurück. */
+/** Kopf über den Übungen (1.59.2): Stift schaltet Koppeln und Lösen ein; „Ordensfassung“ setzt den Tag zurück */
+function PairHead({ ctx, edit, setEdit }: { ctx: SessionCtx; edit: boolean; setEdit: (f: (o: boolean) => boolean) => void }) {
+  const key = pairKey(ctx.focus.id, ctx.roleKey);
+  const edited = !!ctx.state.pairEdits?.[key]?.length;
+  const reset = () => ctx.update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[key]; return { ...st, pairEdits: pe }; });
+  return (
+    <div className="pair-head stack">
+      <div className="row" style={{ gap: 6 }}>
+        <span className="block-label teal">Übungen</span>
+        <button className={`pen-btn ${edit ? "on" : ""}`} onClick={() => setEdit((o) => !o)} aria-pressed={edit} aria-label="Supersets bearbeiten" title="Bearbeiten">✎</button>
+      </div>
+      {edit && (
+        <div className="row between wrap small">
+          <span className="muted">Supersets gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}.</span>
+          {edited && <button className="btn ghost small" onClick={reset} title="Supersets wie im Orden">Ordensfassung</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Eigene Supersets (1.59): im Bearbeiten-Modus unter jeder Übung koppeln (mit der nächsten) oder lösen; gilt für den ganzen Orden */
 const pairSlots = (b: Block) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : null);
 function PairBar({ it, next, ctx }: { it: Item; next?: Item; ctx: SessionCtx }) {
   const own = pairSlots(it.block);
   if (!own || it.fill || it.alt) return null;
   const key = pairKey(ctx.focus.id, ctx.roleKey);
-  const edited = !!ctx.state.pairEdits?.[key]?.length;
   const nextSlots = next && !next.fill && !next.alt ? pairSlots(next.block) : null;
   const canJoin = !!nextSlots && (it.block.rotation ?? null) === (next!.block.rotation ?? null);
   const push = (e: Parameters<typeof addPairEdit>[1]) => ctx.update((st) => ({ ...st, pairEdits: { ...(st.pairEdits ?? {}), [key]: addPairEdit(st.pairEdits?.[key], e) } }));
-  const reset = () => ctx.update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[key]; return { ...st, pairEdits: pe }; });
   const nameOf = (id: string) => it.resolved.find((r) => r.slotId === id)?.name ?? own.find((x) => x.id === id)?.name ?? id;
-  if (!canJoin && own.length < 2 && !edited) return null;
+  if (!canJoin && own.length < 2) return null;
   return (
     <div className="pair-bar row wrap small">
-      {canJoin && <button className="btn ghost small" onClick={() => push({ op: "join", a: own[0].id, b: nextSlots![0].id })} title="Für den ganzen Orden">⇣ Mit nächster als Superset</button>}
-      {own.length > 1 && own.slice(1).map((x) => <button key={x.id} className="btn ghost small" onClick={() => push({ op: "split", id: x.id })} title="Für den ganzen Orden">{nameOf(x.id)} lösen</button>)}
-      {edited && <button className="btn ghost small" onClick={reset} title="Supersets wie im Orden">Ordensfassung</button>}
+      {own.length > 1 && own.slice(1).map((x) => <button key={x.id} className="btn ghost small" onClick={() => push({ op: "split", id: x.id })}>{nameOf(x.id)} lösen</button>)}
+      {canJoin && <button className="btn ghost small" onClick={() => push({ op: "join", a: own[0].id, b: nextSlots![0].id })}>⇣ Mit nächster als Superset</button>}
     </div>
   );
 }

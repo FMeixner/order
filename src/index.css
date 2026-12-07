@@ -895,6 +895,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-row.multi .ex-name { white-space: normal; }
 .ex-row .ex-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pair-bar { gap: 6px; justify-content: flex-end; margin-top: 4px; }
+.ex-wrap { display: flex; flex-direction: column; }
+.pair-head { gap: 4px; margin-bottom: -4px; }
 .ex-row.done .ex-dot { background: var(--teal); border-color: var(--teal); }
 .ex-open { display: flex; flex-direction: column; }
 .ex-handle { align-self: center; width: 64px; height: 22px; margin-bottom: 2px; border: none; border-radius: 11px; background: var(--surface2); color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }
