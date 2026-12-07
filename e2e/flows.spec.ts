@@ -397,7 +397,7 @@ test("Stand: Achsen-Landkarte mit Unterzeilen, Klapp-Detail, Messpunkte; Setup l
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Achsen" })).toBeVisible();
-  await expect(page.getByText("Kraftausdauer")).toBeVisible();
+  await expect(page.getByText("Kraftausdauer", { exact: true })).toBeVisible();
   await expect(page.getByText("viele Wiederholungen")).toBeVisible();
   await page.getByText("Kraft", { exact: true }).click();
   await expect(page.getByText(/Wochen im nächsten halben Jahr/).first()).toBeVisible();
