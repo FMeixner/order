@@ -28,7 +28,8 @@ describe("Phase einfrieren", () => {
     // alter Stand: Dienstag noch mit drei Übungen
     const old: Focus = JSON.parse(JSON.stringify(FOCUS_BY_ID.assassin));
     old.roles.arme_schultern.blocks = old.roles.arme_schultern.blocks.slice(0, 3);
-    const b = { ...p[0], frozen: { at: "2026-09-28", foci: { assassin: old } } };
+    // Schwerpunkt aus: sonst hängt die Engine je nach Datum einen „Mehr vom Ordensziel“-Block an (kein Testwochen-Stand seit 1.55)
+    const b = { ...p[0], sharpen: "off", frozen: { at: "2026-09-28", foci: { assassin: old } } };
     const f = focusFor({ ...s, plan: [b, p[1]] }, b, 2)!;
     expect(f.roles.arme_schultern.blocks.length).toBe(3);
     expect(newerFocus(b)).toBe(true);

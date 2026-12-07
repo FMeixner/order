@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.59.0] – 2026-12-07
+
+### Neu
+- **Eigene Supersets.** In jeder offenen Übungskarte: „Mit nächster als Superset“ koppelt sie mit der folgenden Übung, „… lösen“ holt eine Übung aus ihrem Superset. Das gilt wie der Übungstausch für den ganzen Orden und diesen Tag, auch in einer eingefrorenen Phase und nach neuen Ordensfassungen; Schritte zu Übungen, die es nicht mehr gibt, fallen still weg. „Ordensfassung“ (in der Karte und unter Setup → Eigene Supersets) setzt den Tag zurück.
+
+### Geändert
+- **Supersets zeigen eine Übung je Zeile.** Die eingeklappte Zeile trennt mit „//“ statt „+“, die zweite Übung steht darunter; der Kreis sitzt mittig vor dem Block.
+
+### Behoben
+- **CI wieder grün.** Zwei Tests waren veraltet, die App selbst war nicht kaputt: Der Slayer-Test suchte noch den KB Russian Twist (jetzt Side Hyperextension, ohne geführten Ersatz), und der Einfrier-Test zählte die Blöcke eines alten Stands, an den die Engine seit dem Ende der Testwochen datumsabhängig „Mehr vom Ordensziel“ anhängt. Der Test schaltet den Schwerpunkt jetzt aus und prüft nur noch das Einfrieren. Der Klick-Test der Achsen-Landkarte traf zuerst das unsichtbare SVG-Etikett „Kraft“ und tippt jetzt die Achsenzeile selbst.
+
 ## [1.58.1] – 2026-12-07
 
 ### Behoben

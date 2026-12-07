@@ -21,13 +21,13 @@ describe("Gewichte bleiben auf den Stufen des Geräts (1.51.2)", () => {
   });
 });
 
-describe("Slayer: KB Russian Twist bleibt frei (1.51.2)", () => {
+describe("Slayer: Side Hyperextension bleibt frei (1.51.2, seit 1.58.1 statt KB Russian Twist)", () => {
   it("Montags-Slot ist nie geführt", () => {
-    const slot = FOCUS_BY_ID.slayer.roles.kraft_a.blocks.flatMap((b) => (b.type === "superset" ? b.slots : [])).find((s) => s.name === "KB Russian Twist");
+    const slot = FOCUS_BY_ID.slayer.roles.kraft_a.blocks.flatMap((b) => (b.type === "superset" ? b.slots : [])).find((s) => s.name === "Side Hyperextension");
     expect(slot?.guided).toBe("never");
     const r = resolveSlot(slot!, g, false)!;
     expect(r.guideRule).toBe("never");
-    expect(toGuided(r, g)?.name).toBe("Cable Woodchopper"); // die Regel greift in items.ts, nicht in toGuided
+    expect(toGuided(r, g)).toBeNull(); // kein geführter Ersatz: bleibt Side Hyperextension // die Regel greift in items.ts, nicht in toGuided
   });
 });
 

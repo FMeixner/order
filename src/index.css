@@ -892,6 +892,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-row .ex-dose { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .ex-row .ex-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--on-accent); }
 .ex-row.done { opacity: .7; }
+.ex-row.multi .ex-name { white-space: normal; }
+.ex-row .ex-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pair-bar { gap: 6px; justify-content: flex-end; margin-top: 4px; }
 .ex-row.done .ex-dot { background: var(--teal); border-color: var(--teal); }
 .ex-open { display: flex; flex-direction: column; }
 .ex-handle { align-self: center; width: 64px; height: 22px; margin-bottom: 2px; border: none; border-radius: 11px; background: var(--surface2); color: var(--muted); font-size: 12px; line-height: 1; cursor: pointer; }

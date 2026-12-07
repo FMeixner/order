@@ -171,6 +171,7 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
       <RatioList state={state} update={update} />
       <PacketEditor state={state} update={update} />
       <SwapList state={state} update={update} />
+      <PairList state={state} update={update} />
       <Collapse title="Equipment-Profile" meta={`${state.equipment.length}`}>
         <EquipmentEditor list={state.equipment} onChange={(equipment) => update((st) => ({ ...st, equipment }))} />
       </Collapse>
@@ -226,6 +227,31 @@ function AutoBackupFields({ state, update }: { state: AppState; update: Update }
   );
 }
 
+
+/** Eigene Supersets (1.59) je Orden und Tag, mit Zurücksetzen auf die Ordensfassung */
+function PairList({ state, update }: { state: AppState; update: Update }) {
+  const entries = Object.entries(state.pairEdits ?? {}).filter(([, v]) => v.length);
+  if (!entries.length) return null;
+  return (
+    <Collapse title="Eigene Supersets" meta={`${entries.length}`}>
+      <p className="muted small">Gekoppelt oder gelöst in der Einheit. Gilt für den ganzen Orden, auch nach neuen Fassungen.</p>
+      <ul className="slot-list">
+        {entries.map(([k, v]) => {
+          const [fid, rk] = k.split(":");
+          const f = FOCI.find((x) => x.id === fid);
+          const name = (id: string) => (f ? findSlotName(f.roles[rk]?.blocks, id) : null) ?? id;
+          const txt = v.map((e) => (e.op === "join" ? `${name(e.a)} // ${name(e.b)}` : `${name(e.id)} gelöst`)).join("; ");
+          return (
+            <li key={k} className="row between">
+              <span>{f?.name ?? fid} · {f?.roles[rk]?.name ?? rk}: {txt}</span>
+              <button className="btn ghost small" onClick={() => update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[k]; return { ...st, pairEdits: pe }; })}>Ordensfassung</button>
+            </li>
+          );
+        })}
+      </ul>
+    </Collapse>
+  );
+}
 
 /** Übersicht der eigenen Übungswahl, mit Zurücksetzen */
 function SwapList({ state, update }: { state: AppState; update: Update }) {
