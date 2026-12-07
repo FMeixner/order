@@ -169,7 +169,8 @@ export function collectItems(ctx: SessionCtx): Item[] {
     // dieselbe Weste, wenn sie Zusatzlast vertragen (Wiederholungen dann ab 6, immer noch Muskelaufbau-Bereich);
     // sonst läuft das Superset nacheinander.
     if (b.type === "superset") it = { ...it, resolved: it.resolved.map((r) => ({ ...r, inSuperset: true })) };
-    let vest = it.resolved.filter((r) => r.equip === "plate").length;
+    // Gehaltene Zusatzlast (Scheibe vor der Brust, 1.59.1) ist keine Weste: kein Grund, das Superset zu trennen
+    let vest = it.resolved.filter((r) => r.equip === "plate" && !EXERCISES[r.name]?.held).length;
     // Gemeinsame Weste (1.52): Laufen alle Teile noch ohne Weste, kommt sie für alle, sobald jeder mit ihr auf seiner
     // Mindestzahl landet (Kraft 4, Hypertrophie 6, kleine Muskeln 8) — sonst für keinen. Gewicht aus der Ausrüstung.
     const bw = bodyweightOf(ctx.state);
@@ -199,7 +200,8 @@ export function collectItems(ctx: SessionCtx): Item[] {
         vest = it.resolved.length;
       }
     }
-    const vestSplit = b.type === "superset" && vest > 0 && vest < it.resolved.length;
+    // Selbst gekoppelt (1.59.1): die eigene Wahl gilt, auch mit Weste nur an einer Übung
+    const vestSplit = b.type === "superset" && !b.own && vest > 0 && vest < it.resolved.length;
     if (!vestSplit && (b.type !== "superset" || (b.sameStation && it.resolved.every((r) => r.equip === "cable")) || it.resolved.filter(station).length < 2)) return [it];
     if (b.type !== "superset") return [it];
     return it.resolved.map((r, i) => ({ block: { type: "single", slot: { ...(b.slots.find((x) => x.id === r.slotId) ?? b.slots[i]), rest: b.rest ?? 60 } }, resolved: [r] }));

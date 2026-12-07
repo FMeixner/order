@@ -601,3 +601,14 @@ test("Testwoche: › zeigt die erste Woche des nächsten Ordens als Vorschau, �
   await page.getByRole("button", { name: "Zurück zur Testwoche" }).first().click();
   await expect(page.locator(".hero-focus")).toContainText("Testwoche");
 });
+
+test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile mit //", async ({ page }) => {
+  const f = fixture("slayer");
+  await seed(page, { ...f, user: { ...f.user, bodyweight: 85 }, swaps: { "w-do-6a:g": "Side Hyperextension" },
+    slots: { "w-do-6a|Side Hyperextension": { weight: 5, target: 20, stage: 0, fb: [], topHits: 0, updated: "2026-12-01", loaded: true } } } as never);
+  await page.goto("./");
+  await page.locator(".day-btn").first().click();
+  const row = page.locator(".ex-row", { hasText: "Skipping Jumps" });
+  await expect(row).toContainText("Side Hyperextension");
+  await expect(row).toContainText("//");
+});

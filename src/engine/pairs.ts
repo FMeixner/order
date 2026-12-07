@@ -18,10 +18,12 @@ const asBlock = (slots: Slot[], like: Pairable): Pairable => {
 export function applyPairEdit(blocks: Block[], e: PairEdit): Block[] | null {
   if (e.op === "join") {
     const i = idxOf(blocks, e.a), j = idxOf(blocks, e.b);
-    if (i < 0 || j < 0 || i === j) return null;
+    if (i < 0 || j < 0) return null;
+    // Schon im selben Superset (die Einheit hatte es nur getrennt gezeigt, etwa wegen der Weste): jetzt bewusst zusammen
+    if (i === j) { const b = blocks[i]; if (b.type !== "superset" || b.own) return null; const out = blocks.slice(); out[i] = { ...b, own: true }; return out; }
     const A = blocks[i] as Pairable, B = blocks[j] as Pairable;
     if ((A.rotation ?? null) !== (B.rotation ?? null)) return null;
-    const merged = asBlock([...slotsOf(A)!, ...slotsOf(B)!], A);
+    const merged = { ...asBlock([...slotsOf(A)!, ...slotsOf(B)!], A), own: true } as Pairable;
     const out = blocks.slice();
     out[i] = merged;
     out.splice(j, 1);

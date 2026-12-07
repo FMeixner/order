@@ -308,7 +308,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx
                 value={enteredW ?? ""} onChange={(e) => setWeight(e.target.value === "" ? null : parseFloat(e.target.value.replace(",", ".")))}
                 onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(snapNearest(ctx.profile, r.equip, v)); }}
                 aria-label="Gewicht" />
-              <span className="muted small">kg{r.equip === "plate" ? " Zusatzlast (Weste oder Gürtel)" : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
+              <span className="muted small">kg{r.equip === "plate" ? (EXERCISES[r.name]?.held ? " Zusatzlast (Scheibe vor der Brust)" : " Zusatzlast (Weste oder Gürtel)") : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
             </div>
           )}
           <div className="set-pills">

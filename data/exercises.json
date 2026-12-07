@@ -1456,6 +1456,7 @@
   "Side Hyperextension": {
     "equip": "bodyweight",
     "weighted": true,
+    "held": true,
     "needs": [
       "machines"
     ],

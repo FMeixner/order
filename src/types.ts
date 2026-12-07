@@ -85,6 +85,8 @@ export type Block =
   | { type: "single"; slot: Slot; rotation?: "A" | "B" }
   | {
       type: "superset"; label?: string; slots: Slot[]; rest?: number; rotation?: "A" | "B";
+      /** Selbst gekoppelt (1.59.1): bleibt zusammen, auch wenn die Weste es sonst auseinandernähme */
+      own?: boolean;
       /** Beide Übungen an derselben Kabelstation (gleiche Höhe, gleicher Griff): darf trotz zwei Kabeln ein Superset sein */
       sameStation?: boolean;
       /** Statt des Supersets eine Bestie aus diesem Pool, wenn eine zum Ort passt (sonst bleibt das Superset). only: nur in A- oder B-Wochen */
@@ -187,6 +189,8 @@ export interface Exercise {
   equip: Equip;
   /** Ohne Gewicht, aber mit Zusatzlast steigerbar: nach der Wiederholungsgrenze geht es mit Weste oder Gürtel weiter */
   weighted?: boolean;
+  /** Zusatzlast wird gehalten (Scheibe vor der Brust), nicht getragen: zwingt kein Superset auseinander (1.59.1) */
+  held?: boolean;
   /** Laufen: kann für einen Tag gegen eine Bestie getauscht werden */
   run?: boolean;
   /** Zusätzlich nötig, z. B. "bar" (Klimmzugstange), "rings", "bench", "rower", "box" */

@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.59.1] – 2026-12-07
+
+### Behoben
+- **Skipping Jumps und Side Hyperextension fielen wieder auseinander.** Der Grund war nicht der Orden, sondern die Westen-Regel: Sobald eine Übung im Superset Zusatzlast hat und die andere keine verträgt, laufen beide nacheinander, damit man nie mitten im Superset die Weste an- oder auszieht. Die Side Hyperextension trägt ihre 5 kg aber als Scheibe vor der Brust, nicht als Weste. Solche Übungen (Katalog: `held`) trennen kein Superset mehr, und das Gewichtsfeld sagt „Scheibe vor der Brust“.
+- **Selbst gekoppelt bleibt gekoppelt.** „Mit nächster als Superset“ wirkte nicht, wenn die beiden Übungen im Orden schon ein Superset waren und nur die Anzeige sie getrennt hatte. Jetzt hält der Knopf sie bewusst zusammen, auch gegen die Westen-Regel.
+
 ## [1.59.0] – 2026-12-07
 
 ### Neu

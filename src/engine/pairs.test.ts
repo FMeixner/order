@@ -24,6 +24,11 @@ describe("Eigene Supersets (1.59)", () => {
     const bs = [single("a"), single("b")];
     expect(pairBlocks(bs, [{ op: "join", a: "a", b: "weg" }, { op: "split", id: "a" }])).toBe(bs);
   });
+  it("koppeln im selben Superset hält es bewusst zusammen (Weste trennt dann nicht mehr)", () => {
+    const ss: Block = { type: "superset", slots: [sl("a"), sl("b")] };
+    const out = pairBlocks([ss], [{ op: "join", a: "a", b: "b" }]);
+    expect(out[0].type === "superset" && out[0].own).toBe(true);
+  });
   it("koppeln, dann lösen hebt sich auf", () => {
     expect(addPairEdit([{ op: "join", a: "a", b: "b" }], { op: "split", id: "b" })).toEqual([]);
   });
