@@ -156,7 +156,6 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   // Art der ersten künftigen Klammer von Hand: Regeneration (wird gepinnt)
   await dlg.locator(".kl-card").first().getByRole("radio", { name: "Erneuerung" }).click();
   await dlg.getByRole("button", { name: "Weiter" }).click();
-  await dlg.getByRole("button", { name: "Weiter" }).click();
   await expect(dlg.locator(".kl-part").first()).toBeVisible();
   await dlg.getByRole("button", { name: "Übernehmen" }).click();
   const st = await stored(page);

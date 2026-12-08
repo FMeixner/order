@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.66.0] – 2026-12-08
+
+### Geändert
+- **Jahr planen in drei Schritten:** Ziel, Fokus, Orden. Der Schritt „Bereiche“ entfällt; fällige Bereiche und Lücken steuern weiter still mit und stehen im Stand.
+- **Jahresnetz zeigt deine Form.** Neben dem Jahresbild (gestrichelt) liegt gepunktet die Form, die du in „Jahr planen“ gezogen hast, auf dieselbe Größe gebracht. So siehst du, wo der Plan von ihr abweicht.
+
 ## [1.65.0] – 2026-12-08
 
 ### Geändert

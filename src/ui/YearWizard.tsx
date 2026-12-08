@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID } from "../data";
 import { type AimPrio, aimsOf, gymDaysOf, whyCut, bindOf, klammerName, klammernOf, kcalOfKlammer, effectiveLoads, planYear, rankInKlammer } from "../engine/klammer";
 import { fmtDate, focusName, isTestBlock } from "../engine/plan";
-import type { ResidualClock } from "../engine/residual";
 import { loadOfWindow, travelOfWindow } from "../engine/stack";
 import type { Aim, DeficitWeights } from "../engine/sequence";
 import { uid } from "../store";
@@ -13,7 +12,6 @@ import { domainName, PURPOSE_LABEL, yearSlots, type YearSlot } from "../engine/s
 import type { AppState, Kcal, KlammerId, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
 import { Modal } from "./common";
-import { Bereiche } from "./Bereiche";
 import { OrderMark } from "./OrderIcon";
 import { SectionList } from "./SectionsCard";
 import { NetShape } from "./NetShape";
@@ -26,12 +24,13 @@ import { unpinBeasts } from "./session/items";
 
 type Update = (fn: (s: AppState) => AppState) => void;
 type Policy = "each" | "twice" | "none";
-const STEPS = ["Ziel", "Fokus", "Bereiche", "Orden"];
+/* 1.66: Schritt „Bereiche“ entfällt — fällige Bereiche steuern still mit (planYear), sichtbar bleiben sie im Stand */
+const STEPS = ["Ziel", "Fokus", "Orden"];
 const KCAL_OPTS: Kcal[] = ["deficit", "maintenance", "surplus"];
 
-export function YearWizard({ state, update, today, aim: aim0, deficits, steer, clocks, onClose, startAt = 0, fromTest }: {
+export function YearWizard({ state, update, today, aim: aim0, deficits, steer, onClose, startAt = 0, fromTest }: {
   state: AppState; update: Update; today: string; aim: Aim; deficits: DeficitWeights; steer: DeficitWeights;
-  clocks: ResidualClock[]; onClose: () => void; startAt?: number;
+  onClose: () => void; startAt?: number;
   /** Aus der Testwoche: Namen der Defizite; der Assistent startet mit „Defizite zuerst“, wenn kein Jahresziel gesetzt ist */
   fromTest?: string[];
 }) {
@@ -161,13 +160,6 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
         )}
 
         {step === 2 && (
-          <>
-            <Bereiche state={state} plan={draft} today={today} clocks={clocks} />
-            <p className="muted small">Fällige Bereiche und Lücken ziehen Fokus und Orden, die sie halten. Die Schwerpunkt-Slots jeder Phase folgen der letzten Testwoche; einzeln änderbar im Phasenblatt.</p>
-          </>
-        )}
-
-        {step === 3 && (
           <div className="stack">
             <div className="legend" aria-hidden>
               <span><Sign kind="bind-lead" size={12} />trägt das Ziel</span><span><Sign kind="bind-accept" size={12} />teilweise</span><span><Sign kind="bind-none" size={12} />nicht</span>
@@ -190,7 +182,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
 
         <div className="sticky-actions">
           {step > 0 ? <button className="btn ghost" onClick={() => setStep(step - 1)}>Zurück</button> : <button className="btn ghost" onClick={onClose}>Abbrechen</button>}
-          {step < 3 ? <button className="btn primary" onClick={() => go(step + 1)}>Weiter</button> : <button className="btn primary" onClick={apply}>Übernehmen</button>}
+          {step < STEPS.length - 1 ? <button className="btn primary" onClick={() => go(step + 1)}>Weiter</button> : <button className="btn primary" onClick={apply}>Übernehmen</button>}
         </div>
       </div>
     </Modal>
