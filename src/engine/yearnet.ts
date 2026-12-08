@@ -6,7 +6,7 @@
 import { FOCI, FOCUS_BY_ID } from "../data";
 import type { AppState, AxisId, Focus, PlanBlock } from "../types";
 import { AXIS_ORDER, orderProfile, roleAxes, type AxisShares } from "./axes";
-import { blockFocus, blockWeeks, isTestBlock, trainingDays } from "./plan";
+import { blockFocus, blockWeeks, dayRoleMap, isTestBlock, trainingDays } from "./plan";
 import { yearWindow } from "./yearview";
 
 const zero = (): AxisShares => Object.fromEntries(AXIS_ORDER.map((a) => [a, 0])) as AxisShares;
@@ -24,16 +24,29 @@ export function shareOf(f: Focus | null | undefined): AxisShares | null {
   return norm(orderProfile(f));
 }
 
-/** Wochen je Achse, die ein Block bisher eingezahlt hat */
-export function blockTrained(state: Pick<AppState, "sessions" | "schedule" | "plan" | "equipment"> & AppState, b: PlanBlock): AxisShares {
+/** Profil einer Phase so, wie ihre Woche läuft (1.61.2): Rollen der Trainingstage, also auch der Grundlage-Tag */
+export function blockShare(state: AppState, b: PlanBlock): AxisShares | null {
+  const f = blockFocus(b);
+  if (!f || f.medley?.length) return null;
+  const roles = dayRoleMap(state, b, f).map((d) => f.roles[d.role]).filter(Boolean);
+  if (!roles.length) return shareOf(f);
+  const out = zero();
+  for (const r of roles) add(out, norm(roleAxes(r!)), 1 / roles.length);
+  return sum(out) ? out : shareOf(f);
+}
+
+/** Wochen je Achse, die ein Block bisher eingezahlt hat: jede erledigte Einheit 1/Trainingstage nach ihrem Inhalt
+    (1.61.2: nach der Rolle, wie sie lief – ein Grundlage-Tag zahlt auf Ausdauer, nicht aufs Ordensprofil) */
+export function blockTrained(state: AppState, b: PlanBlock): AxisShares {
   const out = zero();
   const n = Math.max(1, trainingDays(state, b).length);
-  const prof = shareOf(blockFocus(b));
   for (const s of state.sessions) {
     if (!s.done || s.blockId !== b.id) continue;
-    let p = prof;
-    if (!p) { const r = s.plan ?? FOCUS_BY_ID[s.focusId]?.roles[s.role]; if (!r) continue; p = norm(roleAxes(r)); }
-    add(out, p, 1 / n);
+    const r = s.plan ?? FOCUS_BY_ID[s.focusId]?.roles[s.role];
+    if (!r) continue;
+    const x = roleAxes(r);
+    if (!sum(x)) continue;
+    add(out, norm(x), 1 / n);
   }
   return out;
 }
@@ -45,7 +58,7 @@ export function yearNet(state: AppState, today: string, plan: PlanBlock[] = stat
   const rings: NetRing[] = [];
   for (const b of blocks) {
     const f = blockFocus(b);
-    const p = shareOf(f);
+    const p = blockShare(state, b);
     if (p) add(planned, p, blockWeeks(b));
     if (b.start > today) continue;
     const t = blockTrained(state, b);
@@ -82,7 +95,7 @@ export function suggestShapes(state: AppState, today: string, wish: AxisShares, 
   const fixed = zero();
   for (const b of plan) {
     if (isTestBlock(b) || b.end < net.start || b.start > net.end || open.includes(b)) continue;
-    const p = shareOf(blockFocus(b));
+    const p = blockShare(state, b);
     if (p) add(fixed, p, blockWeeks(b));
   }
   const w = norm(wish);
@@ -117,7 +130,7 @@ export function suggestShapes(state: AppState, today: string, wish: AxisShares, 
 /** Vorschlag übernehmen: nur der Orden der offenen Phasen wechselt, Daten und Länge bleiben */
 export function applyShape(state: AppState, s: ShapeSuggestion): AppState {
   const by = new Map(s.picks.map((p) => [p.blockId, p.focusId]));
-  return { ...state, plan: state.plan.map((b) => (by.has(b.id) && by.get(b.id) !== b.focusId ? { ...b, focusId: by.get(b.id)!, label: FOCUS_BY_ID[by.get(b.id)!]?.name ?? b.label, frozen: undefined } : b)) };
+  return { ...state, plan: state.plan.map((b) => (by.has(b.id) && by.get(b.id) !== b.focusId ? { ...b, focusId: by.get(b.id)!, label: FOCUS_BY_ID[by.get(b.id)!]?.name ?? b.label, frozen: undefined, pin: { ...b.pin, focus: true } } : b)) };
 }
 
 /* ---------- Ordensabschluss ---------- */

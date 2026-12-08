@@ -12,7 +12,9 @@ type Update = (fn: (s: AppState) => AppState) => void;
 const S = 320, C = S / 2, R = 112;
 const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / AXIS_ORDER.length;
 const pt = (i: number, r: number) => [C + Math.cos(ang(i)) * r, C + Math.sin(ang(i)) * r] as const;
-const poly = (v: AxisShares, max: number) => AXIS_ORDER.map((a, i) => pt(i, Math.min(1.15, v[a] / max) * R).join(",")).join(" ");
+/** Wurzelskala (1.61.2): Fläche statt Radius wächst mit den Wochen, so bleiben kleine Achsen neben einer großen sichtbar */
+const rad = (v: number, max: number) => Math.sqrt(Math.max(0, v) / max);
+const poly = (v: AxisShares, max: number) => AXIS_ORDER.map((a, i) => pt(i, Math.min(1.15, rad(v[a], max)) * R).join(",")).join(" ");
 const fmt = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 
 export function YearNetCard({ state, update, today, compact }: { state: AppState; update?: Update; today: string; compact?: boolean }) {
@@ -32,7 +34,7 @@ export function YearNetCard({ state, update, today, compact }: { state: AppState
     const i = drag.current, a = AXIS_ORDER[i];
     // Abstand entlang der Achse, auf die Achse projiziert
     const d = Math.max(0, x * Math.cos(ang(i)) + y * Math.sin(ang(i)));
-    setShape({ ...shape, [a]: Math.min(1.15, d / R) * max });
+    setShape({ ...shape, [a]: Math.min(1.15, d / R) ** 2 * max });
     setSugs(null);
   };
   const shown = [...net.rings].reverse();
@@ -54,7 +56,7 @@ export function YearNetCard({ state, update, today, compact }: { state: AppState
           <polygon key={r.blockId} points={poly(r.cum, max)} className={`net-ring${r.running ? " running" : ""}`} style={{ fill: axisColor(r.main), stroke: axisColor(r.main) }} />
         ))}
         {shape && <polygon points={poly(shape, max)} className="net-wish" />}
-        {shape && AXIS_ORDER.map((a, i) => { const [x, y] = pt(i, Math.max(0.14, Math.min(1.15, shape[a] / max)) * R); return (
+        {shape && AXIS_ORDER.map((a, i) => { const [x, y] = pt(i, Math.max(0.14, Math.min(1.15, rad(shape[a], max))) * R); return (
           <circle key={a} cx={x} cy={y} r={9} className="net-handle" onPointerDown={(e) => { drag.current = i; (e.target as Element).setPointerCapture?.(e.pointerId); }} aria-label={`${AXIS_META[a].name} ziehen`} />
         ); })}
         {AXIS_ORDER.map((a, i) => {

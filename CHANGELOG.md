@@ -2,7 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [1.61.1] – 2026-12-08
+## [1.61.2] – 2026-12-08
+
+### Behoben
+- **Ausdauer fehlte im Netz.** Das Netz rechnet jetzt mit dem, was in der Woche wirklich läuft: Grundlage-Tage zahlen auf Ausdauer ein, statt im Profil des Ordens unterzugehen – im Jahresbild wie bei den erledigten Einheiten. Dazu eine Wurzelskala: Die Fläche wächst mit den Wochen, so bleiben kleine Achsen neben Muskel sichtbar.
+- **Slayer kehrte im Wolf zurück.** Beim Neuplanen wanderte ein von Hand gewählter Orden an die Stelle, die zeitlich auf ihm lag – auch in ein Zeichen, zu dem er nicht passt. Jetzt wandert er nur mit, wenn er dort passt. Übernommene Vorschläge aus dem Jahresnetz und dem Ordensabschluss gelten als von Hand gesetzt.
+
+ – 2026-12-08
 
 ### Geändert
 - **Kein Pfeil mehr über offenen Karten.** Einklappen geht mit einem Tipp auf den Titel der Übung (bzw. des Hiebs, der Bestie, des Tests). Die Karte springt beim Öffnen nicht mehr nach unten.

@@ -326,7 +326,9 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
       const b: PlanBlock = { id: newId(), focusId: "", label: "", start: at, end, load: loadOfWindow(secs, at, end), travel: travelOfWindow(secs, at, end), meso, klammer: k.id, accent: k.axes[0], kcal: kc.mode };
       if (forced) b.pin = { klammer: true };
       const pinned = pinsAt(midOf(at, end));
-      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId]) { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; }
+      // Von Hand gewählter Orden wandert nur mit, wenn er zum neuen Zeichen passt (1.61.2): sonst landete etwa ein
+      // gepinnter Slayer nach dem Verschieben der Fenster immer wieder im Wolf (Kondition), wo er nicht hingehört
+      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId] && (pinned.klammer === k.id || bindOf(FOCUS_BY_ID[pinned.focusId], k) !== "none")) { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; }
       if (b.kcal === "deficit" && hasHighLoad(eff, b.start, b.end, b.load)) b.kcal = "maintenance";
       if (pinned?.pin?.kcal && pinned.kcal) { b.kcal = pinned.kcal; b.pin = { ...b.pin, kcal: true }; }
       if (!b.focusId) {
