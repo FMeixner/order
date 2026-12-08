@@ -5,7 +5,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ## [1.64.0] – 2026-12-08
 
 ### Neu
-- **Outrider – Aufbau und Laufen.** Zweimal Ganzkörper für die Masse, ein ruhiger Lauf aus der Laufbibliothek, ein Stationen-Tag als Bestie im Hyrox-Stil und als Bonus ein kurzer Lauf mit Steigerungen oder Bergsprints. Neue Stationen-Bestien: Burak, Erlkönig, Kelpie (Rudern und Zornhau-Leiter, nur mit Schwert), Shedim, Tatzelwurm, Alû, Wolpertinger. Ersatz ohne Gerät: DB Thruster statt Wall Ball, Band Ski Pull statt SkiErg, Band Drive, Towel Push und Bergsprints statt Schlitten, Sandbag Drag zum Ziehen; dazu Monkey Walk und Bear Crawl.
+- **Outrider – Aufbau und Laufen.** Zweimal Ganzkörper für die Masse, ein ruhiger Lauf aus der Laufbibliothek, ein Stationen-Tag als Bestie im Hyrox-Stil und als Bonus ein kurzer Lauf mit Steigerungen oder Bergsprints. Neue Stationen-Bestien: Burak, Erlkönig, Kelpie (Rudern und Zornhau-Leiter, nur mit Schwert), Barghest, Tatzelwurm, Alû, Wolpertinger. Ersatz ohne Gerät: DB Thruster statt Wall Ball, Band Ski Pull statt SkiErg, Band Drive, Towel Push und Bergsprints statt Schlitten, Sandbag Drag zum Ziehen; dazu Monkey Walk und Bear Crawl.
 - **Laufbibliothek** für Outrider, Troubadour und Pilgrim: gewürzte Grundlage (mit Einschüben), Blocklauf, Fahrtspiel, langer Lauf, 4 × 4 Minuten, 15/15, 30/30, Bergintervalle, Steigerungen, Bergsprints. Das Format wechselt jede Woche; Zeiten laufen mit Uhr, Strecken hakst du ab, Tempo nach Sprechtest.
 
 ### Geändert

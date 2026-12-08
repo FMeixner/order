@@ -782,8 +782,8 @@ describe("Nord und Süd", () => {
   it("Morgenlandbestien haben externen Widerstand, Nordbestien nicht, und die Namen passen", async () => {
     const { beastRegion } = await import("./plan");
     const sued = BEASTS.filter((b) => beastRegion(b) === "sued").map((b) => b.name).sort();
-    expect(sued).toEqual(["Alû", "Anzu", "Asag", "Bahamut", "Bakhtak", "Burak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Shedim", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
-    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(63);
+    expect(sued).toEqual(["Alû", "Anzu", "Asag", "Bahamut", "Bakhtak", "Burak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
+    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(64);
     expect(beastRegion(BEASTS.find((b) => b.name === "Undine")!)).toBe("nord");
   });
 });

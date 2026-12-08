@@ -22,6 +22,7 @@ const sbv = read("modules/staff.json").variants;
 /** Waffen-Module mit Lernweg: Modulkennung → Varianten */
 const WEAPONS = { sword: dm, longsword: lsv, stab: sbv };
 const flows = read("modules/flows.json").variants;
+const runs = read("modules/runs.json");
 const calls = read("modules/calls.json").variants;
 const sharpen = read("modules/sharpen.json").domains;
 for (const [k, d] of Object.entries(sharpen)) {
@@ -211,7 +212,7 @@ for (const [f, d] of allFoci) {
           break;
         case "contrast": checkSlot(b.heavy, ctx); checkSlot(b.explosive, ctx); break;
         case "module":
-          if (b.module === "call" ? !calls[b.variant] : b.module === "flow" ? !flows[b.variant] : b.module === "sharpen" ? !sharpen[b.variant] : !WEAPONS[b.module] || !WEAPONS[b.module][b.variant]) err(f, `${ctx}: Modul-Variante ${b.module}/${b.variant} unbekannt`);
+          if (b.module === "call" ? !calls[b.variant] : b.module === "run" ? !runs.pools[b.variant] : b.module === "flow" ? !flows[b.variant] : b.module === "sharpen" ? !sharpen[b.variant] : !WEAPONS[b.module] || !WEAPONS[b.module][b.variant]) err(f, `${ctx}: Modul-Variante ${b.module}/${b.variant} unbekannt`);
           if (b.fallback) checkSlot(b.fallback, ctx);
           if (b.fallbackFlow && !flows[b.fallbackFlow]) err(f, `${ctx}: Ersatz-Flow ${b.fallbackFlow} unbekannt`);
           break;
