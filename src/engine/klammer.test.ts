@@ -297,3 +297,17 @@ describe("Hirsch als Atempause", () => {
     expect(klammernOf(p)).toHaveLength(1);
   });
 });
+
+describe("Kein ⦸-Orden vom Generator (1.64)", () => {
+  it("Jahresziel Muskelaufbau zieht keinen Slayer in den Fokus Kondition; ein unpassender Pin wandert nicht mit", () => {
+    const aims = [{ aim: "muskel" as const, prio: 1 as const }, { aim: "kraft" as const, prio: 2 as const }];
+    const p = planYear([], YEAR, T, ids(), { aim: "muskel", aims });
+    for (const b of p.filter((x) => x.klammer && !isTestBlock(x))) expect(bindOf(FOCUS_BY_ID[b.focusId], KLAMMER_BY_ID[b.klammer!]), `${b.focusId} in ${b.klammer}`).not.toBe("none");
+    const gpp = p.find((b) => b.klammer === "gpp" && !isTestBlock(b));
+    if (gpp) {
+      const pinned = p.map((b) => (b.id === gpp.id ? { ...b, focusId: "slayer", pin: { focus: true } } : b));
+      const again = planYear(pinned, YEAR, T, ids("n"), { aim: "muskel", aims });
+      for (const b of again.filter((x) => x.klammer === "gpp")) expect(b.focusId).not.toBe("slayer");
+    }
+  });
+});

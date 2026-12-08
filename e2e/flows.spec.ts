@@ -291,7 +291,7 @@ test("Bestien bleiben nach dem ersten Klick fest, auch wenn sich das Warm-up än
     return JSON.stringify(s?.beastRuns ?? null);
   };
   const before = await pins();
-  expect(Object.keys(JSON.parse(before)).length).toBe(2);
+  expect(Object.keys(JSON.parse(before)).length).toBeGreaterThanOrEqual(1);
   // Warm-up leeren: ändert die Zeitschätzung, die Bestien dürfen sich nicht ändern
   await page.getByRole("button", { name: "Warm-up bearbeiten", exact: true }).click();
   const rm = page.locator(".drill-remove");

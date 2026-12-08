@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.64.1] – 2026-12-08
+
+### Behoben
+- **Slayer im Fokus Kondition.** Der Jahresplaner wählt keinen Orden mehr, der das Ziel des Fokus nicht trägt (⦸), solange ein passender da ist. Vorher zog das Jahresziel Muskelaufbau den Slayer immer wieder in den Sommer-Fokus Kondition. Ein unpassender Pin wandert nicht mehr mit, auch wenn er schon im selben Fokus saß.
+- **Von Hand gewählte Orden bleiben**, wenn „Jahr planen“ die Fokusse neu setzt (geänderte Abschnitte); sie wandern mit, wo sie passen.
+
 ## [1.64.0] – 2026-12-08
 
 ### Neu

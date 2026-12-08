@@ -328,12 +328,16 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
       const pinned = pinsAt(midOf(at, end));
       // Von Hand gewählter Orden wandert nur mit, wenn er zum neuen Zeichen passt (1.61.2): sonst landete etwa ein
       // gepinnter Slayer nach dem Verschieben der Fenster immer wieder im Wolf (Kondition), wo er nicht hingehört
-      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId] && (pinned.klammer === k.id || bindOf(FOCUS_BY_ID[pinned.focusId], k) !== "none")) { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; }
+      // 1.64: auch wenn der Pin schon im selben Zeichen saß — passt er nicht (⦸), fällt er weg
+      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId] && bindOf(FOCUS_BY_ID[pinned.focusId], k) !== "none") { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; }
       if (b.kcal === "deficit" && hasHighLoad(eff, b.start, b.end, b.load)) b.kcal = "maintenance";
       if (pinned?.pin?.kcal && pinned.kcal) { b.kcal = pinned.kcal; b.pin = { ...b.pin, kcal: true }; }
       if (!b.focusId) {
-        const best = candidates(pool)
-          .filter((f) => orderFits(f, b, weeks))
+        // 1.64: Der Generator wählt nie einen Orden, der das Ziel des Fokus nicht trägt (⦸), solange es passende gibt —
+        // sonst zog ein hohes Jahresziel Muskelaufbau den Slayer immer wieder in den Fokus Kondition
+        const fits = candidates(pool).filter((f) => orderFits(f, b, weeks));
+        const bound = fits.filter((f) => bindOf(f, k) !== "none");
+        const best = (bound.length ? bound : fits)
           .map((f) => ({ f, s: orderScore(f, k, b, posOf(i, n), prevF, usedInK, usedBefore, steer, aimList, opts.gymDays) }))
           .sort((x, y) => y.s - x.s)[0];
         if (best) b.focusId = best.f.id;

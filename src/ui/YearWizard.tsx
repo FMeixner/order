@@ -56,7 +56,9 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   const [kcals, setKcals] = useState<Record<string, Kcal>>({});
   const [open, setOpen] = useState<string | null>(null);
   const dirty = JSON.stringify(sections) !== JSON.stringify(mapped);
-  const unpinned = (p: PlanBlock[]) => p.map((b) => (b.start > today && b.pin ? { ...b, pin: undefined } : b));
+  // 1.64: Von Hand gewählte Orden bleiben beim Neusetzen erhalten (sie wandern mit, wenn sie zum neuen Fokus passen);
+  // Fokus-Art und Kalorien werden neu gesetzt
+  const unpinned = (p: PlanBlock[]) => p.map((b) => (b.start > today && b.pin ? { ...b, pin: b.pin.focus ? { focus: true } : undefined } : b));
 
   const build = (plan: PlanBlock[], secs: Section[], k: typeof kinds, o: typeof orders, kc: typeof kcals) => {
     let p = planYear(plan, secs, today, () => uid("b"), { aim, aims, deficits, steer, testPolicy: policy, pool, kinds: k, gymDays: gymDaysOf(state) });
