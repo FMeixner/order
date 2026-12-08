@@ -75,7 +75,7 @@ describe("Schwert-Lernweg", () => {
     expect(base).toBeGreaterThan(0);
   });
   it("nächster Schritt nennt Stufe und Test, auf der letzten Stufe nichts", () => {
-    expect(swordNext([])).toEqual({ level: "Stiche", test: expect.stringContaining("Zornhau") });
+    expect(swordNext([])).toEqual({ level: "Stiche", test: expect.stringContaining("Zornhau"), skill: expect.any(String) });
     expect(swordNext(allSwordSkills)).toBeNull();
   });
 });

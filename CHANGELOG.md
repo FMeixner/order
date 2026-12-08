@@ -2,7 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [1.60.1] – 2026-12-08
+## [1.61.0] – 2026-12-08
+
+### Neu
+- **Technikabfrage.** Unter jeder Hieb-Übung und jeder Skill-Übung im Schwerpunkt: „Technik: Unsauber · Ordentlich · Perfekt“. Wirkt ab der nächsten Einheit: Nach „unsauber“ kommt die Übung mit etwa einem Fünftel weniger Wiederholungen, dafür langsam und sauber. Nach „perfekt“ schlägt die App die nächste Stufe vor; beim Lernweg (Schwert, Langschwert, Stab) gleich mit „Skill abhaken“.
+
+### Geändert
+- **Langschwert wie das Training.** Überschrift „Langschwert“ (bzw. Schwert, Stab), darunter je Hieb eine eigene Karte mit Haken, die nach dem Abhaken einklappt und ausgraut. Die Stufenbeschreibung oben ist raus, die Beschreibung eines Hiebs steht hinter dem i.
+
+ – 2026-12-08
 
 ### Geändert
 - **Trapez-Dehnung nicht mehr fest im Cool-down.** Duoball und Trapez-Dehnung stehen im Katalog und lassen sich über den Stift neben „Cool-down“ dazunehmen.

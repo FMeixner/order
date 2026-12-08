@@ -349,6 +349,8 @@ export interface KlammerDef {
 /** Achsen des Trainings (seit 1.58 sieben: Ruhe ist keine eigene Achse mehr). Die Jahresbalance in balance.ts hat seitdem einen eigenen Wertebereich, der „ruhe“ für Erholung behält. */
 export type AxisId = "muskel" | "kraft" | "schnellkraft" | "kondition" | "ausdauer" | "skill" | "beweglichkeit";
 
+export type TechRating = "unsauber" | "ordentlich" | "perfekt";
+
 /** Eigene Supersets (1.59): zwei Übungen koppeln (b kommt zu a) oder eine aus ihrem Superset lösen */
 export type PairEdit = { op: "join"; a: string; b: string } | { op: "split"; id: string };
 
@@ -497,6 +499,8 @@ export interface AppState {
   drillEdits?: Record<string, DrillEdits>;
   /** Eigene Supersets (1.59): "focusId:rolle" → Schritte (koppeln, lösen). Gilt dauerhaft für diesen Tag des Ordens. */
   pairEdits?: Record<string, PairEdit[]>;
+  /** Technikabfrage (1.61): letzte Bewertung je Übung (Schlüssel „drill:<id>“ oder „slot:<slotId>|<Name>“) */
+  tech?: Record<string, { r: TechRating; date: string }>;
   /** Ordensabschluss-Karten, die schon gesehen sind (Block-Ids, 1.60) */
   closingSeen?: string[];
   /** Testwoche: abgehakte Warm-up- und Cool-down-Übungen je Testtag (Schlüssel `<blockId>:<Ort>`) */

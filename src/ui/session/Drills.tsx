@@ -80,7 +80,7 @@ export function drillDose(d: DrillView): string {
 }
 
 /** Eine Drill-Karte: eingeklappt eine Zeile mit Haken, offen die Sätze. Fertig: klappt nach kurzer Zeit ein und graut aus. */
-export function DrillFold({ d, prefix, done, onToggle, onRemove, breath }: { d: DrillView; prefix: string; done: Record<string, boolean[]>; onToggle: (key: string, i: number) => void; onRemove?: (id: string) => void; breath?: { min: number; set: (m: number) => void } }) {
+export function DrillFold({ d, prefix, done, onToggle, onRemove, breath, extra }: { d: DrillView; prefix: string; done: Record<string, boolean[]>; onToggle: (key: string, i: number) => void; onRemove?: (id: string) => void; breath?: { min: number; set: (m: number) => void }; extra?: React.ReactNode }) {
   const fin = allDrillsDone([d], done, prefix);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -100,6 +100,7 @@ export function DrillFold({ d, prefix, done, onToggle, onRemove, breath }: { d: 
       {!onRemove && <button className="ex-handle" onClick={() => setOpen(false)} aria-label={`${d.name} einklappen`}><span aria-hidden>⌃</span></button>}
       <div className="card drill-card">
         <DrillList drills={[d]} done={done} prefix={prefix} onToggle={onToggle} onRemove={onRemove} breath={breath} />
+        {extra}
       </div>
     </div>
   );

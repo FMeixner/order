@@ -170,6 +170,12 @@ export function Help() {
         <li>Slayer, Montag: Am Ende des Warm-ups 2 × 40 m Sprint, wo der Ort Sprints erlaubt, sonst 15 High Jumps.</li>
       </ul>
       </Sec>
+      <Sec title="Was bringt die Technikabfrage?">
+      <ul>
+        <li>Unter jedem Hieb (Schwert, Langschwert, Stab) und jeder Skill-Übung im Schwerpunkt fragt die App: Unsauber, Ordentlich oder Perfekt?</li>
+        <li>Das wirkt ab der nächsten Einheit: Nach „unsauber“ kommt die Übung mit etwa einem Fünftel weniger Wiederholungen, dafür langsam und sauber. Nach „perfekt“ schlägt die App die nächste Stufe vor – beim Lernweg mit „Skill abhaken“, das die nächste Stufe öffnet. „Ordentlich“ heißt: weiter wie bisher.</li>
+      </ul>
+      </Sec>
       <Sec title="Was bedeuten die Skill-Sterne?">
       <ul>
         <li><strong>Skill-Sterne</strong> (seit 1.51): Vier Dimensionen – Drücken, Ziehen, Beine, Körperbeherrschung – mit bis zu fünf Sternen (Drücken vier). Jeder Stern hat ein oder mehrere Übungen als Kriterien, etwa Ziehen ★★: 5 Klimmzüge und 10 Ring Rows mit erhöhten Füßen. Der Stern gilt, sobald du alle seine Kriterien im Training eingetragen hast: je ein erledigter Satz mit mindestens so vielen Wiederholungen oder Sekunden. Unter Setup › Können klappst du jeden Bereich auf und siehst, was geschafft ist und was fehlt.</li>

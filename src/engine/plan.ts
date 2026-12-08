@@ -1106,10 +1106,10 @@ export function pathLevel(m: WeaponModule, skills: string[] | null | undefined):
   return i;
 }
 /** Nächster Schritt im Lernweg: Skill mit Test, der die nächste Stufe öffnet */
-export function pathNext(m: WeaponModule, skills: string[] | null | undefined): { level: string; test: string } | null {
+export function pathNext(m: WeaponModule, skills: string[] | null | undefined): { level: string; test: string; skill: string } | null {
   const next = PATHS[m].levels[pathLevel(m, skills) + 1];
   const sk = next && SKILLS.skills.find((s) => s.id === next.skill);
-  return sk ? { level: next.name, test: sk.test } : null;
+  return sk ? { level: next.name, test: sk.test, skill: sk.id } : null;
 }
 /** Übungen einer Waffen-Variante: Varianten des Lernwegs zeigen den Inhalt deiner Stufe, davor die verdichteten Echos aller Stufen davor (kurz, zum Einnorden) */
 export function pathList(m: WeaponModule, variant: string, skills: string[] | null | undefined): Drill[] {

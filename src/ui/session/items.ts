@@ -1,4 +1,5 @@
 /* Inhalte einer Einheit sammeln (Übungen, Bestien, Module) und Bestien festhalten. */
+import { lastTech, regressDrill } from "../../engine/technique";
 import { musclesOf } from "../../engine/volume";
 import { callView, type CallView } from "../../engine/call";
 import { EXERCISES } from "../../data";
@@ -117,7 +118,9 @@ export function collectItems(ctx: SessionCtx): Item[] {
       // Kurztag: beim Schwert bleibt jede Übung, ein Satz weniger (der Ersatz-Flow ohne Schwert läuft in der Kurzfassung)
       const drills = b.short ? shortSwordDrills(full) : full;
       // Viel Energie: jede Schwertübung einen Satz mehr
-      return { block: b, resolved: [], drills: isWeaponModule(b.module) && boostOf(ctx) ? drills.map((d) => ({ ...d, groups: d.groups.map((g) => ({ ...g, sets: g.sets + 1 })) })) : drills };
+      const boosted = isWeaponModule(b.module) && boostOf(ctx) ? drills.map((d) => ({ ...d, groups: d.groups.map((g) => ({ ...g, sets: g.sets + 1 })) })) : drills;
+      // Technik (1.61): letztes Mal unsauber → diesmal etwas weniger, langsam und sauber
+      return { block: b, resolved: [], drills: isWeaponModule(b.module) ? boosted.map((d) => (lastTech(ctx.state, `drill:${d.id}`, ctx.date) === "unsauber" ? regressDrill(d) : d)) : boosted };
     }
     if (b.type === "module" && b.fallbackFlow) {
       const flow: Block = { type: "module", module: "flow", variant: b.fallbackFlow, rotation: b.rotation };

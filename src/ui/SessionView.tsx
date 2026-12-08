@@ -15,7 +15,7 @@ import { Collapse, Seg } from "./common";
 import { paceFor } from "../engine/pace";
 import { BeastCard } from "./session/BeastCard";
 import { CallCard } from "./session/CallCard";
-import { allDrillsDone, DrillList, DrillSection, toggleDrill } from "./session/Drills";
+import { allDrillsDone, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { SlotCard, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
 import { collectItems, type Item, pinBeasts } from "./session/items";
@@ -32,6 +32,7 @@ import { addPairEdit, pairKey } from "../engine/pairs";
 import { mobilityState } from "../engine/mobility";
 import { messMinutes } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
+import { TechRate } from "./session/TechRate";
 import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
@@ -79,6 +80,10 @@ export function SessionView(ctx: SessionCtx) {
   const [parts, setParts] = useState<Record<string, boolean>>({});
   const flip = (k: string, defOpen = false) => setParts((m) => ({ ...m, [k]: !(m[k] ?? defOpen) }));
   const runs = useMemo(() => partRuns(items), [items]);
+  const swordMeta = (idx: number[]) => {
+    const ds = idx.flatMap((i) => (items[i].drills ?? []).map((d) => ({ d, p: items[i].block.type === "module" && (items[i].block as { module: string }).module === "longsword" ? "ls" : (items[i].block as { module: string }).module === "stab" ? "sb" : "dm" })));
+    return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length}/${ds.length}` : `${idx.length}`;
+  };
   const renderItem = (i: number) => {
     const it = items[i];
     // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
@@ -98,7 +103,25 @@ export function SessionView(ctx: SessionCtx) {
         );
       });
     }
-    const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
+    // Waffen-Block (1.61): je Hieb eine eigene Karte mit Haken und Technikabfrage, Beschreibung hinter dem i
+    if (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword) {
+      const m = it.block.module;
+      const prefix = m === "longsword" ? "ls" : m === "stab" ? "sb" : "dm";
+      const nx = pathNext(m, ctx.state.user.skills);
+      const next = nx ? { label: `Stufe „${nx.level}“`, skill: nx.skill } : null;
+      return it.drills.map((d) => (
+        <DrillFold key={`${i}:${d.id}`} d={d} prefix={prefix} done={session?.drills ?? {}} onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))}
+          extra={<TechRate k={`drill:${d.id}`} ctx={ctx} next={next} />} />
+      ));
+    }
+    // Skill-Schwerpunkt (1.61): Technikabfrage je Übung unter der Karte
+    const skill = !!it.fill?.startsWith("Schwerpunkt: Skill");
+    const card = skill ? (
+      <>
+        <ItemCard it={it} ctx={ctx} session={session} mut={mut} />
+        {it.resolved.map((r) => <TechRate key={r.key} k={`slot:${r.key}`} ctx={ctx} regress="eine Stufe leichter oder weniger Wiederholungen, dafür sauber." />)}
+      </>
+    ) : <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
     if (!foldable(it)) return <div key={i}>{card}</div>;
     const next = items.slice(i + 1).find(foldable);
     const fold = <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
@@ -164,7 +187,7 @@ export function SessionView(ctx: SessionCtx) {
           const train = run.cat === "train";
           return (
             <Part key={k} title={run.title} tone={run.cat} open={open || (train && editPairs)} onToggle={() => flip(k, true)}
-              meta={`${run.idx.filter((i) => prog[i]?.done).length}/${run.idx.length}`}
+              meta={run.cat === "sword" ? swordMeta(run.idx) : `${run.idx.filter((i) => prog[i]?.done).length}/${run.idx.length}`}
               pen={train ? <Pen on={editPairs} onClick={() => { setEditPairs((o) => !o); setParts((m) => ({ ...m, [k]: true })); }} label="Supersets bearbeiten" /> : undefined}>
               {train && editPairs && <PairHead ctx={ctx} />}
               {run.idx.map((i) => renderItem(i))}

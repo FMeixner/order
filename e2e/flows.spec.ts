@@ -244,17 +244,22 @@ test("Warm-up anpassen: entfernen und hinzufügen, dauerhaft für den Tag", asyn
   expect((await stored(page)).drillEdits?.["assassin:kraft_a"]).toBeUndefined();
 });
 
-test("Schwertblock: aufklappbare Karte, fällt ein, wenn alles abgehakt ist", async ({ page }) => {
+test("Schwertblock: je Hieb eine Karte mit Technikabfrage, fällt ein, wenn abgehakt (1.61)", async ({ page }) => {
   const st = fixture();
   st.equipment = st.equipment.map((e) => (e.id === "h" ? { ...e, has: { ...e.has, sword: true } } : e));
   await seed(page, st);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Schwert und Bestie" }).click();
-  const head = page.locator(".collapse-head").filter({ hasText: "Schwert" }).first();
-  await head.click(); // aufklappen
-  const card = page.locator(".collapse").filter({ has: head });
-  for (const btn of await card.locator(".set-btn").all()) await btn.click(); // Hiebe der Stufe 1: Wiederholungen ohne Countdown
-  await expect(head).toHaveAttribute("aria-expanded", "false");
+  const part = page.locator(".part-sword").first();
+  await expect(part).toBeVisible();
+  const rows = part.locator(".ex-row");
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(1);
+  await rows.first().click();
+  await part.getByRole("radio", { name: "Unsauber" }).click();
+  expect(Object.values((await stored(page)).tech ?? {}).some((t) => (t as { r: string }).r === "unsauber")).toBe(true);
+  for (const btn of await part.locator(".drill-card .set-btn").all()) await btn.click();
+  await expect(part.locator(".ex-row.done")).toHaveCount(1, { timeout: 6000 });
 });
 
 test("Intensiv: Schalter im Anpassen-Menü, löst Leise, Hinweis in der Einheit", async ({ page }) => {
