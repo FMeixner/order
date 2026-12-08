@@ -411,7 +411,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
               </div>
             </div>
           ) : sel && profile && future ? (
-            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
+            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} dayDate={addDays(weekStart, WEEKDAYS.indexOf(sel.day))} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
           ) : sel && profile ? (
             <SessionView key={sessionId(block.id, week, sel.role) + profile.id} state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
           ) : (

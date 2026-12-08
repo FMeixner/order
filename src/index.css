@@ -916,3 +916,49 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ax-sub { display: flex; align-items: center; gap: 6px; padding: 2px 0 2px 24px; font-size: 12.5px; color: var(--muted); }
 .ax-sub > span:first-of-type { margin-left: 0; }
 .ax-detail { padding: 2px 0 10px; }
+
+/* Teile einer Einheit (1.60): geschriebene Überschrift in der Farbe des Teils, Stift daneben, Karten darunter */
+.part { display: flex; flex-direction: column; gap: 8px; --part: var(--teal); }
+.part-wu { --part: var(--amber); }
+.part-mess { --part: #e8835c; }
+.part-sword { --part: #8fb0e6; }
+.part-sharpen { --part: #c09af0; }
+.part-train { --part: var(--teal); }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .part-mess { --part: #b4512a; } :root:not([data-theme="dark"]) .part-sword { --part: #3b64a8; } :root:not([data-theme="dark"]) .part-sharpen { --part: #7a4cc0; } }
+:root[data-theme="light"] .part-mess { --part: #b4512a; }
+:root[data-theme="light"] .part-sword { --part: #3b64a8; }
+:root[data-theme="light"] .part-sharpen { --part: #7a4cc0; }
+.part-head { display: flex; align-items: center; gap: 6px; padding: 6px 2px 0; }
+.part-title { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--part); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.part-title .chev { color: var(--part); font-size: 15px; }
+.part-meta { margin-left: auto; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.part-body { display: flex; flex-direction: column; gap: 8px; }
+.part .ex-row { border-left: 3px solid color-mix(in srgb, var(--part) 70%, transparent); }
+.part .ex-row.done .ex-dot, .part .messpunkt.done .ex-dot { background: var(--part); border-color: var(--part); }
+.part .ex-dot { border-color: color-mix(in srgb, var(--part) 55%, var(--border)); }
+.part .card, .part .collapse { border-left: 3px solid color-mix(in srgb, var(--part) 70%, transparent); }
+.messpunkt .ex-dot { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--on-accent); }
+.messpunkt.done { opacity: .7; }
+.drill-card { padding: 12px 14px; }
+.mob-field { display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+.mob-lim { gap: 6px; align-items: center; }
+
+/* Jahresnetz (1.60) */
+.net-svg { width: 100%; max-width: 360px; align-self: center; touch-action: none; overflow: visible; }
+.year-net.compact .net-svg { max-width: 260px; }
+.net-grid { fill: none; stroke: var(--border-lit); stroke-width: 1; }
+.net-plan { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.net-ring { fill-opacity: 0.28; stroke-width: 1.5; stroke-linejoin: round; }
+.net-ring.running { fill-opacity: 0.16; stroke-dasharray: 3 3; }
+.net-wish { fill: none; stroke: var(--text); stroke-width: 2; }
+.net-handle { fill: var(--surface); stroke: var(--text); stroke-width: 2; cursor: grab; }
+.net-label { cursor: pointer; }
+.net-text { fill: var(--muted); font-size: 11px; }
+.net-label.on .net-text { fill: var(--text); font-weight: 600; }
+.net-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.net-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.net-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.net-legend i.dash { width: 14px; height: 0; border-top: 2px dashed var(--muted); border-radius: 0; }
+.net-detail { padding: 8px 10px; border-radius: var(--r-ctl); background: var(--surface2); }
+.net-sug { gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.closing h2 { font-size: 17px; }

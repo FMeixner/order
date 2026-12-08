@@ -2,6 +2,31 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.60.0] – 2026-12-08
+
+### Neu
+- **Dein Jahr als Netz.** Oben im Stand (und klein im Jahr) zeigt ein Netz aus sieben Achsen, wohin dein Jahr gewachsen ist – leistungsunabhängig in trainierten Wochen: Jede erledigte Einheit zahlt ihren Wochenanteil nach dem Inhalt ihres Ordens ein. Ausfälle ziehen nichts ab, das Netz wächst nur. Ein Ring je Orden in der Farbe seiner Hauptachse, außen gestrichelt das Jahresbild aus allen geplanten Phasen. Antippen einer Achse zeigt, was dort gewachsen ist und wo noch Raum ist.
+- **Jahr gestalten.** Ecken des Jahresbilds auf die gewünschte Form ziehen, dann „Vorschläge“: bis zu drei Ordensfolgen für die Phasen, die noch nicht begonnen haben. Daten und Längen bleiben. Im Jahr-Reiter verformt sich das Netz sofort mit, wenn du Phasen änderst.
+- **Ordensabschluss.** Nach dem Ende eines Ordens zeigt eine Karte, wo er dich hat wachsen lassen und wo im Jahresbild noch Raum ist; nur bei deutlicher Abweichung schlägt sie für die nächste Phase einen Orden mit derselben Hauptachse vor.
+- **Beweglichkeit messen, je Seite.** Alle vier Wochen nach dem Cool-down: Back-Saver Sit-and-Reach und Back-Scratch, links und rechts, beim Back-Scratch dazu, welche Hand nicht weiterkam. Kein „bester Wert“ – die Differenz zählt.
+- **Engere Seite.** Liegt eine Seite 5 cm oder mehr zurück, ersetzt ein passender Drill einen allgemeinen (Schulter unten: Cross-Body-Stretch, Pec minor, Handtuch-Stretch; oben: Brustwirbelsäule, Latissimus; Beinbeuger: Leg Swings, einbeinige Dehnung). Die engere Seite beginnt und hält etwa anderthalbmal so lange, Extra-Sätze gibt es nicht. Einmal pro Woche kommt eine Endrange-Kraftübung ans Ende des Trainings (German Hang, DB Pullover oder Jefferson Curl). Zweimal unter 5 cm, und die Korrektur fährt zurück.
+- **TRX Plank Jack** (und Slider Plank Jack ohne Gerät): Rumpf, Gesäß und Adduktoren mit wenig Zug auf die Leiste, über ⇄ statt Side Hyperextension wählbar.
+- **Schlingentrainer (TRX)** als Gerät im Ort-Profil. TRX und Ringe vertreten sich für Rudern und Plank Jack; Hängen braucht Stange oder hoch hängende Ringe, Ring Dip und Muscle-Up an Ringen bleiben Ringen vorbehalten.
+- **Hilfe: „Wie schütze ich die Leiste?“** – atmen statt pressen, Warnzeichen, wann zum Arzt.
+
+### Geändert
+- **Die Einheit in Teilen.** Warm-up, Messpunkt, Schwert, Schwerpunkt, Training, Cool-down und Abschluss stehen gleich da: geschriebene Überschrift in eigener Farbe, Stift daneben, wo es etwas zu bearbeiten gibt; Antippen klappt den Teil auf und zu. Warm-up und Cool-down starten zu, alles andere offen. Jede Übung ist eine Karte mit Haken, die nach dem Abhaken einklappt und ausgraut – auch Messpunkte, ein paar Sekunden nach der Eingabe.
+- **Warm-up und Cool-down schlank und passend zum Tag.** 3–4 Übungen, die freimachen, was die Übungen des Tages brauchen (never train on dysfunction); das Cool-down hält zwei große Dehnungen plus Trapez. Was Aufwärmsätze und Iso-Übung schon leisten, kommt nicht doppelt. Neu im Katalog: Knee-to-Wall, Cross-Body-Stretch, Prone Y, Thread-the-Needle, Handtuch-Stretch, einbeinige Beinbeuger-Dehnung. Die Einheiten sind dadurch kürzer geworden; die Minutenangaben einiger Rollen sind angepasst.
+- **Stand aufgeräumt.** Keine Ampel, keine „Lücke“ oben: Achsen mit Bereichen, Uhr und Messwerten stehen als Expertenansicht unter „Details je Achse“. Waage Spezialist ↔ Allrounder und „Schwerpunkt jetzt“ sind raus – die Form des Netzes zeigt das. Verlauf ist eine Karte statt zwei ineinander.
+- **Setup schlanker.** „Getauschte Übungen“, „Eigene Supersets“ und die Liste „Entfernte Überträge“ sind raus; Tausch und Supersets leben in den Karten der Einheit und gelten je Orden.
+- **How-to** nur noch unter dem Fragezeichen, nicht mehr im Almanach.
+- German Hang geht jetzt auch an der Klimmzugstange.
+
+### Behoben
+- **Standweitsprung am Tag danach wieder vorgeschlagen.** Die Vorschau eines späteren Tages fragte mit dem heutigen Datum; jetzt zählt das Datum der Einheit.
+- **Weitsprung und Sprint bei „Leise“ und „Kein Platz“** kommen nicht mehr.
+- **Dauer der Einheit** zählt jetzt von der ersten Eingabe bis zum Abschluss – Schwert und Bestien ohne Satzzeiten kamen vorher zu kurz (14 statt deutlich mehr Minuten).
+
 ## [1.59.2] – 2026-12-07
 
 ### Geändert

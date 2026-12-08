@@ -6,16 +6,19 @@ import { TESTWEEK } from "../data";
 import type { AppState, EquipmentProfile, TestResult } from "../types";
 import { addDays } from "./plan";
 
-export type MessPos = "start" | "end";
+export type MessPos = "start" | "end" | "close";
 export interface MessDef { id: string; every: number; pos: MessPos; ok: (p: EquipmentProfile) => boolean; how: string }
 
 /** Reihenfolge = Vorrang, wenn an einer Stelle zwei fällig sind */
 export const MESSPUNKTE: MessDef[] = [
-  { id: "t-sprint30", every: 28, pos: "start", ok: (p) => p.has.sprint, how: "Frisch nach dem Warm-up, zwei Versuche, der bessere zählt." },
-  { id: "t-broad", every: 28, pos: "start", ok: () => true, how: "Frisch nach dem Warm-up, drei Versuche, der beste zählt." },
+  // Sprung und Sprint (1.60): nicht bei „Leise“ oder „Kein Platz“
+  { id: "t-sprint30", every: 28, pos: "start", ok: (p) => p.has.sprint && !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, zwei Versuche, der bessere zählt." },
+  { id: "t-broad", every: 28, pos: "start", ok: (p) => !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, drei Versuche, der beste zählt." },
   { id: "t-row2k", every: 56, pos: "end", ok: (p) => p.has.rower && (p.has.machines || p.has.cable), how: "Am Ende, vor dem Cool-down. Alle acht Wochen." },
   { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower, how: "Am Ende, locker. Ersetzt eine Bestie oder den Ausklang, wenn du magst." },
   { id: "t-burpees", every: 28, pos: "end", ok: (p) => !p.quiet && !p.tight, how: "Am Ende, vor dem Cool-down. Timer: 60 s." },
+  // Beweglichkeit je Seite (1.60): ganz am Schluss nach dem Cool-down, mit warmem Gewebe; überall machbar (Wand, Handtuch)
+  { id: "t-sr-l", every: 28, pos: "close", ok: () => true, how: "Nach dem Cool-down, Gewebe ist warm. Beide Tests, je Seite." },
 ];
 
 export const TEST_BY_ID = Object.fromEntries([...TESTWEEK.cups.flatMap((c) => c.tests), ...(TESTWEEK.messpunkte ?? [])].map((t) => [t.id, t]));
@@ -47,9 +50,11 @@ export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile:
   }
   for (const d of MESSPUNKTE) {
     if (out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
-    if (d.pos === "end" && opts.noEnd) continue;
+    if ((d.pos === "end" || d.pos === "close") && opts.noEnd) continue;
     if (d.ok(profile) && messDue(state, d, date)) out[d.pos] = d;
   }
+  // Höchstens ein Test am Ende: Beweglichkeit wartet, wenn schon 2k, Puls oder Burpees anstehen
+  if (out.end && out.close) delete out.close;
   return out;
 }
 

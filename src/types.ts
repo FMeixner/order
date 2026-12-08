@@ -271,7 +271,7 @@ export interface EquipmentProfile {
   /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. für Plate Cocoon oder als Gürtellast. Fehlt oder leer: keine — Langhantel-Scheiben zählen mit. */
   plates?: number[];
   bands: string[];
-  has: { bar: boolean; rings: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean };
+  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean };
   /** Alt (bis 0.45): Schweißfrei am Ort; wird beim Laden zu „Leise“ an den Wochentagen dieses Orts */
   sweatFree?: boolean;
   /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */
@@ -447,6 +447,9 @@ export interface Session {
       Ausgleich, Kurz, Wiedereinstieg oder Tageszuordnung ändern */
   plan?: Role;
   note?: string;
+  /** Erste Eingabe und Abschluss (1.60): für die Dauer, auch wenn Schwert und Bestien keine Satzzeiten haben */
+  startedAt?: string;
+  finishedAt?: string;
   done: boolean;
 }
 
@@ -494,6 +497,8 @@ export interface AppState {
   drillEdits?: Record<string, DrillEdits>;
   /** Eigene Supersets (1.59): "focusId:rolle" → Schritte (koppeln, lösen). Gilt dauerhaft für diesen Tag des Ordens. */
   pairEdits?: Record<string, PairEdit[]>;
+  /** Ordensabschluss-Karten, die schon gesehen sind (Block-Ids, 1.60) */
+  closingSeen?: string[];
   /** Testwoche: abgehakte Warm-up- und Cool-down-Übungen je Testtag (Schlüssel `<blockId>:<Ort>`) */
   testDrills?: Record<string, Record<string, boolean[]>>;
   /** Bewusst ausgelassene Tests (ohne Material), Schlüssel `${blockId}:${testId}` */

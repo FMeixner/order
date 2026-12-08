@@ -14,6 +14,8 @@ export interface SessionCtx {
   roleKey: string;
   profile: EquipmentProfile;
   date: string;
+  /** Geplanter Tag der Einheit (1.60): Messpunkte richten sich danach, nicht nach heute */
+  dayDate?: string;
   reduced: boolean;
   /** Aktive Tagesanpassung für die Kopfzeile, z. B. „Kurz · Leise“ */
   modsLabel?: string;

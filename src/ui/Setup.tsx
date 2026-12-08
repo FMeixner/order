@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from "react";
-import { FOCI, SKILLS } from "../data";
+import { SKILLS } from "../data";
 import { exportState, migrate } from "../store";
 import { AUTO_FILE, backupFile, canPickFile, chooseBackupFile, forgetBackupFile } from "../backup";
 import type { AppState, UserProfile } from "../types";
@@ -170,8 +170,6 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
       </Collapse>
       <RatioList state={state} update={update} />
       <PacketEditor state={state} update={update} />
-      <SwapList state={state} update={update} />
-      <PairList state={state} update={update} />
       <Collapse title="Equipment-Profile" meta={`${state.equipment.length}`}>
         <EquipmentEditor list={state.equipment} onChange={(equipment) => update((st) => ({ ...st, equipment }))} />
       </Collapse>
@@ -228,69 +226,3 @@ function AutoBackupFields({ state, update }: { state: AppState; update: Update }
 }
 
 
-/** Eigene Supersets (1.59) je Orden und Tag, mit Zurücksetzen auf die Ordensfassung */
-function PairList({ state, update }: { state: AppState; update: Update }) {
-  const entries = Object.entries(state.pairEdits ?? {}).filter(([, v]) => v.length);
-  if (!entries.length) return null;
-  return (
-    <Collapse title="Eigene Supersets" meta={`${entries.length}`}>
-      <p className="muted small">Gekoppelt oder gelöst in der Einheit. Gilt für den ganzen Orden, auch nach neuen Fassungen.</p>
-      <ul className="slot-list">
-        {entries.map(([k, v]) => {
-          const [fid, rk] = k.split(":");
-          const f = FOCI.find((x) => x.id === fid);
-          const name = (id: string) => (f ? findSlotName(f.roles[rk]?.blocks, id) : null) ?? id;
-          const txt = v.map((e) => (e.op === "join" ? `${name(e.a)} // ${name(e.b)}` : `${name(e.id)} gelöst`)).join("; ");
-          return (
-            <li key={k} className="row between">
-              <span>{f?.name ?? fid} · {f?.roles[rk]?.name ?? rk}: {txt}</span>
-              <button className="btn ghost small" onClick={() => update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[k]; return { ...st, pairEdits: pe }; })}>Ordensfassung</button>
-            </li>
-          );
-        })}
-      </ul>
-    </Collapse>
-  );
-}
-
-/** Übersicht der eigenen Übungswahl, mit Zurücksetzen */
-function SwapList({ state, update }: { state: AppState; update: Update }) {
-  const entries = Object.entries(state.swaps ?? {});
-  if (!entries.length) return null;
-  const where = (slotId: string) => {
-    for (const f of FOCI) for (const r of Object.values(f.roles)) {
-      const hit = JSON.stringify(r.blocks).includes(`"id":"${slotId}"`);
-      if (hit) return { focus: f.name, role: r.name, orig: findSlotName(r.blocks, slotId) };
-    }
-    return null;
-  };
-  return (
-    <Collapse title="Getauschte Übungen" meta={`${entries.length}`}>
-      <p className="muted small">Deine eigene Wahl statt der Übung aus dem Orden. Gilt je Stelle und je Ort. Gewichte werden je Übung getrennt geführt.</p>
-      <ul className="slot-list">
-        {entries.map(([k, name]) => {
-          const i = k.lastIndexOf(":");
-          const slotId = k.slice(0, i);
-          const place = state.equipment.find((e) => e.id === k.slice(i + 1))?.name ?? "Ort gelöscht";
-          const w = where(slotId);
-          return (
-            <li key={k} className="row between">
-              <span>{w ? `${w.focus} · ${w.role}: ` : ""}{w?.orig ? <><s>{w.orig}</s> → </> : null}<strong>{name}</strong> <span className="muted">({place})</span></span>
-              <button className="btn ghost small" onClick={() => update((st) => { const sw = { ...st.swaps }; delete sw[k]; return { ...st, swaps: sw }; })}>Zurück</button>
-            </li>
-          );
-        })}
-      </ul>
-    </Collapse>
-  );
-}
-
-function findSlotName(x: unknown, id: string): string | null {
-  if (Array.isArray(x)) { for (const y of x) { const r = findSlotName(y, id); if (r) return r; } return null; }
-  if (x && typeof x === "object") {
-    const o = x as Record<string, unknown>;
-    if (o.id === id && typeof o.name === "string") return o.name;
-    for (const v of Object.values(o)) { const r = findSlotName(v, id); if (r) return r; }
-  }
-  return null;
-}

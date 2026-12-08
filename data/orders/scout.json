@@ -36,7 +36,7 @@
       ]
     },
     "schwert": {
-      "name": "Klinge schnell", "location": "home", "minutes": 30, "warmup": ["short_base", "shoulder_prep", "sword_prep"], "cooldown": ["cd_mdf"],
+      "name": "Klinge schnell", "location": "home", "minutes": 20, "warmup": ["short_base", "shoulder_prep", "sword_prep"], "cooldown": ["cd_mdf"],
       "blocks": [
         {"type": "module", "module": "call", "variant": "klinge"},
         {"type": "single", "slot": {"id": "sc-w-2", "name": "Landmine Rotational Press", "home": "KB Half-Kneeling Press", "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90}}

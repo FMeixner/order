@@ -58,11 +58,10 @@ export function AxisStandCard({ state, today, stand }: { state: AppState; today:
   const visible = AXIS_ORDER.filter((a) => (done?.[a] ?? 0) > 0 || (plan?.[a] ?? 0) > 0 || aims.has(a) || rowsOf(a).some((r) => r.watch !== "gut" || r.weak));
   const scale = Math.max(1, ...visible.map((a) => Math.max(done?.[a] ?? 0, plan?.[a] ?? 0)));
   const [open, setOpen] = useState<AxisId | null>(null);
-  const attention = stand.rows.filter((r) => r.watch !== "gut");
   const anyScore = stand.rows.some((r) => r.score != null || r.live || r.stars);
   return (
-    <section className="card stack" aria-label="Stand nach Achsen">
-      <div className="row between wrap"><h2>Achsen</h2><span className="muted small">{attention.length ? `${attention.length} brauchen Aufmerksamkeit` : "alles im Lot"}</span></div>
+    <section className="stack" aria-label="Stand nach Achsen">
+
       {!done && <div className="muted small">Noch keine Einheit in den letzten vier Wochen.</div>}
       <div>
         {visible.map((a) => {
@@ -76,7 +75,7 @@ export function AxisStandCard({ state, today, stand }: { state: AppState; today:
             <div key={a} className="ax-row">
               <button type="button" className="ax-head" aria-expanded={open === a} onClick={() => setOpen(open === a ? null : a)}>
                 <div className="row between">
-                  <span className="row" style={{ gap: 8 }}><AxisIcon id={a} />{AXIS_META[a].name}{aims.has(a) && <span className="muted small" title="Jahresziel">· Ziel</span>}{weak && <i className="dash-weak" title="Schwachstelle aus den Tests" aria-label="Schwachstelle" />}{gap && <i className="ax-gap" title="Lücke: weniger trainiert als geplant" aria-label="Lücke" />}</span>
+                  <span className="row" style={{ gap: 8 }}><AxisIcon id={a} />{AXIS_META[a].name}{aims.has(a) && <span className="muted small" title="Jahresziel">· Ziel</span>}{weak && <i className="dash-weak" title="Schwachstelle aus den Tests" aria-label="Schwachstelle" />}{gap && <i className="ax-gap" title="Noch Raum: weniger trainiert als im Jahresbild" aria-label="noch Raum" />}</span>
                   <span className="row" style={{ gap: 8 }}>
                     <span className={`ber-dot ${WATCH_CLS[watch]}`} title={watch === "gut" ? "gut" : why} aria-label={`Zustand: ${watch === "gut" ? "gut" : why}`} />
                     <span className="muted small">{performance(state, today, a)}</span>
@@ -110,8 +109,8 @@ export function AxisStandCard({ state, today, stand }: { state: AppState; today:
           );
         })}
       </div>
-      <div className="ax-legend"><span><i style={{ background: "var(--muted)" }} />trainiert</span><span><i style={{ background: "var(--amber)", width: 2 }} />Plan im Jahr</span><span><i className="ax-gap" style={{ width: 8, height: 8 }} />Lücke</span></div>
-      {anyScore && <div className="muted small">Test: Punkte ≈ Perzentil deiner Altersnorm, 50 ist der Durchschnitt. <i className="dash-weak inline" /> Schwachstelle · ~ Schätzung · ↑↓ gegenüber dem Test davor bzw. den 6 Wochen davor (Log). Der Zustandspunkt: grün gut, gelb bald, rot fehlt.</div>}
+      <div className="ax-legend"><span><i style={{ background: "var(--muted)" }} />trainiert</span><span><i style={{ background: "var(--amber)", width: 2 }} />Plan im Jahr</span><span><i className="ax-gap" style={{ width: 8, height: 8 }} />noch Raum</span></div>
+      {anyScore && <div className="muted small">Test: Punkte ≈ Perzentil deiner Altersnorm, 50 ist der Durchschnitt. <i className="dash-weak inline" /> Schwachstelle · ~ Schätzung · ↑↓ gegenüber dem Test davor bzw. den 6 Wochen davor (Log). Der Punkt: grün frisch gemessen, gelb bald wieder, rot länger her.</div>}
     </section>
   );
 }

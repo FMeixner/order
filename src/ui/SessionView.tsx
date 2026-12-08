@@ -29,6 +29,9 @@ import { isDeloaded } from "../engine/deload";
 import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 import { addPairEdit, pairKey } from "../engine/pairs";
+import { mobilityState } from "../engine/mobility";
+import { Part, Pen } from "./session/Part";
+import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
 // Dein Tempo (1.51.7): geschätzt aus deinen Häkchen-Uhrzeiten, je Übungsart und Ausrichtung des Ordens
@@ -44,8 +47,9 @@ export function SessionView(ctx: SessionCtx) {
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
   const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, ctx.profile).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
-  const warm = roleDrills(role, "wu", ctx.profile, state.user, week);
-  const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short);
+  const mob = useMemo(() => mobilityState(state), [state]);
+  const warm = roleDrills(role, "wu", ctx.profile, state.user, week, mob);
+  const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short, mob);
   const [feeling, setFeeling] = useState<number | null>(null);
   // Eingeklappte Übungen (1.54; 1.55): alle Karten starten komplett zugeklappt, Antippen öffnet
   const prog = items.map((it) => itemProgress(it, session));
@@ -59,8 +63,41 @@ export function SessionView(ctx: SessionCtx) {
   const mess = useMemo(() => {
     if (session?.done && session.date < ctx.date) return {};
     const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
-    return messFor(state, ctx.profile, ctx.date, { noEnd, zone2: roleKey === "zone2" });
-  }, [state, block, week, roleKey, ctx.date, ctx.profile, focus, session]);
+    // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
+    const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
+    return messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
+  }, [state, block, week, roleKey, ctx.date, ctx.dayDate, ctx.profile, focus, session]);
+
+  // Teile der Einheit (1.60): Warm-up und Cool-down starten zu, alles andere offen. Langschwert, Schwerpunkt und
+  // Training sind eigene Teile in der Reihenfolge des Ordens.
+  const [parts, setParts] = useState<Record<string, boolean>>({});
+  const flip = (k: string, defOpen = false) => setParts((m) => ({ ...m, [k]: !(m[k] ?? defOpen) }));
+  const runs = useMemo(() => partRuns(items), [items]);
+  const renderItem = (i: number) => {
+    const it = items[i];
+    // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
+    const bst = it.beast;
+    if (it.block.type === "beast" && !it.alt && bst?.parts?.length) {
+      const blk = it.block;
+      const run = session?.beastRuns?.[blk.id];
+      const next = items.slice(i + 1).find((x) => x.beast)?.beast?.name;
+      return bst.parts.map((pt, u) => {
+        const sec = run?.parts?.[u]?.id === pt.id ? run.parts[u].seconds ?? null : null;
+        const p = { n: sec != null ? 1 : 0, of: 1, done: sec != null };
+        const k = `${i}:${u}`;
+        return (
+          <ExFold key={k} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
+            <BeastCard blockId={blk.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={blk.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
+          </ExFold>
+        );
+      });
+    }
+    const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
+    if (!foldable(it)) return <div key={i}>{card}</div>;
+    const next = items.slice(i + 1).find(foldable);
+    const fold = <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
+    return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={next} ctx={ctx} /></div> : fold;
+  };
 
   const mut = (fn: (s: Session) => Session) =>
     update((st) => {
@@ -68,7 +105,7 @@ export function SessionView(ctx: SessionCtx) {
         id, date: ctx.date, blockId: block.id, focusId: focus.id, week, role: roleKey, profileId: ctx.profile.id,
         entries: {}, drills: {}, done: false,
       };
-      const next = pinBeasts(fn({ ...cur, date: cur.done ? cur.date : ctx.date, profileId: cur.done ? cur.profileId : ctx.profile.id }), items);
+      const next = pinBeasts(fn({ ...cur, date: cur.done ? cur.date : ctx.date, profileId: cur.done ? cur.profileId : ctx.profile.id, startedAt: cur.startedAt ?? new Date().toISOString() }), items);
       return { ...st, sessions: [...st.sessions.filter((s) => s.id !== id), next] };
     });
 
@@ -92,7 +129,7 @@ export function SessionView(ctx: SessionCtx) {
         const legacy = !cur.beastRuns && (cur.beast?.id === it.beast.id || cur.beastParts?.length) ? { beast: cur.beast, parts: cur.beastParts } : null;
         runs[it.block.id] = legacy ?? (it.beast.parts ? { parts: it.beast.parts.map((p) => ({ id: p.id, seconds: null })) } : { beast: { id: it.beast.id, seconds: null } });
       }
-      return { ...st, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      return { ...st, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
     });
   };
 
@@ -106,42 +143,43 @@ export function SessionView(ctx: SessionCtx) {
         {session?.done && <p className="note ok">Abgeschlossen am {session.date.split("-").reverse().join(".")}. Änderungen sind noch möglich, die Progression ist aber schon fortgeschrieben.</p>}
       </div>
 
-      <DrillSection kind="wu" drills={warm} ctx={ctx} session={session} mut={mut} />
+      <DrillSection kind="wu" drills={warm} ctx={ctx} session={session} mut={mut} open={!!parts.wu} onToggle={() => flip("wu")} />
 
-      {mess.start && <Messpunkt ctx={ctx} def={mess.start} />}
-
-      <PairHead ctx={ctx} edit={editPairs} setEdit={setEditPairs} />
+      {mess.start && (
+        <Part title="Messpunkt" tone="mess" open={parts.ms !== false} onToggle={() => flip("ms", true)}>
+          <Messpunkt ctx={ctx} def={mess.start} />
+        </Part>
+      )}
 
       <WarmCtx.Provider value={warmMap}>
-        {items.map((it, i) => {
-          // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
-          const bst = it.beast;
-          if (it.block.type === "beast" && !it.alt && bst?.parts?.length) {
-            const blk = it.block;
-            const run = session?.beastRuns?.[blk.id];
-            const next = items.slice(i + 1).find((x) => x.beast)?.beast?.name;
-            return bst.parts.map((pt, u) => {
-              const sec = run?.parts?.[u]?.id === pt.id ? run.parts[u].seconds ?? null : null;
-              const p = { n: sec != null ? 1 : 0, of: 1, done: sec != null };
-              const k = `${i}:${u}`;
-              return (
-                <ExFold key={k} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
-                  <BeastCard blockId={blk.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={blk.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
-                </ExFold>
-              );
-            });
-          }
-          const card = <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
-          if (!foldable(it)) return <div key={i}>{card}</div>;
-          const next = items.slice(i + 1).find(foldable);
-          const fold = <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
-          return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={next} ctx={ctx} /></div> : fold;
+        {runs.map((run, ri) => {
+          const k = `p${ri}`;
+          const open = parts[k] !== false;
+          const train = run.cat === "train";
+          return (
+            <Part key={k} title={run.title} tone={run.cat} open={open || (train && editPairs)} onToggle={() => flip(k, true)}
+              meta={`${run.idx.filter((i) => prog[i]?.done).length}/${run.idx.length}`}
+              pen={train ? <Pen on={editPairs} onClick={() => { setEditPairs((o) => !o); setParts((m) => ({ ...m, [k]: true })); }} label="Supersets bearbeiten" /> : undefined}>
+              {train && editPairs && <PairHead ctx={ctx} />}
+              {run.idx.map((i) => renderItem(i))}
+            </Part>
+          );
         })}
       </WarmCtx.Provider>
 
-      {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
+      {mess.end && (
+        <Part title="Messpunkt" tone="mess" open={parts.me !== false} onToggle={() => flip("me", true)}>
+          <Messpunkt ctx={ctx} def={mess.end} />
+        </Part>
+      )}
 
-      <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} />
+      <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")} />
+
+      {mess.close && (
+        <Part title="Abschluss · Beweglichkeit" tone="mess" open={parts.mc !== false} onToggle={() => flip("mc", true)}>
+          <MobilityCheck ctx={ctx} />
+        </Part>
+      )}
 
       <div className="card finish">
         {!session?.done && (
@@ -327,25 +365,36 @@ function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number;
   );
 }
 
-/** Kopf über den Übungen (1.59.2): Stift schaltet Koppeln und Lösen ein; „Ordensfassung“ setzt den Tag zurück */
-function PairHead({ ctx, edit, setEdit }: { ctx: SessionCtx; edit: boolean; setEdit: (f: (o: boolean) => boolean) => void }) {
+/** Hinweis im Bearbeiten-Modus des Trainings (1.59.2): Supersets gelten dauerhaft; „Ordensfassung“ setzt den Tag zurück */
+function PairHead({ ctx }: { ctx: SessionCtx }) {
   const key = pairKey(ctx.focus.id, ctx.roleKey);
   const edited = !!ctx.state.pairEdits?.[key]?.length;
   const reset = () => ctx.update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[key]; return { ...st, pairEdits: pe }; });
   return (
-    <div className="pair-head stack">
-      <div className="row" style={{ gap: 6 }}>
-        <span className="block-label teal">Übungen</span>
-        <button className={`pen-btn ${edit ? "on" : ""}`} onClick={() => setEdit((o) => !o)} aria-pressed={edit} aria-label="Supersets bearbeiten" title="Bearbeiten">✎</button>
-      </div>
-      {edit && (
-        <div className="row between wrap small">
-          <span className="muted">Supersets gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}.</span>
-          {edited && <button className="btn ghost small" onClick={reset} title="Supersets wie im Orden">Ordensfassung</button>}
-        </div>
-      )}
+    <div className="row between wrap small">
+      <span className="muted">Supersets gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}.</span>
+      {edited && <button className="btn ghost small" onClick={reset} title="Supersets wie im Orden">Ordensfassung</button>}
     </div>
   );
+}
+
+/** Teile des Trainings in Ordensreihenfolge: Langschwert (Waffen-Module), Schwerpunkt, sonst Training */
+type RunCat = "sword" | "sharpen" | "train";
+function partRuns(items: Item[]): { cat: RunCat; title: string; idx: number[] }[] {
+  const catOf = (it: Item): [RunCat, string] => {
+    const b = it.block;
+    if (b.type === "module" && isWeaponModule(b.module)) return ["sword", MODULE_LABEL[b.module] ?? "Schwert"];
+    if ((b.type === "module" && b.module === "sharpen") || it.fill) return ["sharpen", "Schwerpunkt"];
+    return ["train", "Training"];
+  };
+  const out: { cat: RunCat; title: string; idx: number[] }[] = [];
+  items.forEach((it, i) => {
+    const [cat, title] = catOf(it);
+    const last = out[out.length - 1];
+    if (last && last.cat === cat && last.title === title) last.idx.push(i);
+    else out.push({ cat, title, idx: [i] });
+  });
+  return out;
 }
 
 /** Eigene Supersets (1.59): im Bearbeiten-Modus unter jeder Übung koppeln (mit der nächsten) oder lösen; gilt für den ganzen Orden */
@@ -392,8 +441,9 @@ function FocusLine({ role, ctx, items }: { role: { name: string }; ctx: SessionC
 export function SessionPreview(ctx: SessionCtx) {
   const role = roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile);
   const items = collectItems(ctx);
-  const warm = roleDrills(role, "wu", ctx.profile, ctx.state.user, ctx.week);
-  const cool = coolDrills(role, ctx.profile, ctx.state.user, ctx.week, dayMods(ctx.state, ctx.block, ctx.week, ctx.roleKey, weekdayOf(ctx.date)).short);
+  const mob = mobilityState(ctx.state);
+  const warm = roleDrills(role, "wu", ctx.profile, ctx.state.user, ctx.week, mob);
+  const cool = coolDrills(role, ctx.profile, ctx.state.user, ctx.week, dayMods(ctx.state, ctx.block, ctx.week, ctx.roleKey, weekdayOf(ctx.date)).short, mob);
   return (
     <div className="stack session">
       <div className="session-head">

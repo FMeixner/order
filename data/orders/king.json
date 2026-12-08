@@ -33,7 +33,7 @@
       ]
     },
     "redner": {
-      "name": "Haltung und Kraft", "location": "home", "minutes": 45, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"],
+      "name": "Haltung und Kraft", "location": "home", "minutes": 35, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"],
       "blocks": [
         {"type": "module", "module": "stab", "variant": "lernweg", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Stab und Zepter"}},
         {"type": "superset", "rest": 60, "slots": [

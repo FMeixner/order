@@ -106,6 +106,9 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
   for (const n of ex.needs ?? []) {
     if (n === "bar" && !p.has.bar) return false;
     if (n === "rings" && !p.has.rings) return false;
+    // Fähigkeiten (1.60): Schlinge = TRX oder Ringe (dieselben Übungen), Hängen = Stange oder hohe Ringe
+    if (n === "sling" && !p.has.trx && !p.has.rings) return false;
+    if (n === "hang" && !p.has.bar && !p.has.rings) return false;
     if (n === "bench" && !p.has.bench) return false;
     if (n === "rower" && !p.has.rower) return false;
     if (n === "bike" && !p.has.bike) return false;

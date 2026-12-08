@@ -20,7 +20,7 @@
   "week_3": ["sprung", "sprint_wechsel", "zug_stuetz"],
   "roles": {
     "sprung": {
-      "name": "Sprünge", "location": "reise", "minutes": 40,
+      "name": "Sprünge", "location": "reise", "minutes": 30,
       "warmup": ["short_base", "jump_prep", "stab_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "sk-a-1", "core": true, "name": "Broad Jump", "sets": 5, "reps": "3", "prog": "none", "rest": 90, "note": "volle Pause: jeder Sprung so hoch und weit wie der erste. Wird er kürzer, ist der Satz vorbei."}},

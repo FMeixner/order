@@ -1,7 +1,7 @@
 /* Messpunkt (1.53): ein Test mitten im Training statt Testwoche — frisch nach dem Warm-up oder vor dem Cool-down.
    Klappbare Karte wie jede andere (1.55): zugeklappt stehen Titel und letzter Wert, Antippen öffnet Anleitung, Timer und Eingabe.
    Speichern legt den Wert als Checkpoint ab (Stand, Schwerpunkt-Freigabe); „Nicht heute“ verschiebt auf die nächste Einheit. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { saveCheckpoint } from "../../engine/fitness";
 import { parseClock } from "../../engine/clock";
 import { bodyweightNow, TEST_BY_ID, valuesOf, vo2FromRow2k, type MessDef } from "../../engine/messpunkte";
@@ -18,16 +18,22 @@ export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
   const [val, setVal] = useState("");
   const [later, setLater] = useState(false);
   const [open, setOpen] = useState(false);
+  const saved = t ? (ctx.state.checkpoints?.[t.id] ?? []).find((r) => r.date === ctx.date) : undefined;
+  // Eingetragen (1.60): Haken, nach ein paar Sekunden einklappen und ausgrauen wie eine Übungskarte
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setOpen(false), 3000);
+    return () => clearTimeout(id);
+  }, [saved?.value]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!t) return null;
-  const saved = (ctx.state.checkpoints?.[t.id] ?? []).find((r) => r.date === ctx.date);
   if (!saved && later) return null;
   const prev = valuesOf(ctx.state, t.id).filter((r) => r.date < ctx.date).pop();
   const v = t.unit === "mmss" ? parseClock(val) : parseFloat(val.replace(",", "."));
   const vo2 = t.id === "t-row2k" && saved ? vo2FromRow2k(saved.value, bodyweightNow(ctx.state)) : null;
   const axis = axisOfTest(t.id);
   return (
-    <Collapse className="messpunkt" open={open} onOpenChange={setOpen}
-      title={<span className="row" style={{ gap: 8, alignItems: "center" }}>{axis && <AxisIcon id={axis} />}Messpunkt · {t.name.split(/[:,]/)[0]}</span>}
+    <Collapse className={`messpunkt${saved ? " done" : ""}`} open={open} onOpenChange={setOpen}
+      title={<span className="row" style={{ gap: 8, alignItems: "center" }}><span className="ex-dot" aria-hidden>{saved ? "✓" : ""}</span>{axis && <AxisIcon id={axis} />}{t.name.split(/[:,]/)[0]}</span>}
       meta={saved ? `Heute ${fmtVal(saved.value, t.unit)}` : prev ? `zuletzt ${fmtVal(prev.value, t.unit)}` : t.unit === "mmss" ? "m:ss" : t.unit}>
       <div className="muted small">So geht's: {def.how}{t.desc ? ` ${t.desc}` : ""}</div>
       {saved ? (

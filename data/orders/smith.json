@@ -34,7 +34,7 @@
       ]
     },
     "kraft_2": {
-      "name": "Kraft 2: Deadlift und Press", "location": "gym", "minutes": 60,
+      "name": "Kraft 2: Deadlift und Press", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "lat_box", "lower_prep", "stab_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pf-2-1", "core": true, "name": "Deadlift", "home": "KB Deadlift", "sets": 3, "reps": "3", "prog": "topset", "step": 2, "rest": 210, "note": "1 Top-Satz, dann 2 Sätze mit −10 %", "cluster": {"size": 1, "rest": 20, "when": "high"}}},
@@ -62,7 +62,7 @@
       ]
     },
     "kraft_4": {
-      "name": "Kraft 4: Hinge und Carry", "location": "gym", "minutes": 60,
+      "name": "Kraft 4: Hinge und Carry", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "shoulder_prep", "lower_prep", "stab_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pf-4-1", "core": true, "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "sets": 3, "reps": "8", "prog": "double", "rest": 150}},

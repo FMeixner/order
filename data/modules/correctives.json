@@ -777,6 +777,17 @@
         }
       }
     ],
+    "wu_day": [
+      {"id": "wu-ankle", "name": "Knee-to-Wall (Sprunggelenk)", "mode": "reps", "value": 10, "sides": true, "desc": "Schrittstellung vor der Wand, vorderer Fuß eine Handbreit entfernt. Knie über die Zehen zur Wand schieben, Ferse bleibt am Boden. Macht das Sprunggelenk frei für tiefe Kniebeugen und Ausfallschritte."},
+      {"id": "wu-crossbody", "name": "Cross-Body-Stretch", "mode": "hold", "value": 30, "sides": true, "desc": "Arm auf Schulterhöhe vor der Brust zur Gegenseite ziehen, das Schulterblatt bleibt unten und hinten. Dehnt die hintere Schulter und gibt Innenrotation frei (McClure et al., 2007)."},
+      {"id": "wu-proney", "name": "Prone Y", "mode": "reps", "value": 10, "desc": "Bauchlage, Arme in Y-Form nach vorn, Daumen zeigen nach oben. Arme langsam anheben, Schulterblätter nach hinten unten ziehen, kurz halten. Aktiviert den unteren Trapezius."},
+      {"id": "wu-thread", "name": "Thread-the-Needle", "mode": "reps", "value": 6, "sides": true, "desc": "Vierfüßlerstand, einen Arm unter dem Körper zur Gegenseite durchfädeln, Schulter und Schläfe sinken Richtung Boden, dann den Arm zur Decke aufdrehen. Brustwirbelsäule und hintere Schulter."}
+    ],
+    "cd_day": [
+      {"id": "cd-towel", "name": "Handtuch-Stretch hinter dem Rücken", "mode": "hold", "value": 45, "sides": ["rechte Hand unten", "linke Hand unten"], "desc": "Handtuch über die Schulter, die untere Hand greift es hinter dem Rücken. Die obere Hand zieht die untere langsam nach oben. Die Bewegung des Back-Scratch-Tests: Innenrotation und Streckung der unteren Schulter."},
+      {"id": "cd-thread", "name": "Thread-the-Needle (Halten)", "mode": "hold", "value": 30, "sides": true, "desc": "Vierfüßlerstand, einen Arm unter dem Körper durchfädeln, Schulter und Schläfe ablegen und ruhig atmen. Hintere Schulter und Brustwirbelsäule."},
+      {"id": "cd-hamstring", "name": "Einbeinige Beinbeuger-Dehnung", "mode": "hold", "value": 45, "sides": true, "desc": "Rückenlage, ein Bein gestreckt nach oben, mit Gurt oder Handtuch um die Fußsohle sanft heranziehen, das andere Bein liegt lang. Becken bleibt am Boden."}
+    ],
     "cd_library": [
       {
         "id": "cd-belly",

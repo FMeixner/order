@@ -1,5 +1,4 @@
 /* Almanach: Orden, Bestiarium, Übungen und Log in einem Reiter (Cups vorerst ausgesetzt, 1.55 — es gibt nur noch Messpunkte). */
-import { Help } from "./Help";
 import { useState } from "react";
 import type { AppState } from "../types";
 import { Bestiary } from "./Bestiary";
@@ -19,14 +18,13 @@ export function Almanac({ state, update, today }: { state: AppState; update: Upd
   const [view, setView] = useState<View>(hunt ? "bestien" : "orden");
   return (
     <div className="stack">
-      <Seg value={view} options={[{ value: "orden", label: "Orden" }, { value: "bestien", label: "Bestien" }, { value: "uebungen", label: "Übungen" }, { value: "log", label: "Log" }, { value: "faq", label: "How-to" }]} onChange={setView} />
+      <Seg value={view} options={[{ value: "orden", label: "Orden" }, { value: "bestien", label: "Bestien" }, { value: "uebungen", label: "Übungen" }, { value: "log", label: "Log" }]} onChange={setView} />
       {view === "orden" && <FociBrowser state={state} />}
       {view === "bestien" && (hunt
         ? <Hunt state={state} update={update} today={today} id={hunt} onClose={() => setHunt(null)} />
         : <Bestiary state={state} onHunt={(beastId) => setHunt(startHunt(update, today, beastId))} />)}
       {view === "uebungen" && <ExerciseLibrary state={state} update={update} today={today} />}
       {view === "log" && <LogView state={state} today={today} />}
-      {view === "faq" && <Help />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
   "_info": "Literatur, auf die sich Orden, Hilfe und Normen stützen. Jede Angabe am 20.10.2026 gegen Titel, Autoren und Jahr geprüft. Kurzform = so, wie sie in der App zitiert wird.",
-  "checked": "2026-10-20",
+  "checked": "2026-12-08",
   "refs": [
     {
       "short": "Aube et al., 2022",
@@ -316,6 +316,26 @@
       "short": "Buchheit, 2014",
       "text": "Buchheit, M. (2014). Monitoring training status with HR measures: Do all roads lead to Rome? Frontiers in Physiology, 5, 73.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/24578692/"
+    },
+    {
+      "short": "McClure et al., 2007",
+      "text": "McClure, P., Balaicuis, J., Heiland, D., Broersma, M. E., Thorndike, C. K., & Wood, A. (2007). A randomized controlled comparison of stretching procedures for posterior shoulder tightness. Journal of Orthopaedic & Sports Physical Therapy, 37(3), 108–114.",
+      "url": "https://doi.org/10.2519/jospt.2007.2337"
+    },
+    {
+      "short": "Borstad & Ludewig, 2006",
+      "text": "Borstad, J. D., & Ludewig, P. M. (2006). Comparison of three stretches for the pectoralis minor muscle. Journal of Shoulder and Elbow Surgery, 15(3), 324–330.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16679233/"
+    },
+    {
+      "short": "Blazek et al., 2019",
+      "text": "Blazek, D., Stastny, P., Maszczyk, A., Krawczyk, M., Matykiewicz, P., & Petr, M. (2019). Systematic review of intra-abdominal and intrathoracic pressures initiated by the Valsalva manoeuvre during high-intensity resistance exercises. Biology of Sport, 36(4), 373–386.",
+      "url": "https://doi.org/10.5114/biolsport.2019.88759"
+    },
+    {
+      "short": "Ryan & Deci, 2000",
+      "text": "Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1), 68–78.",
+      "url": "https://doi.org/10.1037/0003-066X.55.1.68"
     }
   ]
 }

@@ -65,7 +65,7 @@
       ]
     },
     "kraft_contrast": {
-      "name": "Kraft Kontrast", "location": "gym", "minutes": 60,
+      "name": "Kraft Kontrast", "location": "gym", "minutes": 45,
       "warmup": ["auto"], "cooldown": ["cd_mdf"],
       "blocks": [
         {"type": "contrast", "rotation": "A", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-1", "core": true, "guided": "never", "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "5-6", "prog": "double"}, "explosive": {"id": "w-fr-1x", "name": "Box Jump", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},

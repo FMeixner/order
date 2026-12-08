@@ -1,54 +1,64 @@
-/* Stand: das Dashboard. Oben die Achsen-Landkarte (1.58: sieben Achsen, Bereiche als Unterzeilen, Uhr · Test ·
-   Wochen im Klapp-Detail), darunter Schwachstellen, Schwerpunkt, Abwechslung und die Waage Spezialist ↔ Allrounder,
-   die Messpunkte, die Woche (Befinden und Rückblick in einer Karte, 1.57), Volumen und Verlauf. Das Jahr steht
-   seit 1.57 nur im Jahr-Reiter. */
+/* Stand: das Dashboard (1.60). Oben der Ordensabschluss (falls frisch) und das Jahresnetz, darunter die Woche (Befinden
+   und Rückblick), Volumen und Verlauf. Die Achsen mit Bereichen, Uhr und Messwerten stehen als Expertenansicht ganz unten. */
 import { useMemo, useState } from "react";
-import { balanceOf } from "../engine/balance";
-import { mesoBalance } from "../engine/bilanz";
 import { standOf } from "../engine/dashboard";
 import { reviewLine, reviewWeek, weekReview } from "../engine/weekreview";
 import { AFFECT_MIN, affectSummary, affectTone, affectWord } from "../engine/affect";
-import { addDays, blockAt, fmtDate } from "../engine/plan";
+import { blockAt, fmtDate } from "../engine/plan";
+import { applyShape, closingOf, weeksLabel } from "../engine/yearnet";
+import { mobilityLine, mobilityState } from "../engine/mobility";
+import { YearNetCard } from "./YearNet";
+import { AXIS_META } from "./Axes";
 import type { ResidualClock } from "../engine/residual";
 import type { AppState } from "../types";
 import { Collapse } from "./common";
-import { GOAL_LABEL } from "./PlanEditor";
 import { ProgressView } from "./Progress";
 import { VolumeCard } from "./VolumeCard";
 import { AxisStandCard, MesspunkteCard } from "./AxisStand";
 
-export function Dashboard({ state, today, clocks }: { state: AppState; today: string; clocks: ResidualClock[] }) {
+export function Dashboard({ state, update, today, clocks }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks: ResidualClock[] }) {
   const st = useMemo(() => standOf(state, today, clocks), [state, today, clocks]);
-  const streaks = mesoBalance(state.plan).streaks;
-  const bal = balanceOf(state.plan, today, addDays(today, 26 * 7 - 1));
   return (
     <div className="stack dash">
-      <AxisStandCard state={state} today={today} stand={st} />
+      <ClosingCard state={state} update={update} today={today} />
 
-      {(st.weak.length > 0 || st.slot) && (
-        <div className="note small">
-          {st.weak.length > 0 && <div><strong>Schwachstellen:</strong> {st.weak.join(", ")}</div>}
-          {st.slot && <div><strong>Schwerpunkt jetzt:</strong> {st.slot.name}{st.slot.purpose ? ` (${st.slot.purpose})` : ""}</div>}
-        </div>
-      )}
-      {streaks.length > 0 && <div className="note warn small">{streaks.map((s) => `${GOAL_LABEL[s.goal]} ${s.labels.length}-mal in Folge`).join("; ")} — Abwechslung fehlt.</div>}
-      {bal.score != null && (
-        <div className="balance-scale" role="img" aria-label={`Nächstes halbes Jahr: ${bal.label}`}>
-          <div className="balance-track"><div className="balance-marker" style={{ left: `${bal.score * 100}%` }} /></div>
-          <div className="row between small muted"><span>Spezialist</span><span>{bal.label}</span><span>Allrounder</span></div>
-        </div>
-      )}
-
-      <MesspunkteCard state={state} today={today} />
+      <YearNetCard state={state} update={update} today={today} />
 
       <WeekCard state={state} today={today} />
 
       <VolumeCard state={state} today={today} />
 
-      <Collapse title="Verlauf" meta={blockAt(state.plan, today)?.kcal === "deficit" ? "Defizit-Phase: Halten ist das Ziel." : "Gewichte und Bestzeiten"}>
-        <ProgressView state={state} />
+      <ProgressView state={state} note={blockAt(state.plan, today)?.kcal === "deficit" ? "Defizit-Phase: Halten ist das Ziel." : undefined} />
+
+      {/* Expertenansicht (1.60): Achsen mit Bereichen, Uhr und Messwerten – nur auf Wunsch */}
+      <Collapse title="Details je Achse" meta="Bereiche · Messwerte">
+        <AxisStandCard state={state} today={today} stand={st} />
+        <MesspunkteCard state={state} today={today} />
       </Collapse>
     </div>
+  );
+}
+
+/** Ordensabschluss (1.60): wo der Orden das Netz wachsen ließ, wo im Jahresbild noch Raum ist, höchstens ein Vorschlag */
+function ClosingCard({ state, update, today }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string }) {
+  const c = useMemo(() => closingOf(state, today), [state, today]);
+  if (!c) return null;
+  const mob = mobilityLine(mobilityState(state));
+  const seen = () => update((st) => ({ ...st, closingSeen: [...(st.closingSeen ?? []), c.block.id] }));
+  return (
+    <section className="card stack closing">
+      <h2>{c.name} abgeschlossen</h2>
+      <div className="small">{weeksLabel(c.weeks)} trainiert, am meisten gewachsen in {c.grew.map((a) => AXIS_META[a].name).join(" und ")}.</div>
+      {c.room && <div className="small muted">Im Jahresbild ist noch Raum bei {AXIS_META[c.room].name}.</div>}
+      {mob && <div className="small muted">Beweglichkeit: {mob}. Warm-up und Cool-down halten dort länger.</div>}
+      {c.swap && c.next && (
+        <div className="row between wrap">
+          <span className="small">Vorschlag: {c.swap.name} statt {c.nextName} nimmt mehr {AXIS_META[c.room!].name} mit.</span>
+          <button className="btn small" onClick={() => update((st) => ({ ...applyShape(st, { picks: [{ blockId: c.next!.id, focusId: c.swap!.id }], result: {} as never, error: 0 }), closingSeen: [...(st.closingSeen ?? []), c.block.id] }))}>Übernehmen</button>
+        </div>
+      )}
+      <button className="btn ghost small" onClick={seen}>{c.swap ? "So lassen" : "Gesehen"}</button>
+    </section>
   );
 }
 

@@ -51,7 +51,7 @@ function LineChart({ points, unit, lowerBetter }: { points: Point[]; unit: strin
 }
 
 /** Verlauf: je Übung der beste Satz einer Einheit (geschätztes 1RM, Wiederholungen oder Sekunden), je Bestie die Zeit */
-export function ProgressView({ state }: { state: AppState }) {
+export function ProgressView({ state, note }: { state: AppState; note?: string }) {
   const series = useMemo(() => {
     const ex: Record<string, Point[]> = {};
     const kind: Record<string, "e1rm" | "reps" | "hold"> = {};
@@ -84,7 +84,7 @@ export function ProgressView({ state }: { state: AppState }) {
   const pts = isBeast ? b?.points ?? [] : series.ex[pick] ?? [];
   const k = series.kind[pick];
   return (
-    <Collapse title="Verlauf" meta={`${names.length} Übungen`}>
+    <Collapse title="Verlauf" meta={note ?? `${names.length} Übungen`}>
       <div className="stack">
         <select value={pick} onChange={(e) => setSel(e.target.value)} aria-label="Übung oder Bestie">
           {names.length > 0 && <optgroup label="Übungen">{names.map((n) => <option key={n} value={n}>{n}</option>)}</optgroup>}

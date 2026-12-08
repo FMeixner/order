@@ -62,6 +62,10 @@
   "who5_scale": ["Zu keinem Zeitpunkt", "Ab und zu", "Etwas weniger als die Hälfte der Zeit", "Etwas mehr als die Hälfte der Zeit", "Meistens", "Die ganze Zeit"],
   "messpunkte": [
     {"id": "t-row2k", "name": "2000 m Rudern, all-out", "unit": "mmss", "attempts": 1, "better": "lower", "swc": 4, "needs": "rower", "desc": "Concept2 im Studio, gleiche Dämpfereinstellung wie beim letzten Mal. Gleichmäßig anlaufen, die letzten 500 m alles. Eingabe m:ss.z, z. B. 7:12.0. Daraus schätzt die App deine VO₂max (Hagerman-Formel): ein Verlauf, keine Labormessung."},
-    {"id": "t-hr10", "name": "Pulstest: 10 Min Rudern, feste Wattzahl", "unit": "bpm", "attempts": 1, "better": "lower", "swc": 3, "needs": "rower", "desc": "Locker, immer dieselbe Wattzahl (z. B. 120 W) am selben Gerät. Eingetragen wird der mittlere Puls der letzten 5 Minuten. Sinkt er, ist die Grundlage besser (Buchheit, 2014)."}
+    {"id": "t-hr10", "name": "Pulstest: 10 Min Rudern, feste Wattzahl", "unit": "bpm", "attempts": 1, "better": "lower", "swc": 3, "needs": "rower", "desc": "Locker, immer dieselbe Wattzahl (z. B. 120 W) am selben Gerät. Eingetragen wird der mittlere Puls der letzten 5 Minuten. Sinkt er, ist die Grundlage besser (Buchheit, 2014)."},
+    {"id": "t-sr-l", "name": "Sit-and-Reach, links gestreckt", "unit": "cm", "attempts": 2, "better": "higher", "swc": 2, "desc": "Back-Saver (FITNESSGRAM): Fußsohle an Kasten, Bank oder Wand, das linke Bein gestreckt, das rechte angestellt. Hände übereinander langsam nach vorn schieben und 2 s halten. Fußsohle = 0 cm, darüber hinaus plus, davor minus."},
+    {"id": "t-sr-r", "name": "Sit-and-Reach, rechts gestreckt", "unit": "cm", "attempts": 2, "better": "higher", "swc": 2, "desc": "Wie links, das rechte Bein gestreckt."},
+    {"id": "t-bs-l", "name": "Back-Scratch, linke Hand oben", "unit": "cm", "attempts": 2, "better": "higher", "swc": 2, "desc": "Linke Hand über die Schulter, rechte von unten hinter den Rücken. Abstand der Mittelfinger: Überlappung plus, Lücke minus. Allein: ein Handtuch zwischen den Händen, aufeinander zu wandern, die Stelle mit den Daumen markieren und danach am Tuch messen."},
+    {"id": "t-bs-r", "name": "Back-Scratch, rechte Hand oben", "unit": "cm", "attempts": 2, "better": "higher", "swc": 2, "desc": "Rechte Hand über die Schulter, linke von unten hinter den Rücken. Messen wie links."}
   ]
 }

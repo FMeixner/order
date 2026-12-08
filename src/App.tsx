@@ -23,7 +23,7 @@ import { Today } from "./ui/Today";
 import { unlockAudio } from "./audio";
 import { Help } from "./ui/Help";
 import { Dashboard } from "./ui/Dashboard";
-import { YearSoFarCard } from "./ui/AxisStand";
+import { YearNetCard } from "./ui/YearNet";
 import { TabIcon } from "./ui/Signs";
 import { Modal } from "./ui/common";
 
@@ -110,14 +110,14 @@ export default function App() {
               <div className="plan-head">
                 {state.user.level !== "einsteiger" && (
                   <button className="status-chip" onClick={() => setTab("stand")} aria-label={`Stand: ${yearMeta}`} title={yearMeta}>
-                    {overClocks.length === 0 && gapNames.length === 0 ? <><Sign kind="ok" />alles im Lot</> : null}
+                    {overClocks.length === 0 && gapNames.length === 0 ? <><Sign kind="ok" />im Fluss</> : null}
                     {overClocks.length > 0 && <><Sign kind="clock" />{overClocks.length} bald</>}
-                    {gapNames.length > 0 && <><Sign kind="gap" />{gapNames.length} fehlt</>}
+                    {gapNames.length > 0 && <><Sign kind="gap" />{gapNames.length} mit Raum</>}
                   </button>
                 )}
                 <button className="btn primary" onClick={() => setWizard(0)}>Jahr planen</button>
               </div>
-              <YearSoFarCard state={state} today={today} />
+              <YearNetCard state={state} update={update} today={today} compact />
               <PlanList plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
                 deficits={deficits} deficitNames={deficitNames} slotInfo={(b) => slotsFor(state, b)} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
                 onKlammer={() => setWizard(3)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}
@@ -128,7 +128,7 @@ export default function App() {
           {wizard !== null && (
             <YearWizard state={state} update={update} today={today} aim={yearAimOf(state, deficits)} deficits={deficits} steer={steer} clocks={clocks} startAt={wizard} fromTest={fromTest ? deficitNames : undefined} onClose={() => { setWizard(null); setFromTest(false); }} />
           )}
-          {tab === "stand" && <Dashboard state={state} today={today} clocks={clocks} />}
+          {tab === "stand" && <Dashboard state={state} update={update} today={today} clocks={clocks} />}
           {tab === "almanach" && <Almanac state={state} update={update} today={today} />}
           {tab === "setup" && <Setup state={state} update={update} replace={replace} restartOnboarding={() => update((s) => ({ ...s, onboarded: false }))} />}
         </main>

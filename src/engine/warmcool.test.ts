@@ -77,29 +77,39 @@ describe("Ausklang (1.29)", () => {
   });
 });
 
-describe("Warm-up aus den Übungen des Tages (1.50)", () => {
+describe("Warm-up und Cool-down des Tages (1.60): schlank, passend, engere Seite hält länger", () => {
   const user = emptyState().user;
   const gym = { ...EQUIPMENT_PRESETS[0].make(), has: { ...EQUIPMENT_PRESETS[0].make().has, sprint: false } };
-  const names = (rk: string, p = gym, week = 1) => roleDrills({ ...FOCUS_BY_ID.slayer.roles[rk], drillEdit: undefined }, "wu", p, user, week).map((d) => d.name);
-  it("Oberkörpertag (Slayer Mo): Cat-Cow, Nacken, Türrahmen – nichts am Unterkörper; am Schluss High Jumps ohne Sprintstrecke", () => {
-    const n = names("kraft_a");
-    expect(n[0]).toBe("Cat-Cow");
-    expect(n).toContain("Türrahmen-Dehnung");
-    expect(n).toContain("Chin Tucks");
-    expect(n.join()).not.toMatch(/Kneeling Knight|Frosch|90\/90/);
-    expect(n[n.length - 1]).toBe("High Jumps");
-    expect(names("kraft_a", { ...gym, has: { ...gym.has, sprint: true } }).at(-1)).toBe("Sprint 2 × 40 m");
+  const wu = (rk: string, p = gym, mob = {}) => roleDrills({ ...FOCUS_BY_ID.slayer.roles[rk], drillEdit: undefined }, "wu", p, user, 1, mob);
+  const cd = (rk: string, mob = {}) => roleDrills({ ...FOCUS_BY_ID.slayer.roles[rk], drillEdit: undefined }, "cd", gym, user, 1, mob);
+  it("höchstens vier Übungen im Warm-up, Cool-down zwei Halte plus Trapez", () => {
+    for (const rk of Object.keys(FOCUS_BY_ID.slayer.roles)) {
+      expect(wu(rk).length, rk).toBeLessThanOrEqual(4);
+      expect(cd(rk).length, rk).toBeLessThanOrEqual(3);
+    }
   });
-  it("Kraft Kontrast (Fr): Hüftbeuger, Frosch und Sprungvorbereitung, wegen Bankdrücken auch Türrahmen", () => {
-    const n = names("kraft_contrast");
-    expect(n).toContain("Kneeling Knight (Hüftbeuger)");
-    expect(n).toContain("Frosch (Adduktoren)");
+  it("Oberkörpertag (Slayer Mo): nichts am Unterkörper; am Schluss High Jumps ohne Sprintstrecke, Sprint mit", () => {
+    const n = wu("kraft_a").map((d) => d.name);
     expect(n).toContain("Türrahmen-Dehnung");
-    expect(n).toContain("Pogo Hops");
+    expect(n.join()).not.toMatch(/Kneeling Knight|Frosch|90\/90|Knee-to-Wall/);
+    expect(n.at(-1)).toBe("High Jumps");
+    expect(wu("kraft_a", { ...gym, has: { ...gym.has, sprint: true } }).at(-1)!.name).toBe("Sprint 2 × 40 m");
   });
-  it("Eitelkeitstag (Di) mit Überkopfdrücken: Schultervorbereitung, nichts am Unterkörper", () => {
-    const n = names("arme_kurz");
-    expect(n).toContain("Scapular Wall Slides");
-    expect(n.join()).not.toMatch(/Kneeling Knight|Frosch/);
+  it("Kraft Kontrast (Fr): Sprunggelenk und Hüftscharnier für Kniebeuge und Kreuzheben", () => {
+    const n = wu("kraft_contrast").map((d) => d.name);
+    expect(n).toContain("Knee-to-Wall (Sprunggelenk)");
+    expect(n.join()).toMatch(/Squat to Toe Touch|90\/90/);
+  });
+  it("Leise: keine Sprungvorbereitung", () => {
+    expect(wu("kraft_contrast", { ...gym, quiet: true }).map((d) => d.id)).not.toContain("wu-askip");
+  });
+  it("engere Schulter (Hand unten): Cross-Body im Warm-up, Handtuch im Cool-down, rechts zuerst und länger, ohne Extra-Satz", () => {
+    const mob = { shoulder: { side: "rechts" as const, where: "unten" as const, diff: 8 } };
+    const cb = wu("kraft_a", gym, mob).find((d) => d.id === "wu-crossbody")!;
+    expect(cb.groups[0].label).toMatch(/^Rechts/);
+    expect(cb.groups[0].value).toBeGreaterThan(cb.groups[1].value);
+    expect(cb.groups.every((g) => g.sets === 1)).toBe(true);
+    const tw = cd("kraft_a", mob).find((d) => d.id === "cd-towel")!;
+    expect(tw.groups[0].label).toMatch(/^rechte Hand unten/);
   });
 });

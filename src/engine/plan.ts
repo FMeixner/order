@@ -10,6 +10,8 @@ import type { AppState, Beast, BeastClass, Block, Drill, EquipmentProfile, Focus
 import { hasBands, WEEKDAYS } from "../types";
 import { beastOk, beastSkills, hexFor, hexWith } from "./skills";
 import { EXPLOSIVE } from "../../scripts/explosive.mjs";
+import { TIGHT_HOLD, type Mobility } from "./mobility";
+const NEUTRAL_USER_PLAN = {} as UserProfile;
 
 /* ---------- Datum ---------- */
 export function isoDate(d: Date): string {
@@ -899,8 +901,8 @@ export function isHardEnd(role: Role, week: number): boolean {
 }
 /** Cool-down einer Einheit, mit Ausklang nach hartem Ende (nicht am Kurztag) */
 // Seit 1.51.8 (Friedrich) ohne vorangestelltes Gehen; die Bauchatmung (Bibliothek, wählbar) nimmt ihre Minuten aus dem Profil
-export function coolDrills(role: Role, p: EquipmentProfile | undefined, user: UserProfile, week: number, _short = false): DrillView[] {
-  return roleDrills(role, "cd", p, user, week);
+export function coolDrills(role: Role, p: EquipmentProfile | undefined, user: UserProfile, week: number, _short = false, mob?: Mobility): DrillView[] {
+  return roleDrills(role, "cd", p, user, week, mob);
 }
 
 /* Warm-up je Einheit (1.50, „Never train on dysfunction“): Statt fester Listen leitet „auto“ das Warm-up aus den Übungen
@@ -912,6 +914,7 @@ export function coolDrills(role: Role, p: EquipmentProfile | undefined, user: Us
 const UPPER = new Set(["Brust", "Rücken", "Schultern", "Bizeps", "Trizeps", "Nacken"]);
 const LOWER = new Set(["Quadrizeps", "Beinbeuger", "Gesäß", "Waden", "Adduktoren"]);
 const OVERHEAD = /shoulder press|overhead press|military|pike push|handstand|push press|landmine press/i;
+const OVERHEAD_RE = OVERHEAD;
 const DEEP_LOWER = /squat|deadlift|romanian|rdl|good morning|clean|snatch/i;
 export function autoWarmLists(role: Role, week: number): string[] {
   const ab = isAWeek(week) ? "A" : "B";
@@ -944,17 +947,103 @@ export function warmLists(role: Role, week: number): string[] {
   return raw.includes("auto") ? [...new Set(raw.flatMap((l) => (l === "auto" ? autoWarmLists(role, week) : [l])))] : raw;
 }
 
-export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, user: UserProfile, week: number): DrillView[] {
-  // Jede Einheit endet mit Trapez und Nacken lösen (1.51.3, Friedrich: fürs freie Sprechen): Duoball, sonst Dehnung
-  const lists = kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : [...(role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), "cd_trap"];
+/* Tages-Warm-up und -Cool-down (1.60, Friedrich: „never train on dysfunction“, sonst nichts doppelt). Aufwärmsätze vor
+   der ersten schweren Übung und die Iso-Übung vor dem großen Lift gibt es schon. Das Warm-up macht in 3–4 Übungen frei,
+   was die Übungen des Tages an Beweglichkeit brauchen; das Cool-down hält 2 große Dehnungen der trainierten Teile, dazu
+   Trapez und Nacken (1.51.3). Zeigt ein Beweglichkeits-Messpunkt eine engere Seite, ersetzt der passende Drill einen
+   allgemeinen; die engere Seite beginnt und hält länger, ohne Extra-Sätze. */
+type Demand = "squat" | "hinge" | "overhead" | "press" | "pull" | "arms";
+const DEMAND_RE: [Demand, RegExp][] = [
+  ["overhead", OVERHEAD_RE],
+  ["hinge", /deadlift|rdl|romanian|good morning|hip thrust|swing|hinge|nordic|leg curl|back extension|hyperext|glute|jefferson/i],
+  ["squat", /squat|lunge|split|leg press|step-up|pistol|cossack|leg extension|hack|sissy/i],
+  ["press", /bench|push-up|dip|fly|chest|press/i],
+  ["pull", /row|pull|chin|lat |pulldown|face pull|rear delt|reverse pec|shrug/i],
+  ["arms", /curl|tricep|kickback|pushdown|lateral raise|skull/i],
+];
+const WU_BY: Record<Demand, string[]> = {
+  squat: ["wu-ankle", "wu-knight", "wu-frog"], hinge: ["wu-sqtoe", "wu-9090"], overhead: ["wu-thor-stand", "wu-latbox", "wu-wallslide"],
+  press: ["wu-doorway", "wu-wallslide"], pull: ["wu-dislocate", "wu-thread"], arms: ["wu-dislocate", "wu-doorway"],
+};
+const CD_BY: Record<Demand, string[]> = {
+  squat: ["cd-couch", "cd-pigeon"], hinge: ["cd-wallhinge", "cd-pigeon"], overhead: ["cd-puppy"], press: ["cd-pec-door"], pull: ["cd-puppy"], arms: ["cd-pec-door"],
+};
+const UPPER_D: Demand[] = ["overhead", "press", "pull", "arms"], LOWER_D: Demand[] = ["squat", "hinge"];
+function hasTraining(role: Role): boolean { return role.blocks.some((b) => b.type === "single" || b.type === "superset" || b.type === "contrast"); }
+/** Anforderungen des Tages, gewichtet (erste Übung doppelt) */
+export function dayDemands(role: Role, week: number): Map<Demand, number> {
+  const ab = isAWeek(week) ? "A" : "B";
+  const slots = role.blocks.filter((b) => !b.rotation || b.rotation === ab)
+    .flatMap((b) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : b.type === "contrast" ? [b.heavy] : []))
+    .filter((s) => (s.kind ?? "strength") === "strength" && !EXPLOSIVE.test(s.name));
+  const out = new Map<Demand, number>();
+  slots.forEach((s, i) => {
+    const d = DEMAND_RE.find(([k, re]) => re.test(s.name) && !(k === "press" && /leg press/i.test(s.name)))?.[0];
+    if (d) out.set(d, (out.get(d) ?? 0) + (i === 0 ? 2 : 1));
+  });
+  return out;
+}
+const boostSide = (v: DrillView, _side: "links" | "rechts", labels: string[]): DrillView => {
+  const i = v.groups.findIndex((g) => labels.some((l) => g.label.toLowerCase().startsWith(l)));
+  if (i < 0) return v;
+  const g = { ...v.groups[i], value: v.mode === "hold" ? Math.round((v.groups[i].value * TIGHT_HOLD) / 5) * 5 : Math.round(v.groups[i].value * TIGHT_HOLD), label: `${v.groups[i].label} (enger)` };
+  return { ...v, groups: [g, ...v.groups.filter((_, j) => j !== i)] };
+};
+export function dayDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, week: number, mob: Mobility = {}): DrillView[] {
+  const dem = dayDemands(role, week);
+  const order = [...dem.entries()].sort((a, b) => b[1] - a[1]).map(([d]) => d);
+  const upper = order.some((d) => UPPER_D.includes(d)), lower = order.some((d) => LOWER_D.includes(d));
+  const view = (id: string) => { const d = DRILL_BY_ID.get(id); return d ? drillView(d, week) : null; };
+  const pick = (by: Record<Demand, string[]>, n: number, start: string[] = []) => {
+    const out = [...start];
+    for (let round = 0; out.length < n && round < 3; round++)
+      for (const d of order) { const id = by[d][round]; if (id && !out.includes(id) && out.length < n) out.push(id); }
+    return out;
+  };
+  const replace = (ids: string[], id: string, fixed: number) => (ids.includes(id) ? ids : ids.length > fixed ? [...ids.slice(0, -1), id] : [...ids, id]);
+  if (kind === "wu") {
+    const ab = isAWeek(week) ? "A" : "B";
+    const blocks = role.blocks.filter((b) => !b.rotation || b.rotation === ab);
+    const slots = blocks.flatMap((b) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : b.type === "contrast" ? [b.heavy, b.explosive] : []));
+    const act: string[] = [];
+    if (blocks.some((b) => b.type === "module" && isWeaponModule(b.module)) && p?.has.sword) act.push(DRILL_LISTS.sword_prep[0].id);
+    if ((role.warmup ?? []).includes("stab_prep")) act.push(DRILL_LISTS.stab_prep[0].id);
+    if (!p?.quiet && slots.some((s) => s.kind !== "interval" && s.kind !== "timer" && EXPLOSIVE.test(s.name))) act.push("wu-askip");
+    // Schnelligkeit zum Schluss (Slayer, Montag): Sprint, ohne Strecke High Jumps
+    if (!p?.quiet && (role.warmup ?? []).includes("speed_finish")) act.push(DRILL_LISTS.speed_finish[0].id);
+    const activity = act.slice(-2);
+    let ids = order.length ? pick(WU_BY, 4 - activity.length) : ["wu-catcow", "wu-9090", "wu-dislocate"].slice(0, 4 - activity.length);
+    if (mob.shoulder && upper) ids = replace(ids, mob.shoulder.where === "unten" ? "wu-crossbody" : "wu-thor-stand", 1);
+    if (mob.hip && lower) ids = replace(ids, "wu-legswing", 1);
+    const out = [...ids, ...activity].map(view).filter((v): v is DrillView => !!v);
+    return out.map((v) => (mob.shoulder && upper && (v.id === "wu-crossbody" || (v.id === "wu-doorway" && mob.shoulder.where === "unten")) ? boostSide(v, mob.shoulder.side, [mob.shoulder.side])
+      : mob.hip && lower && v.id === "wu-legswing" ? boostSide(v, mob.hip.side, [mob.hip.side]) : v));
+  }
+  let ids = order.length ? pick(CD_BY, 2) : ["cd-puppy", "cd-couch"];
+  if ((role.cooldown ?? []).includes("cd_stab")) ids = [ids[0], DRILL_LISTS.cd_stab[0].id].filter(Boolean);
+  if (mob.shoulder && upper) ids = replace(ids, mob.shoulder.where === "unten" ? "cd-towel" : "cd-puppy", 1);
+  if (mob.hip && lower) ids = replace(ids, "cd-hamstring", 1);
+  const out = [...ids].map(view).filter((v): v is DrillView => !!v).map((v) => (mob.shoulder && upper && v.id === "cd-towel" ? boostSide(v, mob.shoulder.side, [mob.shoulder.side === "rechts" ? "rechte" : "linke"])
+    : mob.shoulder && upper && mob.shoulder.where === "unten" && v.id === "cd-pec-door" ? boostSide(v, mob.shoulder.side, [mob.shoulder.side])
+    : mob.hip && lower && v.id === "cd-hamstring" ? boostSide(v, mob.hip.side, [mob.hip.side]) : v));
+  return [...out, ...expandDrills(["cd_trap"], NEUTRAL_USER_PLAN, week)];
+}
+
+export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] {
   const ed = role.drillEdit?.[kind];
   // Ausrüstung: fehlt Black Roll oder Ball am Ort (ausdrücklich abgewählt), gilt der Ersatz oder die Übung fällt weg
   const missing = (d: Drill) => (d.needs ?? []).some((n) => p?.has[n] === false);
-  const base = expandDrills(lists, user, week).flatMap((v) => {
+  const fit = (v: DrillView): DrillView[] => {
     const d = DRILL_BY_ID.get(v.id);
     if (!d || !missing(d)) return [v];
     return d.instead && !missing(d.instead) ? [drillView(d.instead, week)] : [];
-  });
+  };
+  // Tagbezogen (1.60): Ruhe- und Lauftage behalten ihre eigenen Listen, alle anderen bekommen das schlanke Tages-Warm-up
+  const own = kind === "wu" ? (role.warmup ?? []).some((l) => l === "gentle" || l === "run_prep") && !(role.warmup ?? []).includes("auto")
+    : (role.cooldown ?? []).some((l) => l === "cd_calm") || (!!role.cooldown && !role.cooldown.length);
+  const base = own || !hasTraining(role)
+    ? expandDrills(kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : [...(role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), "cd_trap"], user, week).flatMap(fit)
+    : dayDrills(role, kind, p, week, mob).flatMap(fit);
   if (!ed) return base;
   const off = new Set(ed.off);
   const have = new Set(base.map((d) => d.id));

@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import type { Session } from "../../types";
 import { drillPool, type DrillView } from "../../engine/plan";
 import { fmt, useTimer } from "../Timer";
-import { Collapse, Desc, Seg } from "../common";
+import { Desc, Seg } from "../common";
+import { Part, Pen } from "./Part";
 import type { SessionCtx } from "./ctx";
 
 export function toggleDrill(s: Session, key: string, i: number): Session {
@@ -23,10 +24,10 @@ export function allDrillsDone(drills: DrillView[], done: Record<string, boolean[
 }
 
 /* ---------- Warm-up, Cool-down, Module ---------- */
-/** Warm-up oder Cool-down mit eigenen Änderungen: Übungen entfernen und aus dem Katalog hinzufügen, dauerhaft für diesen Tag des Ordens */
-export function DrillSection({ kind, drills, ctx, session, mut }: { kind: "wu" | "cd"; drills: DrillView[]; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void }) {
+/** Warm-up oder Cool-down (1.60): ein Teil der Einheit mit Überschrift und Stift, jede Übung eine eigene Karte mit Haken,
+    die sich nach dem Abhaken einklappt und ausgraut. Eigene Änderungen gelten dauerhaft für diesen Tag des Ordens. */
+export function DrillSection({ kind, drills, ctx, session, mut, open, onToggle }: { kind: "wu" | "cd"; drills: DrillView[]; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; open: boolean; onToggle: () => void }) {
   const [edit, setEdit] = useState(false);
-  const [open, setOpen] = useState(false);
   const key = `${ctx.focus.id}:${ctx.roleKey}`;
   const ed = ctx.state.drillEdits?.[key]?.[kind];
   const changed = !!ed && (ed.off.length > 0 || ed.add.length > 0);
@@ -44,20 +45,16 @@ export function DrillSection({ kind, drills, ctx, session, mut }: { kind: "wu" |
   const shown = new Set(drills.map((d) => d.id));
   const pool = drillPool(kind, ctx.profile).filter((d) => !shown.has(d.id));
   const title = kind === "wu" ? "Warm-up" : "Cool-down";
-  // Fertig: alles abgehakt — dann klappt die Karte nach kurzer Zeit ein wie eine Übungskarte
-  const allDone = allDrillsDone(drills, session?.drills ?? {}, kind);
-  useEffect(() => {
-    if (!allDone || edit) return;
-    const id = setTimeout(() => setOpen(false), 2500);
-    return () => clearTimeout(id);
-  }, [allDone, edit]); // eslint-disable-line react-hooks/exhaustive-deps
+  const done = session?.drills ?? {};
+  const nDone = drills.filter((d) => allDrillsDone([d], done, kind)).length;
   return (
-    <Collapse title={title} meta={`${drills.length} Übungen${changed ? " · angepasst" : ""}`} tone="amber" open={open} onOpenChange={setOpen}
-      extra={<button className={`pen-btn ${edit ? "on" : ""}`} onClick={() => { setEdit((o) => !o); setOpen(true); }} aria-pressed={edit} aria-label={`${title} bearbeiten`} title="Bearbeiten">✎</button>}>
+    <Part title={title} tone="wu" open={open || edit} onToggle={onToggle} meta={`${nDone}/${drills.length}${changed ? " · angepasst" : ""}`}
+      pen={<Pen on={edit} onClick={() => { setEdit((o) => !o); if (!open) onToggle(); }} label={`${title} bearbeiten`} />}>
       {edit && <span className="muted small">Änderungen gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}.</span>}
-      <DrillList drills={drills} done={session?.drills ?? {}} prefix={kind} onToggle={(k, i) => mut((s) => toggleDrill(s, k, i))}
-        onRemove={edit ? remove : undefined}
-        breath={{ min: ctx.state.user.breathMin ?? 3, set: (m) => ctx.update((st) => ({ ...st, user: { ...st.user, breathMin: m } })) }} />
+      {drills.map((d) => (
+        <DrillFold key={d.id} d={d} prefix={kind} done={done} onToggle={(k, i) => mut((s) => toggleDrill(s, k, i))} onRemove={edit ? remove : undefined}
+          breath={{ min: ctx.state.user.breathMin ?? 3, set: (m) => ctx.update((st) => ({ ...st, user: { ...st.user, breathMin: m } })) }} />
+      ))}
       {edit && (
         <div className="stack">
           {pool.length > 0 && (
@@ -66,10 +63,45 @@ export function DrillSection({ kind, drills, ctx, session, mut }: { kind: "wu" |
               {pool.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           )}
-          {changed && <button className="btn ghost small" onClick={() => setEd(() => null)}>Auf Vorgabe des Ordens zurücksetzen</button>}
+          {changed && <button className="btn ghost small" onClick={() => setEd(() => null)}>Auf Vorgabe zurücksetzen</button>}
         </div>
       )}
-    </Collapse>
+    </Part>
+  );
+}
+
+/** Kurzform der Dosis für die eingeklappte Zeile */
+export function drillDose(d: DrillView): string {
+  const one = (v: number) => (d.mode === "reps" ? `${v}×` : fmt(v));
+  const sets = d.groups[0]?.sets ?? 1;
+  const vals = [...new Set(d.groups.map((g) => g.value))];
+  if (d.groups.length > 1 && vals.length > 1) return d.groups.map((g) => `${g.label.replace(" (enger)", "").replace(/ Hand unten$/, "").replace(/^(Links|Rechts|linke|rechte)$/i, (m) => m[0].toUpperCase())} ${one(g.value)}`).join(" · ");
+  return `${sets > 1 ? `${sets} × ` : ""}${one(vals[0] ?? d.value)}${d.groups.length > 1 ? " je Seite" : ""}`;
+}
+
+/** Eine Drill-Karte: eingeklappt eine Zeile mit Haken, offen die Sätze. Fertig: klappt nach kurzer Zeit ein und graut aus. */
+export function DrillFold({ d, prefix, done, onToggle, onRemove, breath }: { d: DrillView; prefix: string; done: Record<string, boolean[]>; onToggle: (key: string, i: number) => void; onRemove?: (id: string) => void; breath?: { min: number; set: (m: number) => void } }) {
+  const fin = allDrillsDone([d], done, prefix);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!fin) return;
+    const id = setTimeout(() => setOpen(false), 2500);
+    return () => clearTimeout(id);
+  }, [fin]);
+  if (!open && !onRemove) return (
+    <button className={`ex-row${fin ? " done" : ""}`} onClick={() => setOpen(true)} aria-expanded={false}>
+      <span className="ex-dot" aria-hidden>{fin ? "✓" : ""}</span>
+      <span className="ex-name">{d.name}</span>
+      <span className="ex-dose">{drillDose(d)}</span>
+    </button>
+  );
+  return (
+    <div className="ex-open">
+      {!onRemove && <button className="ex-handle" onClick={() => setOpen(false)} aria-label={`${d.name} einklappen`}><span aria-hidden>⌃</span></button>}
+      <div className="card drill-card">
+        <DrillList drills={[d]} done={done} prefix={prefix} onToggle={onToggle} onRemove={onRemove} breath={breath} />
+      </div>
+    </div>
   );
 }
 

@@ -1279,20 +1279,20 @@
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
-      "rings"
+      "sling"
     ]
   },
   "Ring Row (Füße erhöht)": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
-      "rings"
+      "sling"
     ]
   },
   "Archer Ring Row": {
     "equip": "bodyweight",
     "needs": [
-      "rings"
+      "sling"
     ],
     "desc": "Ringrudern mit einem Arm als Zugarm, der andere bleibt fast gestreckt und hilft nur mit. Körper steif wie ein Brett, Brust zu den Ringen. Seiten im Satz nicht wechseln: erst eine Seite komplett, dann die andere.",
     "perSide": true,
@@ -1759,9 +1759,9 @@
   "German Hang": {
     "equip": "bodyweight",
     "needs": [
-      "rings"
+      "hang"
     ],
-    "desc": "In den Ringen hängen, tief in die Schulterstreckung sinken, Handgelenke aktiv. Dehnt Brust und Latissimus in der Über-Kopf-Position — die Schulter-Öffnung für den Langen Tanz."
+    "desc": "An Stange oder hohen Ringen hängen, Füße anfangs am Boden oder auf einer Box: tief in die Schulterstreckung sinken, Handgelenke aktiv. Dehnt Brust und Latissimus und kräftigt die Schulter in der Endposition hinter dem Rücken. Nur so tief, wie es vorn nicht zieht."
   },
   "Hüftbeuger-Halt mit KB": {
     "equip": "kettlebell",
@@ -1941,5 +1941,21 @@
       "bench"
     ],
     "desc": "Dragon Flag mit angezogenen Knien: Hüfte gestreckt, Körper bis auf die Schultern anheben und langsam absenken."
+  },
+  "TRX Plank Jack": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "desc": "Unterarmstütz, Füße in den Schlaufen von TRX oder Ringen. Beine langsam öffnen und schließen (2 s auf, 2 s zu), Becken bleibt ruhig, gleichmäßig weiteratmen. Rumpf, Gesäß und Adduktoren, mit wenig Zug auf die Leiste.",
+    "instead": [
+      {
+        "name": "Slider Plank Jack"
+      }
+    ]
+  },
+  "Slider Plank Jack": {
+    "equip": "bodyweight",
+    "desc": "Unterarmstütz, Füße auf Slidern oder Handtüchern auf glattem Boden. Beine langsam auseinander und wieder zusammen gleiten lassen, Becken ruhig, gleichmäßig weiteratmen."
   }
 }

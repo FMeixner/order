@@ -1,6 +1,6 @@
 /* Wochenrückblick (1.27): die zuletzt abgeschlossene Trainingswoche (oder die laufende, wenn sie geschafft ist) in einer
    Zeile — Einheiten, verdichtet oder entfallen (nie „verpasst“), Befinden, gesteigerte Gewichte. Lebt im Stand. */
-import type { AppState, PlanBlock, SessionEntry } from "../types";
+import type { AppState, PlanBlock, Session, SessionEntry } from "../types";
 import { addDays, blockAt, dayRoleMap, isTestBlock, mondayOf, weekdayOf, weekInBlock } from "./plan";
 import { focusFor } from "./weekplan";
 import { bestProduct, trendOf } from "./progression";
@@ -67,8 +67,7 @@ export function weekReview(state: AppState, block: PlanBlock, week: number): Wee
   }
   for (const n of up) held.delete(n);
   const sessions: ReviewSession[] = sess.map((s) => {
-    const at = Object.values(s.entries).flatMap((e) => e.sets.map((x) => x.doneAt)).filter((x): x is string => !!x).sort();
-    const minutes = at.length >= 2 ? Math.max(1, Math.round((Date.parse(at[at.length - 1]) - Date.parse(at[0])) / 60000)) : null;
+    const minutes = sessionMinutes(s);
     return { role: s.role, name: f.roles[s.role]?.name ?? s.role, day: weekdayOf(s.date), date: s.date, minutes, feeling: feel.get(s.id) ?? null };
   });
   return {
@@ -90,4 +89,19 @@ export function reviewLine(r: WeekReview): string {
     r.deficit && r.held.length ? `${r.held.length} ${r.held.length === 1 ? "Übung" : "Übungen"} gehalten` : null,
     r.up.length ? (r.deficit ? `${r.up.length} gesteigert` : `${r.up.length} ${r.up.length === 1 ? "Gewicht" : "Gewichte"} gesteigert`) : null,
   ].filter(Boolean).join(" · ");
+}
+
+/** Dauer einer Einheit (1.60): von der ersten Eingabe bis zum Abschluss. Ältere Einheiten ohne Zeitstempel:
+    Spanne der Satzzeiten plus Bestienzeiten (Schwert und Bestien haben keine Satzzeiten). Über 4 h gilt als vergessen. */
+export function sessionMinutes(s: Session): number | null {
+  const at = Object.values(s.entries).flatMap((e) => e.sets.map((x) => x.doneAt)).filter((x): x is string => !!x).sort();
+  const start = [s.startedAt, at[0]].filter((x): x is string => !!x).sort()[0];
+  if (start && s.finishedAt) {
+    const m = Math.round((Date.parse(s.finishedAt) - Date.parse(start)) / 60000);
+    if (m > 0 && m <= 240) return m;
+  }
+  if (at.length < 2) return null;
+  const runs = Object.values(s.beastRuns ?? {}).flatMap((r) => [r.beast, ...(r.parts ?? [])]);
+  const beastSec = [...runs, s.beast, ...(s.beastParts ?? [])].reduce((t, r) => t + (r?.seconds ?? 0), 0);
+  return Math.max(1, Math.round((Date.parse(at[at.length - 1]) - Date.parse(at[0]) + beastSec * 1000) / 60000));
 }

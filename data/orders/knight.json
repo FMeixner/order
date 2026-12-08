@@ -31,7 +31,7 @@
       ]
     },
     "pull": {
-      "name": "Pull", "location": "gym", "minutes": 55, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "name": "Pull", "location": "gym", "minutes": 45, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "cl-ub-5a", "name": "Reverse Pec Deck", "home": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
         {"type": "single", "slot": {"id": "cl-ua-2", "core": true, "name": "Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
@@ -42,7 +42,7 @@
       ]
     },
     "legs": {
-      "name": "Legs", "location": "gym", "minutes": 45, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
+      "name": "Legs", "location": "gym", "minutes": 35, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "cl-lb-3", "name": "Leg Extension", "home": {"name": "Sissy Squat", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
         {"type": "single", "slot": {"id": "cl-la-1", "core": true, "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},

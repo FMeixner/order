@@ -19,7 +19,7 @@
   "week_3": ["runden_technik", "kraft_rotation", "runden_kondition"],
   "roles": {
     "runden_technik": {
-      "name": "Technikrunden", "location": "reise", "minutes": 40, "warmup": ["base"], "cooldown": ["cd_general"],
+      "name": "Technikrunden", "location": "reise", "minutes": 30, "warmup": ["base"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "module", "module": "sword", "variant": "einzelmesser", "fallback": {"id": "fi-t-1", "name": "Schattenboxen: Technikrunden", "kind": "interval", "interval": {"work": 180, "rest": 60, "rounds": 4}, "prog": "none"}},
         {"type": "single", "slot": {"id": "fi-t-2", "name": "Beinarbeit-Drill (Linien)", "kind": "interval", "interval": {"work": 60, "rest": 30, "rounds": 3}, "prog": "none"}},
@@ -60,7 +60,7 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Seil und Unterarme", "location": "home", "minutes": 45, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Seil und Unterarme", "location": "home", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "bx-pu-r", "name": "Seilspringen", "kind": "interval", "interval": {"work": 40, "rest": 20, "rounds": 8}, "prog": "none"}},
         {"type": "superset", "rest": 60, "slots": [

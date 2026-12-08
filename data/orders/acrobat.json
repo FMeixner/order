@@ -19,7 +19,7 @@
   "week_3": ["skill_zug", "skill_druck", "animal_flow"],
   "roles": {
     "skill_zug": {
-      "name": "Skill Zug", "location": "home", "minutes": 40,
+      "name": "Skill Zug", "location": "home", "minutes": 30,
       "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "pm-z-1", "name": "Front Lever (Tuck)", "kind": "hold", "hold": 8, "sets": 5, "prog": "ladder", "ladder": ["Front Lever (Tuck)", "Front Lever (Advanced Tuck)", "Front Lever (ein Bein)", "Front Lever (Straddle)"], "rest": 90, "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}}},

@@ -193,7 +193,10 @@ test("Sicherung: speichern und wieder laden", async ({ page }, info) => {
 test("Warm-up: nach links startet rechts von selbst", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  await page.locator(".collapse-head").filter({ hasText: "Warm-up" }).first().click();
+  await page.locator(".part-title").filter({ hasText: "Warm-up" }).first().click();
+  const row = page.locator(".part").first().locator(".ex-row").filter({ hasText: /je Seite|R .*L / }).first();
+  test.skip((await row.count()) === 0, "kein Seiten-Drill im Warm-up dieses Tages");
+  await row.click();
   const left = page.locator(".drill-group").filter({ hasText: "Links" }).locator(".set-btn").first();
   test.skip((await left.count()) === 0, "kein Seiten-Drill im Warm-up dieses Tages");
   await left.click();
@@ -225,11 +228,10 @@ test("Warm-up anpassen: entfernen und hinzufügen, dauerhaft für den Tag", asyn
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
-  await page.locator(".collapse-head").filter({ hasText: "Warm-up" }).click();
-  const names = page.locator(".collapse.amber").first().locator(".drill-name");
+  await page.getByRole("button", { name: "Warm-up bearbeiten", exact: true }).click();
+  const names = page.locator(".part").first().locator(".drill-name");
   const n = await names.count();
   const first = await names.first().innerText();
-  await page.getByRole("button", { name: "Warm-up bearbeiten", exact: true }).click();
   await page.getByRole("button", { name: `${first} entfernen` }).click();
   await expect(names).toHaveCount(n - 1);
   await page.getByLabel("Warm-up: Übung hinzufügen").selectOption({ index: 1 });
@@ -238,7 +240,7 @@ test("Warm-up anpassen: entfernen und hinzufügen, dauerhaft für den Tag", asyn
   const ed = st.drillEdits["assassin:kraft_a"].wu;
   expect(ed.off.length).toBe(1);
   expect(ed.add.length).toBe(1);
-  await page.getByRole("button", { name: "Auf Vorgabe des Ordens zurücksetzen" }).first().click();
+  await page.getByRole("button", { name: "Auf Vorgabe zurücksetzen" }).first().click();
   expect((await stored(page)).drillEdits?.["assassin:kraft_a"]).toBeUndefined();
 });
 
@@ -282,7 +284,6 @@ test("Bestien bleiben nach dem ersten Klick fest, auch wenn sich das Warm-up än
   const before = await pins();
   expect(Object.keys(JSON.parse(before)).length).toBe(2);
   // Warm-up leeren: ändert die Zeitschätzung, die Bestien dürfen sich nicht ändern
-  await page.locator(".collapse-head").filter({ hasText: "Warm-up" }).click();
   await page.getByRole("button", { name: "Warm-up bearbeiten", exact: true }).click();
   const rm = page.locator(".drill-remove");
   while (await rm.count()) await rm.first().click();
@@ -392,18 +393,35 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
-test("Stand: Achsen-Landkarte mit Unterzeilen, Klapp-Detail, Messpunkte; Setup liegt oben rechts", async ({ page }) => {
+test("Stand: Jahresnetz oben, Details je Achse aufklappbar, Verlauf eine Ebene; Setup liegt oben rechts (1.60)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Achsen" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dein Jahr" })).toBeVisible();
+  await expect(page.locator(".net-plan")).toHaveCount(1);
+  await page.locator(".net-label").filter({ hasText: "Kraft" }).first().click();
+  await expect(page.locator(".net-detail")).toContainText("Kraft");
+  await expect(page.getByText(/Lücke|fehlt|Aufmerksamkeit/)).toHaveCount(0);
+  expect(await page.locator(".collapse-head").filter({ hasText: "Verlauf" }).count()).toBeLessThanOrEqual(1);
+  await page.locator(".collapse-head").filter({ hasText: "Details je Achse" }).click();
   await expect(page.getByText("Kraftausdauer", { exact: true })).toBeVisible();
-  await expect(page.getByText("viele Wiederholungen")).toBeVisible();
-  await page.locator(".ax-head").filter({ hasText: /^Kraft(?!ausdauer)/ }).first().click();
-  await expect(page.getByText(/Wochen im nächsten halben Jahr/).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Messpunkte" })).toBeVisible();
+  await page.getByRole("button", { name: "Jahr gestalten" }).click();
+  await expect(page.locator(".net-handle")).toHaveCount(7);
   await page.getByRole("button", { name: "Setup", exact: true }).click();
   await expect(page.getByText("Equipment-Profile")).toBeVisible();
+  await expect(page.getByText("Getauschte Übungen")).toHaveCount(0);
+});
+
+test("Einheit: Teile mit Überschrift, Warm-up zu, Training offen, Weitsprung nicht bei Leise (1.60)", async ({ page }) => {
+  await seed(page);
+  await page.goto("./");
+  await page.locator(".day-btn").first().click();
+  const titles = await page.locator(".part-title").allInnerTexts();
+  expect(titles.some((t) => /WARM-UP|Warm-up/i.test(t))).toBe(true);
+  expect(titles.some((t) => /TRAINING|Training/i.test(t))).toBe(true);
+  await expect(page.locator(".part-title").filter({ hasText: /Warm-up/i }).first()).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator(".part-title").filter({ hasText: /Training/i }).first()).toHaveAttribute("aria-expanded", "true");
 });
 
 test.describe("Zeitstrahl", () => {
