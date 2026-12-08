@@ -147,8 +147,8 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   await dlg.getByRole("button", { name: "Vorlage Semester-Rhythmus" }).click();
   await expect(dlg.locator(".sec-row").nth(3)).toBeVisible();
   // Abschnitte geändert: Zeichen erst neu setzen, dann wählen
-  await dlg.getByRole("button", { name: "Zeichen neu setzen" }).click();
-  await expect(dlg.getByRole("button", { name: "Zeichen neu setzen" })).toHaveCount(0);
+  await dlg.getByRole("button", { name: "Fokus neu setzen" }).click();
+  await expect(dlg.getByRole("button", { name: "Fokus neu setzen" })).toHaveCount(0);
   await expect(dlg.locator(".kl-card").first()).toBeVisible();
   // Art der ersten künftigen Klammer von Hand: Regeneration (wird gepinnt)
   await dlg.locator(".kl-card").first().getByRole("radio", { name: "Erneuerung" }).click();

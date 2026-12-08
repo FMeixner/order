@@ -160,7 +160,7 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
         <Seg value={state.user.focusMode ?? "allround"} options={[{ value: "allround", label: "Allrounder" }, { value: "special", label: "Spezialist" }]} onChange={(focusMode) => update((st) => ({ ...st, user: { ...st.user, focusMode } }))} />
         <p className="muted small">{state.user.focusMode === "special"
           ? "Spezialist: Der Schwerpunkt-Slot legt beim Ordensziel nach (Double down), wo immer der Orden ein Modul dafür hat; Testdefizite gehen trotzdem vor."
-          : "Allrounder: Der Schwerpunkt-Slot hält über das Jahr, was sonst verfällt (Erhalt), und legt nur im Zeichen deines wichtigsten Ziels nach. Testdefizite gehen immer vor."}</p>
+          : "Allrounder: Der Schwerpunkt-Slot hält über das Jahr, was sonst verfällt (Erhalt), und legt nur im Fokus deines wichtigsten Ziels nach. Testdefizite gehen immer vor."}</p>
       </Collapse>
       <NarrativeSettings state={state} update={update} />
       <Collapse title="Können" meta={state.user.skills == null ? "kein Skillcheck" : (() => { const lv = starLevels(state); return `${STAR_DIMS.reduce((x, d) => x + lv[d], 0)} Sterne`; })()}>

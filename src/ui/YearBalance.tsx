@@ -18,7 +18,7 @@ export function YearBalance({ plan, sections, today }: { plan: PlanBlock[]; sect
     <div className="ybal" aria-label="Jahresbilanz">
       {rows.map((r) => {
         const total = r.past + r.ahead;
-        const name = r.kind === "none" ? "ohne Zeichen" : klammerName(r.kind);
+        const name = r.kind === "none" ? "ohne Fokus" : klammerName(r.kind);
         return (
           <div key={r.kind} className={`ybal-row ${r.kind === "none" ? "none" : `kl-${r.kind}`}`} title={`${wo(r.past)} hinter dir, ${wo(r.ahead)} vor dir`}>
             <span className="ybal-name">{r.kind !== "none" && KLAMMER_BY_ID[r.kind] && <KlammerIcon id={r.kind} size={14} />}{name}</span>

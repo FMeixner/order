@@ -65,7 +65,7 @@ export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onK
         return (
           <Fragment key={b.id}>
             {head && (
-              <button className={`sc-group kl-${head.kind}`} onClick={() => onKlammer?.(head)} aria-label={`Zeichen ${klammerName(head.kind)} bearbeiten`}>
+              <button className={`sc-group kl-${head.kind}`} onClick={() => onKlammer?.(head)} aria-label={`Fokus ${klammerName(head.kind)} bearbeiten`}>
                 <KlammerIcon id={head.kind} size={15} /><span>{klammerName(head.kind)}</span>
                 {head.kcal && <Sign kind={head.kcal} />}
                 {head.parts[0].pin?.klammer && <Sign kind="pin" />}

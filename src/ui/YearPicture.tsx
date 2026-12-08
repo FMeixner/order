@@ -102,7 +102,7 @@ export function YearPicture({ plan, sections, today, window: win, labels, onBloc
         <div className="yp-lane yp-loads" aria-label="Last je Woche">
           {loads.map((x) => <i key={x.monday} className={`${x.load ? `load-${x.load}` : ""} ${x.dauer ? "dauer" : ""} ${addDays(x.monday, 6) < today ? "past" : ""}`} title={`${short(x.monday)}: ${x.load ? `Last ${LOAD_TXT[x.load]}` : "keine Phase"}${x.dauer ? " · Dauerlast" : ""}`} />)}
         </div>
-        <div className="yp-lane" aria-label="Zeichen">
+        <div className="yp-lane" aria-label="Fokus">
           {kSegs.map((s) => {
             const it = s.item;
             if (!it) return <div key={s.key} className="yp-seg yp-gap" style={{ flex: days(s) }} />;
@@ -110,7 +110,7 @@ export function YearPicture({ plan, sections, today, window: win, labels, onBloc
             return (
               <button key={s.key} className={`yp-seg yp-kl kl-${it.kind} ${it.end < today ? "past" : ""} ${open === it.meso ? "on" : ""}`} style={{ flex: days(s) }}
                 onClick={() => setOpen(open === it.meso ? null : it.meso)} aria-expanded={open === it.meso}
-                title={`${klammerName(it.kind)} · ${fmtDate(it.start)}–${fmtDate(it.end)}`} aria-label={`Zeichen: ${klammerName(it.kind)}`}>
+                title={`${klammerName(it.kind)} · ${fmtDate(it.start)}–${fmtDate(it.end)}`} aria-label={`Fokus: ${klammerName(it.kind)}`}>
                 <KlammerIcon id={it.kind} size={14} />
                 {wpx >= NAME_PX && <span className="yp-txt">{klammerName(it.kind)}</span>}
                 {it.kcal && wpx > SIGN_PX && <span className="yp-kcal"><Sign kind={it.kcal} size={12} /></span>}
@@ -169,7 +169,7 @@ function Detail({ k, secs, onJump, onKlammer, onTest }: { k: KlammerView; secs: 
           {dauer && <>{inSecs.length ? " · " : ""}Dauerlast</>}
         </div>
       )}
-      {onKlammer && <div><button className="btn ghost small" onClick={() => onKlammer(k)}>Zeichen bearbeiten</button></div>}
+      {onKlammer && <div><button className="btn ghost small" onClick={() => onKlammer(k)}>Fokus bearbeiten</button></div>}
     </div>
   );
 }

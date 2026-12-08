@@ -23,7 +23,7 @@ import { unpinBeasts } from "./session/items";
 
 type Update = (fn: (s: AppState) => AppState) => void;
 type Policy = "each" | "twice" | "none";
-const STEPS = ["Ziel", "Zeichen", "Bereiche", "Orden"];
+const STEPS = ["Ziel", "Fokus", "Bereiche", "Orden"];
 const KCAL_OPTS: Kcal[] = ["deficit", "maintenance", "surplus"];
 
 export function YearWizard({ state, update, today, aim: aim0, deficits, steer, clocks, onClose, startAt = 0, fromTest }: {
@@ -89,7 +89,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
 
         {fromTest && step === 0 && (
           <div className="note small">
-            <strong>Neu aus der Testwoche:</strong> {fromTest.length ? `Defizite ${fromTest.join(", ")}. Sie ziehen Zeichen, Orden und Schwerpunkt-Slots.` : "keine Defizite gegen die Norm — die Planung bleibt bei deinen Zielen."}
+            <strong>Neu aus der Testwoche:</strong> {fromTest.length ? `Defizite ${fromTest.join(", ")}. Sie ziehen Fokus, Orden und Schwerpunkt-Slots.` : "keine Defizite gegen die Norm — die Planung bleibt bei deinen Zielen."}
           </div>
         )}
         {step === 0 && (
@@ -112,11 +112,11 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
             <SectionList sections={sections} onChange={setSections} start={today} compact />
             {dirty && (
               <div className="note row between wrap">
-                <span className="small">Abschnitte geändert — die Zeichen passen noch zur alten Einteilung. Erst neu setzen, dann wählen.</span>
-                <button className="btn primary small" onClick={remap}>Zeichen neu setzen</button>
+                <span className="small">Abschnitte geändert — die Fokusse passen noch zur alten Einteilung. Erst neu setzen, dann wählen.</span>
+                <button className="btn primary small" onClick={remap}>Fokus neu setzen</button>
               </div>
             )}
-            <div className="field-label">Zeichen darüber</div>
+            <div className="field-label">Fokusse darüber</div>
             <YearTimeline plan={draft} sections={sections} today={today} view={state.yearView ?? "year"} onView={(yearView) => update((s) => ({ ...s, yearView }))} />
             <div className="stack">
               {future.map((k, i) => {
@@ -125,7 +125,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
                 return (
                   <div key={k.meso} className={`kl-card kl-${k.kind}`}>
                     <div className="kl-head"><KlammerIcon id={k.kind} /> {klammerName(k.kind)} {kinds[wi] && <Sign kind="pin" />}<span className="block-dates">{fmtDate(k.start)} – {fmtDate(k.end)}</span></div>
-                    <div className="kl-kinds" role="radiogroup" aria-label={`Zeichen ${i + 1}`}>
+                    <div className="kl-kinds" role="radiogroup" aria-label={`Fokus ${i + 1}`}>
                       {KLAMMERN.map((d) => <button key={d.id} role="radio" disabled={dirty} aria-checked={k.kind === d.id} aria-label={d.name} title={d.name} className={`kl-${d.id} ${k.kind === d.id ? "on" : ""}`} onClick={() => setKinds((x) => ({ ...x, [wi]: d.id }))}><KlammerIcon id={d.id} /></button>)}
                     </div>
                     <div className="row small muted"><Sign kind={k.kcal ?? "maintenance"} /> {kc.why}</div>
@@ -140,7 +140,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
         {step === 2 && (
           <>
             <Bereiche state={state} plan={draft} today={today} clocks={clocks} />
-            <p className="muted small">Fällige Bereiche und Lücken ziehen Zeichen und Orden, die sie halten. Die Schwerpunkt-Slots jeder Phase folgen der letzten Testwoche; einzeln änderbar im Phasenblatt.</p>
+            <p className="muted small">Fällige Bereiche und Lücken ziehen Fokus und Orden, die sie halten. Die Schwerpunkt-Slots jeder Phase folgen der letzten Testwoche; einzeln änderbar im Phasenblatt.</p>
           </>
         )}
 

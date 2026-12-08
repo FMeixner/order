@@ -10,7 +10,7 @@ import { FLAG_TEXT } from "../engine/klammer";
 export type SignKind = "warn" | "off" | "pin" | "clock" | "gap" | "ok" | "travel" | `load-${Load}` | Kcal | `bind-${Bind}`;
 
 const KCAL_TEXT: Record<Kcal, string> = { deficit: "Defizit", maintenance: "Erhaltung", surplus: "Überschuss" };
-const BIND_TEXT: Record<Bind, string> = { lead: "trägt das Ziel des Zeichens", accept: "trägt das Ziel teilweise", none: "trägt das Ziel des Zeichens nicht" };
+const BIND_TEXT: Record<Bind, string> = { lead: "trägt das Ziel des Fokus", accept: "trägt das Ziel teilweise", none: "trägt das Ziel des Fokus nicht" };
 const TEXT: Record<string, string> = { travel: "unterwegs möglich", "load-high": "auch bei viel Alltagslast", "load-medium": "bei mittlerer Alltagslast", "load-low": "nur bei wenig Alltagslast", warn: "Hinweis", off: "passt nicht", pin: "von Hand gesetzt", clock: "Uhr über Budget", gap: "Lücke in der Bilanz", ok: "alles im Lot", ...KCAL_TEXT };
 
 function path(kind: SignKind) {

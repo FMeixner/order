@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.61.4] – 2026-12-08
+
+### Geändert
+- **„Zeichen“ heißt jetzt „Fokus“.** Ein Fokus hält ein Ziel über 8–16 Wochen, darunter laufen ein bis drei Orden. Überall in Jahr, Assistent, Auswertung und Hilfe umbenannt.
+
 ## [1.61.3] – 2026-12-08
 
 ### Geändert

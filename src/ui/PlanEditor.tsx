@@ -49,7 +49,7 @@ export function WeekEditor({ schedule, profiles, onChange, allowEmpty }: { sched
         </div>
       ))}
       <div className={`muted small ${!allowEmpty && count < 3 ? "warn" : ""}`}>
-        {count === 0 && allowEmpty ? "Kein eigener Wochenplan: Es gilt der allgemeine." : `${count} Trainingstage. ${count < 3 ? "Die Orden brauchen mindestens 3." : count > 4 ? "Ab dem fünften Tag kommen optionale Einheiten dazu, falls der Fokus welche hat." : ""}`}
+        {count === 0 && allowEmpty ? "Kein eigener Wochenplan: Es gilt der allgemeine." : `${count} Trainingstage. ${count < 3 ? "Die Orden brauchen mindestens 3." : count > 4 ? "Ab dem fünften Tag kommen optionale Einheiten dazu, falls der Orden welche hat." : ""}`}
       </div>
     </div>
   );

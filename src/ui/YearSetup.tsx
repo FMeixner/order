@@ -41,7 +41,7 @@ export function YearSetup({ state, update, today }: { state: AppState; update: U
   return (
     <div className="stack">
       <h2>Dein Jahr</h2>
-      <p className="muted">Beschreibe dein Jahr in Abschnitten, so wie dein Alltag läuft: Semester, Projektzeiten, Ferien, Saison. Die App legt darüber Zeichen mit einem Ziel und wählt die Orden darin. Alles lässt sich danach im Plan ändern.</p>
+      <p className="muted">Beschreibe dein Jahr in Abschnitten, so wie dein Alltag läuft: Semester, Projektzeiten, Ferien, Saison. Die App legt darüber Fokusse mit je einem Ziel und wählt die Orden darin. Alles lässt sich danach im Plan ändern.</p>
 
       <div className="field-label">1 · Abschnitte</div>
       {sections.length > 0 && (

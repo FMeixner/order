@@ -416,7 +416,7 @@ export function flagsOf(b: PlanBlock, sections?: Section[]): Flag[] {
 }
 
 export const FLAG_TEXT: Record<Flag, string> = {
-  "off-goal": "Trägt das Ziel des Zeichens nicht",
+  "off-goal": "Trägt das Ziel des Fokus nicht",
   "kcal-load": "Defizit bei hoher Last oder Dauerlast",
   "kcal-goal": "Defizit gegen das Ziel des Ordens",
 };
@@ -436,8 +436,8 @@ export function whyCut(k: KlammerView, sections: Section[]): string {
     const near = secs.filter((x) => x.start > k.start).map((x) => ({ x, d: wk(x.start, next) })).sort((a, b) => Math.abs(a.d) - Math.abs(b.d))[0];
     const inside = secs.find((x) => x.start < next && next <= x.end)!;
     end = near && Math.abs(near.d) <= 2
-      ? `Endet ${Math.abs(near.d)} ${Math.abs(near.d) === 1 ? "Woche" : "Wochen"} ${near.d > 0 ? "nach" : "vor"} dem Beginn von „${near.x.name}“ — so passen die Längen der Zeichen besser (8–16 Wochen, Ziel etwa 13).`
-      : `Teilt „${inside.name}“: zu lang für ein Zeichen (höchstens 16 Wochen).`;
+      ? `Endet ${Math.abs(near.d)} ${Math.abs(near.d) === 1 ? "Woche" : "Wochen"} ${near.d > 0 ? "nach" : "vor"} dem Beginn von „${near.x.name}“ — so passen die Längen der Fokusse besser (8–16 Wochen, Ziel etwa 13).`
+      : `Teilt „${inside.name}“: zu lang für einen Fokus (höchstens 16 Wochen).`;
   }
   const train = k.parts.reduce((n, p) => n + wk(p.start, addDays(p.end, 1)), 0);
   const n = k.parts.length;
