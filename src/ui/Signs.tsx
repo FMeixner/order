@@ -1,6 +1,8 @@
 /* Zeichen statt Sätze (1.0): Warnungen, Zielbindung, Kalorien, Pins und Klammer-Arten als kleine Strichsymbole.
    Jedes Zeichen trägt seinen Text als aria-label und title — wer antippt oder darüberfährt, liest ihn;
    der ausführliche Satz steht im Phasenblatt. Eigene Strichzeichnungen, keine fremden Marken. */
+import { AXIS_META } from "./Axes";
+import type { AxisId } from "../types";
 import type { Kcal, KlammerId, Load } from "../types";
 import type { Bind, Flag } from "../engine/klammer";
 import { FLAG_TEXT } from "../engine/klammer";
@@ -50,25 +52,14 @@ export function FlagSign({ flags }: { flags: Flag[] }) {
   return <Sign kind={off ? "off" : "warn"} label={flags.map((f) => FLAG_TEXT[f]).join(" · ")} />;
 }
 
-/** Symbole der fünf Zeichen (intern: Klammern) — Tierköpfe als Strichzeichnungen, auch ohne Farbe unterscheidbar:
-    Bär (Muskelzuwachs), Stier (Kraft), Falke (Athletik), Wolf (Allround, Kondition), Hirsch (Regeneration). */
+/** Symbole der Zeichen (intern: Klammern), seit 1.61.3 ohne Tiere: das Symbol der Leitachse, wie überall in der App */
+const KL_AXIS: Record<KlammerId, AxisId> = { muskel: "muskel", kraft: "kraft", athletik: "schnellkraft", skill: "skill", gpp: "kondition", regeneration: "beweglichkeit" };
 export function KlammerIcon({ id, size = 16 }: { id: KlammerId; size?: number }) {
-  const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  const d: Record<KlammerId, React.ReactNode> = {
-    // Bär: runder Kopf, runde Ohren, Schnauze
-    muskel: <><circle cx="4.3" cy="4.4" r="1.9" {...line} /><circle cx="11.7" cy="4.4" r="1.9" {...line} /><path d="M8 4.4c3.4 0 5.4 2.5 5.4 5.3S11 14.6 8 14.6 2.6 12.5 2.6 9.7 4.6 4.4 8 4.4Z" {...line} /><ellipse cx="8" cy="11" rx="1.9" ry="1.4" {...line} /><circle cx="8" cy="10.6" r="0.55" fill="currentColor" /></>,
-    // Stier: geschwungene Hörner, kantiger Kopf, Nüstern
-    kraft: <><path d="M1.5 3.2c.6 2.6 2.4 3.8 4.6 3.8h3.8c2.2 0 4-1.2 4.6-3.8" {...line} /><path d="M5 7v3.6c0 2.3 1.3 3.9 3 3.9s3-1.6 3-3.9V7" {...line} /><circle cx="6.9" cy="12.6" r="0.5" fill="currentColor" /><circle cx="9.1" cy="12.6" r="0.5" fill="currentColor" /></>,
-    // Falke: gespreizte, spitze Schwingen im Sturzflug
-    athletik: <><path d="M8 6.6C6 6 3.6 5.6 1.4 7.6 4 8.1 6.1 8.8 8 10.2 9.9 8.8 12 8.1 14.6 7.6 12.4 5.6 10 6 8 6.6Z" {...line} /><circle cx="8" cy="4.6" r="1.3" {...line} /><path d="M7.1 10.2 6.6 13.6h2.8l-.5-3.4" {...line} /></>,
-    // Fuchs: große Ohren, breite Wangen, spitze Schnauze, helle Maske
-    skill: <><path d="M2.4 1.6 5.2 6M13.6 1.6 10.8 6M2.4 1.6 1.6 8.4 8 14.4l6.4-6 -.8-6.8" {...line} /><path d="M3.6 8.6 8 11l4.4-2.4" {...line} /><circle cx="8" cy="13.2" r="0.6" fill="currentColor" /></>,
-    // Wolf: spitze Ohren, lange Schnauze
-    gpp: <><path d="M3 1.8 5.4 6h5.2L13 1.8V9l-5 5.4L3 9Z" {...line} /><path d="M6 8.6h.01M10 8.6h.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /><path d="M7 12h2" {...line} /></>,
-    // Hirsch: Geweih über schmalem Kopf
-    regeneration: <><path d="M6.2 9.2 3.6 5.2M3.6 5.2 2 3.6M3.6 5.2 4 2.2M9.8 9.2l2.6-4M12.4 5.2 14 3.6M12.4 5.2 12 2.2" {...line} /><path d="M6 8.6h4l-.6 4.2L8 14.6l-1.4-1.8Z" {...line} /></>,
-  };
-  return <svg className="klammer-icon" viewBox="0 0 16 16" width={size} height={size} aria-hidden>{d[id]}</svg>;
+  return (
+    <svg className="klammer-icon" viewBox="0 0 24 24" width={size} height={size} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d={AXIS_META[KL_AXIS[id]].d} />
+    </svg>
+  );
 }
 
 /** Symbole der Navigation: schlichte Strichzeichnungen, 1,75 px */

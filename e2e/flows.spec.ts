@@ -151,7 +151,7 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   await expect(dlg.getByRole("button", { name: "Zeichen neu setzen" })).toHaveCount(0);
   await expect(dlg.locator(".kl-card").first()).toBeVisible();
   // Art der ersten künftigen Klammer von Hand: Regeneration (wird gepinnt)
-  await dlg.locator(".kl-card").first().getByRole("radio", { name: "Hirsch" }).click();
+  await dlg.locator(".kl-card").first().getByRole("radio", { name: "Erneuerung" }).click();
   await dlg.getByRole("button", { name: "Weiter" }).click();
   await dlg.getByRole("button", { name: "Weiter" }).click();
   await expect(dlg.locator(".kl-part").first()).toBeVisible();
@@ -445,11 +445,11 @@ test.describe("Zeitstrahl", () => {
     await page.getByRole("radio", { name: "Ab heute" }).first().click();
     expect((await stored(page)).yearView).toBe("ahead");
     await page.locator(".yp-kl").first().click();
-    await expect(page.locator(".yp-detail")).toContainText("Bär · Masse");
+    await expect(page.locator(".yp-detail")).toContainText("Muskelaufbau");
     await expect(page.locator(".yp-detail")).toContainText("Defizit");
     await page.locator(".yp-chip").first().click();
     await expect(page.locator(".stack-card.flash")).toHaveCount(1);
-    await expect(page.getByLabel("Jahresbilanz")).toContainText("Bär · Masse");
+    await expect(page.getByLabel("Jahresbilanz")).toContainText("Muskelaufbau");
     await expect(page.getByLabel("Jahresbilanz")).toContainText("10 Wo.");
     await page.getByRole("button", { name: "Stand", exact: true }).click();
     await expect(page.locator(".yp")).toHaveCount(0);

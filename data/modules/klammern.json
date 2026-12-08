@@ -3,7 +3,7 @@
   "klammern": [
     {
       "id": "muskel", "next": ["kraft"],
-      "name": "Bär",
+      "name": "Muskelaufbau",
       "axes": [
         "muskel"
       ],
@@ -31,7 +31,7 @@
     },
     {
       "id": "kraft", "next": ["athletik"],
-      "name": "Stier",
+      "name": "Kraft",
       "axes": [
         "kraft"
       ],
@@ -61,7 +61,7 @@
     },
     {
       "id": "athletik", "next": ["gpp", "skill"],
-      "name": "Falke",
+      "name": "Explosiv",
       "axes": [
         "schnellkraft"
       ],
@@ -93,7 +93,7 @@
     },
     {
       "id": "skill", "next": ["muskel", "gpp"],
-      "name": "Fuchs",
+      "name": "Skill",
       "axes": [
         "skill"
       ],
@@ -125,7 +125,7 @@
     },
     {
       "id": "gpp", "next": ["muskel"],
-      "name": "Wolf",
+      "name": "Kondition",
       "axes": [
         "kondition",
         "ausdauer"
@@ -157,7 +157,7 @@
     },
     {
       "id": "regeneration", "next": [],
-      "name": "Hirsch",
+      "name": "Erneuerung",
       "axes": [
         "beweglichkeit"
       ],

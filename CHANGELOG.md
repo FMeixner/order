@@ -2,7 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [1.61.2] – 2026-12-08
+## [1.61.3] – 2026-12-08
+
+### Geändert
+- **Zeichen ohne Tiere.** Die Zeichen heißen nur noch nach ihrem Fokus: Muskelaufbau, Kraft, Explosiv, Skill, Kondition, Erneuerung (statt Bär · Masse, Stier · Kraft, Falke · Explosiv, Fuchs · Skill, Wolf · Kondition, Hirsch · Erneuerung). Statt der Tierköpfe tragen sie das Symbol ihrer Leitachse, wie überall in der App.
+
+ – 2026-12-08
 
 ### Behoben
 - **Ausdauer fehlte im Netz.** Das Netz rechnet jetzt mit dem, was in der Woche wirklich läuft: Grundlage-Tage zahlen auf Ausdauer ein, statt im Profil des Ordens unterzugehen – im Jahresbild wie bei den erledigten Einheiten. Dazu eine Wurzelskala: Die Fläche wächst mit den Wochen, so bleiben kleine Achsen neben Muskel sichtbar.

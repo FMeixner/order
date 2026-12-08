@@ -36,10 +36,10 @@ export const monthShare = (a: string, b: string, months: number[]) => {
 };
 const midOf = (a: string, b: string) => addDays(a, Math.round((parseIso(b).getTime() - parseIso(a).getTime()) / 864e5 / 2));
 
-/** Anzeigename eines Zeichens mit Stichwort: „Bär · Masse“ (die Tiere allein verraten weniger als die Ordensnamen) */
+/** Anzeigename eines Zeichens (1.61.3, Friedrich: keine Tiere mehr, nur der Fokus): „Muskelaufbau“, „Kraft“, „Kondition“ … */
 export const klammerName = (id: KlammerId | undefined) => {
   const k = id ? KLAMMER_BY_ID[id] : undefined;
-  return k ? `${k.name} · ${k.tag}` : id ?? "";
+  return k ? k.name : id ?? "";
 };
 
 /* ---------- Last je Woche, mit Dauerlast ---------- */
@@ -254,7 +254,7 @@ const candidates = (pool?: string[]) => (pool?.length ? FOCI.filter((f) => pool.
 
 /** Kalorien-Modus einer Klammer mit Begründung. Rangfolge: Last → Kalender → Reise → Grundmodus. */
 export function kcalOfKlammer(k: KlammerDef, start: string, end: string, eff: Map<string, Load>, load: Load, travel: boolean): { mode: Kcal; why: string } {
-  let mode: Kcal = k.kcal, why = `Grundmodus: ${k.name} · ${k.tag}`;
+  let mode: Kcal = k.kcal, why = `Grundmodus: ${k.name}`;
   if (monthShare(start, end, WINTER) >= 0.5 && (k.id === "muskel" || k.id === "kraft")) { mode = "surplus"; why = "Winter: Aufbau mit Überschuss"; }
   if (monthShare(start, end, SUMMER) >= 0.4 && k.deficitOk) { mode = "deficit"; why = "Sommer: Defizit-Fenster"; }
   if (travel) { mode = mode === "surplus" ? "surplus" : "maintenance"; why = "Reise: Erhaltung, kohlenhydratbetont"; }

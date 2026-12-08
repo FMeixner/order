@@ -58,7 +58,7 @@ describe("Zeitstrahl", () => {
     expect(line).toContain("18 Wochen Masse");
     expect(line).toContain("6 Wochen Explosiv");
     expect(line).not.toContain("Kraft");
-    expect(line).toMatch(/Das Nächste: Falke · Explosiv ab 4\.1\./);
+    expect(line).toMatch(/Das Nächste: Explosiv ab 4\.1\./);
     const surplus = addDays(A, 10);
     expect(macroLine(plan, surplus, signShare(plan, w.start, w.end, surplus))).toBeNull();
     const travel = plan.map((b) => (b.id === "a" ? { ...b, travel: true } : b));

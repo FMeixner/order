@@ -85,7 +85,7 @@ export function macroLine(plan: PlanBlock[], today: string, share: ShareRow[]): 
   if (others.length) parts.push(`Dieses Jahr: ${others.join(", ")}.`);
   if (next?.klammer) {
     const k = KLAMMER_BY_ID[next.klammer];
-    parts.push(`Das Nächste: ${k ? `${k.name} · ${k.tag}` : next.klammer} ab ${fmtDate(next.start)}.`);
+    parts.push(`Das Nächste: ${k ? k.name : next.klammer} ab ${fmtDate(next.start)}.`);
   }
   return parts.length ? parts.join(" ") : null;
 }

@@ -135,7 +135,7 @@ export function FociBrowser({ state }: { state: AppState }) {
             {GOAL_LABEL[f.goals.primary]} · {f.session_min} Min
             <Sign kind={`load-${f.load_fit}`} />{f.travel && <Sign kind="travel" />}
             {/* Zeichen, deren Ziel der Orden trägt */}
-            {zeichenOf(f).map((z) => <span key={z.k.id} className={`kl-${z.k.id}`} style={{ color: "var(--k)", display: "inline-flex", opacity: z.lead ? 1 : 0.55 }} title={`${z.lead ? "trägt" : "läuft mit in"} ${z.k.name} · ${z.k.tag}`}><KlammerIcon id={z.k.id} size={14} /></span>)}
+            {zeichenOf(f).map((z) => <span key={z.k.id} className={`kl-${z.k.id}`} style={{ color: "var(--k)", display: "inline-flex", opacity: z.lead ? 1 : 0.55 }} title={`${z.lead ? "trägt" : "läuft mit in"} ${z.k.name}`}><KlammerIcon id={z.k.id} size={14} /></span>)}
           </div>
         </button>
       ))}
