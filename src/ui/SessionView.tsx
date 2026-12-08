@@ -360,6 +360,8 @@ function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: Session
 
 
 /* ---------- Eingeklappte Übungskarten (1.54) ---------- */
+/** Titel in offenen Karten, die beim Antippen einklappen */
+export const FOLD_TITLE = ".slot-name, .drill-name, .beast-name, .block-label, .mob-title";
 const foldable = (it: Item) => it.block.type === "single" || it.block.type === "superset" || it.block.type === "contrast" || (it.block.type === "beast" && !it.alt);
 
 /** Sätze erledigt / geplant; Bestie: Zeit eingetragen */
@@ -379,8 +381,8 @@ function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number;
   const names = list.join(" // ");
   const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "im Wechsel";
   if (open) return p.done ? <>{children}</> : (
-    <div className="ex-open">
-      <button className="ex-handle" onClick={onToggle} aria-label={`${names} einklappen`}><span aria-hidden>⌃</span></button>
+    // Einklappen (1.61.1): Antippen des Titels in der offenen Karte, kein eigener Pfeil (die Karte springt sonst)
+    <div className="ex-open" onClick={(e) => { if ((e.target as HTMLElement).closest(FOLD_TITLE)) onToggle(); }}>
       {children}
     </div>
   );

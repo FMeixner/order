@@ -962,3 +962,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .net-detail { padding: 8px 10px; border-radius: var(--r-ctl); background: var(--surface2); }
 .net-sug { gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
 .closing h2 { font-size: 17px; }
+
+/* Offene Karte: Titel klappt ein (1.61.1) */
+.ex-open .slot-name, .ex-open .drill-name, .ex-open .beast-name, .ex-open .block-label, .ex-open .mob-title { cursor: pointer; }

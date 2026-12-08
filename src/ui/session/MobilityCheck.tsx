@@ -60,12 +60,11 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
     </div>
   );
   return (
-    <div className="ex-open">
-      <button className="ex-handle" onClick={() => setOpen(false)} aria-label="Beweglichkeit einklappen"><span aria-hidden>⌃</span></button>
+    <div className="ex-open" onClick={(e) => { if ((e.target as HTMLElement).closest(".mob-title")) setOpen(false); }}>
       <div className="card stack mob-card">
-        <div className="row" style={{ gap: 6 }}><strong>Sit-and-Reach</strong><Desc text={TEST_BY_ID[MOB_TESTS.srL]?.desc} /></div>
+        <div className="row" style={{ gap: 6 }}><strong className="mob-title">Sit-and-Reach</strong><Desc text={TEST_BY_ID[MOB_TESTS.srL]?.desc} /></div>
         <div className="row wrap" style={{ gap: 12 }}>{field(MOB_TESTS.srL, "Links gestreckt")}{field(MOB_TESTS.srR, "Rechts gestreckt")}</div>
-        <div className="row" style={{ gap: 6 }}><strong>Back-Scratch</strong><Desc text={TEST_BY_ID[MOB_TESTS.bsL]?.desc} /></div>
+        <div className="row" style={{ gap: 6 }}><strong className="mob-title">Back-Scratch</strong><Desc text={TEST_BY_ID[MOB_TESTS.bsL]?.desc} /></div>
         <div className="row wrap" style={{ gap: 12 }}>{field(MOB_TESTS.bsL, "Linke Hand oben")}{field(MOB_TESTS.bsR, "Rechte Hand oben")}</div>
         {limit(MOB_TESTS.bsL, "Linke oben")}
         {limit(MOB_TESTS.bsR, "Rechte oben")}

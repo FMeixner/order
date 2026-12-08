@@ -96,8 +96,7 @@ export function DrillFold({ d, prefix, done, onToggle, onRemove, breath, extra }
     </button>
   );
   return (
-    <div className="ex-open">
-      {!onRemove && <button className="ex-handle" onClick={() => setOpen(false)} aria-label={`${d.name} einklappen`}><span aria-hidden>⌃</span></button>}
+    <div className="ex-open" onClick={(e) => { if (!onRemove && (e.target as HTMLElement).closest(".drill-name")) setOpen(false); }}>
       <div className="card drill-card">
         <DrillList drills={[d]} done={done} prefix={prefix} onToggle={onToggle} onRemove={onRemove} breath={breath} />
         {extra}

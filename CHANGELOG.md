@@ -2,7 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [1.61.0] – 2026-12-08
+## [1.61.1] – 2026-12-08
+
+### Geändert
+- **Kein Pfeil mehr über offenen Karten.** Einklappen geht mit einem Tipp auf den Titel der Übung (bzw. des Hiebs, der Bestie, des Tests). Die Karte springt beim Öffnen nicht mehr nach unten.
+
+ – 2026-12-08
 
 ### Neu
 - **Technikabfrage.** Unter jeder Hieb-Übung und jeder Skill-Übung im Schwerpunkt: „Technik: Unsauber · Ordentlich · Perfekt“. Wirkt ab der nächsten Einheit: Nach „unsauber“ kommt die Übung mit etwa einem Fünftel weniger Wiederholungen, dafür langsam und sauber. Nach „perfekt“ schlägt die App die nächste Stufe vor; beim Lernweg (Schwert, Langschwert, Stab) gleich mit „Skill abhaken“.
