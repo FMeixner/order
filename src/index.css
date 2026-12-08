@@ -972,3 +972,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .net-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; }
 .net-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
 .past-tab { align-self: flex-start; }
+
+/* Ernährung am Kalorienmodus (1.65) */
+.compass-link { background: none; border: none; padding: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 4px; }
+.compass-link.on { color: var(--text); }
+.info-dot { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid currentColor; font-size: 10px; font-style: italic; text-decoration: none; margin-left: 2px; }
+.nutri-panel { margin: 8px 0 4px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface2); }

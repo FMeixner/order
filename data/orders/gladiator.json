@@ -25,9 +25,9 @@
       "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower", "cd_stab"],
       "blocks": [
         {"type": "single", "slot": {"id": "gl-la-1", "name": "Sandbag Ground-to-Shoulder", "home": {"name": "DB Snatch", "prog": "double"}, "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 5, "reps": "6/Seite", "prog": "weight", "rest": 90, "note": "alternierend links/rechts, Zahl je Runde gerade"}},
-        {"type": "single", "slot": {"id": "gl-la-2", "name": "Sandbag Squat", "home": "Goblet Reverse Lunge", "reise": "Split Squat", "sets": 4, "reps": "8", "prog": "weight", "rest": 90}},
-        {"type": "single", "slot": {"id": "gl-la-3", "name": "Sandbag Bent-Over Row", "home": {"name": "1-Arm DB Row", "prog": "double"}, "reise": {"name": "Band Row", "prog": "reps"}, "sets": 4, "reps": "10", "prog": "weight", "rest": 75}},
-        {"type": "single", "slot": {"id": "gl-la-4", "name": "Suitcase Carry", "home": "Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60, "note": "pro Seite, ruhig gehen"}},
+        {"type": "single", "slot": {"id": "gl-la-2", "name": "Sandbag Squat", "home": "DB Goblet Reverse Lunge", "reise": "DB Split Squat", "sets": 4, "reps": "8", "prog": "weight", "rest": 90}},
+        {"type": "single", "slot": {"id": "gl-la-3", "name": "Sandbag Bent-Over Row", "home": {"name": "DB Single-Arm Row", "prog": "double"}, "reise": {"name": "Band Row", "prog": "reps"}, "sets": 4, "reps": "10", "prog": "weight", "rest": 75}},
+        {"type": "single", "slot": {"id": "gl-la-4", "name": "KB Suitcase Carry", "home": "DB Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60, "note": "pro Seite, ruhig gehen"}},
         {"type": "beast", "id": "gl-la-5", "classes": ["plage", "bestie"]}
       ]
     },
@@ -39,7 +39,7 @@
         {"type": "single", "rotation": "B", "slot": {"id": "gl-ru-1b", "name": "Intervalle: Burpees oder Seilspringen", "kind": "interval", "interval": {"work": 30, "rest": 30, "rounds": 10}, "prog": "none", "note": "hohe Alltagslast: Seilspringen statt Burpees, mittlerer Puls"}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "gl-ru-2a", "name": "KB Swing", "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 4, "reps": "15", "prog": "weight"},
-          {"id": "gl-ru-2b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Deficit Push-Up", "Archer Push-Up"]}
+          {"id": "gl-ru-2b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]}
         ]},
         {"type": "single", "slot": {"id": "gl-ru-3", "name": "Sandbag Push Press", "home": {"name": "DB Shoulder Press", "prog": "double"}, "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "5/Seite", "prog": "weight", "rest": 75}},
         {"type": "single", "slot": {"id": "gl-ru-4", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}},
@@ -50,10 +50,10 @@
       "name": "Eisen", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "gl-ei-1", "name": "Hang Power Clean", "sets": 4, "reps": "3", "prog": "none", "rest": 150, "note": "Techniktag-Echo: sauber vor schwer, keine Ermüdungsjagd"}},
-        {"type": "single", "slot": {"id": "gl-ei-2", "name": "Back Squat", "sets": 3, "reps": "5", "prog": "double", "rest": 180}},
+        {"type": "single", "slot": {"id": "gl-ei-1", "name": "BB Hang Power Clean", "sets": 4, "reps": "3", "prog": "none", "rest": 150, "note": "Techniktag-Echo: sauber vor schwer, keine Ermüdungsjagd"}},
+        {"type": "single", "slot": {"id": "gl-ei-2", "name": "BB Back Squat", "sets": 3, "reps": "5", "prog": "double", "rest": 180}},
         {"type": "superset", "rest": 120, "slots": [
-          {"id": "gl-ei-3", "name": "Romanian Deadlift", "sets": 3, "reps": "8", "prog": "double"},
+          {"id": "gl-ei-3", "name": "BB Romanian Deadlift", "sets": 3, "reps": "8", "prog": "double"},
           {"id": "gl-ei-r1", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps"}
         ]},
         {"type": "single", "slot": {"id": "gl-ei-4", "name": "Rudern 6 × 250 m", "kind": "interval", "interval": {"work": 60, "rest": 60, "rounds": 6}, "prog": "none", "note": "aerobe Uhr nebenbei: zügig, nicht investiert"}}
@@ -77,7 +77,7 @@
       "warmup": ["short_base"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "beast", "id": "gl-bo-1", "classes": ["ungeheuer"], "pace": "easy"},
-        {"type": "single", "slot": {"id": "gl-bo-2", "name": "Farmer's Carry", "reise": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}}
+        {"type": "single", "slot": {"id": "gl-bo-2", "name": "DB Farmer's Carry", "reise": "KB Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}}
       ]
     }
   }

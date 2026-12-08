@@ -23,7 +23,9 @@ import { exportState } from "../store";
 import { TestWeek } from "./TestWeek";
 import { Seg } from "./common";
 import { Interview } from "./Interview";
-import { NutritionCard } from "./Nutrition";
+import { NutritionList } from "./Nutrition";
+import { orderTips } from "../engine/nutrition";
+import { bodyweightOf } from "../engine/progression";
 import { slotEligible } from "../engine/sharpen";
 import { RavenBadge, ravenOn } from "./Raven";
 
@@ -47,6 +49,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const here = blockAt(state.plan, anchor);
   // In der Testwoche: › zeigt die erste Woche des nächsten Ordens als Vorschau (1.37)
   const [peek, setPeek] = useState(false);
+  const [nutri, setNutri] = useState(false);
   const after = here && isTestBlock(here) ? nextBlock(state.plan, here.end) : null;
   const peeking = peek && !!after && !isTestBlock(after);
   const block = peeking ? after : here;
@@ -347,7 +350,8 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
             {baseFocus.medley && <div className="muted small">Diese Woche: {focusName(focus.id)}</div>}
             <div className="compass muted small">
               {compass.klammer && <span className="compass-item"><KlammerIcon id={compass.klammer} size={14} />{klammerName(compass.klammer)}</span>}
-              {compass.kcal && <span className="compass-item" title={`Kalorien: ${KCAL_LABEL[compass.kcal]}`}><Sign kind={compass.kcal} size={13} />{KCAL_LABEL[compass.kcal]}</span>}
+              {/* Ernährung (1.65): der Kalorienmodus ist ein Link, er öffnet die Tipps für den ganzen Orden; die Tageskarte unter der Einheit entfällt */}
+              {compass.kcal && <button className={`compass-item compass-link${nutri ? " on" : ""}`} onClick={() => setNutri((x) => !x)} aria-expanded={nutri} title={`Kalorien: ${KCAL_LABEL[compass.kcal]} – Ernährungstipps`}><Sign kind={compass.kcal} size={13} />{KCAL_LABEL[compass.kcal]}<span className="info-dot" aria-hidden>i</span></button>}
               {compass.load === "high" && <span className="compass-item warn" title="Diese Woche hohe Alltagslast: mehr geführte Übungen, Satzende-Techniken nur an Ergänzungen">Hohe Last</span>}
               {compass.load !== "high" && compass.dauer && <span className="compass-item warn" title="Mittlere Last schon seit Wochen: Dieser Orden läuft mit mehr geführten Übungen">Dauerlast</span>}
             </div>
@@ -358,6 +362,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
             <button onClick={() => go(week + 1)} disabled={week >= (testBlock ? total + 1 : total)} aria-label="Nächste Woche">›</button>
           </div>
         </div>
+        {nutri && compass.kcal && <div className="nutri-panel"><NutritionList tips={orderTips(baseFocus, compass.kcal, bodyweightOf(state))} /></div>}
         <div className="progress"><div style={{ width: `${Math.min(100, (100 * week) / total)}%` }} /></div>
         {(!isCur || ahead || test || deload || beforeTest || entlastet) && <div className="tags">
           {isCur && ahead && <span className="tag teal">Vorwoche geschafft · weiter ab {fmtDate(weekStart)}</span>}
@@ -417,9 +422,6 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
           ) : (
             <div className="card muted">Kein Trainingstag eingerichtet oder Equipment-Profil fehlt. Unter Setup den Wochenplan prüfen.</div>
           )}
-          {/* Ernährung (1.57): nur die Tagesebene, ans Ende der Tageskarte; die Ordensebene steht im Phasenblatt.
-              Nur mit gewähltem Kalorienmodus. */}
-          {compass.kcal && sel && <NutritionCard state={state} focus={focus} role={skipped ? null : focus.roles[sel.role] ?? null} kcal={compass.kcal} minutes={focus.roles[sel.role]?.minutes ?? 60} />}
         </>
       )}
     </div>

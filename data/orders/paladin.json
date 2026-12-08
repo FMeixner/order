@@ -35,14 +35,14 @@
       "blocks": [
         {"type": "single", "slot": {"id": "pal-s-1", "name": "DB Pullover", "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
         {"type": "superset", "rest": 75, "slots": [
-          {"id": "pal-s-2", "name": "Deficit Push-Up", "sets": 4, "reps": "8", "prog": "reps"},
-          {"id": "pal-s-r", "name": "Table Row", "sets": 4, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Füße erhöht)"], "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}
+          {"id": "pal-s-2", "name": "Push-Up (Deficit)", "sets": 4, "reps": "8", "prog": "reps"},
+          {"id": "pal-s-r", "name": "Table Row", "sets": 4, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}
         ]},
         {"type": "single", "slot": {"id": "pal-s-3", "name": "Band Face Pull", "sets": 3, "reps": "15", "prog": "none", "rest": 60}},
         {"type": "single", "slot": {"id": "pal-s-4", "name": "Band External Rotation", "sets": 3, "reps": "15/Seite", "prog": "none", "rest": 45}},
         {"type": "superset", "id": "pal-s-5", "rest": 60, "slots": [
           {"id": "pal-s-5a", "name": "DB Reverse Curl", "sets": 2, "reps": "15", "prog": "none", "rest": 60},
-          {"id": "pal-s-5b", "name": "Wrist Curl", "sets": 2, "reps": "15", "prog": "none", "rest": 60}
+          {"id": "pal-s-5b", "name": "DB Wrist Curl", "sets": 2, "reps": "15", "prog": "none", "rest": 60}
         ]},
         {"type": "single", "slot": {"id": "pal-s-6", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 90, "step": 10, "rest": 90, "note": "Schultern bleiben unten."}}
       ]
@@ -52,10 +52,10 @@
       "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_mdf"],
       "blocks": [
         {"type": "module", "module": "sword", "variant": "einzelmesser", "fallbackFlow": "mobility"},
-        {"type": "single", "slot": {"name": "Neck Curl Complex (leichte KB)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "pal-schwer-neck"}},
+        {"type": "single", "slot": {"name": "KB Neck Curl Complex (Light)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "pal-schwer-neck"}},
         {"type": "beast", "id": "pal-w-beast", "classes": ["plage"]},
         {"type": "single", "slot": {"id": "pal-w-1", "name": "Wall Sit", "kind": "hold", "hold": 60, "sets": 3, "prog": "hold", "max": 120, "step": 10, "rest": 60}},
-        {"type": "single", "slot": {"id": "pal-w-2", "name": "Spanish Squat", "kind": "hold", "hold": 45, "sets": 3, "prog": "hold", "max": 90, "step": 5, "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-w-2", "name": "Band Spanish Squat", "kind": "hold", "hold": 45, "sets": 3, "prog": "hold", "max": 90, "step": 5, "rest": 60}},
         {"type": "single", "slot": {"id": "pal-w-3", "name": "Tiefer Ausfallschritt-Halt", "kind": "hold", "hold": 45, "sets": 2, "prog": "hold", "max": 90, "step": 10, "rest": 45, "note": "pro Seite — tief in der Dehnung sitzen bleiben."}},
         {"type": "single", "slot": {"id": "pal-w-4", "name": "KB Halo", "sets": 2, "reps": "8/Seite", "prog": "none", "rest": 60}}
       ]
@@ -65,9 +65,9 @@
       "warmup": ["short_base", "thoracic_standing", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pal-r-1", "name": "KB Rumpfbeuge & Aufrichten", "sets": 3, "reps": "8", "prog": "weight", "rest": 90}},
-        {"type": "single", "slot": {"id": "pal-r-2", "name": "Jefferson Curl (ohne Last)", "sets": 3, "reps": "8", "prog": "ladder", "ladder": ["Jefferson Curl (ohne Last)", "Jefferson Curl"], "rest": 90}},
-        {"type": "single", "slot": {"id": "pal-r-3", "name": "Suitcase Side Bend", "sets": 3, "reps": "10/Seite", "prog": "weight", "rest": 60}},
-        {"type": "single", "slot": {"id": "pal-r-4", "name": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-r-2", "name": "Jefferson Curl (Unloaded)", "sets": 3, "reps": "8", "prog": "ladder", "ladder": ["Jefferson Curl (Unloaded)", "KB Jefferson Curl"], "rest": 90}},
+        {"type": "single", "slot": {"id": "pal-r-3", "name": "KB Suitcase Side Bend", "sets": 3, "reps": "10/Seite", "prog": "weight", "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-r-4", "name": "KB Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}},
         {"type": "single", "slot": {"id": "pal-r-5", "name": "KB Windmill", "sets": 3, "reps": "6/Seite", "prog": "weight", "rest": 90}},
         {"type": "single", "slot": {"id": "pal-r-6", "name": "Plage", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 60}}
       ]

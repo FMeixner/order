@@ -68,7 +68,7 @@ describe("Kurztag", () => {
   it("Assassin: Kurztag am Dienstag behält alle vier Kernübungen, höchstens 30 Minuten", () => {
     const f = FOCUS_BY_ID.assassin;
     const { report, focus } = shortDay(f, "arme_schultern", user, defaultRoles(f, 4));
-    for (const n of ["Chest Press Machine", "Chest-Supported Row Machine", "Face Pull", "Incline Cable Curl"]) expect(report.kept).toContain(n);
+    for (const n of ["Chest Press Machine", "Row Machine (Chest-Supported)", "Cable Face Pull", "Cable Curl (Incline)"]) expect(report.kept).toContain(n);
     expect(focus.roles.arme_schultern.minutes).toBeLessThanOrEqual(30);
   });
   it("Kurz verdichtet: Gegenspieler als Superset (Smith: Bench Press + Pull-Up)", () => {
@@ -108,9 +108,9 @@ describe("Kurztag", () => {
       ...FOCUS_BY_ID.smith, id: "kurztest",
       roles: { k: { name: "Gleichmäßig", location: "gym", minutes: 60, warmup: ["short_base"], cooldown: [],
         blocks: [
-          { type: "single", slot: mk("k1", "Back Squat", 4, { core: true }) },
-          { type: "single", slot: mk("k2", "Barbell Row", 4, { core: true }) },
-          { type: "superset", rest: 60, slots: [mk("k3", "Band Face Pull", 4), mk("k4", "Wrist Curl", 4)] },
+          { type: "single", slot: mk("k1", "BB Back Squat", 4, { core: true }) },
+          { type: "single", slot: mk("k2", "BB Row", 4, { core: true }) },
+          { type: "superset", rest: 60, slots: [mk("k3", "Band Face Pull", 4), mk("k4", "DB Wrist Curl", 4)] },
           { type: "superset", rest: 60, slots: [mk("k5", "DB Lateral Raise", 4), mk("k6", "DB Rear Delt Fly", 4)] },
         ] } },
     };
@@ -131,10 +131,10 @@ describe("Kurztag", () => {
       ...FOCUS_BY_ID.smith, id: "angleich",
       roles: { k: { name: "Angleich", location: "gym", minutes: 60, warmup: ["short_base"], cooldown: [],
         blocks: [
-          { type: "superset", rest: 60, slots: [mk("a1", "Band Face Pull", 3), mk("a2", "Wrist Curl", 2)] },
+          { type: "superset", rest: 60, slots: [mk("a1", "Band Face Pull", 3), mk("a2", "DB Wrist Curl", 2)] },
           { type: "superset", rest: 60, slots: [mk("b1", "DB Lateral Raise", 3), mk("b2", "DB Rear Delt Fly", 2)] },
-          { type: "single", slot: mk("a3", "Back Squat", 5, { core: true }) },
-          { type: "single", slot: mk("a4", "Barbell Row", 5, { core: true }) },
+          { type: "single", slot: mk("a3", "BB Back Squat", 5, { core: true }) },
+          { type: "single", slot: mk("a4", "BB Row", 5, { core: true }) },
         ] } },
     };
     const { focus } = shortDay(f, "k", user, ["k"]);

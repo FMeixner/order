@@ -284,6 +284,11 @@ export function Help() {
 
       </Sec>
       <h2 className="help-cat">Planen und Ernährung</h2>
+      <Sec title="Wie heißen die Übungen?">
+      <ul>
+        <li>Seit 1.65 einheitlich: Das Gerät steht vorne – BB (Langhantel), DB (Kurzhantel), KB (Kettlebell), Cable (Kabelzug), Band –, Maschinen und Körpergewicht ohne Zusatz. Attribute wie Seated, Incline oder Close-Grip stehen in einer Klammer am Ende, mehrere mit Komma: „DB Shoulder Press (Seated)“, „Cable Row (Seated, Underhand)“. Einseitig (Single-Arm, Single-Leg) bleibt vorne. Bandunterstützt heißt kurz „Band Pull-Up“. Deine Gewichte und Verläufe sind mit umgezogen.</li>
+      </ul>
+      </Sec>
       <Sec title="Laufen: die Laufbibliothek">
       <ul>
         <li>Outrider (Aufbau und Laufen), Troubadour (Kraft und Laufen) und Pilgrim (Ausdauer) laufen aus einer gemeinsamen Bibliothek. Das Format wechselt jede Woche, nie zweimal dasselbe hintereinander.</li>
@@ -333,7 +338,7 @@ export function Help() {
       </Sec>
       <Sec title="Was soll ich heute essen?">
       <ul>
-        <li>Wählst du im Phasenblatt einen Kalorienmodus (Überschuss, Erhaltung, Defizit), zeigt die App das 80/20 der Ernährung: im Phasenblatt für den Orden, unter der Einheit für den Tag („Ernährung heute“, aufklappbar).</li>
+        <li>Wählst du im Phasenblatt einen Kalorienmodus (Überschuss, Erhaltung, Defizit), zeigt die App das 80/20 der Ernährung für den Orden: im Phasenblatt und unter Heute, wenn du unter dem Ordensnamen auf den Kalorienmodus (etwa „Überschuss ⓘ“) tippst.</li>
         <li>Orden: Ziel des Ordens, Kalorien über oder unter Erhaltung, Eiweiß in g pro kg Körpergewicht, Fett-Untergrenze, ein Satz zur Ausrichtung (etwa Lean Bulk im Slayer). Die Zahlen rechnet sie mit deinem Körpergewicht.</li>
         <li>Tag: Kraft-, Konditions- oder leichter Tag; wann Kohlenhydrate und Eiweiß hinkommen und wie viel du trinkst (etwa 2 L plus 0,75 L je Trainingsstunde).</li>
         <li>Salz nennt die App nur an Tagen über einer Stunde oder wenn du stark schwitzt (Thomas et al., 2016); sonst reicht, was du ohnehin isst.</li>
@@ -393,7 +398,7 @@ export function Help() {
       </Sec>
       <Sec title="Wozu frage ich nach dem Befinden?">
       <ul>
-        <li>Am Ende jeder Einheit fragt die App: „Wie hat sich die Einheit angefühlt?“ — auf der Feeling Scale von −5 (sehr schlecht) über 0 (neutral) bis +5 (sehr gut) (Hardy &amp; Rejeski, 1989). Freiwillig; ohne Wahl wird nichts gespeichert. Wie sich Training anfühlt, sagt das Dabeibleiben besser voraus als jeder Vorsatz (Ekkekakis et al., 2011).</li>
+        <li>Am Ende jeder Einheit, im Cool-down, fragt die App: „Wie hat sich die Einheit angefühlt?“ — auf der Feeling Scale von −5 (sehr schlecht) über 0 (neutral) bis +5 (sehr gut) (Hardy &amp; Rejeski, 1989). Freiwillig; ohne Wahl wird nichts gespeichert. Wie sich Training anfühlt, sagt das Dabeibleiben besser voraus als jeder Vorsatz (Ekkekakis et al., 2011).</li>
         <li><strong>Wohlbefinden (WHO-5)</strong> alle zwei Wochen: in Woche 2, 4, 6 … eines Ordens, sobald alle Einheiten der Woche erledigt sind, erscheinen unter der letzten Einheit fünf Fragen zu den letzten zwei Wochen („Diesmal nicht“ überspringt). Die Auswertung der Testwoche nimmt den jüngsten Wert der vier Wochen davor; unter 52 setzt der Vorschlag auf Erholung.</li>
         <li>Im Stand zeigt die Karte „Befinden“ das Mittel der letzten vier Wochen (unter −1 zäh, bis +1 neutral, darüber gut) und je Tag der laufenden Phase die letzten sechs Werte. Fühlt sich ein Tag dreimal in Folge zäh an, steht ein Hinweis da. Die App ändert dabei nichts von selbst; kürzen oder tauschen kannst du unter „Anpassen“.</li>
         <li>Im King wirkt das Befinden zusätzlich: Zweimal hintereinander −1 oder schlechter, und die nächste Bestie fällt eine Klasse leichter aus.</li>

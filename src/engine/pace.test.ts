@@ -33,7 +33,7 @@ describe("Dein Tempo (1.51.7)", () => {
   it("Übungsarten", () => {
     expect(paceCat("Box Jump")).toBe("explosive");
     expect(paceCat("Pull-Up")).toBe("bodyweight");
-    expect(paceCat("Back Squat")).toBe("strength");
+    expect(paceCat("BB Back Squat")).toBe("strength");
   });
 });
 

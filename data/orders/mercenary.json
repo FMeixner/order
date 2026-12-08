@@ -25,7 +25,7 @@
       "blocks": [
         {"type": "single", "slot": {"id": "me-a-0", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt die Schulter vor, ohne die Brust für das Drücken zu ermüden.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "me-a-1", "core": true, "name": "DB Bench Press", "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "me-a-2", "core": true, "name": "Goblet Reverse Lunge", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-a-2", "core": true, "name": "DB Goblet Reverse Lunge", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "me-a-3", "name": "Archer Push-Up", "sets": 3, "reps": "4-8/Seite", "prog": "reps", "rest": 90, "note": "Skill: der gestreckte Arm hilft nur so viel wie nötig."}},
         {"type": "single", "slot": {"id": "me-a-4", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}}
       ]
@@ -36,10 +36,10 @@
       "blocks": [
         {"type": "single", "slot": {"id": "me-b-0", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: hintere Schulter warm, Griff und Rücken bleiben frisch.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "me-b-1", "core": true, "name": "Pull-Up", "sets": 4, "reps": "4-8", "prog": "ladder", "ladder": ["Pull-Up", "Archer Pull-Up"], "rest": 150, "note": "Skill: ab acht sauberen Wiederholungen als Archer Pull-Up, je Seite."}},
-        {"type": "single", "slot": {"id": "me-b-2", "core": true, "name": "Staggered Stance DB RDL", "sets": 4, "reps": "6-8/Seite", "prog": "double", "rest": 120, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-b-2", "core": true, "name": "DB Romanian Deadlift (Staggered Stance)", "sets": 4, "reps": "6-8/Seite", "prog": "double", "rest": 120, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "me-b-3", "name": "Double DB Row", "sets": 3, "reps": "8-10", "prog": "double"},
-          {"id": "me-b-r1", "name": "Ab Wheel Rollout (Knie)", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
+          {"id": "me-b-3", "name": "DB Row (Two-Arm)", "sets": 3, "reps": "8-10", "prog": "double"},
+          {"id": "me-b-r1", "name": "Ab Wheel Rollout (Kneeling)", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
         ]}
       ]
     },
@@ -51,8 +51,8 @@
           {"id": "me-c-1a", "name": "DB Snatch", "sets": 4, "reps": "4/Seite", "prog": "weight", "note": "explosiv, Seiten im Wechsel"},
           {"id": "me-c-1b", "name": "Superman", "sets": 4, "reps": "10", "prog": "reps", "note": "am Boden, oben kurz halten"}
         ]},
-        {"type": "single", "slot": {"id": "me-c-2", "core": true, "name": "Pistol Squat (Box)", "sets": 4, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
-        {"type": "single", "slot": {"id": "me-c-3", "core": true, "name": "Seated DB Shoulder Press", "sets": 3, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "me-c-2", "core": true, "name": "Pistol Squat (Box)", "sets": 4, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"], "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-c-3", "core": true, "name": "DB Shoulder Press (Seated)", "sets": 3, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "me-c-4", "name": "Chin-Up", "sets": 3, "reps": "5-8", "prog": "reps", "rest": 120}},
         {"type": "beast", "id": "me-c-bst", "classes": ["plage"]}
       ]
@@ -61,15 +61,15 @@
       "name": "Volumen", "location": "home", "minutes": 45,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "me-d-0", "name": "Lying Leg Curl", "home": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: Kniebeuger warm, der vordere Oberschenkel bleibt frisch."}},
-        {"type": "single", "slot": {"id": "me-d-1", "core": true, "name": "Bulgarian Split Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-d-0", "name": "Leg Curl (Lying)", "home": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: Kniebeuger warm, der vordere Oberschenkel bleibt frisch."}},
+        {"type": "single", "slot": {"id": "me-d-1", "core": true, "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "superset", "rest": 120, "slots": [
-          {"id": "me-d-2", "core": true, "name": "Incline DB Press", "sets": 3, "reps": "6-8", "prog": "double"},
+          {"id": "me-d-2", "core": true, "name": "DB Bench Press (Incline)", "sets": 3, "reps": "6-8", "prog": "double"},
           {"id": "me-d-r1", "name": "Russian Twist", "sets": 3, "reps": "10/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "me-d-3", "name": "Double DB Row", "sets": 3, "reps": "8-10", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "me-d-3", "name": "DB Row (Two-Arm)", "sets": 3, "reps": "8-10", "prog": "double", "rest": 90}},
         {"type": "superset", "rest": 60, "slots": [
-          {"id": "me-d-4a", "name": "Hammer Curl", "sets": 2, "reps": "10-12", "prog": "double"},
+          {"id": "me-d-4a", "name": "DB Hammer Curl", "sets": 2, "reps": "10-12", "prog": "double"},
           {"id": "me-d-4b", "name": "DB Overhead Triceps Extension", "sets": 2, "reps": "10-12", "prog": "double"}
         ]},
         {"type": "single", "slot": {"id": "me-d-sh", "name": "Schwert-Hebeln", "sets": 2, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Unterarme: erst nach vorn, dann nach hinten, je Hand; mit Handgelenkgewicht schwerer"}}
@@ -78,8 +78,8 @@
     "bonus": {
       "name": "Bonus: Masse und Bestie", "location": "home", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "superset", "rest": 75, "slots": [{"id": "bx-me-sp", "name": "DB Shoulder Press", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}, {"id": "bx-me-ro", "name": "Double DB Row", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
-        {"type": "single", "slot": {"id": "bx-me-bs", "name": "Bulgarian Split Squat", "sets": 3, "reps": "10-12/Seite", "prog": "double", "rest": 60}},
+        {"type": "superset", "rest": 75, "slots": [{"id": "bx-me-sp", "name": "DB Shoulder Press", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}, {"id": "bx-me-ro", "name": "DB Row (Two-Arm)", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "bx-me-bs", "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "10-12/Seite", "prog": "double", "rest": 60}},
         {"type": "beast", "id": "bx-me-bst", "classes": ["plage"]}
       ]
     }

@@ -519,7 +519,11 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
         // gespeicherte Stand: Wer 8 kg × 9 nach einer Umrechnung schafft, hat nicht 3 unter 12 verfehlt.
         const shown = st ? suggest(r, st, 1, p).targetReps : null;
         const aim = Math.min(lo, shown ?? st?.target ?? lo);
-        const missed = rp.lo !== null && minReps <= aim - 2;
+        // 1.65 (Friedrich, Lateral Raise 8 kg × 9 bei 12–15): Ist die nächstleichtere Last ein großer Sprung (über 10 %),
+        // hat nicht verfehlt, wer noch im Landebereich liegt (ab landFloor: kleine Muskeln 8, sonst 6) — er arbeitet sich
+        // mit dem Gewicht in den Bereich hoch, statt auf 5 kg zurück und dann bis 30 Wiederholungen. Bei feinen Stufen wie bisher.
+        const bigDrop = stepLoad(p, r.equip, usedW, -1) < usedW * 0.9;
+        const missed = rp.lo !== null && minReps <= aim - 2 && (!bigDrop || minReps < landFloor(r.name, lo));
         if (twiceHard) { s.weight = snapDown(p, r.equip, usedW * 0.95); s.target = rp.lo; }
         else if (missed) { s.weight = stepLoad(p, r.equip, usedW, -1); s.target = lo; }
         else if (allTop && fb !== "schwer") jump(fb === "sehrleicht" && !extended ? 2 : 1);

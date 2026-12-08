@@ -23,12 +23,12 @@
       "name": "Kraft A", "location": "home", "minutes": 45,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_calm"],
       "blocks": [
-        {"type": "single", "slot": {"id": "zw-a-1", "core": true, "name": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-a-1", "core": true, "name": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "zw-a-2", "core": true, "name": "Push-Up", "sets": 4, "reps": "8-12", "prog": "ladder", "ladder": ["Incline Push-Up", "Push-Up", "Deficit Push-Up"]},
+          {"id": "zw-a-2", "core": true, "name": "Push-Up", "sets": 4, "reps": "8-12", "prog": "ladder", "ladder": ["Push-Up (Incline)", "Push-Up", "Push-Up (Deficit)"]},
           {"id": "zw-a-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}
         ]},
-        {"type": "single", "slot": {"id": "zw-a-3", "core": true, "name": "Ring Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Füße erhöht)"], "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-a-3", "core": true, "name": "Ring Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
         {"type": "single", "slot": {"id": "zw-a-4", "name": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
         {"type": "single", "slot": {"id": "zw-a-6", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "single", "slot": {"id": "zw-a-5", "name": "Atemfokus", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes"}}
@@ -47,8 +47,8 @@
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_calm"],
       "blocks": [
         {"type": "single", "slot": {"id": "zw-b-1", "core": true, "name": "KB Cossack Squat", "reise": {"name": "Cossack Squat", "reps": "8-10/Seite", "prog": "reps"}, "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "zw-b-2", "core": true, "name": "Seated DB Shoulder Press", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "zw-b-3", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "3-8", "prog": "ladder", "ladder": ["Band-Assisted Negative Chin-Up", "Negative Chin-Up", "Chin-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "zw-b-2", "core": true, "name": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-b-3", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "3-8", "prog": "ladder", "ladder": ["Band Negative Chin-Up", "Negative Chin-Up", "Chin-Up"], "rest": 120}},
         {"type": "single", "slot": {"id": "zw-b-4", "name": "Glute Bridge", "sets": 3, "reps": "12", "prog": "ladder", "ladder": ["Glute Bridge", "Single-Leg Glute Bridge"], "rest": 60}},
         {"type": "single", "slot": {"id": "zw-b-5", "name": "Russian Twist", "sets": 3, "reps": "10/Seite", "prog": "reps", "rest": 45}},
         {"type": "single", "slot": {"id": "zw-b-6", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 90, "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}},

@@ -16,23 +16,23 @@ const names = (items: ReturnType<typeof collectItems>) => items.flatMap((x) => x
 
 describe("Seiten ausgleichen (1.51)", () => {
   it("ohne Option bleibt alles beidseitig", () => {
-    expect(names(at(mk({}), "kraft_contrast"))).toContain("Seated Leg Curl");
+    expect(names(at(mk({}), "kraft_contrast"))).toContain("Leg Curl (Seated)");
   });
   it("mit Option: Beinbeuger einseitig mit Hinweis, Hauptübungen bleiben", () => {
     const n = at(mk({ unilateral: true }), "kraft_contrast");
     const all = n.flatMap((x) => x.resolved);
-    const uni = all.find((r) => r.name === "Single-Leg Seated Leg Curl");
+    const uni = all.find((r) => r.name === "Single-Leg Leg Curl (Seated)");
     expect(uni?.note).toMatch(/schwächere Seite zuerst/);
-    expect(names(n)).toContain("Back Squat");
-    expect(names(n)).not.toContain("Seated Leg Curl");
+    expect(names(n)).toContain("BB Back Squat");
+    expect(names(n)).not.toContain("Leg Curl (Seated)");
   });
   it("höchstens eine je Körperhälfte und Einheit", () => {
     const b = { ...mk({ unilateral: true }), focusId: "gladiator" };
     const n = names(at(b, "lasten", {}, "gladiator"));
-    expect(n.filter((x) => x === "1-Arm DB Row" || x === "Goblet Reverse Lunge").length).toBeLessThanOrEqual(2);
+    expect(n.filter((x) => x === "DB Single-Arm Row" || x === "DB Goblet Reverse Lunge").length).toBeLessThanOrEqual(2);
   });
   it("die einseitige Beinbeuger-Übung zählt für die Beinbeuger", () => {
-    expect(Object.keys(musclesOf("Single-Leg Seated Leg Curl")).length).toBeGreaterThan(0);
+    expect(Object.keys(musclesOf("Single-Leg Leg Curl (Seated)")).length).toBeGreaterThan(0);
   });
 });
 
@@ -44,7 +44,7 @@ describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
     expect(items.some((x) => (x as { alt?: unknown }).alt)).toBe(false);
     expect(items[items.length - 1].block.type).toBe("beast");
     const ip = items.findIndex((x) => has(x, "Pistol Squat"));
-    const ic = items.findIndex((x) => has(x, "Deficit Calf Raise"));
+    const ic = items.findIndex((x) => has(x, "DB Calf Raise (Deficit)"));
     expect(ip).toBeGreaterThanOrEqual(0);
     expect(ic).toBeGreaterThan(ip);
   });
@@ -59,7 +59,7 @@ describe("Slayer Samstag: dynamische Beine, Plage (1.51.14)", () => {
     expect(c!.resolved[1].name).toBe("Jackknife");
   });
   it("Pistol wird bei hoher Last geführt, Zuhause bleibt sie frei", () => {
-    const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], guided: "high" } as never;
+    const slot = { id: "w-sa-2", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"], guided: "high" } as never;
     const g = toGuided(resolveSlot(slot, gym)!, gym)!;
     expect(g.name).toBe("Single-Leg Leg Extension");
     expect(g.reps).toBe("6-10");

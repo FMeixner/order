@@ -22,11 +22,11 @@
       "name": "Unterkörper und Trizeps", "location": "gym", "minutes": 50, "cap": 60,
       "warmup": ["short_base", "lower_prep", "hip9090"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ka-2", "core": true, "name": "Lying Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "ka-1", "core": true, "name": "Leg Press", "home": "Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
+        {"type": "single", "slot": {"id": "ka-2", "core": true, "name": "Leg Curl (Lying)", "home": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "6-8", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "ka-1", "core": true, "name": "Leg Press", "home": "KB Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "kb-2c", "name": "KB Cossack Squat", "home": "KB Cossack Squat", "reise": {"name": "Cossack Squat", "reps": "8-10/Seite", "prog": "reps"}, "sets": 3, "reps": "6-8/Seite", "prog": "double"},
-          {"id": "kb-8", "name": "Seated Calf Raise", "home": "DB Seated Calf Raise", "reise": {"name": "Single-Leg Calf Raise", "reps": "15-20/Seite", "prog": "reps"}, "sets": 3, "reps": "15", "prog": "double"}
+          {"id": "kb-8", "name": "Calf Raise (Seated)", "home": "DB Calf Raise (Seated)", "reise": {"name": "Single-Leg Calf Raise", "reps": "15-20/Seite", "prog": "reps"}, "sets": 3, "reps": "15", "prog": "double"}
         ]},
         {"type": "single", "slot": {"id": "ka-7", "name": "Cable Woodchopper", "home": {"name": "Band Woodchopper", "prog": "reps"}, "sets": 3, "reps": "12-15/Seite", "prog": "double", "rest": 45}},
         {"type": "single", "slot": {"id": "ka-6", "name": "Cable Overhead Triceps Extension", "home": "DB Overhead Triceps Extension", "reise": {"name": "Diamond Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "finish": {"kind": "drop"}}}
@@ -36,14 +36,14 @@
       "name": "Oberkörper Zug", "location": "gym", "minutes": 45,
       "warmup": ["short_base", "thoracic_standing", "windmill", "shoulder_prep"], "cooldown": ["cd_di"],
       "blocks": [
-        {"type": "single", "slot": {"id": "kas-fp", "core": true, "name": "Face Pull", "home": {"name": "Band Face Pull", "prog": "reps"}, "sets": 4, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
-        {"type": "single", "slot": {"id": "kas-icc", "core": true, "name": "Incline Cable Curl", "home": "Incline DB Curl", "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "kas-fp", "core": true, "name": "Cable Face Pull", "home": {"name": "Band Face Pull", "prog": "reps"}, "sets": 4, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "kas-icc", "core": true, "name": "Cable Curl (Incline)", "home": "DB Biceps Curl (Incline)", "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "kb-3", "core": true, "name": "Chest Press Machine", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double"},
           {"id": "kas-r1", "name": "Ab Wheel Rollout", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "kas-csr", "core": true, "name": "Chest-Supported Row Machine", "home": "Chest-Supported Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "ka-3", "name": "Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 90, "finish": {"kind": "drop"}}}
+        {"type": "single", "slot": {"id": "kas-csr", "core": true, "name": "Row Machine (Chest-Supported)", "home": "DB Row (Chest-Supported)", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ka-3", "name": "Cable Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 90, "finish": {"kind": "drop"}}}
       ]
     },
     "skill_kondition": {
@@ -51,7 +51,7 @@
       "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_mdf", "cd_ball"],
       "blocks": [
         {"type": "module", "module": "sword", "variant": "einzelmesser", "fallbackFlow": "mobility"},
-        {"type": "single", "slot": {"name": "Neck Curl Complex (leichte KB)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "ass-skill_-neck"}},
+        {"type": "single", "slot": {"name": "KB Neck Curl Complex (Light)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "ass-skill_-neck"}},
         {"type": "beast", "id": "sk-beast", "classes": ["bestie", "ungeheuer"]}
       ]
     },
@@ -61,13 +61,13 @@
       "blocks": [
         {"type": "single", "slot": {"id": "kb-1", "core": true, "name": "KB Swing", "home": "KB Swing", "reise": {"name": "Band Pull-Through", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "15", "prog": "double", "rest": 60, "note": "zuerst, solange die Technik frisch ist"}},
         {"type": "superset", "rest": 120, "slots": [
-          {"id": "kas-7", "core": true, "name": "Dip", "load": "plate", "home": {"name": "Ring Dip", "reps": "6-10"}, "reise": {"name": "Deficit Push-Up", "reps": "AMRAP"}, "sets": 4, "reps": "6-8", "prog": "double", "note": "tief bis die Brust dehnt"},
+          {"id": "kas-7", "core": true, "name": "Dip", "load": "plate", "home": {"name": "Ring Dip", "reps": "6-10"}, "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP"}, "sets": 4, "reps": "6-8", "prog": "double", "note": "tief bis die Brust dehnt"},
           {"id": "kb-r1", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "kb-4", "core": true, "name": "Lat Pulldown (V-Griff)", "home": {"name": "Pull-Up (Close Grip)", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "kb-4", "core": true, "name": "Cable Lat Pulldown (V-Grip)", "home": {"name": "Pull-Up (Close-Grip)", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ka-5", "name": "Cable Chest Fly", "home": "DB Fly", "reise": {"name": "Band Fly", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "finish": {"kind": "drop"}}},
         {"type": "superset", "rest": 45, "sameStation": true, "label": "eine Station, Rolle unten", "slots": [
-          {"id": "kb-7b", "name": "Bayesian Cable Curl", "home": {"name": "Incline DB Curl", "reps": "10-12"}, "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12/Seite", "prog": "double"},
+          {"id": "kb-7b", "name": "Cable Bayesian Curl", "home": {"name": "DB Biceps Curl (Incline)", "reps": "10-12"}, "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12/Seite", "prog": "double"},
           {"id": "ka-8", "name": "Cable Lateral Raise", "home": {"name": "DB Lateral Raise", "reps": "12-15"}, "reise": {"name": "Band Lateral Raise", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "12-15/Seite", "prog": "double"}
         ]}
       ]
@@ -75,7 +75,7 @@
     "bonus": {
       "name": "Bonus: Pump und Bestie", "location": "home", "minutes": 30, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "superset", "rest": 45, "slots": [{"id": "bx-as-la", "name": "DB Lateral Raise", "sets": 3, "reps": "15-20", "prog": "double", "rest": 60}, {"id": "bx-as-hc", "name": "Hammer Curl", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}]},
+        {"type": "superset", "rest": 45, "slots": [{"id": "bx-as-la", "name": "DB Lateral Raise", "sets": 3, "reps": "15-20", "prog": "double", "rest": 60}, {"id": "bx-as-hc", "name": "DB Hammer Curl", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}]},
         {"type": "single", "slot": {"id": "bx-as-pu", "name": "Push-Up", "sets": 2, "reps": "AMRAP-2", "prog": "reps", "rest": 60}},
         {"type": "beast", "id": "bx-as-bst", "classes": ["plage"]}
       ]

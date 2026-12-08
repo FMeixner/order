@@ -23,10 +23,10 @@
     "ganzkoerper_a": {
       "name": "Ganzkörper A", "location": "gym", "minutes": 50, "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ou-a-1", "core": true, "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Bulgarian Split Squat", "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 150}},
-        {"type": "superset", "rest": 90, "slots": [{"id": "ou-a-2a", "core": true, "name": "Incline DB Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "8-12", "prog": "double", "rest": 60}, {"id": "ou-a-2b", "core": true, "name": "Chest-Supported Row", "home": "Double DB Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
-        {"type": "single", "slot": {"id": "ou-a-3", "name": "Lying Leg Curl", "home": "Nordic Curl Negative", "reise": {"name": "Glute Bridge", "reps": "15-25", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 75}},
-        {"type": "superset", "rest": 60, "slots": [{"id": "ou-a-4a", "name": "DB Lateral Raise", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}, {"id": "ou-a-4b", "name": "Hammer Curl", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "ou-a-1", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Bulgarian Split Squat", "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 150}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "ou-a-2a", "core": true, "name": "DB Bench Press (Incline)", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "8-12", "prog": "double", "rest": 60}, {"id": "ou-a-2b", "core": true, "name": "DB Row (Chest-Supported)", "home": "DB Row (Two-Arm)", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "ou-a-3", "name": "Leg Curl (Lying)", "home": "Nordic Curl Negative", "reise": {"name": "Glute Bridge", "reps": "15-25", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 75}},
+        {"type": "superset", "rest": 60, "slots": [{"id": "ou-a-4a", "name": "DB Lateral Raise", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}, {"id": "ou-a-4b", "name": "DB Hammer Curl", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
         {"type": "single", "slot": {"id": "ou-a-5", "name": "Hanging Leg Raise", "home": {"name": "Reverse Crunch", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "reps", "rest": 60}}
       ]
     },
@@ -39,11 +39,11 @@
     "ganzkoerper_b": {
       "name": "Ganzkörper B", "location": "gym", "minutes": 50, "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ou-b-1", "core": true, "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 150}},
-        {"type": "superset", "rest": 90, "slots": [{"id": "ou-b-2a", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "5-10", "prog": "ladder", "rest": 60, "ladder": ["Band-Assisted Pull-Up", "Pull-Up"]}, {"id": "ou-b-2b", "core": true, "name": "DB Shoulder Press", "reise": {"name": "Pike Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 60}]},
-        {"type": "single", "slot": {"id": "ou-b-3", "name": "Bulgarian Split Squat", "sets": 3, "reps": "10-12/Seite", "prog": "double", "rest": 75}},
-        {"type": "superset", "rest": 60, "slots": [{"id": "ou-b-4a", "name": "Face Pull", "home": "Band Face Pull", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}, {"id": "ou-b-4b", "name": "DB Overhead Triceps Extension", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
-        {"type": "single", "slot": {"id": "ou-b-5", "name": "Standing Calf Raise", "home": "Single-Leg Calf Raise", "sets": 2, "reps": "10-15", "prog": "double", "rest": 45}}
+        {"type": "single", "slot": {"id": "ou-b-1", "core": true, "name": "BB Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 150}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "ou-b-2a", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "5-10", "prog": "ladder", "rest": 60, "ladder": ["Band Pull-Up", "Pull-Up"]}, {"id": "ou-b-2b", "core": true, "name": "DB Shoulder Press", "reise": {"name": "Pike Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "ou-b-3", "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "10-12/Seite", "prog": "double", "rest": 75}},
+        {"type": "superset", "rest": 60, "slots": [{"id": "ou-b-4a", "name": "Cable Face Pull", "home": "Band Face Pull", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}, {"id": "ou-b-4b", "name": "DB Overhead Triceps Extension", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "ou-b-5", "name": "Calf Raise (Standing)", "home": "Single-Leg Calf Raise", "sets": 2, "reps": "10-15", "prog": "double", "rest": 45}}
       ]
     },
     "stationen": {

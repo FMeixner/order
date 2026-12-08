@@ -44,12 +44,12 @@ describe("Alte Datenstände laden", () => {
   it("0.45: Orte ohne Kategorie, Tausche je Ort, Dip-Barren und Bauchroller aus der alten Kategorie", () => {
     const raw = JSON.parse(JSON.stringify(v01));
     raw.equipment.push({ ...raw.equipment[1], id: "eq-zwei", name: "Ferienwohnung" });
-    raw.swaps = { "kb-2:home": "Split Squat", "kb-1:gym": "KB Swing" };
+    raw.swaps = { "kb-2:home": "DB Split Squat", "kb-1:gym": "KB Swing" };
     const s = migrate(raw);
     expect(s.equipment.every((e) => !("tier" in e))).toBe(true);
     const [studio, zuhause, fewo] = s.equipment;
     expect([studio.has.dip, studio.has.wheel, zuhause.has.dip, zuhause.has.wheel]).toEqual([true, true, false, true]);
-    expect(s.swaps).toEqual({ [`kb-2:${zuhause.id}`]: "Split Squat", [`kb-2:${fewo.id}`]: "Split Squat", [`kb-1:${studio.id}`]: "KB Swing" });
+    expect(s.swaps).toEqual({ [`kb-2:${zuhause.id}`]: "DB Split Squat", [`kb-2:${fewo.id}`]: "DB Split Squat", [`kb-1:${studio.id}`]: "KB Swing" });
     // ein zweites Laden ändert nichts
     expect(migrate(JSON.parse(JSON.stringify(s)))).toEqual(s);
   });
@@ -73,7 +73,7 @@ describe("Alte Datenstände laden", () => {
     raw.oneRM = { "Weighted Dip": { kg: 30, date: "2026-10-01" } };
     const s = migrate(raw);
     expect(s.slots["gl-mo-2|Pull-Up"].weight).toBe(10);
-    expect(s.sessions[0].entries["gpp-strength|Back Squat"].name).toBe("Back Squat");
+    expect(s.sessions[0].entries["gpp-strength|BB Back Squat"].name).toBe("BB Back Squat");
     expect(s.oneRM?.Dip.kg).toBe(30);
   });
 });

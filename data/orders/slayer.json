@@ -22,8 +22,8 @@
       "name": "Oberkörper schwer", "location": "gym", "minutes": 55,
       "warmup": ["auto", "speed_finish"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "single", "slot": {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Deficit Push-Up", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "w-mo-4c", "core": true, "name": "Close-Grip Chin-Up", "load": "plate", "guided": "high", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "w-mo-4c", "core": true, "name": "Chin-Up (Close-Grip)", "load": "plate", "guided": "high", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "w-mo-3", "name": "Dip", "load": "plate", "home": "Ring Dip", "reise": {"name": "Chair Dip", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "w-mo-5a", "name": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
         {"type": "superset", "rest": 60, "slots": [
@@ -36,18 +36,18 @@
       "name": "Arme und Schultern", "location": "gym", "minutes": 45,
       "warmup": ["auto"], "cooldown": ["cd_di"],
       "blocks": [
-        {"type": "single", "slot": {"id": "w-fr-5", "core": true, "name": "Smith Machine Shoulder Press", "home": "Seated DB Shoulder Press", "reise": {"name": "Pike Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "w-fr-5", "core": true, "name": "Smith Machine Shoulder Press", "home": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "superset", "rest": 60, "slots": [
-          {"id": "w-di-8", "name": "Incline DB Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
+          {"id": "w-di-8", "name": "DB Biceps Curl (Incline)", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
           {"id": "w-di-2", "core": true, "name": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"}
         ]},
         {"type": "superset", "rest": 60, "slots": [
-          {"id": "w-di-1", "core": true, "name": "Hammer Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
-          {"id": "w-di-3", "name": "Face Pull", "reise": {"name": "Band Face Pull", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+          {"id": "w-di-1", "core": true, "name": "DB Hammer Curl", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
+          {"id": "w-di-3", "name": "Cable Face Pull", "reise": {"name": "Band Face Pull", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
         ]},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "w-di-lr", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"},
-          {"id": "w-di-cc", "name": "Seated Cable Crunch", "reise": {"name": "Reverse Crunch", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+          {"id": "w-di-cc", "name": "Cable Crunch (Seated)", "reise": {"name": "Reverse Crunch", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
         ]}
       ]
     },
@@ -57,8 +57,8 @@
       "blocks": [
         {"type": "module", "module": "longsword", "variant": "stufe", "fallbackFlow": "mobility"},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "w-do-2", "core": true, "name": "Deficit Push-Up", "sets": 3, "reps": "AMRAP", "prog": "reps", "calibrate": true},
-          {"id": "w-do-3", "core": true, "name": "Ring Row", "home": "Ring Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Füße erhöht)", "Archer Ring Row"]}
+          {"id": "w-do-2", "core": true, "name": "Push-Up (Deficit)", "sets": 3, "reps": "AMRAP", "prog": "reps", "calibrate": true},
+          {"id": "w-do-3", "core": true, "name": "Ring Row", "home": "Ring Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)", "Archer Ring Row"]}
         ]},
         {"type": "single", "slot": {"id": "w-do-5c", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
         {"type": "beast", "id": "w-do-bst", "classes": ["bestie"], "fill": true}
@@ -68,15 +68,15 @@
       "name": "Kraft Kontrast", "location": "gym", "minutes": 45,
       "warmup": ["auto"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "contrast", "rotation": "A", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-1", "core": true, "guided": "never", "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "5-6", "prog": "double"}, "explosive": {"id": "w-fr-1x", "name": "Box Jump", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
-        {"type": "contrast", "rotation": "A", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-2", "core": true, "guided": "never", "name": "Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "5-6", "prog": "double"}, "explosive": {"id": "w-fr-2x", "name": "Clap Push-Up", "sets": 3, "reps": "5", "prog": "none"}},
-        {"type": "contrast", "rotation": "B", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-3b", "core": true, "guided": "high", "name": "Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Deadlift", "prog": "reps"}, "sets": 3, "reps": "4-5", "prog": "double"}, "explosive": {"id": "w-fr-3bx", "name": "Broad Jump", "sets": 3, "reps": "3", "prog": "none"}},
-        {"type": "contrast", "rotation": "B", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-4", "core": true, "guided": "high", "name": "Barbell Row", "home": "Double DB Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "6-8", "prog": "double"}, "explosive": {"id": "w-fr-4x", "name": "Jump Shrug", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
-        {"type": "single", "rotation": "A", "slot": {"id": "w-fr-3as", "core": true, "guided": "high", "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
-        {"type": "single", "rotation": "A", "slot": {"id": "w-fr-4s", "core": true, "guided": "high", "name": "Barbell Row", "home": "Double DB Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
-        {"type": "single", "rotation": "B", "slot": {"id": "w-fr-1s", "core": true, "guided": "never", "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Split Squat", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
-        {"type": "single", "rotation": "B", "slot": {"id": "w-fr-2s", "core": true, "guided": "never", "name": "Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "w-fr-7", "name": "Seated Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "5-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "5-8", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 75}}
+        {"type": "contrast", "rotation": "A", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-1", "core": true, "guided": "never", "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "5-6", "prog": "double"}, "explosive": {"id": "w-fr-1x", "name": "Box Jump", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
+        {"type": "contrast", "rotation": "A", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-2", "core": true, "guided": "never", "name": "BB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "5-6", "prog": "double"}, "explosive": {"id": "w-fr-2x", "name": "Clap Push-Up", "sets": 3, "reps": "5", "prog": "none"}},
+        {"type": "contrast", "rotation": "B", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-3b", "core": true, "guided": "high", "name": "BB Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Deadlift", "prog": "reps"}, "sets": 3, "reps": "4-5", "prog": "double"}, "explosive": {"id": "w-fr-3bx", "name": "Broad Jump", "sets": 3, "reps": "3", "prog": "none"}},
+        {"type": "contrast", "rotation": "B", "transfer": 20, "rest": 150, "heavy": {"id": "w-fr-4", "core": true, "guided": "high", "name": "BB Row", "home": "DB Row (Two-Arm)", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "6-8", "prog": "double"}, "explosive": {"id": "w-fr-4x", "name": "BB Jump Shrug", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
+        {"type": "single", "rotation": "A", "slot": {"id": "w-fr-3as", "core": true, "guided": "high", "name": "BB Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
+        {"type": "single", "rotation": "A", "slot": {"id": "w-fr-4s", "core": true, "guided": "high", "name": "BB Row", "home": "DB Row (Two-Arm)", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
+        {"type": "single", "rotation": "B", "slot": {"id": "w-fr-1s", "core": true, "guided": "never", "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
+        {"type": "single", "rotation": "B", "slot": {"id": "w-fr-2s", "core": true, "guided": "never", "name": "BB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "w-fr-7", "name": "Leg Curl (Seated)", "home": {"name": "Nordic Curl Negative", "reps": "5-8", "prog": "reps"}, "reise": {"name": "Nordic Curl Negative", "reps": "5-8", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 75}}
       ]
     },
     "wochenende_kondition": {
@@ -84,8 +84,8 @@
       "warmup": ["auto", "full_prep"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "w-sa-1", "core": true, "name": "KB Sumo High Pull", "reise": {"name": "Band Upright Row", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "die Hüfte initiiert den Zug, Ellbogen bleiben hoch"}},
-        {"type": "single", "slot": {"id": "w-sa-2", "core": true, "name": "Pistol Squat (Box)", "sets": 3, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"], "guided": "high", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
-        {"type": "single", "slot": {"id": "w-sa-4", "name": "Deficit Calf Raise", "reise": {"name": "Single-Leg Calf Raise", "prog": "reps", "reps": "12-20/Seite"}, "sets": 3, "reps": "12-20", "prog": "double", "rest": 45, "note": "DB oder KB in einer Hand, unten 2 s in der Dehnung", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "w-sa-2", "core": true, "name": "Pistol Squat (Box)", "sets": 3, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"], "guided": "high", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "w-sa-4", "name": "DB Calf Raise (Deficit)", "reise": {"name": "Single-Leg Calf Raise", "prog": "reps", "reps": "12-20/Seite"}, "sets": 3, "reps": "12-20", "prog": "double", "rest": 45, "note": "DB oder KB in einer Hand, unten 2 s in der Dehnung", "finish": {"kind": "myo"}}},
         {"type": "contrast", "transfer": 20, "rest": 60, "heavy": {"id": "w-sa-3", "name": "Plate Cocoon", "sets": 3, "reps": "8-12", "prog": "double", "note": "zuerst, dann 20 s Pause"}, "explosive": {"id": "w-sa-3x", "name": "Jackknife", "sets": 3, "reps": "10-15", "prog": "reps"}},
         {"type": "beast", "id": "w-sa-beast", "classes": ["plage"]}
       ]

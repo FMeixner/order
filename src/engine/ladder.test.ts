@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { capStage, pullCapacity, packetStage } from "./progression";
 import type { Resolved } from "./resolve";
 
-const ring = { slotId: "w-do-3", key: "w-do-3|Ring Row", name: "Ring Row", tier: "home", equip: "bodyweight", sets: 4, reps: "8-10", prog: "ladder", kind: "strength", rest: 90, loadable: false, ladder: ["Ring Row", "Ring Row (Füße erhöht)", "Archer Ring Row"] } as unknown as Resolved;
+const ring = { slotId: "w-do-3", key: "w-do-3|Ring Row", name: "Ring Row", tier: "home", equip: "bodyweight", sets: 4, reps: "8-10", prog: "ladder", kind: "strength", rest: 90, loadable: false, ladder: ["Ring Row", "Ring Row (Feet Elevated)", "Archer Ring Row"] } as unknown as Resolved;
 const st = (stage: number) => ({ weight: null, target: 8, stage, fb: [], topHits: 0, updated: "2026-11-01" });
 
 describe("Übertrag auf Leitern (1.44)", () => {

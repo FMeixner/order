@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.65.0] – 2026-12-08
+
+### Geändert
+- **Übungsnamen vereinheitlicht.** Gerät vorne: BB, DB, KB, Cable, Band; Maschinen und Körpergewicht ohne Zusatz. Attribute (Seated, Incline, Close-Grip …) auf Englisch in einer Klammer am Ende, mehrere mit Komma. Einseitig bleibt vorne und heißt einheitlich Single-Arm/Single-Leg. Bandunterstützt: Band Pull-Up, Band Chin-Up, Band Push-Up. RDL heißt Romanian Deadlift. Trap Bar Deadlift und Landmine Rotational Press bleiben. Neu: DB Goblet Squat neben KB Goblet Squat, mit Übertrag der Gewichte. Gewichte, Verläufe, Tausch und Technikbewertung ziehen mit um.
+- **Ernährung am Orden.** Der Kalorienmodus unter dem Ordensnamen (etwa „Überschuss ⓘ“) ist ein Link und öffnet die Ernährungstipps für den ganzen Orden. Die Karte „Ernährung heute“ unter jeder Einheit entfällt.
+- **Befinden im Cool-down.** „Wie hat sich die Einheit angefühlt?“ steht jetzt im Cool-down, also erst am Ende. Die Notiz zur Einheit entfällt.
+- **Jahr planen: Form wirkt.** Wer in Schritt 1 die Form ändert, plant die Zukunft danach neu – auch bisher fest gewählte Fokusse und Orden ab morgen. Vorher hielten alte Pins Schritt 2 fest.
+
+### Behoben
+- **Lateral Raises und andere kleine Muskeln:** Wer mit dem schwereren Gewicht noch im Landebereich liegt (kleine Muskeln ab 8, sonst ab 6 Wiederholungen), wird nicht mehr zurückgestuft, wenn die nächstleichtere Hantel ein großer Sprung wäre (über 10 %). Dann steigen die Wiederholungen bei gleichem Gewicht, statt zurück auf 5 kg und hoch bis 30 Wiederholungen.
+
 ## [1.64.1] – 2026-12-08
 
 ### Behoben

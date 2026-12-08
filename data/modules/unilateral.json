@@ -1,21 +1,21 @@
 {
   "_info": "Seiten ausgleichen (1.51, Friedrich): je Einheit und Körperhälfte wird eine beidseitige Nebenübung zur einseitigen Variante. Hauptübungen (core) bleiben beidseitig. Schwächere Seite zuerst, die stärkere macht nicht mehr Wiederholungen.",
   "upper": {
-    "Double DB Row": "1-Arm DB Row",
-    "Chest-Supported Row": "1-Arm DB Row",
-    "Sandbag Bent-Over Row": "1-Arm DB Row",
-    "Seated Cable Row": "Single-Arm Cable Row"
+    "DB Row (Two-Arm)": "DB Single-Arm Row",
+    "DB Row (Chest-Supported)": "DB Single-Arm Row",
+    "Sandbag Bent-Over Row": "DB Single-Arm Row",
+    "Cable Row (Seated)": "Cable Single-Arm Row"
   },
   "lower": {
-    "Romanian Deadlift": "Staggered Stance DB RDL",
-    "KB Romanian Deadlift": "Staggered Stance DB RDL",
-    "Goblet Squat": "Goblet Reverse Lunge",
-    "Sandbag Squat": "Goblet Reverse Lunge",
+    "BB Romanian Deadlift": "DB Romanian Deadlift (Staggered Stance)",
+    "KB Romanian Deadlift": "DB Romanian Deadlift (Staggered Stance)",
+    "KB Goblet Squat": "DB Goblet Reverse Lunge",
+    "Sandbag Squat": "DB Goblet Reverse Lunge",
     "Leg Press": "Single-Leg Leg Press",
     "Glute Bridge": "Single-Leg Glute Bridge",
-    "Standing Calf Raise": "Single-Leg Calf Raise",
-    "Seated Leg Curl": "Single-Leg Seated Leg Curl",
+    "Calf Raise (Standing)": "Single-Leg Calf Raise",
+    "Leg Curl (Seated)": "Single-Leg Leg Curl (Seated)",
     "Leg Extension": "Single-Leg Leg Extension",
-    "Lying Leg Curl": "Single-Leg Seated Leg Curl"
+    "Leg Curl (Lying)": "Single-Leg Leg Curl (Seated)"
   }
 }

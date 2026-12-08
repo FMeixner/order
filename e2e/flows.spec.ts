@@ -305,12 +305,12 @@ test("Satz antippen speichert das Ziel, „Zu schwer“ fragt den letzten Satz",
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Oberkörper", hasNotText: "Swing" }).click();
   // 1.55: die Übung liegt zu — erst ihre Zeile aufklappen
-  await page.locator(".ex-row").filter({ hasText: "Face Pull" }).first().click();
-  const card = page.locator(".slot").filter({ has: page.getByText("Face Pull", { exact: true }) });
+  await page.locator(".ex-row").filter({ hasText: "Cable Face Pull" }).first().click();
+  const card = page.locator(".slot").filter({ has: page.getByText("Cable Face Pull", { exact: true }) });
   const dose = (await card.locator(".slot-dose strong").innerText()).match(/× (\d+)/)![1];
   for (let i = 1; i <= 4; i++) await card.getByRole("button", { name: `Satz ${i}`, exact: true }).click();
   let e = (await stored(page)).sessions[0].entries;
-  const key = Object.keys(e).find((k) => k.includes("Face Pull"))!;
+  const key = Object.keys(e).find((k) => k.includes("Cable Face Pull"))!;
   expect(e[key].sets.map((x: { reps: number }) => x.reps)).toEqual([+dose, +dose, +dose, +dose]);
   await card.getByRole("button", { name: "Zu schwer" }).click();
   await card.getByLabel("Geschaffte Wiederholungen").fill("9");
@@ -478,6 +478,9 @@ test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die 
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
   await page.locator(".ex-row").first().click();
   await page.getByRole("button", { name: "Satz 1" }).first().click();
+  // 1.65: Befinden steht im Cool-down
+  await expect(page.getByRole("radiogroup", { name: "Befinden" })).toHaveCount(0);
+  await page.locator(".part-title").filter({ hasText: /Cool-down/i }).click();
   await page.getByRole("radiogroup", { name: "Befinden" }).getByRole("radio", { name: "+3" }).click();
   await page.getByRole("button", { name: "Einheit abschließen" }).click();
   const st = await stored(page);

@@ -26,7 +26,7 @@ export function allDrillsDone(drills: DrillView[], done: Record<string, boolean[
 /* ---------- Warm-up, Cool-down, Module ---------- */
 /** Warm-up oder Cool-down (1.60): ein Teil der Einheit mit Überschrift und Stift, jede Übung eine eigene Karte mit Haken,
     die sich nach dem Abhaken einklappt und ausgraut. Eigene Änderungen gelten dauerhaft für diesen Tag des Ordens. */
-export function DrillSection({ kind, drills, ctx, session, mut, open, onToggle }: { kind: "wu" | "cd"; drills: DrillView[]; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; open: boolean; onToggle: () => void }) {
+export function DrillSection({ kind, drills, ctx, session, mut, open, onToggle, footer }: { kind: "wu" | "cd"; drills: DrillView[]; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; open: boolean; onToggle: () => void; /** Am Ende des Teils (1.65: Befinden im Cool-down) */ footer?: React.ReactNode }) {
   const [edit, setEdit] = useState(false);
   const key = `${ctx.focus.id}:${ctx.roleKey}`;
   const ed = ctx.state.drillEdits?.[key]?.[kind];
@@ -66,6 +66,7 @@ export function DrillSection({ kind, drills, ctx, session, mut, open, onToggle }
           {changed && <button className="btn ghost small" onClick={() => setEd(() => null)}>Auf Vorgabe zurücksetzen</button>}
         </div>
       )}
+      {footer}
     </Part>
   );
 }

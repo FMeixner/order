@@ -50,9 +50,9 @@ describe("Lasten", () => {
 });
 
 describe("Übungsauswahl", () => {
-  const slot: Slot = { id: "x", name: "Bench Press", home: "DB Bench Press", reise: { name: "Push-Up", reps: "AMRAP", prog: "reps" }, sets: 3, reps: "8-10", prog: "double" };
+  const slot: Slot = { id: "x", name: "BB Bench Press", home: "DB Bench Press", reise: { name: "Push-Up", reps: "AMRAP", prog: "reps" }, sets: 3, reps: "8-10", prog: "double" };
   it("wählt je Profil die passende Stufe", () => {
-    expect(resolveSlot(slot, gym)!.name).toBe("Bench Press");
+    expect(resolveSlot(slot, gym)!.name).toBe("BB Bench Press");
     expect(resolveSlot(slot, home)!.name).toBe("DB Bench Press");
     expect(resolveSlot(slot, reise)!.name).toBe("Push-Up");
     expect(resolveSlot(slot, reise)!.prog).toBe("reps");
@@ -141,32 +141,32 @@ describe("Progression", () => {
     expect(s2.weight).toBe(18);
   });
   it("Leiter steigt nach zwei Einheiten am oberen Ende", () => {
-    const ls: Slot = { id: "l", name: "Incline Push-Up", sets: 2, reps: "8-12", prog: "ladder", ladder: ["Incline Push-Up", "Knee Push-Up", "Push-Up"] };
+    const ls: Slot = { id: "l", name: "Push-Up (Incline)", sets: 2, reps: "8-12", prog: "ladder", ladder: ["Push-Up (Incline)", "Push-Up (Kneeling)", "Push-Up"] };
     const lr = resolveSlot(ls, home)!;
     const e: SessionEntry = { key: lr.key, slotId: "l", name: lr.name, prog: "ladder", sets: [{ done: true, reps: 12 }, { done: true, reps: 12 }] };
     const a = advance(lr, undefined, e, home, "d1");
     expect(a.stage).toBe(0);
     const b = advance(lr, a, e, home, "d2");
     expect(b.stage).toBe(1);
-    expect(suggest(lr, b).name).toBe("Knee Push-Up");
+    expect(suggest(lr, b).name).toBe("Push-Up (Kneeling)");
   });
   it("Päckchen-Anker: frische Leiter startet eine Stufe höher", () => {
-    const ls: Slot = { id: "pr", name: "Incline Push-Up", sets: 3, reps: "8-12", prog: "ladder", ladder: ["Incline Push-Up", "Knee Push-Up", "Push-Up"] };
+    const ls: Slot = { id: "pr", name: "Push-Up (Incline)", sets: 3, reps: "8-12", prog: "ladder", ladder: ["Push-Up (Incline)", "Push-Up (Kneeling)", "Push-Up"] };
     const lr = resolveSlot(ls, home)!;
-    expect(packetStage(lr, undefined, { "Incline Push-Up": 15 })).toBe(1);
-    expect(packetStage(lr, undefined, { "Incline Push-Up": 12 })).toBeNull(); // Päckchen noch im Bereich
-    expect(packetStage(lr, { ...EMPTY_STATE, target: 8 }, { "Incline Push-Up": 15 })).toBeNull(); // eigener Stand bleibt
+    expect(packetStage(lr, undefined, { "Push-Up (Incline)": 15 })).toBe(1);
+    expect(packetStage(lr, undefined, { "Push-Up (Incline)": 12 })).toBeNull(); // Päckchen noch im Bereich
+    expect(packetStage(lr, { ...EMPTY_STATE, target: 8 }, { "Push-Up (Incline)": 15 })).toBeNull(); // eigener Stand bleibt
     const seeded = suggest(lr, { ...EMPTY_STATE, stage: 1 }, 1, home);
-    expect(seeded.name).toBe("Knee Push-Up");
+    expect(seeded.name).toBe("Push-Up (Kneeling)");
     expect(seeded.targetReps).toBe(8);
   });
   it("Päckchen-Anker: advance übernimmt die gezeigte Stufe", () => {
-    const ls: Slot = { id: "pr", name: "Incline Push-Up", sets: 3, reps: "8-12", prog: "ladder", ladder: ["Incline Push-Up", "Knee Push-Up", "Push-Up"] };
+    const ls: Slot = { id: "pr", name: "Push-Up (Incline)", sets: 3, reps: "8-12", prog: "ladder", ladder: ["Push-Up (Incline)", "Push-Up (Kneeling)", "Push-Up"] };
     const lr = resolveSlot(ls, home)!;
-    const e: SessionEntry = { key: lr.key, slotId: "pr", name: "Knee Push-Up", prog: "ladder", stage: 1, sets: [8, 8, 8].map((x) => ({ done: true, reps: x })) };
+    const e: SessionEntry = { key: lr.key, slotId: "pr", name: "Push-Up (Kneeling)", prog: "ladder", stage: 1, sets: [8, 8, 8].map((x) => ({ done: true, reps: x })) };
     const s = advance(lr, undefined, e, home, "d1");
     expect(s.stage).toBe(1);
-    expect(suggest(lr, s).name).toBe("Knee Push-Up");
+    expect(suggest(lr, s).name).toBe("Push-Up (Kneeling)");
   });
 });
 
@@ -225,7 +225,7 @@ describe("Geführte Varianten bei hoher Last", () => {
     const keys = guidedKeys(list, gym);
     const names = list.filter((x) => keys.has(x.r.key)).map((x) => toGuided(x.r, gym)!.name);
     // Bankdrücken ist der erste Lift und bleibt frei; geführt wird u. a. der Dip (seit 1.50 Einzelübungen im Slayer)
-    expect(names).toContain("Seated Dip Machine");
+    expect(names).toContain("Dip Machine (Seated)");
     expect(names).not.toContain("Chest Press Machine");
     expect(guidedKeys(list, home).size).toBe(0);
   });
@@ -238,13 +238,13 @@ describe("Geführte Varianten bei hoher Last", () => {
 });
 
 describe("Übung tauschen", () => {
-  const slot: Slot = { id: "x1", name: "Bulgarian Split Squat", home: "Split Squat", sets: 3, reps: "8-10", prog: "double" };
+  const slot: Slot = { id: "x1", name: "DB Bulgarian Split Squat", home: "DB Split Squat", sets: 3, reps: "8-10", prog: "double" };
   it("Tausch ersetzt die Übung, eigene Historie, Dosis bleibt", () => {
-    const r = resolveSlot(slot, gym, false, "Reverse Lunge")!;
-    expect(r.name).toBe("Reverse Lunge");
-    expect(r.key).toBe("x1|Reverse Lunge");
+    const r = resolveSlot(slot, gym, false, "DB Reverse Lunge")!;
+    expect(r.name).toBe("DB Reverse Lunge");
+    expect(r.key).toBe("x1|DB Reverse Lunge");
     expect(r.swapped).toBe(true);
-    expect(r.original).toBe("Bulgarian Split Squat");
+    expect(r.original).toBe("DB Bulgarian Split Squat");
     expect(r.sets).toBe(3);
     expect(r.reps).toBe("8-10");
   });
@@ -263,12 +263,12 @@ describe("Übung tauschen", () => {
     const opts = swapOptions(resolveSlot(slot, home)!, home);
     expect(opts.find((o) => o.name === "Single-Leg Leg Press")?.available).toBe(false);
     expect(opts[0].available).toBe(true);
-    expect(opts.map((o) => o.name)).toContain("Reverse Lunge");
+    expect(opts.map((o) => o.name)).toContain("DB Reverse Lunge");
   });
   it("getauschte Stelle wird bei hoher Last nicht geführt", async () => {
     const { guidedKeys } = await import("./resolve");
-    const a = resolveSlot({ id: "a", name: "Back Squat", sets: 3, reps: "5", prog: "double" }, gym)!;
-    const b = resolveSlot({ id: "b", name: "Bench Press", sets: 3, reps: "8", prog: "double" }, gym, false, "DB Bench Press")!;
+    const a = resolveSlot({ id: "a", name: "BB Back Squat", sets: 3, reps: "5", prog: "double" }, gym)!;
+    const b = resolveSlot({ id: "b", name: "BB Bench Press", sets: 3, reps: "8", prog: "double" }, gym, false, "DB Bench Press")!;
     expect(guidedKeys([{ r: a, contrast: false }, { r: b, contrast: false }], gym).size).toBe(0);
   });
 });
@@ -331,6 +331,16 @@ describe("Letzter Satz verfehlt", () => {
     expect(b.weight).toBe(15);
     expect(b.target).toBe(8);
   });
+  it("großer Sprung nach unten (8 → 5 kg): im Landebereich bleibt das Gewicht, die Wiederholungen steigen (1.65)", () => {
+    const coarse: EquipmentProfile = { ...home, dumbbells: [5, 8, 10] };
+    const r = resolveSlot({ id: "lr", name: "DB Lateral Raise", sets: 3, reps: "12-15", prog: "double" }, coarse)!;
+    const e = (reps: number[]): SessionEntry => ({ key: r.key, slotId: "lr", name: r.name, prog: "double", feedback: "ok", sets: reps.map((x) => ({ done: true, reps: x, weight: 8 })) });
+    const a = advance(r, { weight: 5, target: 30, stage: 0, fb: [] } as never, e([10, 9, 9]), coarse, "d1");
+    expect(a.weight).toBe(8);
+    expect(a.target).toBe(10);
+    const b = advance(r, { weight: 8, target: 12, stage: 0, fb: [] } as never, e([7, 6, 6]), coarse, "d1");
+    expect(b.weight).toBe(5);
+  });
 });
 
 describe("Skillcheck", () => {
@@ -345,13 +355,13 @@ describe("Skillcheck", () => {
     expect([w.name, w.equip, w.loadable]).toEqual(["Pull-Up", "plate", true]);
   });
   it("Leiter: leichtere Stufe davor ohne Skill, höherer Start mit Skill", () => {
-    const pl: Slot = { id: "p", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Gegengewicht)", "Pistol Squat"] };
+    const pl: Slot = { id: "p", name: "Pistol Squat (Box)", sets: 3, reps: "3-6/Seite", prog: "ladder", ladder: ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"] };
     const withSkill = resolveSlot(pl, home, false, undefined, new Set(["pistol"]))!;
     expect(suggest(withSkill, undefined).name).toBe("Pistol Squat");
     const pu: Slot = { id: "q", name: "Pull-Up", sets: 3, reps: "3-8", prog: "ladder", ladder: ["Pull-Up", "Chest-to-Bar Pull-Up", "Muscle-Up-Übergang (Band)"] };
     const noSkill = resolveSlot(pu, home, false, undefined, none)!;
-    expect(noSkill.ladder![0]).toBe("Band-Assisted Pull-Up");
-    expect(suggest(noSkill, undefined).name).toBe("Band-Assisted Pull-Up");
+    expect(noSkill.ladder![0]).toBe("Band Pull-Up");
+    expect(suggest(noSkill, undefined).name).toBe("Band Pull-Up");
   });
   it("Bestien mit Muscle-Ups nur mit Skill", async () => {
     const { beastOk, beastSkills } = await import("./skills");
@@ -552,7 +562,7 @@ describe("Wochenform", () => {
     const names = k3.week_3.flatMap((k) => k3.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : [])));
     // PPL (1.53): der Pump-Tag geht in Push, Pull, Legs auf, seine Bestie bleibt
     expect(names).toContain("Leg Press");
-    expect(names).toContain("Seated DB Shoulder Press");
+    expect(names).toContain("DB Shoulder Press (Seated)");
   });
   it("fünf Tage: Zusatztag in der Mitte", () => {
     expect(defaultRoles(FOCUS_BY_ID.knight, 5)).toEqual(["push", "pull", "bonus", "legs", "pump"]);
@@ -589,7 +599,7 @@ describe("Wochenvolumen", () => {
     const { weeklyVolume, volumeRange } = await import("./volume");
     const s = sample();
     const e = (name: string, n: number): SessionEntry => ({ key: `x|${name}`, slotId: "x", name, prog: "double", sets: Array.from({ length: n }, () => ({ done: true, reps: 8, weight: 20 })) });
-    s.sessions = [{ id: "s1", date: "2026-09-29", blockId: "b1", focusId: "knight", week: 2, role: "upper_a", profileId: "g", entries: { a: e("Bench Press", 4), b: e("Lat Pulldown", 3) }, drills: {}, done: true }];
+    s.sessions = [{ id: "s1", date: "2026-09-29", blockId: "b1", focusId: "knight", week: 2, role: "upper_a", profileId: "g", entries: { a: e("BB Bench Press", 4), b: e("Cable Lat Pulldown", 3) }, drills: {}, done: true }];
     const [w] = weeklyVolume(s, "2026-10-10");
     expect(w.sets.Brust).toBe(4);
     expect(w.sets.Trizeps).toBe(2);
@@ -654,7 +664,7 @@ describe("Ortswechsel und OK-Steigerung", () => {
     expect(homeS.targetReps).toBeGreaterThanOrEqual(14);
   });
   it("weight: erstes „OK“ steigert schon, „Schwer“ hält", () => {
-    const r = resolveSlot({ id: "bp", name: "Bench Press", sets: 3, reps: "5", prog: "weight" }, gym)!;
+    const r = resolveSlot({ id: "bp", name: "BB Bench Press", sets: 3, reps: "5", prog: "weight" }, gym)!;
     const e = (fb: "ok" | "schwer", w: number): SessionEntry =>
       ({ key: r.key, slotId: "bp", name: r.name, prog: "weight", feedback: fb, sets: [5, 5, 5].map((x) => ({ done: true, reps: x, weight: w })) });
     const st = advance(r, undefined, e("ok", 80), gym, "d1");
@@ -718,14 +728,14 @@ describe("Lastbestien", () => {
     expect(capOf(by("Lamassu"))).toBe(17);
     expect(capOf(by("Undine"))).toBeNull();
     const lam = by("Lamassu");
-    expect(pctLift(lam)).toEqual({ exercise: "Bench Press", pct: 0.5 });
+    expect(pctLift(lam)).toEqual({ exercise: "BB Bench Press", pct: 0.5 });
     const s = sample();
     expect(suggestLoad(s, lam, gym)).toBeNull(); // 1RM unbekannt: selbst festlegen
-    const withRM = { ...s, oneRM: { "Bench Press": { kg: 100, date: "2026-10-01" } } };
+    const withRM = { ...s, oneRM: { "BB Bench Press": { kg: 100, date: "2026-10-01" } } };
     expect(suggestLoad(withRM, lam, gym)?.kg).toBe(50);
     const logged = { ...s, sessions: [{ id: "x", date: "2026-10-01", blockId: "b1", focusId: "knight", week: 1, role: "a", profileId: "g", drills: {}, done: true,
-      entries: { k: { key: "k", slotId: "k", name: "Bench Press", prog: "double" as const, sets: [{ done: true, reps: 5, weight: 90 }] } } }] };
-    expect(oneRM(logged, "Bench Press")?.kg).toBe(105);
+      entries: { k: { key: "k", slotId: "k", name: "BB Bench Press", prog: "double" as const, sets: [{ done: true, reps: 5, weight: 90 }] } } }] };
+    expect(oneRM(logged, "BB Bench Press")?.kg).toBe(105);
     const rec = loadRecord(lam, [{ date: "a", seconds: 900, kg: 50 }, { date: "b", seconds: 1200, kg: 60 }, { date: "c", seconds: 1000, kg: 55 }]);
     expect(rec?.kg).toBe(55); // 60 kg lag über dem Timecap von 17 Min
   });

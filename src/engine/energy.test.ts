@@ -71,14 +71,14 @@ describe("Defizit braucht Griffe", () => {
   it("ohne Griffe: Banded Push-Up, ohne Band: Push-Up mit einem Satz mehr", async () => {
     const { resolveSlot } = await import("./resolve");
     const reise = EQUIPMENT_PRESETS[2].make();
-    const slot = { id: "t", name: "Deficit Push-Up", sets: 3, reps: "AMRAP", prog: "reps" as const };
+    const slot = { id: "t", name: "Push-Up (Deficit)", sets: 3, reps: "AMRAP", prog: "reps" as const };
     const bare = { ...reise, dumbbells: [], kettlebells: [], has: { ...reise.has, rings: false, handles: false } };
-    expect(resolveSlot(slot, { ...bare, bands: ["leicht"] })).toMatchObject({ name: "Banded Push-Up", sets: 3, missingEquipment: false });
+    expect(resolveSlot(slot, { ...bare, bands: ["leicht"] })).toMatchObject({ name: "Band Push-Up", sets: 3, missingEquipment: false });
     expect(resolveSlot(slot, { ...bare, bands: [] })).toMatchObject({ name: "Push-Up", sets: 4, missingEquipment: false });
-    expect(resolveSlot(slot, { ...bare, has: { ...bare.has, handles: true } })?.name).toBe("Deficit Push-Up");
-    expect(resolveSlot(slot, { ...bare, has: { ...bare.has, rings: true } })?.name).toBe("Deficit Push-Up");
+    expect(resolveSlot(slot, { ...bare, has: { ...bare.has, handles: true } })?.name).toBe("Push-Up (Deficit)");
+    expect(resolveSlot(slot, { ...bare, has: { ...bare.has, rings: true } })?.name).toBe("Push-Up (Deficit)");
     // Leiter: Stufe wird getauscht, Länge bleibt
-    const lad = { id: "l", name: "Push-Up", sets: 3, reps: "10-25", prog: "ladder" as const, ladder: ["Push-Up", "Deficit Push-Up", "Archer Push-Up"] };
+    const lad = { id: "l", name: "Push-Up", sets: 3, reps: "10-25", prog: "ladder" as const, ladder: ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"] };
     expect(resolveSlot(lad, { ...bare, bands: [], tier: "gym" as const })?.ladder).toEqual(["Push-Up", "Push-Up", "Archer Push-Up"]);
   });
 });
@@ -112,9 +112,9 @@ describe("Rückmeldung „Zu schwer“", () => {
 describe("Orte ohne Kategorie (0.45)", () => {
   const slot = (x: Partial<Slot> & { name: string }): Slot => ({ id: "t", sets: 3, reps: "5", prog: "double", ...x });
   it("nimmt die Übung des Ordens, wenn das Equipment reicht, sonst die nächste Variante", () => {
-    const s = slot({ name: "Chest-Supported Row", home: "1-Arm DB Row" });
-    expect(resolveSlot(s, home)?.name).toBe("Chest-Supported Row");
-    expect(resolveSlot(s, { ...home, has: { ...home.has, bench: false } })?.name).toBe("1-Arm DB Row");
+    const s = slot({ name: "DB Row (Chest-Supported)", home: "DB Single-Arm Row" });
+    expect(resolveSlot(s, home)?.name).toBe("DB Row (Chest-Supported)");
+    expect(resolveSlot(s, { ...home, has: { ...home.has, bench: false } })?.name).toBe("DB Single-Arm Row");
   });
   it("Dip braucht Barren: zuhause Ringe, sonst Chair Dip", () => {
     const s = slot({ name: "Dip", home: "Ring Dip", reps: "8-12" });

@@ -14,13 +14,13 @@ const T = "2026-11-13";
 
 describe("Laufender Stand aus dem Log (1.47)", () => {
   it("Kraft: Maximum je Übung mit Reserve aus der Bewertung, Trend gegen 6 Wochen davor", () => {
-    const st = base([sess("2026-09-20", [["Bench Press", [{ reps: 8, weight: 80 }], "ok"]]), sess("2026-11-10", [["Bench Press", [{ reps: 8, weight: 85 }], "ok"]])]);
+    const st = base([sess("2026-09-20", [["BB Bench Press", [{ reps: 8, weight: 80 }], "ok"]]), sess("2026-11-10", [["BB Bench Press", [{ reps: 8, weight: 85 }], "ok"]])]);
     const [l] = liftStand(st, T);
-    expect(l.name).toBe("Bench Press");
+    expect(l.name).toBe("BB Bench Press");
     expect(l.now).toBe(Math.round(85 * (1 + 10 / 30)));
     expect(l.change).toBe("better");
     // „zu schwer“ heißt keine Reserve
-    const hard = liftStand(base([sess("2026-11-10", [["Bench Press", [{ reps: 8, weight: 85 }], "zuschwer"]])]), T)[0];
+    const hard = liftStand(base([sess("2026-11-10", [["BB Bench Press", [{ reps: 8, weight: 85 }], "zuschwer"]])]), T)[0];
     expect(hard.now).toBe(Math.round(85 * (1 + 8 / 30)));
   });
   it("Kraftausdauer: Leiterstufe und Weste in Klimmzug- bzw. Liegestütz-Äquivalenten, mit Norm", () => {

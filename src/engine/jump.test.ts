@@ -53,7 +53,7 @@ describe("Keine schwerere Hantel am Ort: weiter mit Wiederholungen, ohne Obergre
 
 describe("Archer Ring Row auf der höchsten Stufe (1.51.4)", () => {
   const gym = EQUIPMENT_PRESETS[0].make();
-  const L = ["Ring Row", "Ring Row (Füße erhöht)", "Archer Ring Row"];
+  const L = ["Ring Row", "Ring Row (Feet Elevated)", "Archer Ring Row"];
   const r = { ...resolveSlot({ id: "w-do-rr", name: "Ring Row", sets: 3, reps: "8-10", prog: "ladder", ladder: L } as never, gym, false)!, ladder: L, prog: "ladder" } as never;
   it("das Zug-Vermögen setzt das Ziel nicht mehr auf den Bereichsanfang zurück", () => {
     expect(capStage(r, { weight: null, target: 10, stage: 2, fb: [], topHits: 1, updated: "x" } as never, 3)).toBeNull();
@@ -77,7 +77,7 @@ describe("Leichter nach Pause (1.51.13)", () => {
 
 describe("AMRAP zum Einmessen (1.52, Slayer)", () => {
   const gym = EQUIPMENT_PRESETS[0].make();
-  const r = resolveSlot({ id: "w-do-2", name: "Deficit Push-Up", sets: 3, reps: "AMRAP", prog: "reps", calibrate: true } as never, gym, false)!;
+  const r = resolveSlot({ id: "w-do-2", name: "Push-Up (Deficit)", sets: 3, reps: "AMRAP", prog: "reps", calibrate: true } as never, gym, false)!;
   const e = (reps: number[], fb = "ok") => ({ key: r.key, slotId: "w-do-2", name: r.name, prog: "reps", feedback: fb, sets: reps.map((x) => ({ done: true, reps: x })) }) as never;
   it("erstes Mal AMRAP, dann feste Zahl aus dem schwächsten Satz, danach +1", () => {
     expect(suggest(r, undefined, 1, gym).repsLabel).toBe("AMRAP zum Einmessen");

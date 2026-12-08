@@ -2,29 +2,29 @@
   "_info": "Tauschgruppen: Übungen mit ähnlichem Bewegungsmuster. Tippt man im Training auf ⇄, bietet die App alle Übungen aus den Gruppen an, in denen die aktuelle Übung steht, dazu die Alternativen des Slots. Eine Übung darf in mehreren Gruppen stehen. Nur Übungen aus exercises.json. Halteübungen gehören nicht hierher.",
   "groups": {
     "Kniebeuge": [
-      "Back Squat",
-      "Front Squat",
-      "Goblet Squat",
-      "Goblet Squat mit Pause",
+      "BB Back Squat",
+      "BB Front Squat",
+      "KB Goblet Squat",
+      "KB Goblet Squat (Paused)",
       "Leg Press",
       "Sandbag Squat",
       "Box Squat"
     ],
     "Einbeinig": [
-      "Bulgarian Split Squat",
-      "Split Squat",
-      "Walking Lunge",
-      "Reverse Lunge",
+      "DB Bulgarian Split Squat",
+      "DB Split Squat",
+      "DB Walking Lunge",
+      "DB Reverse Lunge",
       "Single-Leg Leg Press",
       "Cossack Squat",
       "KB Cossack Squat",
       "Pistol Squat (Box)"
     ],
     "Hüftbeuge": [
-      "Romanian Deadlift",
+      "BB Romanian Deadlift",
       "DB Romanian Deadlift",
       "KB Romanian Deadlift",
-      "Single-Leg RDL",
+      "Single-Leg Romanian Deadlift",
       "Cable Pull-Through",
       "Band Romanian Deadlift",
       "Band Pull-Through"
@@ -33,7 +33,7 @@
       "KB Sumo High Pull"
     ],
     "Kreuzheben": [
-      "Deadlift",
+      "BB Deadlift",
       "Trap Bar Deadlift",
       "KB Deadlift",
       "Band Deadlift"
@@ -44,16 +44,16 @@
       "Band Pull-Through"
     ],
     "Hüftstrecker": [
-      "Hip Thrust",
+      "BB Hip Thrust",
       "DB Hip Thrust",
       "Hip Thrust Machine",
       "Glute Bridge",
       "Single-Leg Glute Bridge"
     ],
     "Beinbeuger": [
-      "Lying Leg Curl",
-      "Seated Leg Curl",
-      "Single-Leg Seated Leg Curl",
+      "Leg Curl (Lying)",
+      "Leg Curl (Seated)",
+      "Single-Leg Leg Curl (Seated)",
       "Nordic Curl Negative",
       "Slider Leg Curl"
     ],
@@ -63,71 +63,71 @@
       "Sissy Squat"
     ],
     "Waden": [
-      "Standing Calf Raise",
-      "Seated Calf Raise",
-      "DB Seated Calf Raise",
+      "Calf Raise (Standing)",
+      "Calf Raise (Seated)",
+      "DB Calf Raise (Seated)",
       "Single-Leg Calf Raise",
-      "Deficit Calf Raise"
+      "DB Calf Raise (Deficit)"
     ],
     "Drücken flach": [
-      "Bench Press",
+      "BB Bench Press",
       "DB Bench Press",
       "DB Floor Press",
       "Chest Press Machine",
       "Push-Up",
-      "Deficit Push-Up",
-      "Banded Push-Up"
+      "Push-Up (Deficit)",
+      "Band Push-Up"
     ],
     "Drücken schräg": [
-      "Incline Bench Press",
-      "Incline DB Press",
-      "Incline Chest Press Machine"
+      "BB Bench Press (Incline)",
+      "DB Bench Press (Incline)",
+      "Chest Press Machine (Incline)"
     ],
     "Brust Fly": [
       "DB Fly",
       "Cable Chest Fly",
-      "Cable Fly (tief nach hoch)",
+      "Cable Fly (Low to High)",
       "Band Fly"
     ],
     "Dips": [
       "Dip",
-      "Seated Dip Machine",
+      "Dip Machine (Seated)",
       "Ring Dip",
       "Chair Dip"
     ],
     "Drücken über Kopf": [
-      "Overhead Press",
+      "BB Overhead Press",
       "DB Shoulder Press",
-      "Seated DB Shoulder Press",
+      "DB Shoulder Press (Seated)",
       "Shoulder Press Machine",
       "Smith Machine Shoulder Press",
-      "KB Half-Kneeling Press",
+      "KB Press (Half-Kneeling)",
       "Pike Push-Up"
     ],
     "Ziehen senkrecht": [
       "Pull-Up",
-      "Lat Pulldown",
+      "Cable Lat Pulldown",
       "Band Pulldown",
-      "Band-Assisted Pull-Up"
+      "Band Pull-Up"
     ],
     "Ziehen senkrecht, Untergriff": [
       "Chin-Up",
-      "Close-Grip Chin-Up",
-      "Close-Grip Lat Pulldown",
-      "Lat Pulldown (Untergriff)",
-      "Lat Pulldown (V-Griff)",
-      "Band-Assisted Chin-Up"
+      "Chin-Up (Close-Grip)",
+      "Cable Lat Pulldown (Close-Grip)",
+      "Cable Lat Pulldown (Underhand)",
+      "Cable Lat Pulldown (V-Grip)",
+      "Band Chin-Up"
     ],
     "Rudern": [
-      "Barbell Row",
-      "1-Arm DB Row",
-      "Double DB Row",
-      "Chest-Supported Row",
-      "Chest-Supported Row Machine",
-      "Seated Cable Row",
-      "Seated Cable Row (Untergriff)",
-      "Seated Row (zwei Seilzüge)",
-      "Single-Arm Cable Row",
+      "BB Row",
+      "DB Single-Arm Row",
+      "DB Row (Two-Arm)",
+      "DB Row (Chest-Supported)",
+      "Row Machine (Chest-Supported)",
+      "Cable Row (Seated)",
+      "Cable Row (Seated, Underhand)",
+      "Cable Row (Seated, Two Cables)",
+      "Cable Single-Arm Row",
       "Ring Row",
       "Table Row",
       "Band Row"
@@ -141,25 +141,25 @@
       "DB Rear Delt Fly",
       "Reverse Pec Deck",
       "Cable Rear Delt Fly",
-      "Face Pull",
+      "Cable Face Pull",
       "Band Face Pull",
       "Band Pull-Apart"
     ],
     "Aufrechtes Rudern": [
-      "Upright Row",
+      "BB Upright Row",
       "DB Upright Row",
       "Cable Upright Row",
       "Band Upright Row"
     ],
     "Bizeps": [
-      "Barbell Curl",
+      "BB Curl",
       "DB Biceps Curl",
-      "Incline DB Curl",
-      "Incline Cable Curl",
-      "Hammer Curl",
+      "DB Biceps Curl (Incline)",
+      "Cable Curl (Incline)",
+      "DB Hammer Curl",
       "Cable Curl",
-      "Bayesian Cable Curl",
-      "Rope Hammer Curl",
+      "Cable Bayesian Curl",
+      "Cable Hammer Curl (Rope)",
       "Band Curl",
       "Ring Curl"
     ],
@@ -168,10 +168,10 @@
       "Cable Overhead Triceps Extension",
       "Band Overhead Triceps Extension",
       "DB Kickback",
-      "Rope Pushdown",
+      "Cable Pushdown (Rope)",
       "Band Pushdown",
       "Diamond Push-Up",
-      "Smith Machine Close-Grip Bench Press"
+      "Smith Machine Bench Press (Close-Grip)"
     ],
     "Rotation": [
       "Landmine Rotational Press",
@@ -186,9 +186,9 @@
       "Band Pallof Press"
     ],
     "Bauch": [
-      "Weighted Sit-Up",
+      "DB Sit-Up",
       "Cable Crunch",
-      "Seated Cable Crunch",
+      "Cable Crunch (Seated)",
       "Ab Crunch Machine",
       "Sit-Up",
       "Reverse Crunch",
@@ -196,15 +196,15 @@
     ],
     "Rumpf gegen Streckung": [
       "Ab Wheel Rollout",
-      "Ab Wheel Rollout (Knie)",
-      "Ab Wheel Rollout (Knie, weit)",
+      "Ab Wheel Rollout (Kneeling)",
+      "Ab Wheel Rollout (Kneeling, Long)",
       "Dead Bug"
     ],
     "Tragen": [
-      "Farmer's Carry",
-      "Suitcase Carry",
-      "Farmer's March",
-      "Suitcase March"
+      "DB Farmer's Carry",
+      "KB Suitcase Carry",
+      "DB Farmer's March",
+      "KB Suitcase March"
     ],
     "Rumpf mit Becken": [
       "Side Hyperextension",

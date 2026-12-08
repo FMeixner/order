@@ -14,7 +14,7 @@ function base(): AppState {
 }
 const sess = (week: number, role: string, day: number, kg: number, reps = 8): Session => ({
   id: `b1:${week}:${role}`, date: addDays(MON, 7 * (week - 1) + day), blockId: "b1", focusId: "knight", week, role, profileId: "g",
-  entries: { [`x|Bench Press`]: { key: "x|Bench Press", slotId: "x", name: "Bench Press", prog: "double", sets: [{ done: true, reps, weight: kg, doneAt: `${addDays(MON, 7 * (week - 1) + day)}T10:00:00Z` }, { done: true, reps, weight: kg, doneAt: `${addDays(MON, 7 * (week - 1) + day)}T10:45:00Z` }] } },
+  entries: { [`x|BB Bench Press`]: { key: "x|BB Bench Press", slotId: "x", name: "BB Bench Press", prog: "double", sets: [{ done: true, reps, weight: kg, doneAt: `${addDays(MON, 7 * (week - 1) + day)}T10:00:00Z` }, { done: true, reps, weight: kg, doneAt: `${addDays(MON, 7 * (week - 1) + day)}T10:45:00Z` }] } },
   drills: {}, done: true,
 });
 
@@ -37,7 +37,7 @@ describe("Wochenrückblick", () => {
     expect(r.condensed).toBe(1);
     expect(r.dropped).toBe(1);
     expect(r.feeling).toBe(2);
-    expect(r.up).toEqual(["Bench Press"]);
+    expect(r.up).toEqual(["BB Bench Press"]);
     expect(r.sessions[0].minutes).toBe(45);
     expect(reviewLine(r)).toBe("2 von 4 Einheiten · 1 verdichtet · 1 entfallen · Befinden +2 · 1 Gewicht gesteigert");
     expect(reviewLine(r)).not.toMatch(/verpasst/);
@@ -59,7 +59,7 @@ describe("Wochenrückblick im Defizit", () => {
     const roles = dayRoleMap(st, st.plan[0], focusFor(st, st.plan[0], 1)!, 1).map((d) => d.role);
     st = { ...st, sessions: [sess(1, roles[0], 0, 60), sess(2, roles[0], 7, 60)] };
     const r = weekReview(st, st.plan[0], 2)!;
-    expect(r.held).toEqual(["Bench Press"]);
+    expect(r.held).toEqual(["BB Bench Press"]);
     expect(reviewLine(r)).toContain("1 Übung gehalten");
   });
 });

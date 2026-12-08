@@ -11,12 +11,12 @@ describe("Weste im Superset (1.46)", () => {
     const st = { ...s, equipment: [home], plan: [b], slots: { "w-do-3|Ring Row": { weight: 10, target: 8, stage: 1, fb: [], topHits: 0, updated: "2026-11-10", loaded: true } } };
     // Seit 1.51.10 trägt die Archer Ring Row keine Weste mehr (Wiederholungen steigen weiter); die geteilte Weste
     // prüfen wir an einer Leiter, deren letzte Stufe Zusatzlast nimmt
-    const focus = JSON.parse(JSON.stringify(FOCUS_BY_ID.slayer).replace('"ladder":["Ring Row","Ring Row (Füße erhöht)","Archer Ring Row"]', '"ladder":["Ring Row","Ring Row (Füße erhöht)"]'));
+    const focus = JSON.parse(JSON.stringify(FOCUS_BY_ID.slayer).replace('"ladder":["Ring Row","Ring Row (Feet Elevated)","Archer Ring Row"]', '"ladder":["Ring Row","Ring Row (Feet Elevated)"]'));
     const items = collectItems({ state: st, block: b, focus, week: 1, roleKey: "home_hypertrophie", profile: home, date: "2026-11-19", reduced: false } as never);
     const sup = items.find((x) => x.block.type === "superset" && x.resolved.some((r) => /Ring Row/.test(r.name)))!;
     expect(sup).toBeTruthy();
     expect(sup.resolved.every((r) => r.equip === "plate")).toBe(true);
-    const push = sup.resolved.find((r) => r.name === "Deficit Push-Up")!;
+    const push = sup.resolved.find((r) => r.name === "Push-Up (Deficit)")!;
     expect(push.reps).toBe("6-10");
     expect(push.vestShared?.kg).toBe(10);
     // gleiche Satzzahl im Superset

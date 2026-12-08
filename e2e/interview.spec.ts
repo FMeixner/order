@@ -20,11 +20,11 @@ test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Beine un
   expect(b.unilateral).toBe(true);
   // Freitag: Beinbeuger einseitig
   await page.locator(".day-btn").filter({ hasText: "Kraft Kontrast" }).first().click();
-  await expect(page.getByText("Single-Leg Seated Leg Curl").first()).toBeVisible();
+  await expect(page.getByText("Single-Leg Leg Curl (Seated)").first()).toBeVisible();
   // Samstag: dynamische Beinrunde, danach eine Plage
   await page.locator(".day-btn").filter({ hasText: "Unterkörper und Bestie" }).first().click();
   await expect(page.getByText("KB Sumo High Pull").first()).toBeVisible();
-  await expect(page.getByText("Deficit Calf Raise").first()).toBeVisible();
+  await expect(page.getByText("DB Calf Raise (Deficit)").first()).toBeVisible();
   await page.screenshot({ path: "test-results/samstag.png", fullPage: true });
 });
 

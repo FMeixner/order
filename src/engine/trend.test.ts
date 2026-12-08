@@ -4,7 +4,7 @@ import { emptyState } from "../store";
 import type { AppState, Block, SessionEntry, Slot } from "../types";
 import { slippingCore, trendOf } from "./progression";
 
-const entry = (sets: [number | null, number][], name = "Bench Press", slotId = "x"): SessionEntry =>
+const entry = (sets: [number | null, number][], name = "BB Bench Press", slotId = "x"): SessionEntry =>
   ({ key: `${slotId}|${name}`, slotId, name, prog: "double", sets: sets.map(([weight, reps]) => ({ done: true, weight, reps })) });
 
 describe("Trend (Defizit: gehalten zählt)", () => {

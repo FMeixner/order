@@ -1,5 +1,5 @@
 {
-  "1-Arm DB Row": {
+  "DB Single-Arm Row": {
     "equip": "dumbbell"
   },
   "5-10-5 Shuttle": {
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "Ab Wheel Rollout (Knie)": {
+  "Ab Wheel Rollout (Kneeling)": {
     "equip": "bodyweight",
     "needs": [
       "wheel"
@@ -29,7 +29,7 @@
       }
     ]
   },
-  "Ab Wheel Rollout (Knie, weit)": {
+  "Ab Wheel Rollout (Kneeling, Long)": {
     "equip": "bodyweight",
     "needs": [
       "wheel"
@@ -40,7 +40,7 @@
       }
     ]
   },
-  "Ab Wheel Rollout (stehend, Teilbereich)": {
+  "Ab Wheel Rollout (Standing, Partial)": {
     "equip": "bodyweight",
     "needs": [
       "wheel"
@@ -59,7 +59,7 @@
     "desc": "Weiter Griff, zu einer Hand ziehen, der andere Arm bleibt fast gestreckt und hilft nur so viel wie nötig. Seiten im Wechsel oder eine Seite komplett.",
     "perSide": true
   },
-  "Staggered Stance DB RDL": {
+  "DB Romanian Deadlift (Staggered Stance)": {
     "equip": "dumbbell",
     "desc": "Versetzter Stand (Kickstand): hinterer Fuß nur mit dem Ballen auf Höhe der vorderen Ferse, Gewicht auf dem vorderen Bein. Zwei Kurzhanteln, Hüfte zurück bis zur Dehnung hinten am Oberschenkel."
   },
@@ -71,7 +71,7 @@
     "equip": "bodyweight",
     "desc": "Bauchlage, Arme lang nach vorn. Arme, Brust und Beine gleichzeitig abheben, oben kurz halten, Gesäß fest."
   },
-  "Goblet Reverse Lunge": {
+  "DB Goblet Reverse Lunge": {
     "equip": "dumbbell",
     "desc": "Eine Kurzhantel senkrecht vor der Brust. Großer Schritt zurück, hinteres Knie fast zum Boden, über das vordere Bein hoch."
   },
@@ -88,7 +88,7 @@
   "Atemmeditation": {
     "equip": "skill"
   },
-  "Back Squat": {
+  "BB Back Squat": {
     "equip": "barbell"
   },
   "Band Curl": {
@@ -101,7 +101,7 @@
         "name": "DB Biceps Curl"
       },
       {
-        "name": "Barbell Curl"
+        "name": "BB Curl"
       },
       {
         "name": "Ring Curl"
@@ -121,10 +121,10 @@
         "name": "KB Deadlift"
       },
       {
-        "name": "Romanian Deadlift"
+        "name": "BB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg RDL"
+        "name": "Single-Leg Romanian Deadlift"
       }
     ]
   },
@@ -133,7 +133,7 @@
     "desc": "Ellbogen am Körper, 90° gebeugt, Unterarm gegen das Band nach außen drehen. Schulterblatt bleibt ruhig.",
     "instead": [
       {
-        "name": "Side-Lying DB External Rotation"
+        "name": "DB External Rotation (Side-Lying)"
       },
       {
         "name": "Klingen-Außenrotation"
@@ -144,7 +144,7 @@
     "equip": "band",
     "instead": [
       {
-        "name": "Face Pull"
+        "name": "Cable Face Pull"
       },
       {
         "name": "Cable Rear Delt Fly"
@@ -156,7 +156,7 @@
         "name": "Reverse Pec Deck"
       },
       {
-        "name": "Prone Y-T-W"
+        "name": "Y-T-W (Prone)"
       }
     ]
   },
@@ -218,7 +218,7 @@
         "name": "DB Rear Delt Fly"
       },
       {
-        "name": "Prone Y-T-W"
+        "name": "Y-T-W (Prone)"
       }
     ]
   },
@@ -235,7 +235,7 @@
         "name": "DB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg RDL"
+        "name": "Single-Leg Romanian Deadlift"
       }
     ]
   },
@@ -243,7 +243,7 @@
     "equip": "band",
     "instead": [
       {
-        "name": "Lat Pulldown"
+        "name": "Cable Lat Pulldown"
       },
       {
         "name": "Pull-Up"
@@ -260,7 +260,7 @@
     "equip": "band",
     "instead": [
       {
-        "name": "Rope Pushdown"
+        "name": "Cable Pushdown (Rope)"
       },
       {
         "name": "DB Overhead Triceps Extension"
@@ -292,10 +292,10 @@
         "name": "KB Romanian Deadlift"
       },
       {
-        "name": "Romanian Deadlift"
+        "name": "BB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg RDL"
+        "name": "Single-Leg Romanian Deadlift"
       }
     ]
   },
@@ -309,7 +309,7 @@
         "name": "Landmine Rotational Press"
       },
       {
-        "name": "Lying Windshield Wipers"
+        "name": "Windshield Wipers (Lying)"
       }
     ]
   },
@@ -317,10 +317,10 @@
     "equip": "band",
     "instead": [
       {
-        "name": "Seated Cable Row"
+        "name": "Cable Row (Seated)"
       },
       {
-        "name": "Double DB Row"
+        "name": "DB Row (Two-Arm)"
       },
       {
         "name": "Ring Row"
@@ -355,7 +355,7 @@
       }
     ]
   },
-  "Band-Assisted Chin-Up": {
+  "Band Chin-Up": {
     "equip": "band",
     "needs": [
       "bar"
@@ -369,7 +369,7 @@
       }
     ]
   },
-  "Band-Assisted Negative Chin-Up": {
+  "Band Negative Chin-Up": {
     "equip": "band",
     "needs": [
       "bar"
@@ -380,7 +380,7 @@
       }
     ]
   },
-  "Band-Assisted Pull-Up": {
+  "Band Pull-Up": {
     "equip": "band",
     "needs": [
       "bar"
@@ -394,13 +394,13 @@
       }
     ]
   },
-  "Barbell Curl": {
+  "BB Curl": {
     "equip": "barbell"
   },
-  "Barbell Row": {
+  "BB Row": {
     "equip": "barbell"
   },
-  "Bayesian Cable Curl": {
+  "Cable Bayesian Curl": {
     "equip": "cable",
     "desc": "Rücken zum Kabel, Arm hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleibt hinten."
   },
@@ -417,7 +417,7 @@
   "Beinarbeit-Drill (Linien)": {
     "equip": "skill"
   },
-  "Bench Press": {
+  "BB Bench Press": {
     "equip": "barbell",
     "needs": [
       "bench"
@@ -449,7 +449,7 @@
         "name": "KB Swing"
       },
       {
-        "name": "Goblet Squat"
+        "name": "KB Goblet Squat"
       }
     ]
   },
@@ -467,11 +467,11 @@
         "name": "KB Swing"
       },
       {
-        "name": "Goblet Squat"
+        "name": "KB Goblet Squat"
       }
     ]
   },
-  "Bulgarian Split Squat": {
+  "DB Bulgarian Split Squat": {
     "equip": "dumbbell",
     "desc": "Hinterer Fuß auf einer Bank, vorderes Knie beugen, bis der hintere Oberschenkel fast senkrecht steht."
   },
@@ -485,7 +485,7 @@
   "Cable Curl": {
     "equip": "cable"
   },
-  "Cable Fly (tief nach hoch)": {
+  "Cable Fly (Low to High)": {
     "equip": "cable"
   },
   "Cable Lateral Raise": {
@@ -525,14 +525,14 @@
   "Chest Press Machine": {
     "equip": "machine"
   },
-  "Chest-Supported Row": {
+  "DB Row (Chest-Supported)": {
     "equip": "dumbbell",
     "needs": [
       "bench"
     ],
     "desc": "Brust auf der Schrägbank, Kurzhanteln zur Hüfte ziehen, Schulterblätter zusammen."
   },
-  "Chest-Supported Row Machine": {
+  "Row Machine (Chest-Supported)": {
     "equip": "machine",
     "desc": "Brust am Polster, Griffe zum Körper ziehen, Schulterblätter zusammen."
   },
@@ -542,7 +542,7 @@
       "bar"
     ]
   },
-  "Chin Tuck mit Halten": {
+  "Chin Tuck (Hold)": {
     "equip": "bodyweight"
   },
   "Chin-Up": {
@@ -552,7 +552,7 @@
       "bar"
     ]
   },
-  "Close-Grip Chin-Up": {
+  "Chin-Up (Close-Grip)": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
@@ -560,7 +560,7 @@
     ],
     "desc": "Untergriff, Hände etwa schulterbreit oder enger. Aus dem ganz gestreckten Hang ziehen, bis das Kinn über der Stange ist, Ellbogen nah am Körper. Langsam ganz ab. Mit Weste, sobald der Bereich oben erreicht ist."
   },
-  "Close-Grip Lat Pulldown": {
+  "Cable Lat Pulldown (Close-Grip)": {
     "equip": "cable",
     "desc": "Enger Untergriff oder V-Griff am Latzug. Brust hoch, Griff bis zur oberen Brust ziehen, Ellbogen nah am Körper, oben ganz strecken."
   },
@@ -627,7 +627,7 @@
   "DB Romanian Deadlift": {
     "equip": "dumbbell"
   },
-  "DB Seated Calf Raise": {
+  "DB Calf Raise (Seated)": {
     "equip": "dumbbell"
   },
   "DB Shoulder Press": {
@@ -646,12 +646,12 @@
       "bar"
     ]
   },
-  "Deadlift": {
+  "BB Deadlift": {
     "equip": "barbell",
     "loud": true,
     "instead": [
       {
-        "name": "Romanian Deadlift"
+        "name": "BB Romanian Deadlift"
       },
       {
         "name": "DB Romanian Deadlift"
@@ -661,11 +661,11 @@
       }
     ]
   },
-  "Deficit Calf Raise": {
+  "DB Calf Raise (Deficit)": {
     "equip": "dumbbell",
     "desc": "Mit den Fußballen auf einer Stufe oder Platte, Ferse weit unter das Niveau ablassen. DB oder KB in einer Hand, oben 1 s halten."
   },
-  "Deficit Push-Up": {
+  "Push-Up (Deficit)": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
@@ -673,7 +673,7 @@
     ],
     "instead": [
       {
-        "name": "Banded Push-Up"
+        "name": "Band Push-Up"
       },
       {
         "name": "Push-Up",
@@ -682,14 +682,14 @@
     ],
     "desc": "Hände auf Liegestützgriffen, Yoga-Blöcken, Hanteln oder in Ringen, Brust tiefer als die Hände sinken lassen."
   },
-  "Banded Push-Up": {
+  "Band Push-Up": {
     "equip": "band",
     "desc": "Band quer über den oberen Rücken, Enden unter den Händen. Liegestütz gegen den Bandzug, oben voll durchdrücken."
   },
   "Diamond Push-Up": {
     "equip": "bodyweight"
   },
-  "Double DB Row": {
+  "DB Row (Two-Arm)": {
     "equip": "dumbbell",
     "desc": "Mit beiden Kurzhanteln gleichzeitig: Hüfte zurück, Oberkörper etwa 45° vorgeneigt, Rücken lang. Hanteln zur Hüfte ziehen, unten die Schulterblätter weit nach vorn gleiten lassen (Dehnung)."
   },
@@ -704,16 +704,16 @@
     "equip": "bodyweight",
     "desc": "Auf einem Bein stehen, Knie weich, Augen schließen. Mit offenen Augen beginnen, wenn es zu wackelig ist."
   },
-  "Face Pull": {
+  "Cable Face Pull": {
     "equip": "cable",
     "desc": "Seil auf Augenhöhe, zum Gesicht ziehen, Ellbogen hoch, am Ende nach außen rotieren."
   },
-  "Farmer's Carry": {
+  "DB Farmer's Carry": {
     "equip": "dumbbell",
     "space": true,
     "instead": [
       {
-        "name": "Farmer's March",
+        "name": "DB Farmer's March",
         "reps": "40 Schritte"
       }
     ]
@@ -748,7 +748,7 @@
       "bar"
     ]
   },
-  "Front Lever (ein Bein)": {
+  "Front Lever (Single-Leg)": {
     "equip": "bodyweight",
     "needs": [
       "bar"
@@ -767,24 +767,24 @@
     ],
     "desc": "An der Stange hängend den Körper waagerecht halten, Knie zur Brust gezogen."
   },
-  "Front Squat": {
+  "BB Front Squat": {
     "equip": "barbell"
   },
   "Glute Bridge": {
     "equip": "bodyweight",
     "weighted": true
   },
-  "Goblet Squat": {
+  "KB Goblet Squat": {
     "equip": "kettlebell",
     "desc": "Kettlebell oder Kurzhantel vor der Brust, tief in die Hocke, Ellbogen innen an den Knien."
   },
-  "Goblet Squat mit Pause": {
+  "KB Goblet Squat (Paused)": {
     "equip": "kettlebell"
   },
-  "Hammer Curl": {
+  "DB Hammer Curl": {
     "equip": "dumbbell"
   },
-  "Hang Power Clean": {
+  "BB Hang Power Clean": {
     "equip": "barbell",
     "desc": "Hantel in der Hüftkehle, Hüfte explosiv strecken, Ellbogen schnell unter die Stange, sanft auf die Schultern fangen. Kein Beinbeugen unterm Gewicht — die Stange fängt die Hüfte."
   },
@@ -795,7 +795,7 @@
       "bar"
     ]
   },
-  "Hip Thrust": {
+  "BB Hip Thrust": {
     "equip": "barbell"
   },
   "Hip Thrust Machine": {
@@ -819,38 +819,38 @@
     "equip": "bodyweight",
     "desc": "Rückenlage, Arme über den Kopf und Beine gestreckt; beide gleichzeitig anheben und in der Mitte treffen, kontrolliert zurücklegen."
   },
-  "Incline Bench Press": {
+  "BB Bench Press (Incline)": {
     "equip": "barbell",
     "needs": [
       "bench"
     ]
   },
-  "Incline Cable Curl": {
+  "Cable Curl (Incline)": {
     "equip": "cable",
     "needs": [
       "bench"
     ],
     "desc": "Schrägbank mit dem Rücken zum Kabelzug, Kabel unten, Arme hängen hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleiben hinten. Beidarmig mit zwei Griffen oder einarmig."
   },
-  "Incline Chest Press Machine": {
+  "Chest Press Machine (Incline)": {
     "equip": "machine",
     "desc": "Schräge Brustpresse. Griffe auf Höhe der oberen Brust, tief in die Dehnung, dann drücken."
   },
-  "Incline DB Curl": {
+  "DB Biceps Curl (Incline)": {
     "equip": "dumbbell",
     "needs": [
       "bench"
     ],
     "desc": "Schrägbank, Arme hängen hinter dem Körper. Curl aus der gedehnten Position."
   },
-  "Incline DB Press": {
+  "DB Bench Press (Incline)": {
     "equip": "dumbbell",
     "needs": [
       "bench"
     ],
     "desc": "Schrägbank 30°, Kurzhanteln tief bis zur Brust, dann nach oben drücken."
   },
-  "Incline Push-Up": {
+  "Push-Up (Incline)": {
     "equip": "bodyweight"
   },
   "Intensivrunden: Serien, hohes Tempo": {
@@ -885,14 +885,14 @@
     "equip": "bodyweight",
     "loud": true
   },
-  "Jefferson Curl": {
+  "KB Jefferson Curl": {
     "equip": "kettlebell",
     "desc": "Leichte Kettlebell, Wirbel für Wirbel nach unten abrollen und wieder aufrollen. Sehr langsam."
   },
-  "Jefferson Curl (ohne Last)": {
+  "Jefferson Curl (Unloaded)": {
     "equip": "bodyweight"
   },
-  "Jump Shrug": {
+  "BB Jump Shrug": {
     "equip": "barbell",
     "desc": "Langhantel über den Knien, explosiv Hüfte strecken und Schultern hochziehen, Füße verlassen kurz den Boden.",
     "loud": true,
@@ -901,7 +901,7 @@
         "name": "KB Swing"
       },
       {
-        "name": "Romanian Deadlift"
+        "name": "BB Romanian Deadlift"
       }
     ]
   },
@@ -916,7 +916,7 @@
   "KB Deadlift": {
     "equip": "kettlebell"
   },
-  "KB Half-Kneeling Press": {
+  "KB Press (Half-Kneeling)": {
     "equip": "kettlebell"
   },
   "KB Romanian Deadlift": {
@@ -958,7 +958,7 @@
     ],
     "instead": [
       {
-        "name": "Wrist Curl"
+        "name": "DB Wrist Curl"
       }
     ],
     "desc": "Schwert oder Stock senkrecht vor dem Körper am Griff, Arm locker gestreckt. Die Spitze nur aus dem Handgelenk nach vorn senken und wieder heben, dann mit der Spitze nach hinten. Kräftigt Unterarme und Handgelenke; je weiter die Hand vom Gewicht, desto schwerer."
@@ -975,13 +975,13 @@
     ],
     "desc": "Oberarm am Körper, Ellbogen 90°, Schwert oder Stock waagerecht in der Hand. Den Unterarm nach außen drehen, Ellbogen bleibt am Körper, langsam zurück. Für die Rotatorenmanschette; mit Handgelenkgewicht schwerer."
   },
-  "Knee Push-Up": {
+  "Push-Up (Kneeling)": {
     "equip": "bodyweight"
   },
   "L-Sit": {
     "equip": "bodyweight"
   },
-  "L-Sit (ein Bein)": {
+  "L-Sit (Single-Leg)": {
     "equip": "bodyweight"
   },
   "L-Sit (Tuck)": {
@@ -1007,14 +1007,14 @@
   "Langsamer Flow, freie Sequenz": {
     "equip": "skill"
   },
-  "Lat Pulldown": {
+  "Cable Lat Pulldown": {
     "equip": "cable"
   },
-  "Lat Pulldown (Untergriff)": {
+  "Cable Lat Pulldown (Underhand)": {
     "equip": "cable",
     "desc": "Latziehen mit Untergriff, schulterbreit, Stange zur oberen Brust."
   },
-  "Lat Pulldown (V-Griff)": {
+  "Cable Lat Pulldown (V-Grip)": {
     "equip": "cable"
   },
   "Lauf oder Rudern, locker": {
@@ -1044,7 +1044,7 @@
     "equip": "cardio",
     "run": true
   },
-  "Lying Leg Curl": {
+  "Leg Curl (Lying)": {
     "equip": "machine"
   },
   "Medicine Ball Chest Pass": {
@@ -1107,7 +1107,7 @@
     "equip": "bodyweight",
     "desc": "Hand gegen die Stirn, den Hinterkopf, die linke und rechte Kopfseite drücken, Kopf bleibt still."
   },
-  "Neck Curl Complex (leichte KB)": {
+  "KB Neck Curl Complex (Light)": {
     "equip": "kettlebell",
     "desc": "Leichte Kettlebell, Nacken in alle vier Richtungen: vorwärts, links, rückwärts, rechts. Langsam, voller Bewegungsumfang, kein Ruck."
   },
@@ -1132,25 +1132,25 @@
     "equip": "bodyweight",
     "desc": "Kniend, Füße fixiert. Oberkörper gerade so langsam wie möglich nach vorn absenken, mit den Händen abfangen."
   },
-  "One-Arm Pull-Up": {
+  "Single-Arm Pull-Up": {
     "equip": "bodyweight",
     "needs": [
       "bar"
     ],
     "desc": "Einarmig aus dem gestreckten Hang, bis das Kinn über der Stange ist. Die freie Hand berührt nichts. Je Seite zählen."
   },
-  "One-Arm Push-Up": {
+  "Single-Arm Push-Up": {
     "equip": "bodyweight",
     "desc": "Füße weit auseinander, eine Hand unter der Schulter, die andere auf dem Rücken. Körper gerade, Brust bis kurz über den Boden. Je Seite zählen."
   },
-  "Overhead Press": {
+  "BB Overhead Press": {
     "equip": "barbell"
   },
   "Smith Machine Shoulder Press": {
     "equip": "smith",
     "desc": "Bank fast senkrecht unter die Multipresse, Stange auf Höhe des Kinns starten. Nach oben drücken, ohne die Ellbogen ganz zu blockieren, kontrolliert bis knapp unter das Kinn."
   },
-  "Smith Machine Close-Grip Bench Press": {
+  "Smith Machine Bench Press (Close-Grip)": {
     "equip": "smith",
     "desc": "Flachbank unter der Multipresse, Griff schulterbreit, Ellbogen nah am Körper. Stange zur unteren Brust senken, mit dem Trizeps hochdrücken."
   },
@@ -1158,7 +1158,7 @@
     "equip": "bodyweight",
     "desc": "Gesäß hoch, Körper als umgekehrtes V, Kopf zwischen den Händen Richtung Boden senken."
   },
-  "Pike Push-Up (Füße erhöht)": {
+  "Pike Push-Up (Feet Elevated)": {
     "equip": "bodyweight"
   },
   "Pistol Squat": {
@@ -1168,7 +1168,7 @@
     "equip": "bodyweight",
     "desc": "Einbeinige Kniebeuge auf eine Box, freies Bein nach vorn gestreckt."
   },
-  "Pistol Squat (Gegengewicht)": {
+  "Pistol Squat (Counterweight)": {
     "equip": "bodyweight"
   },
   "Planche": {
@@ -1213,7 +1213,7 @@
     "space": true,
     "instead": [
       {
-        "name": "Single-Leg RDL"
+        "name": "Single-Leg Romanian Deadlift"
       }
     ]
   },
@@ -1224,7 +1224,7 @@
       "bar"
     ]
   },
-  "Pull-Up (Close Grip)": {
+  "Pull-Up (Close-Grip)": {
     "equip": "bodyweight",
     "needs": [
       "bar"
@@ -1250,14 +1250,14 @@
   "Reverse Crunch": {
     "equip": "bodyweight"
   },
-  "Reverse Lunge": {
+  "DB Reverse Lunge": {
     "equip": "dumbbell"
   },
   "Reverse Pec Deck": {
     "equip": "machine",
     "desc": "Brust an die Polsterung, Arme gestreckt nach hinten öffnen. Hintere Schulter, nicht Trapez."
   },
-  "Reverse Wrist Curl": {
+  "DB Reverse Wrist Curl": {
     "equip": "dumbbell",
     "desc": "Wie Wrist Curl, Handflächen nach unten. Leichter wählen, langsam ablassen."
   },
@@ -1282,7 +1282,7 @@
       "sling"
     ]
   },
-  "Ring Row (Füße erhöht)": {
+  "Ring Row (Feet Elevated)": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
@@ -1298,7 +1298,7 @@
     "perSide": true,
     "weighted": true
   },
-  "Romanian Deadlift": {
+  "BB Romanian Deadlift": {
     "equip": "barbell",
     "desc": "Knie leicht gebeugt, Hüfte nach hinten schieben, Hantel nah am Bein bis unter die Knie, Rücken lang."
   },
@@ -1306,11 +1306,11 @@
     "equip": "machine",
     "desc": "Crunch-Maschine: Rumpf gegen den Widerstand einrollen, Becken bleibt am Sitz."
   },
-  "Rope Hammer Curl": {
+  "Cable Hammer Curl (Rope)": {
     "equip": "cable",
     "desc": "Seil am unteren Kabel, Daumen oben, Curl bis zur Schulter."
   },
-  "Rope Pushdown": {
+  "Cable Pushdown (Rope)": {
     "equip": "cable"
   },
   "RTO Ring Dip": {
@@ -1332,7 +1332,7 @@
     "equip": "bodyweight",
     "desc": "Sitz, Oberkörper leicht zurückgelehnt, Füße am Boden oder angehoben. Schultern abwechselnd nach rechts und links drehen, die Hände tippen neben der Hüfte. Schwerer mit Gewicht."
   },
-  "Lying Windshield Wipers": {
+  "Windshield Wipers (Lying)": {
     "equip": "bodyweight",
     "desc": "Rückenlage, Arme seitlich ausgestreckt, Beine angewinkelt angehoben. Knie kontrolliert abwechselnd zu einer Seite ablegen und zurück, Schultern bleiben am Boden. Schwerer mit gestreckten Beinen."
   },
@@ -1374,30 +1374,30 @@
   "Schattenboxen: Technikrunden": {
     "equip": "skill"
   },
-  "Seated Cable Crunch": {
+  "Cable Crunch (Seated)": {
     "equip": "cable",
     "desc": "Seil am hohen Kabel über einem Sitz (etwa der Kabelauslass an der Multipresse). Seil neben dem Kopf, sitzend den Oberkörper einrollen, Rippen Richtung Becken. Die Hüfte bewegt sich nicht, langsam zurück."
   },
-  "Seated Cable Row": {
+  "Cable Row (Seated)": {
     "equip": "cable"
   },
-  "Seated Cable Row (Untergriff)": {
+  "Cable Row (Seated, Underhand)": {
     "equip": "cable"
   },
-  "Seated Calf Raise": {
+  "Calf Raise (Seated)": {
     "equip": "machine"
   },
-  "Seated DB Shoulder Press": {
+  "DB Shoulder Press (Seated)": {
     "equip": "dumbbell"
   },
-  "Seated Dip Machine": {
+  "Dip Machine (Seated)": {
     "equip": "machine",
     "desc": "Sitzend, Griffe neben dem Körper nach unten drücken. Oberkörper leicht vorgeneigt, ganzer Bewegungsumfang."
   },
-  "Seated Leg Curl": {
+  "Leg Curl (Seated)": {
     "equip": "machine"
   },
-  "Seated Row (zwei Seilzüge)": {
+  "Cable Row (Seated, Two Cables)": {
     "equip": "cable"
   },
   "Seilspringen": {
@@ -1446,7 +1446,7 @@
     "equip": "cardio",
     "run": true
   },
-  "Side-Lying DB External Rotation": {
+  "DB External Rotation (Side-Lying)": {
     "equip": "dumbbell",
     "desc": "Seitlage, oberer Ellbogen 90° gebeugt und am Körper (Handtuch dazwischen). Leichte Kurzhantel vom Bauch nach oben drehen, Schulterblatt bleibt ruhig, langsam zurück. Für die Rotatorenmanschette."
   },
@@ -1465,7 +1465,7 @@
     "desc": "Seitlich auf der 45°-Bank (Roman Chair): Hüfte auf dem Polster, Füße fixiert, Hände an der Brust. Seitlich absenken und über die seitliche Rumpfmuskulatur aufrichten, ohne Schwung. Wiederholungen beider Seiten zusammen (24 = 12 je Seite): erst eine Seite komplett, dann die andere. Später mit Scheibe vor der Brust.",
     "instead": [
       {
-        "name": "Suitcase Side Bend"
+        "name": "KB Suitcase Side Bend"
       }
     ]
   },
@@ -1483,10 +1483,10 @@
     "equip": "bodyweight",
     "desc": "Seitliche Sprünge von Bein zu Bein, jedes Mal sicher und leise landen. Schnell statt hoch, reaktiv aus dem Fußgelenk."
   },
-  "Side Plank (Knie)": {
+  "Side Plank (Kneeling)": {
     "equip": "bodyweight"
   },
-  "Single-Arm Cable Row": {
+  "Cable Single-Arm Row": {
     "equip": "cable",
     "desc": "Einarmiges Rudern am Kabel, weit nach vorn in die Dehnung, dann zur Hüfte ziehen."
   },
@@ -1497,7 +1497,7 @@
   "Single-Leg Glute Bridge": {
     "equip": "bodyweight"
   },
-  "Single-Leg Seated Leg Curl": {
+  "Single-Leg Leg Curl (Seated)": {
     "equip": "machine",
     "desc": "Beinbeuger sitzend mit einem Bein, langsam ablassen. Schwächere Seite zuerst."
   },
@@ -1505,7 +1505,7 @@
     "equip": "machine",
     "desc": "Beinpresse mit einem Bein, Fuß mittig auf der Platte, tief und kontrolliert."
   },
-  "Single-Leg RDL": {
+  "Single-Leg Romanian Deadlift": {
     "equip": "bodyweight",
     "weighted": true
   },
@@ -1532,14 +1532,14 @@
     "loud": true,
     "instead": [
       {
-        "name": "Reverse Lunge"
+        "name": "DB Reverse Lunge"
       },
       {
-        "name": "Bulgarian Split Squat"
+        "name": "DB Bulgarian Split Squat"
       }
     ]
   },
-  "Split Squat": {
+  "DB Split Squat": {
     "equip": "dumbbell"
   },
   "Sprint oder Seilspringen 10 × 30 s": {
@@ -1567,22 +1567,22 @@
         "name": "KB Swing"
       },
       {
-        "name": "Goblet Squat"
+        "name": "KB Goblet Squat"
       }
     ]
   },
-  "Standing Calf Raise": {
+  "Calf Raise (Standing)": {
     "equip": "machine"
   },
   "Stock-Ausschultern": {
     "equip": "bodyweight"
   },
-  "Suitcase Carry": {
+  "KB Suitcase Carry": {
     "equip": "kettlebell",
     "space": true,
     "instead": [
       {
-        "name": "Suitcase March",
+        "name": "KB Suitcase March",
         "reps": "40 Schritte"
       }
     ]
@@ -1601,7 +1601,7 @@
     "loud": true,
     "instead": [
       {
-        "name": "Romanian Deadlift"
+        "name": "BB Romanian Deadlift"
       },
       {
         "name": "DB Romanian Deadlift"
@@ -1615,36 +1615,36 @@
     "equip": "bodyweight",
     "desc": "Stütz auf Händen oder Griffen, Knie eng an die Brust, Schultern weit vor die Hände, Füße in der Luft. Arme gestreckt."
   },
-  "Turkish Get-Up": {
+  "KB Turkish Get-Up": {
     "equip": "kettlebell",
     "desc": "Aus dem Liegen mit der Kettlebell über Kopf in mehreren Zwischenschritten aufstehen und zurück."
   },
-  "Turkish Get-Up (ohne Last)": {
+  "Turkish Get-Up (Unloaded)": {
     "equip": "bodyweight"
   },
-  "Upright Row": {
+  "BB Upright Row": {
     "equip": "barbell"
   },
-  "Walking Lunge": {
+  "DB Walking Lunge": {
     "equip": "dumbbell",
     "space": true,
     "instead": [
       {
-        "name": "Reverse Lunge"
+        "name": "DB Reverse Lunge"
       }
     ]
   },
-  "Wall Handstand (Brust zur Wand)": {
+  "Wall Handstand (Chest to Wall)": {
     "equip": "bodyweight"
   },
-  "Wall Handstand (Zehen weg)": {
+  "Wall Handstand (Toes Free)": {
     "equip": "bodyweight"
   },
   "Wall Handstand Push-Up": {
     "equip": "bodyweight",
     "desc": "Handstand mit dem Rücken zur Wand, Hände schulterbreit. Kopf kontrolliert bis zum Boden (Kissen), wieder ganz hoch drücken."
   },
-  "Wall Handstand Push-Up (Teilbereich)": {
+  "Wall Handstand Push-Up (Partial)": {
     "equip": "bodyweight"
   },
   "Wall Sit": {
@@ -1664,10 +1664,10 @@
       }
     ]
   },
-  "Weighted Sit-Up": {
+  "DB Sit-Up": {
     "equip": "dumbbell"
   },
-  "Wrist Curl": {
+  "DB Wrist Curl": {
     "equip": "dumbbell",
     "desc": "Unterarme auf den Oberschenkeln oder einer Bank, Handflächen nach oben. Nur das Handgelenk beugt, Hantel bis in die Fingerspitzen abrollen lassen."
   },
@@ -1687,11 +1687,11 @@
   "Zügiger Spaziergang": {
     "equip": "cardio"
   },
-  "Farmer's March": {
+  "DB Farmer's March": {
     "equip": "dumbbell",
     "desc": "Schwere Hanteln seitlich, auf der Stelle marschieren, Knie bis Hüfthöhe, Rumpf aufrecht und ruhig. Ersatz für Farmer's Carry ohne Platz."
   },
-  "Suitcase March": {
+  "KB Suitcase March": {
     "equip": "kettlebell",
     "desc": "Eine Kettlebell oder Kurzhantel auf einer Seite, auf der Stelle marschieren, ohne zur Seite zu kippen. Seite nach der Hälfte wechseln."
   },
@@ -1722,7 +1722,7 @@
     "equip": "cardio",
     "desc": "Auf Zeit. Aufrecht, Hände nur leicht am Geländer, ganzer Fuß auf der Stufe. Fordert Gesäß und Waden, gelenkschonend."
   },
-  "Prone Y-T-W": {
+  "Y-T-W (Prone)": {
     "equip": "bodyweight",
     "desc": "Bauchlage, Stirn auf einem Handtuch. Arme als Y, dann T, dann W anheben, Daumen zeigen nach oben, Schulterblätter nach hinten unten. Jede Position eine Wiederholung."
   },
@@ -1763,7 +1763,7 @@
     ],
     "desc": "An Stange oder hohen Ringen hängen, Füße anfangs am Boden oder auf einer Box: tief in die Schulterstreckung sinken, Handgelenke aktiv. Dehnt Brust und Latissimus und kräftigt die Schulter in der Endposition hinter dem Rücken. Nur so tief, wie es vorn nicht zieht."
   },
-  "Hüftbeuger-Halt mit KB": {
+  "KB Hüftbeuger-Halt": {
     "equip": "kettlebell",
     "desc": "Tiefer Ausfallschritt, Kettlebell vor der Brust, Hüftbeuger der hinteren Seite lang und unter Last halten. Rumpf bleibt aufrecht."
   },
@@ -1775,7 +1775,7 @@
     "equip": "kettlebell",
     "desc": "Kettlebell mit einer Hand über Kopf drücken, Blick auf die Glocke. Aus der Hüfte seitlich beugen, freie Hand am Bein entlang Richtung Boden, kontrolliert zurück. Hüfte schiebt zur Seite, Overhead-Arm bleibt stabil."
   },
-  "Pancake mit Last": {
+  "KB Pancake": {
     "equip": "kettlebell",
     "desc": "Im Grätschsitz, Beine gestreckt, Kettlebell vor dem Körper. Oberkörper nach vorunten schieben, Last nah am Boden halten — die Hüftbeuge unter Spannung öffnen."
   },
@@ -1783,7 +1783,7 @@
     "equip": "bodyweight",
     "desc": "Frontstütz, Ellbogen senkrecht unter den Schultern, Rumpf fest wie ein Brett. Rippen unten, Gesäß leicht angespannt."
   },
-  "Spanish Squat": {
+  "Band Spanish Squat": {
     "equip": "band",
     "desc": "Band hinter den Kniekehlen, gegen eine Wand oder einen Pfosten gespannt. Knie leicht gebeugt, Oberkörper aufrecht — die Quadrizeps-Endposition halten.",
     "instead": [
@@ -1796,7 +1796,7 @@
     "equip": "bodyweight",
     "desc": "Zwischen halbem Vorwärts- und Seitenspagat pendeln, Spannweite langsam vergrößern. Nie ins Ziehen fallen, die Position muss Atmung zulassen."
   },
-  "Suitcase Side Bend": {
+  "KB Suitcase Side Bend": {
     "equip": "kettlebell",
     "desc": "Kettlebell in einer Hand wie ein Reisekoffer, kontrolliert zur Lastseite neigen und aufrichten. Seitliche Rumpfmuskulatur arbeitet gegen das Kippen."
   },
@@ -1823,7 +1823,7 @@
     ],
     "desc": "Oben in den Stütz springen, in 5 Sekunden tief absenken, bis die Brust dehnt. Unten absteigen, wieder hoch springen."
   },
-  "Incline Archer Push-Up": {
+  "Archer Push-Up (Incline)": {
     "equip": "bodyweight",
     "desc": "Archer-Liegestütz mit den Händen erhöht (Bank, Box): zu einer Hand absenken, der andere Arm bleibt gestreckt. Je Seite zählen.",
     "perSide": true
@@ -1846,7 +1846,7 @@
     "equip": "bodyweight",
     "desc": "Im Handstand an der Wand in 5 Sekunden kontrolliert absenken, bis der Kopf den Boden (oder ein Kissen) berührt. Unten abrollen oder absteigen."
   },
-  "Incline One-Arm Push-Up": {
+  "Single-Arm Push-Up (Incline)": {
     "equip": "bodyweight",
     "desc": "Einarmiger Liegestütz mit der Hand erhöht (Bank, Tisch, Box), Beine weit gegrätscht, Hüfte gerade. Je tiefer die Auflage, desto schwerer. Je Seite zählen."
   },
@@ -1864,7 +1864,7 @@
     ],
     "desc": "Oben seitlich an einer Hand ankommen (hochspringen oder normal hochziehen), in 5 Sekunden absenken, der andere Arm bleibt fast gestreckt. Je Seite zählen."
   },
-  "Band-Assisted One-Arm Chin-Up": {
+  "Band Single-Arm Chin-Up": {
     "equip": "band",
     "needs": [
       "bar"
@@ -1872,32 +1872,32 @@
     "desc": "Einarmiger Klimmzug im Untergriff mit starkem Band unter dem Fuß oder Knie. Mit dünnerem Band weiter. Je Seite zählen.",
     "instead": [
       {
-        "name": "One-Arm Chin-Up (Finger-Hilfe)"
+        "name": "Single-Arm Chin-Up (Finger-Assisted)"
       }
     ]
   },
-  "One-Arm Chin-Up (Finger-Hilfe)": {
+  "Single-Arm Chin-Up (Finger-Assisted)": {
     "equip": "bodyweight",
     "needs": [
       "bar"
     ],
     "desc": "Einarmig im Untergriff ziehen, die andere Hand hilft nur mit Fingern an der Stange: erst vier, dann drei, zwei, einer. Je Seite zählen."
   },
-  "One-Arm Chin-Up Negative": {
+  "Single-Arm Chin-Up Negative": {
     "equip": "bodyweight",
     "needs": [
       "bar"
     ],
     "desc": "Oben einarmig im Untergriff ankommen (mit beiden Händen hochziehen), in 5 Sekunden absenken. Je Seite zählen."
   },
-  "One-Arm Chin-Up": {
+  "Single-Arm Chin-Up": {
     "equip": "bodyweight",
     "needs": [
       "bar"
     ],
     "desc": "Einarmiger Klimmzug im Untergriff aus dem gestreckten Hang, die freie Hand berührt nichts. Je Seite zählen."
   },
-  "Shrimp Squat (mit Hilfe)": {
+  "Shrimp Squat (Assisted)": {
     "equip": "bodyweight",
     "desc": "Shrimp Squat mit einer Hand an Wand oder Stange zur Hilfe, hinteres Knie sanft ab bis auf ein Kissen. Je Seite zählen."
   },
@@ -2018,5 +2018,9 @@
         "reps": "20/Seite"
       }
     ]
+  },
+  "DB Goblet Squat": {
+    "equip": "dumbbell",
+    "desc": "Eine Kurzhantel senkrecht vor der Brust, an der oberen Scheibe gehalten, tief in die Hocke, Ellbogen innen an den Knien."
   }
 }

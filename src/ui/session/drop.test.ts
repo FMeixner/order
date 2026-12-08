@@ -18,7 +18,7 @@ describe("Isolation ohne Ersatz entfällt still (1.49)", () => {
     expect(items.flatMap((x) => x.resolved).filter((r) => r.missingEquipment && isIsolation(r.name))).toEqual([]);
   });
   it("Mehrgelenkübungen sind keine Isolation", () => {
-    expect(isIsolation("Hammer Curl")).toBe(true);
-    expect(isIsolation("Bench Press")).toBe(false);
+    expect(isIsolation("DB Hammer Curl")).toBe(true);
+    expect(isIsolation("BB Bench Press")).toBe(false);
   });
 });

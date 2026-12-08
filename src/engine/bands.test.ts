@@ -17,7 +17,7 @@ describe("Bänder als abhakbares Equipment (1.48)", () => {
     const off = { ...studio, has: { ...studio.has, bands: false } };
     expect(insteadOf("Band Curl", off)?.name).toBe("Cable Curl");
     expect(insteadOf("Band Curl", { ...off, has: { ...off.has, cable: false } })?.name).toBe("DB Biceps Curl");
-    expect(insteadOf("Band Face Pull", off)?.name).toBe("Face Pull");
+    expect(insteadOf("Band Face Pull", off)?.name).toBe("Cable Face Pull");
   });
   it("ohne Stärken gibt es keine Bänder, egal was abgehakt ist", () => {
     expect(hasBands({ has: { ...studio.has, bands: true }, bands: [] })).toBe(false);
@@ -28,7 +28,7 @@ describe("Jede Bandübung hat einen Ersatz (1.48)", () => {
   it("ohne Bänder findet jede Bandübung in einem gut ausgestatteten Ort einen Ersatz", async () => {
     const { EXERCISES } = await import("../data");
     const gym = { ...EQUIPMENT_PRESETS[0].make(), bands: [], has: { ...EQUIPMENT_PRESETS[0].make().has, bands: false } };
-    const missing = Object.entries(EXERCISES).filter(([n, e]) => e.equip === "band" && n !== "Banded Push-Up" && !insteadOf(n, gym)).map(([n]) => n);
+    const missing = Object.entries(EXERCISES).filter(([n, e]) => e.equip === "band" && n !== "Band Push-Up" && !insteadOf(n, gym)).map(([n]) => n);
     expect(missing).toEqual([]);
   });
   it("Curl ohne Kabel, Kurzhanteln und Stange: an den Ringen, sonst Chin-Up an der Stange", () => {

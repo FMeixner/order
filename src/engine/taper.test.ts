@@ -10,8 +10,8 @@ const F = (blocks: Block[]): Focus => ({ ...blockFocus({ focusId: "knight" } as 
 describe("Zuspitzung vor der Testwoche (1.31)", () => {
   it("Sätze auf 60 % (aufgerundet, mindestens zwei), Satzende aus, Power-Slots unverändert, Bestien eine Klasse kürzer", () => {
     const f = taperShape(F([
-      { type: "single", slot: slot("Back Squat", 5, { finish: { kind: "myo" } }) },
-      { type: "single", slot: slot("Bench Press", 3) },
+      { type: "single", slot: slot("BB Back Squat", 5, { finish: { kind: "myo" } }) },
+      { type: "single", slot: slot("BB Bench Press", 3) },
       { type: "single", slot: slot("Box Jump", 4) },
       { type: "single", slot: slot("Sprint 30 m", 6) },
       { type: "contrast", heavy: slot("Trap Bar Deadlift", 4), explosive: slot("Broad Jump", 4) },

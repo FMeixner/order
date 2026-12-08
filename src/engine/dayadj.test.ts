@@ -98,13 +98,13 @@ describe("Leise: leise Bestie statt Wegfall", () => {
 describe("Kein Platz und laute Übungen", () => {
   it("Leise ersetzt Langhantel-Deadlift und Sprünge, Kein Platz ersetzt Carry und Walking Lunge", async () => {
     const { resolveSlot } = await import("./resolve");
-    const dl = { id: "x", name: "Deadlift", sets: 3, reps: "5", prog: "weight" as const };
-    expect(resolveSlot(dl, gym)?.name).toBe("Deadlift");
-    expect(resolveSlot(dl, { ...gym, quiet: true })?.name).toBe("Romanian Deadlift");
+    const dl = { id: "x", name: "BB Deadlift", sets: 3, reps: "5", prog: "weight" as const };
+    expect(resolveSlot(dl, gym)?.name).toBe("BB Deadlift");
+    expect(resolveSlot(dl, { ...gym, quiet: true })?.name).toBe("BB Romanian Deadlift");
     expect(resolveSlot({ id: "j", name: "Squat Jump", sets: 3, reps: "5", prog: "none" }, { ...gym, quiet: true })?.name).toBe("KB Swing");
-    const carry = resolveSlot({ id: "c", name: "Farmer's Carry", sets: 3, reps: "40 m", prog: "weight" }, { ...gym, tight: true })!;
-    expect([carry.name, carry.reps]).toEqual(["Farmer's March", "40 Schritte"]);
-    expect(resolveSlot({ id: "l", name: "Walking Lunge", sets: 3, reps: "10/Seite", prog: "double" }, { ...gym, tight: true })?.name).toBe("Reverse Lunge");
+    const carry = resolveSlot({ id: "c", name: "DB Farmer's Carry", sets: 3, reps: "40 m", prog: "weight" }, { ...gym, tight: true })!;
+    expect([carry.name, carry.reps]).toEqual(["DB Farmer's March", "40 Schritte"]);
+    expect(resolveSlot({ id: "l", name: "DB Walking Lunge", sets: 3, reps: "10/Seite", prog: "double" }, { ...gym, tight: true })?.name).toBe("DB Reverse Lunge");
     // Mountain Climbers und Swings bleiben an leisen Tagen
     expect(resolveSlot({ id: "s", name: "KB Swing", sets: 3, reps: "15", prog: "double" }, { ...gym, quiet: true })?.name).toBe("KB Swing");
   });

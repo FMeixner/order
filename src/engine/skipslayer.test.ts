@@ -20,6 +20,6 @@ describe("Slayer: Donnerstag fällt aus", () => {
   it("kein Schwerpunkt auf dem ausgefallenen Tag; der Bericht nennt, was entfällt", () => {
     const thu = after.roles.home_hypertrophie;
     expect(thu.blocks).toEqual([]);
-    expect(thu.skipped?.dropped).toEqual(expect.arrayContaining(["Deficit Push-Up", "Ring Row", "Bestie"]));
+    expect(thu.skipped?.dropped).toEqual(expect.arrayContaining(["Push-Up (Deficit)", "Ring Row", "Bestie"]));
   });
 });

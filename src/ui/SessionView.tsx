@@ -213,16 +213,9 @@ export function SessionView(ctx: SessionCtx) {
         </Part>
       )}
 
-      <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")} />
-
-      {mess.close && (
-        <Part title="Abschluss · Beweglichkeit" tone="mess" open={parts.mc !== false} onToggle={() => flip("mc", true)}>
-          <MobilityCheck ctx={ctx} />
-        </Part>
-      )}
-
-      <div className="card finish">
-        {!session?.done && (
+      {/* Befinden (1.65): im Cool-down, also erst am Ende der Einheit sichtbar; die Notiz zur Einheit entfällt */}
+      <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")}
+        footer={!session?.done && (
           <div className="stack fs">
             <div className="small">Wie hat sich die Einheit angefühlt?</div>
             <div className="fs-scale" role="radiogroup" aria-label="Befinden">
@@ -232,8 +225,15 @@ export function SessionView(ctx: SessionCtx) {
             </div>
             <div className="fs-ends muted" aria-hidden><span>sehr schlecht</span><span>neutral</span><span>sehr gut</span></div>
           </div>
-        )}
-        <textarea placeholder="Notiz zur Einheit (optional)" value={session?.note ?? ""} onChange={(e) => mut((s) => ({ ...s, note: e.target.value }))} rows={2} />
+        )} />
+
+      {mess.close && (
+        <Part title="Abschluss · Beweglichkeit" tone="mess" open={parts.mc !== false} onToggle={() => flip("mc", true)}>
+          <MobilityCheck ctx={ctx} />
+        </Part>
+      )}
+
+      <div className="card finish">
         {!session?.done
           ? <button className="btn primary wide" onClick={() => { if (!session) mut((s) => s); finish(); }}>Einheit abschließen</button>
           : <button className="btn ghost wide" onClick={() => update((st) => ({ ...st, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: false } : s)) }))}>Wieder öffnen</button>}

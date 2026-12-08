@@ -19,12 +19,12 @@ describe("Slayer Kraft Kontrast bei hoher Last (1.50)", () => {
   it("Kniebeuge und Bankdrücken bleiben frei, Rudern wird geführt — auch als Kontrastpartner in der B-Woche", () => {
     for (const ab of ["A", "B"] as const) {
       const names = at(weekOf(ab)).flatMap((x) => x.resolved.map((r) => r.name));
-      expect(names).toContain("Back Squat");
-      expect(names).toContain("Bench Press");
-      expect(names).not.toContain("Barbell Row");
-      expect(names).toContain("Seated Cable Row");
-      expect(names).not.toContain("Deadlift");
-      expect(names).not.toContain("Romanian Deadlift");
+      expect(names).toContain("BB Back Squat");
+      expect(names).toContain("BB Bench Press");
+      expect(names).not.toContain("BB Row");
+      expect(names).toContain("Cable Row (Seated)");
+      expect(names).not.toContain("BB Deadlift");
+      expect(names).not.toContain("BB Romanian Deadlift");
     }
   });
 });

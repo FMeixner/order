@@ -62,7 +62,7 @@ describe("Alltagslast je Woche", () => {
   it("die Einheit folgt der Woche: Smith läuft in der Prüfungswoche mit Cluster-Sätzen, danach am Stück", () => {
     const st = { ...emptyState(), sections: SECS };
     const b = blk({ focusId: "smith" });
-    const dl = (w: number) => focusFor(st, b, w)!.roles.kraft_2.blocks.flatMap((x) => (x.type === "single" ? [x.slot] : [])).find((s) => s.name === "Deadlift");
+    const dl = (w: number) => focusFor(st, b, w)!.roles.kraft_2.blocks.flatMap((x) => (x.type === "single" ? [x.slot] : [])).find((s) => s.name === "BB Deadlift");
     expect(dl(1)?.cluster).toBeTruthy();
     expect(dl(5)?.cluster).toBeUndefined();
   });

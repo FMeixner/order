@@ -27,10 +27,10 @@
         {"type": "single", "slot": {"id": "mg-a-2", "name": "Einbeinstand, Augen zu", "kind": "hold", "hold": 30, "sets": 2, "prog": "hold", "rest": 30, "max": 60, "step": 5, "note": "pro Seite"}},
         {"type": "single", "slot": {"id": "mg-a-4", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "mg-e-1", "core": true, "name": "Goblet Squat", "sets": 3, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
+          {"id": "mg-e-1", "core": true, "name": "KB Goblet Squat", "sets": 3, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
           {"id": "mg-e-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "5-8", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "mg-e-3", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "prog": "reps", "reps": "10-15/Seite"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "Kraft-Erhalt für die hintere Kette, ruhig und tief."}},
+        {"type": "single", "slot": {"id": "mg-e-3", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "prog": "reps", "reps": "10-15/Seite"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "Kraft-Erhalt für die hintere Kette, ruhig und tief."}},
         {"type": "single", "slot": {"id": "mg-a-3", "name": "Resonanzatmung (6 pro Minute)", "kind": "timer", "minutes": 6, "max": 12, "step": 1, "prog": "minutes"}}
       ]
     },
@@ -39,15 +39,15 @@
       "blocks": [
         {"type": "superset", "rest": 60, "slots": [
           {"id": "mg-h-pp-a", "core": true, "name": "DB Pullover", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double"},
-          {"id": "mg-h-pp-b", "core": true, "name": "Deficit Push-Up", "sets": 4, "reps": "6-12", "prog": "reps"}
+          {"id": "mg-h-pp-b", "core": true, "name": "Push-Up (Deficit)", "sets": 4, "reps": "6-12", "prog": "reps"}
         ]},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "mg-h-atg", "core": true, "name": "ATG Split Squat", "sets": 3, "reps": "6-10/Seite", "prog": "reps", "note": "erst eine Seite komplett, dann die andere"},
-          {"id": "mg-h-pp-r1", "name": "Lying Windshield Wipers", "sets": 3, "reps": "8/Seite", "prog": "reps"}
+          {"id": "mg-h-pp-r1", "name": "Windshield Wipers (Lying)", "sets": 3, "reps": "8/Seite", "prog": "reps"}
         ]},
         {"type": "superset", "rest": 45, "slots": [
           {"id": "mg-h-1a", "core": true, "name": "Band Face Pull", "sets": 3, "reps": "15", "prog": "reps"},
-          {"id": "mg-h-1b", "name": "Prone Y-T-W", "sets": 3, "reps": "6", "prog": "reps", "note": "je Buchstabe"}
+          {"id": "mg-h-1b", "name": "Y-T-W (Prone)", "sets": 3, "reps": "6", "prog": "reps", "note": "je Buchstabe"}
         ]},
         {"type": "beast", "id": "mg-h-bst", "classes": ["plage"]}
       ]
@@ -55,9 +55,9 @@
     "weite": {
       "name": "Weite", "location": "home", "minutes": 30, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "al-w-1", "name": "Jefferson Curl", "sets": 3, "reps": "8", "prog": "weight", "rest": 60, "note": "Langsam Wirbel für Wirbel, leichtes Gewicht."}},
+        {"type": "single", "slot": {"id": "al-w-1", "name": "KB Jefferson Curl", "sets": 3, "reps": "8", "prog": "weight", "rest": 60, "note": "Langsam Wirbel für Wirbel, leichtes Gewicht."}},
         {"type": "single", "slot": {"id": "al-w-2", "name": "KB Cossack Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 60}},
-        {"type": "single", "slot": {"id": "al-w-3", "name": "Pancake mit Last", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 45}},
+        {"type": "single", "slot": {"id": "al-w-3", "name": "KB Pancake", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 45}},
         {"type": "single", "slot": {"id": "al-w-4", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "rest": 60, "max": 90, "step": 5}},
         {"type": "single", "slot": {"id": "mg-g-2", "name": "Rückwärtsgehen", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes", "note": "am Ende der Grundlage; wer sicher ist, läuft locker rückwärts"}}
       ]

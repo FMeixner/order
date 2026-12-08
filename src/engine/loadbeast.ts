@@ -26,7 +26,7 @@ export function loadKind(b: Beast): LoadKind | null {
 }
 
 /** Übung mit Prozentangabe → Übung der Bibliothek, deren 1RM zählt */
-const PCT_LIFT: [RegExp, string][] = [[/bench press/i, "Bench Press"], [/deadlift/i, "Deadlift"], [/squat/i, "Back Squat"]];
+const PCT_LIFT: [RegExp, string][] = [[/bench press/i, "BB Bench Press"], [/deadlift/i, "BB Deadlift"], [/squat/i, "BB Back Squat"]];
 export function pctLift(b: Beast): { exercise: string; pct: number } | null {
   for (const part of b.work.split(" · ")) {
     const m = part.match(/(\d+)\s?%/);

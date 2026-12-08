@@ -10,7 +10,7 @@
   "push": [
    [
     {
-     "name": "Knee Push-Up",
+     "name": "Push-Up (Kneeling)",
      "reps": 10
     }
    ],
@@ -20,7 +20,7 @@
      "reps": 20
     },
     {
-     "name": "Deficit Push-Up",
+     "name": "Push-Up (Deficit)",
      "reps": 10
     },
     {
@@ -51,7 +51,7 @@
      "skill": "hspu"
     },
     {
-     "name": "One-Arm Push-Up",
+     "name": "Single-Arm Push-Up",
      "reps": 3
     }
    ],
@@ -71,7 +71,7 @@
      "skill": "pullup"
     },
     {
-     "name": "Ring Row (Füße erhöht)",
+     "name": "Ring Row (Feet Elevated)",
      "reps": 10
     }
    ],
@@ -98,7 +98,7 @@
    ],
    [
     {
-     "name": "One-Arm Pull-Up",
+     "name": "Single-Arm Pull-Up",
      "reps": 1,
      "skill": "one_arm"
     },
@@ -118,7 +118,7 @@
    ],
    [
     {
-     "name": "Bulgarian Split Squat",
+     "name": "DB Bulgarian Split Squat",
      "reps": 10
     },
     {
@@ -168,7 +168,7 @@
    ],
    [
     {
-     "name": "Wall Handstand (Brust zur Wand)",
+     "name": "Wall Handstand (Chest to Wall)",
      "seconds": 30,
      "skill": "handstand_wall"
     },
@@ -214,15 +214,15 @@
   ]
  },
  "paths": {
-  "Knee Push-Up": [
+  "Push-Up (Kneeling)": [
    {
-    "name": "Incline Push-Up",
+    "name": "Push-Up (Incline)",
     "reps": 10
    }
   ],
   "Push-Up": [
    {
-    "name": "Knee Push-Up",
+    "name": "Push-Up (Kneeling)",
     "reps": 15
    },
    {
@@ -230,7 +230,7 @@
     "reps": 10
    }
   ],
-  "Deficit Push-Up": [
+  "Push-Up (Deficit)": [
    {
     "name": "Push-Up",
     "reps": 15
@@ -252,7 +252,7 @@
     "reps": 20
    },
    {
-    "name": "Incline Archer Push-Up",
+    "name": "Archer Push-Up (Incline)",
     "reps": 6
    }
   ],
@@ -278,11 +278,11 @@
   ],
   "Wall Handstand Push-Up": [
    {
-    "name": "Pike Push-Up (Füße erhöht)",
+    "name": "Pike Push-Up (Feet Elevated)",
     "reps": 8
    },
    {
-    "name": "Wall Handstand Push-Up (Teilbereich)",
+    "name": "Wall Handstand Push-Up (Partial)",
     "reps": 5
    },
    {
@@ -290,13 +290,13 @@
     "reps": 3
    }
   ],
-  "One-Arm Push-Up": [
+  "Single-Arm Push-Up": [
    {
     "name": "Archer Push-Up",
     "reps": 8
    },
    {
-    "name": "Incline One-Arm Push-Up",
+    "name": "Single-Arm Push-Up (Incline)",
     "reps": 5
    }
   ],
@@ -306,7 +306,7 @@
     "reps": 5
    },
    {
-    "name": "Band-Assisted Pull-Up",
+    "name": "Band Pull-Up",
     "reps": 8
    },
    {
@@ -318,7 +318,7 @@
     "reps": 7
    }
   ],
-  "Ring Row (Füße erhöht)": [
+  "Ring Row (Feet Elevated)": [
    {
     "name": "Ring Row",
     "reps": 15
@@ -326,7 +326,7 @@
   ],
   "Archer Ring Row": [
    {
-    "name": "Ring Row (Füße erhöht)",
+    "name": "Ring Row (Feet Elevated)",
     "reps": 12
    }
   ],
@@ -354,25 +354,25 @@
     "reps": 3
    }
   ],
-  "One-Arm Pull-Up": [
+  "Single-Arm Pull-Up": [
    {
     "name": "Archer Pull-Up",
     "reps": 5
    },
    {
-    "name": "Band-Assisted One-Arm Chin-Up",
+    "name": "Band Single-Arm Chin-Up",
     "reps": 3
    },
    {
-    "name": "One-Arm Chin-Up (Finger-Hilfe)",
+    "name": "Single-Arm Chin-Up (Finger-Assisted)",
     "reps": 3
    },
    {
-    "name": "One-Arm Chin-Up Negative",
+    "name": "Single-Arm Chin-Up Negative",
     "reps": 3
    },
    {
-    "name": "One-Arm Chin-Up",
+    "name": "Single-Arm Chin-Up",
     "reps": 1
    }
   ],
@@ -386,7 +386,7 @@
     "seconds": 10
    },
    {
-    "name": "Front Lever (ein Bein)",
+    "name": "Front Lever (Single-Leg)",
     "seconds": 8
    },
    {
@@ -394,9 +394,9 @@
     "seconds": 5
    }
   ],
-  "Bulgarian Split Squat": [
+  "DB Bulgarian Split Squat": [
    {
-    "name": "Split Squat",
+    "name": "DB Split Squat",
     "reps": 10
    }
   ],
@@ -408,7 +408,7 @@
   ],
   "Pistol Squat (Box)": [
    {
-    "name": "Bulgarian Split Squat",
+    "name": "DB Bulgarian Split Squat",
     "reps": 12
    }
   ],
@@ -420,7 +420,7 @@
   ],
   "Shrimp Squat": [
    {
-    "name": "Shrimp Squat (mit Hilfe)",
+    "name": "Shrimp Squat (Assisted)",
     "reps": 5
    }
   ],
@@ -430,17 +430,17 @@
     "reps": 8
    },
    {
-    "name": "Pistol Squat (Gegengewicht)",
+    "name": "Pistol Squat (Counterweight)",
     "reps": 5
    }
   ],
-  "Wall Handstand (Brust zur Wand)": [
+  "Wall Handstand (Chest to Wall)": [
    {
     "name": "Pike Hold",
     "seconds": 30
    },
    {
-    "name": "Wall Handstand (Brust zur Wand)",
+    "name": "Wall Handstand (Chest to Wall)",
     "seconds": 15
    }
   ],
@@ -456,17 +456,17 @@
     "seconds": 20
    },
    {
-    "name": "L-Sit (ein Bein)",
+    "name": "L-Sit (Single-Leg)",
     "seconds": 10
    }
   ],
   "Freier Handstand (Versuche)": [
    {
-    "name": "Wall Handstand (Brust zur Wand)",
+    "name": "Wall Handstand (Chest to Wall)",
     "seconds": 60
    },
    {
-    "name": "Wall Handstand (Zehen weg)",
+    "name": "Wall Handstand (Toes Free)",
     "seconds": 20
    },
    {

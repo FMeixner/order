@@ -41,7 +41,13 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   const aim: Aim = aims.find((a) => a.prio === 1)?.aim ?? mode;
   // Wunschform (1.63): ersetzt die Zielauswahl; Ziele entstehen aus der Form, erst wenn du sie änderst
   const [shape, setShape] = useState<WishShape>(() => shapeOf(state.yearShape, state.yearAims));
-  const setFromShape = (x: WishShape) => { setShape(x); const a = aimsFromShape(x); setAims(a); if (!a.length) setMode("allround"); };
+  // 1.65: Eine neue Form plant die Zukunft neu — sonst hielten alte Pins (Fokus-Art und Orden, etwa aus „Jahr gestalten“)
+  // Schritt 2 fest, und die Form änderte nichts. Laufendes bleibt, alles ab morgen wird nach der Form gesetzt.
+  const [reshaped, setReshaped] = useState(false);
+  const setFromShape = (x: WishShape) => {
+    setShape(x); const a = aimsFromShape(x); setAims(a); if (!a.length) setMode("allround");
+    if (!reshaped) { setReshaped(true); setBasePlan(state.plan.map((b) => (b.start > today && b.pin ? { ...b, pin: undefined } : b))); setKinds({}); setOrders({}); setKcals({}); }
+  };
   // Seit 1.53 keine Testwochen: Messpunkte stecken in den Einheiten
   const policy: Policy = DEFAULT_TEST_POLICY;
   const [pool, setPool] = useState<string[]>(state.user.pool ?? []);
@@ -106,11 +112,12 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
             <div className="field-label">Form des Jahres</div>
             <p className="muted small">Zieh oder tipp ins Netz: Je weiter außen, desto mehr Raum bekommt die Achse. Gestrichelt siehst du, was der Plan daraus macht.</p>
             <NetShape shape={shape} onChange={setFromShape} plan={draftNet.planWeeks ? draftNet.plan : null} />
+            {reshaped && <p className="muted small">Neue Form: Fokusse und Orden ab morgen werden danach neu gesetzt, auch bisher fest gewählte. Was läuft, bleibt.</p>}
             <div className="row wrap" style={{ gap: 6, alignItems: "center" }}>
               <span className="small">{aims.length ? <>Daraus: {[...aims].sort((a, b) => a.prio - b.prio).map((a) => `${a.prio} ${AXIS_META[a.aim].name}`).join(" · ")}</> : mode === "deficits" ? "Daraus: Defizite zuerst" : "Daraus: Allround"}</span>
               <span className="grow" />
-              <button className="btn ghost small" onClick={() => { setShape(flatShape()); setAims([]); setMode("allround"); }}>Gleichmäßig</button>
-              {deficits.length > 0 && <button className={`btn ${!aims.length && mode === "deficits" ? "" : "ghost "}small`} onClick={() => { setShape(flatShape()); setAims([]); setMode("deficits"); }}>Defizite zuerst</button>}
+              <button className="btn ghost small" onClick={() => { setFromShape(flatShape()); setMode("allround"); }}>Gleichmäßig</button>
+              {deficits.length > 0 && <button className={`btn ${!aims.length && mode === "deficits" ? "" : "ghost "}small`} onClick={() => { setFromShape(flatShape()); setMode("deficits"); }}>Defizite zuerst</button>}
             </div>
             <div className="row between"><div className="field-label">Hausorden {pool.length ? `· ${pool.length}` : "· alle"}</div>{pool.length > 0 && <button className="btn ghost small" onClick={() => setPool([])}>Alle</button>}</div>
             <div className="pool-grid" role="group" aria-label="Hausorden">

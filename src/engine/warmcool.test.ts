@@ -34,7 +34,7 @@ describe("Isolation zum Einstieg", () => {
   it("Knight Push beginnt mit Cable Lateral Raise, dann Bench Press", () => {
     const bl = FOCUS_BY_ID.knight.roles.push.blocks;
     expect(bl[0].type === "single" && bl[0].slot.name).toBe("Cable Lateral Raise");
-    expect(bl[1].type === "single" && bl[1].slot.name).toBe("Bench Press");
+    expect(bl[1].type === "single" && bl[1].slot.name).toBe("BB Bench Press");
   });
   it("höchstens zwei Isolationsübungen vor der ersten Grundübung", () => {
     for (const f of Object.values(FOCUS_BY_ID)) for (const [k, r] of Object.entries(f.roles)) {
@@ -44,7 +44,7 @@ describe("Isolation zum Einstieg", () => {
     }
   });
   it("Isolation vorweg spart einen Aufwärmsatz", () => {
-    const row = { key: "row", name: "Barbell Row", kind: "strength" as const, equip: "barbell" as const, loadable: true, reps: "8", prog: "double" as const };
+    const row = { key: "row", name: "BB Row", kind: "strength" as const, equip: "barbell" as const, loadable: true, reps: "8", prog: "double" as const };
     const curl = { key: "curl", name: "Cable Curl", kind: "strength" as const, equip: "cable" as const, loadable: true, reps: "12", prog: "double" as const };
     expect(warmupKeys([row], () => 60).get("row")).toBe(1);
     expect(warmupKeys([curl, row], () => 60).get("row")).toBeUndefined();
@@ -55,7 +55,7 @@ describe("Isolation zum Einstieg", () => {
 describe("Ausklang (1.29)", () => {
   const user = emptyState().user;
   const p = EQUIPMENT_PRESETS[0].make();
-  const slot = { id: "s1", name: "Bench Press", sets: 3, reps: "8-10" };
+  const slot = { id: "s1", name: "BB Bench Press", sets: 3, reps: "8-10" };
   const role = (blocks: Role["blocks"]): Role => ({ name: "Test", location: "gym", minutes: 45, cooldown: ["cd_upper"], blocks });
   it("seit 1.51.8 kein lockeres Gehen mehr vorneweg, auch nach harter Bestie", () => {
     const r = role([{ type: "single", slot }, { type: "beast", id: "x" }]);

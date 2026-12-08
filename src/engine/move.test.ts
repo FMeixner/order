@@ -12,7 +12,7 @@ describe("Ortswechsel auf leichtere Last", () => {
     expect([at(28).weight, at(28).targetReps]).toEqual([20, 33]);
   });
   it("Goblet Squat 24 × 10 → 20 × 18", () => {
-    const r = resolveSlot({ id: "x", name: "Goblet Squat", sets: 3, reps: "8-10", prog: "double" }, p)!;
+    const r = resolveSlot({ id: "x", name: "KB Goblet Squat", sets: 3, reps: "8-10", prog: "double" }, p)!;
     const s = suggest(r, { weight: 24, target: 10, fb: ["ok"], stage: 0, topHits: 0, updated: "" }, 4, p);
     expect([s.weight, s.targetReps]).toEqual([20, 18]);
   });

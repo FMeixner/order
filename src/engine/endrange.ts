@@ -17,7 +17,7 @@ function slotFor(kind: "unten" | "oben" | "hip", p: Parameters<typeof available>
     if (available("DB Pullover", p)) return { id: "er-sh", name: "DB Pullover", sets: 2, reps: "10", prog: "weight", rest: 75, note: `${note} 3 s Pause in der Dehnung.` } as Slot;
     return { id: "er-sh", name: "Brücken-Leiter", sets: 2, reps: "5", prog: "none", rest: 75, note } as Slot;
   }
-  return { id: "er-hip", name: "Jefferson Curl (ohne Last)", sets: 2, reps: "8", prog: "ladder", ladder: ["Jefferson Curl (ohne Last)", "Jefferson Curl"], rest: 75, note } as Slot;
+  return { id: "er-hip", name: "Jefferson Curl (Unloaded)", sets: 2, reps: "8", prog: "ladder", ladder: ["Jefferson Curl (Unloaded)", "KB Jefferson Curl"], rest: 75, note } as Slot;
 }
 
 export function endrangeShape(state: AppState, b: PlanBlock, week: number, f: Focus): Focus {

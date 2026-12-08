@@ -25,14 +25,14 @@
       "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "superset", "rest": 150, "slots": [
-          {"id": "c-s-1a", "core": true, "name": "Back Squat", "home": "Goblet Squat", "reise": {"name": "Bulgarian Split Squat", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"},
-          {"id": "c-s-1b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Deficit Push-Up", "Archer Push-Up"]},
-          {"id": "c-s-1c", "name": "Band-Assisted Pull-Up", "sets": 4, "reps": "5-12", "prog": "ladder", "ladder": ["Band-Assisted Pull-Up", "Pull-Up", "Chest-to-Bar Pull-Up"], "reise": {"name": "Band Pulldown", "reps": "12-20", "prog": "reps"}}
+          {"id": "c-s-1a", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Bulgarian Split Squat", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"},
+          {"id": "c-s-1b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]},
+          {"id": "c-s-1c", "name": "Band Pull-Up", "sets": 4, "reps": "5-12", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up", "Chest-to-Bar Pull-Up"], "reise": {"name": "Band Pulldown", "reps": "12-20", "prog": "reps"}}
         ]},
-        {"type": "single", "slot": {"id": "c-s-2", "name": "Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg RDL", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "c-s-3", "name": "Farmer's Carry", "reise": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 90}},
+        {"type": "single", "slot": {"id": "c-s-2", "name": "BB Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "c-s-3", "name": "DB Farmer's Carry", "reise": "KB Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 90}},
         {"type": "superset", "rest": 60, "finisher": {"pool": ["ng-ubba", "ng-garm", "ng-fjalar", "ng-njord", "ng-mani"]}, "slots": [
-          {"id": "c-s-5a", "name": "Pike Push-Up", "sets": 3, "reps": "6-15", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Füße erhöht)", "Wall Handstand Push-Up (Teilbereich)"]},
+          {"id": "c-s-5a", "name": "Pike Push-Up", "sets": 3, "reps": "6-15", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Feet Elevated)", "Wall Handstand Push-Up (Partial)"]},
           {"id": "c-s-5b", "name": "Hanging Leg Raise", "sets": 3, "reps": "8-12", "prog": "reps"}
         ]}
       ]
@@ -41,14 +41,14 @@
       "name": "Unterwegs-Kraft", "location": "reise", "minutes": 30,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "rotation": "A", "slot": {"id": "c-u-a1", "core": true, "name": "Bulgarian Split Squat", "sets": 3, "reps": "12-15/Seite", "prog": "reps", "rest": 60}},
-        {"type": "single", "rotation": "A", "slot": {"id": "c-u-a2", "core": true, "name": "Deficit Push-Up", "sets": 3, "reps": "8-15", "prog": "ladder", "ladder": ["Push-Up", "Deficit Push-Up", "Archer Push-Up"], "rest": 90, "finish": {"kind": "mech", "chain": ["Deficit Push-Up", "Push-Up", "Incline Push-Up"]}}},
+        {"type": "single", "rotation": "A", "slot": {"id": "c-u-a1", "core": true, "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "12-15/Seite", "prog": "reps", "rest": 60}},
+        {"type": "single", "rotation": "A", "slot": {"id": "c-u-a2", "core": true, "name": "Push-Up (Deficit)", "sets": 3, "reps": "8-15", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"], "rest": 90, "finish": {"kind": "mech", "chain": ["Push-Up (Deficit)", "Push-Up", "Push-Up (Incline)"]}}},
         {"type": "superset", "rotation": "A", "label": "Superset", "rest": 60, "finisher": {"pool": ["ng-nott", "ng-elli", "ng-thorsson", "ng-fjalar"]}, "slots": [
           {"id": "c-u-a3", "core": true, "name": "Band Row", "sets": 3, "reps": "12-15", "prog": "reps"},
           {"id": "c-u-a4", "name": "Band Pallof Press", "sets": 3, "reps": "12/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b1", "core": true, "name": "Single-Leg RDL", "sets": 3, "reps": "10-12/Seite", "prog": "reps", "rest": 60}},
-        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Füße erhöht)", "Wall Handstand Push-Up (Teilbereich)"], "rest": 90, "finish": {"kind": "mech", "chain": ["Pike Push-Up", "Push-Up", "Incline Push-Up"]}}},
+        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b1", "core": true, "name": "Single-Leg Romanian Deadlift", "sets": 3, "reps": "10-12/Seite", "prog": "reps", "rest": 60}},
+        {"type": "single", "rotation": "B", "slot": {"id": "c-u-b2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Feet Elevated)", "Wall Handstand Push-Up (Partial)"], "rest": 90, "finish": {"kind": "mech", "chain": ["Pike Push-Up", "Push-Up", "Push-Up (Incline)"]}}},
         {"type": "superset", "rotation": "B", "label": "Superset", "rest": 60, "finisher": {"pool": ["ng-nott", "ng-elli", "ng-thorsson", "ng-fjalar"]}, "slots": [
           {"id": "c-u-b3", "core": true, "name": "Band Pulldown", "sets": 3, "reps": "10-12", "prog": "reps"},
           {"id": "c-u-b4", "name": "Band Face Pull", "sets": 3, "reps": "15", "prog": "reps"}
@@ -76,7 +76,7 @@
       "name": "Bonus: Bestie und Tragen", "location": "reise", "minutes": 40,
       "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-co-f", "name": "Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60, "reise": {"name": "Suitcase Carry"}}},
+        {"type": "single", "slot": {"id": "bx-co-f", "name": "DB Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60, "reise": {"name": "KB Suitcase Carry"}}},
         {"type": "beast", "id": "bx-co-bst", "classes": ["bestie"]},
         {"type": "beast", "id": "bx-co-bst2", "classes": ["plage"]}
       ]
