@@ -783,6 +783,9 @@
       {"id": "wu-proney", "name": "Prone Y", "mode": "reps", "value": 10, "desc": "Bauchlage, Arme in Y-Form nach vorn, Daumen zeigen nach oben. Arme langsam anheben, Schulterblätter nach hinten unten ziehen, kurz halten. Aktiviert den unteren Trapezius."},
       {"id": "wu-thread", "name": "Thread-the-Needle", "mode": "reps", "value": 6, "sides": true, "desc": "Vierfüßlerstand, einen Arm unter dem Körper zur Gegenseite durchfädeln, Schulter und Schläfe sinken Richtung Boden, dann den Arm zur Decke aufdrehen. Brustwirbelsäule und hintere Schulter."}
     ],
+    "cd_neck": [
+      {"id": "cd-trap-stretch", "name": "Trapez-Dehnung mit Anspannen und Loslassen", "mode": "reps", "value": 3, "sides": true, "desc": "Sitzen, eine Hand unter den Oberschenkel klemmen. Ohr zur anderen Schulter, Kinn leicht nach unten. 5 s die Schulter gegen den Widerstand hochziehen, loslassen und 20 s tiefer in die Dehnung sinken. 3 Runden je Seite."}
+    ],
     "cd_day": [
       {"id": "cd-towel", "name": "Handtuch-Stretch hinter dem Rücken", "mode": "hold", "value": 45, "sides": ["rechte Hand unten", "linke Hand unten"], "desc": "Handtuch über die Schulter, die untere Hand greift es hinter dem Rücken. Die obere Hand zieht die untere langsam nach oben. Die Bewegung des Back-Scratch-Tests: Innenrotation und Streckung der unteren Schulter."},
       {"id": "cd-thread", "name": "Thread-the-Needle (Halten)", "mode": "hold", "value": 30, "sides": true, "desc": "Vierfüßlerstand, einen Arm unter dem Körper durchfädeln, Schulter und Schläfe ablegen und ruhig atmen. Hintere Schulter und Brustwirbelsäule."},

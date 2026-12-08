@@ -64,3 +64,10 @@ export function vo2FromRow2k(seconds: number, kg: number | null | undefined): nu
   const watts = 2.8 / Math.pow(seconds / 2000, 3);
   return Math.round(((watts * 12.9 + 382) / kg) * 10) / 10;
 }
+
+/** Minuten je Messpunkt für die Dauer der Einheit (1.60.1): Versuche, Pausen, Aufbau. Pulstest am Grundlage-Tag sind
+    die ersten zehn Minuten der Grundlage selbst, zählt dort also nicht extra. */
+const MESS_MIN: Record<string, number> = { "t-broad": 3, "t-sprint30": 4, "t-row2k": 10, "t-hr10": 10, "t-burpees": 2, "t-sr-l": 3 };
+export function messMinutes(m: Partial<Record<MessPos, MessDef>>, zone2 = false): number {
+  return Object.values(m).reduce((t, d) => t + (d ? (zone2 && d.id === "t-hr10" ? 0 : MESS_MIN[d.id] ?? 3) : 0), 0);
+}

@@ -82,10 +82,10 @@ describe("Warm-up und Cool-down des Tages (1.60): schlank, passend, engere Seite
   const gym = { ...EQUIPMENT_PRESETS[0].make(), has: { ...EQUIPMENT_PRESETS[0].make().has, sprint: false } };
   const wu = (rk: string, p = gym, mob = {}) => roleDrills({ ...FOCUS_BY_ID.slayer.roles[rk], drillEdit: undefined }, "wu", p, user, 1, mob);
   const cd = (rk: string, mob = {}) => roleDrills({ ...FOCUS_BY_ID.slayer.roles[rk], drillEdit: undefined }, "cd", gym, user, 1, mob);
-  it("höchstens vier Übungen im Warm-up, Cool-down zwei Halte plus Trapez", () => {
+  it("höchstens vier Übungen im Warm-up, Cool-down zwei Halte", () => {
     for (const rk of Object.keys(FOCUS_BY_ID.slayer.roles)) {
       expect(wu(rk).length, rk).toBeLessThanOrEqual(4);
-      expect(cd(rk).length, rk).toBeLessThanOrEqual(3);
+      expect(cd(rk).length, rk).toBeLessThanOrEqual(2);
     }
   });
   it("Oberkörpertag (Slayer Mo): nichts am Unterkörper; am Schluss High Jumps ohne Sprintstrecke, Sprint mit", () => {

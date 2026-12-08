@@ -48,7 +48,7 @@
       ]
     },
     "kraft_3": {
-      "name": "Kraft 3: Front Squat und Incline", "location": "gym", "minutes": 60,
+      "name": "Kraft 3: Front Squat und Incline", "location": "gym", "minutes": 50,
       "warmup": ["short_base", "lower_prep", "shoulder_prep", "stab_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pf-3-4", "name": "Lying Leg Curl", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},

@@ -39,15 +39,15 @@ describe("Warm-up bei Überkopfdrücken (1.51.2)", () => {
   });
 });
 
-describe("Jede Einheit endet mit Trapez lösen (1.51.3)", () => {
-  it("Duoball, ohne Ball die Dehnung; Slayer ohne Türrahmen am Ende", async () => {
-    const { coolDrills } = await import("./plan");
+describe("Trapez lösen (1.51.3) seit 1.60.1 nur auf Wunsch", () => {
+  it("nicht mehr fest im Cool-down, aber im Katalog wählbar", async () => {
+    const { coolDrills, drillPool } = await import("./plan");
     const { emptyState } = await import("../store");
     const u = emptyState().user;
     const cd = coolDrills(FOCUS_BY_ID.slayer.roles.kraft_a, { ...g, has: { ...g.has, ball: true } }, u, 1);
-    expect(cd[cd.length - 1].name).toMatch(/Duoball/);
-    expect(cd.some((d) => /Doorway/.test(d.name))).toBe(false);
-    const noBall = coolDrills(FOCUS_BY_ID.slayer.roles.kraft_a, { ...g, has: { ...g.has, ball: false } }, u, 1);
-    expect(noBall[noBall.length - 1].name).toMatch(/Trapez-Dehnung/);
+    expect(cd.some((d) => /Duoball|Trapez/.test(d.name))).toBe(false);
+    const pool = drillPool("cd", g).map((d) => d.name).join();
+    expect(pool).toMatch(/Duoball/);
+    expect(pool).toMatch(/Trapez-Dehnung/);
   });
 });

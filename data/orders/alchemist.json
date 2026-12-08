@@ -53,7 +53,7 @@
       ]
     },
     "weite": {
-      "name": "Weite", "location": "home", "minutes": 40, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_general"],
+      "name": "Weite", "location": "home", "minutes": 30, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "al-w-1", "name": "Jefferson Curl", "sets": 3, "reps": "8", "prog": "weight", "rest": 60, "note": "Langsam Wirbel für Wirbel, leichtes Gewicht."}},
         {"type": "single", "slot": {"id": "al-w-2", "name": "KB Cossack Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 60}},

@@ -79,3 +79,21 @@ describe("Jahresnetz (1.60)", () => {
     for (const x of sug) for (const p of x.picks) expect(open.has(p.blockId)).toBe(true);
   });
 });
+
+describe("Dauer mit Messpunkten und engerer Seite (1.60.1)", () => {
+  it("Messpunkte zählen mit, Pulstest am Grundlage-Tag nicht extra", async () => {
+    const { messMinutes } = await import("./messpunkte");
+    const def = (id: string) => MESSPUNKTE.find((d) => d.id === id)!;
+    expect(messMinutes({ start: def("t-broad"), end: def("t-row2k") })).toBe(13);
+    expect(messMinutes({ start: def("t-hr10") }, true)).toBe(0);
+  });
+  it("engere Seite verlängert das Cool-down in der Schätzung", async () => {
+    const { estimateRole } = await import("./duration");
+    const { FOCUS_BY_ID } = await import("../data");
+    const p = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
+    const r = FOCUS_BY_ID.slayer.roles.kraft_a;
+    const plain = estimateRole(r, p).cooldown;
+    const tight = estimateRole(r, p, undefined, 1, false, false, undefined, { shoulder: { side: "rechts", where: "unten", diff: 8 } }).cooldown;
+    expect(tight).toBeGreaterThan(plain);
+  });
+});

@@ -30,12 +30,24 @@ import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 import { addPairEdit, pairKey } from "../engine/pairs";
 import { mobilityState } from "../engine/mobility";
+import { messMinutes } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
 import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
 // Dein Tempo (1.51.7): geschätzt aus deinen Häkchen-Uhrzeiten, je Übungsart und Ausrichtung des Ordens
-const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round(estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary)).total / 5) * 5);
+/** Messpunkte der Einheit (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down, Beweglichkeit nach dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche */
+function sessionMess(ctx: SessionCtx) {
+  const { state, block, week, roleKey, focus } = ctx;
+  const session = state.sessions.find((s) => s.id === sessionId(block.id, week, roleKey));
+  if (session?.done && session.date < ctx.date) return {};
+  const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
+  // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
+  const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
+  return messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
+}
+/** Dauer (1.60.1): Übungen, Warm-up und Cool-down wie gezeigt (eigene Änderungen, engere Seite) plus fällige Messpunkte */
+const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx), ctx.roleKey === "zone2")) / 5) * 5);
 
 /* ---------- Hauptansicht ---------- */
 export function SessionView(ctx: SessionCtx) {
@@ -60,13 +72,7 @@ export function SessionView(ctx: SessionCtx) {
   const isOpen = (k: string, done: boolean) => done || (manual[k] ?? false);
   const toggle = (k: string, done: boolean) => setManual((m) => ({ ...m, [k]: !isOpen(k, done) }));
   // Messpunkte (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche
-  const mess = useMemo(() => {
-    if (session?.done && session.date < ctx.date) return {};
-    const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
-    // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
-    const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
-    return messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
-  }, [state, block, week, roleKey, ctx.date, ctx.dayDate, ctx.profile, focus, session]);
+  const mess = useMemo(() => sessionMess(ctx), [ctx]);
 
   // Teile der Einheit (1.60): Warm-up und Cool-down starten zu, alles andere offen. Langschwert, Schwerpunkt und
   // Training sind eigene Teile in der Reihenfolge des Ordens.

@@ -20,7 +20,7 @@
   "week_3": ["druck_beine", "zug_hinge", "power_skill"],
   "roles": {
     "druck_beine": {
-      "name": "Drücken und Beine", "location": "home", "minutes": 45,
+      "name": "Drücken und Beine", "location": "home", "minutes": 35,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "me-a-0", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt die Schulter vor, ohne die Brust für das Drücken zu ermüden.", "finish": {"kind": "myo"}}},

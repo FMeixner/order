@@ -4,6 +4,7 @@
 import { callSeconds } from "./call";
 import { BEAST_BY_ID } from "../data";
 import type { BeastClass, Block, Drill, EquipmentProfile, Role, Slot, UserProfile, WeaponModule } from "../types";
+import type { Mobility } from "./mobility";
 import { CLASS_ORDER, isWeaponModule, moduleDrills, pathList, roleDrills, shortDrills, shortSwordDrills } from "./plan";
 
 /** Dauer eines Waffen-Blocks (Messer, Langschwert, Stab). Mit Skills (auch null): echte Dauer deiner Stufe, Wiederholungen je etwa 3 s. Ohne (undefined): Richtwert des Ordens wie bisher.
@@ -121,10 +122,11 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
 export interface DurationEstimate { warmup: number; main: number; cooldown: number; total: number }
 
 /** Geschätzte Minuten einer Einheit (A-Woche, ohne −1 Satz). */
-export function estimateRole(role: Role, p: EquipmentProfile, user: UserProfile = NEUTRAL_USER, week = 1, reduced = false, boost = false, pace: Pace = NEUTRAL_PACE): DurationEstimate {
+export function estimateRole(role: Role, p: EquipmentProfile, user: UserProfile = NEUTRAL_USER, week = 1, reduced = false, boost = false, pace: Pace = NEUTRAL_PACE, mob?: Mobility): DurationEstimate {
   const ab = week % 2 === 1 ? "A" : "B";
   const blocks = role.blocks.filter((b) => !b.rotation || b.rotation === ab);
-  const drills = (kind: "wu" | "cd") => roleDrills(role, kind, p, user, week).reduce((s, d) => s + drillSeconds(d, d.groups), 0);
+  // Warm-up und Cool-down wie in der Einheit: eigene Änderungen (role.drillEdit) und engere Seite (mob) eingerechnet
+  const drills = (kind: "wu" | "cd") => roleDrills(role, kind, p, user, week, mob).reduce((s, d) => s + drillSeconds(d, d.groups), 0);
   const warmup = drills("wu") / 60;
   const cooldown = drills("cd") / 60;
   // Aufwärmsätze vor der ersten schweren Mehrgelenksübung je Körperhälfte

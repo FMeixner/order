@@ -38,7 +38,7 @@
       ]
     },
     "unterwegs_kraft": {
-      "name": "Unterwegs-Kraft", "location": "reise", "minutes": 40,
+      "name": "Unterwegs-Kraft", "location": "reise", "minutes": 30,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "rotation": "A", "slot": {"id": "c-u-a1", "core": true, "name": "Bulgarian Split Squat", "sets": 3, "reps": "12-15/Seite", "prog": "reps", "rest": 60}},

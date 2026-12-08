@@ -52,7 +52,7 @@
       ]
     },
     "pump": {
-      "name": "Oberkörper-Pump + Bestie", "location": "home", "minutes": 55, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "name": "Oberkörper-Pump + Bestie", "location": "home", "minutes": 45, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "cl-ub-kl", "name": "Klingen-Seitheben", "sets": 3, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Langer Stock oder Schwert, mit Handgelenkgewicht schwerer; ohne Klinge im Profil: Seitheben mit Kurzhantel."}},
         {"type": "single", "slot": {"id": "cl-ub-3", "core": true, "name": "Seated DB Shoulder Press", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},

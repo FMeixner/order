@@ -11,7 +11,6 @@ import { hasBands, WEEKDAYS } from "../types";
 import { beastOk, beastSkills, hexFor, hexWith } from "./skills";
 import { EXPLOSIVE } from "../../scripts/explosive.mjs";
 import { TIGHT_HOLD, type Mobility } from "./mobility";
-const NEUTRAL_USER_PLAN = {} as UserProfile;
 
 /* ---------- Datum ---------- */
 export function isoDate(d: Date): string {
@@ -1026,7 +1025,8 @@ export function dayDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | u
   const out = [...ids].map(view).filter((v): v is DrillView => !!v).map((v) => (mob.shoulder && upper && v.id === "cd-towel" ? boostSide(v, mob.shoulder.side, [mob.shoulder.side === "rechts" ? "rechte" : "linke"])
     : mob.shoulder && upper && mob.shoulder.where === "unten" && v.id === "cd-pec-door" ? boostSide(v, mob.shoulder.side, [mob.shoulder.side])
     : mob.hip && lower && v.id === "cd-hamstring" ? boostSide(v, mob.hip.side, [mob.hip.side]) : v));
-  return [...out, ...expandDrills(["cd_trap"], NEUTRAL_USER_PLAN, week)];
+  // Trapez und Nacken (1.51.3) seit 1.60.1 nicht mehr fest dabei, im Katalog über den Stift wählbar
+  return out;
 }
 
 export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] {
@@ -1042,7 +1042,7 @@ export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | 
   const own = kind === "wu" ? (role.warmup ?? []).some((l) => l === "gentle" || l === "run_prep") && !(role.warmup ?? []).includes("auto")
     : (role.cooldown ?? []).some((l) => l === "cd_calm") || (!!role.cooldown && !role.cooldown.length);
   const base = own || !hasTraining(role)
-    ? expandDrills(kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : [...(role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), "cd_trap"], user, week).flatMap(fit)
+    ? expandDrills(kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : (role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), user, week).flatMap(fit)
     : dayDrills(role, kind, p, week, mob).flatMap(fit);
   if (!ed) return base;
   const off = new Set(ed.off);

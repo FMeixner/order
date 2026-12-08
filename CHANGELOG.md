@@ -2,7 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [1.60.0] – 2026-12-08
+## [1.60.1] – 2026-12-08
+
+### Geändert
+- **Trapez-Dehnung nicht mehr fest im Cool-down.** Duoball und Trapez-Dehnung stehen im Katalog und lassen sich über den Stift neben „Cool-down“ dazunehmen.
+- **Dauer der Einheit vollständiger:** Die Schätzung oben zählt jetzt fällige Messpunkte mit (Weitsprung etwa 3 Min, Sprint 4, 2k Rudern 10, Pulstest 10, Burpees 2, Beweglichkeit 3; der Pulstest am Grundlage-Tag ist Teil der Grundlage) und rechnet Warm-up und Cool-down so, wie sie in der Einheit stehen: mit deinen Änderungen und den längeren Halten der engeren Seite. Die Minutenangaben fünf weiterer Rollen sind angepasst.
+
+ – 2026-12-08
 
 ### Neu
 - **Dein Jahr als Netz.** Oben im Stand (und klein im Jahr) zeigt ein Netz aus sieben Achsen, wohin dein Jahr gewachsen ist – leistungsunabhängig in trainierten Wochen: Jede erledigte Einheit zahlt ihren Wochenanteil nach dem Inhalt ihres Ordens ein. Ausfälle ziehen nichts ab, das Netz wächst nur. Ein Ring je Orden in der Farbe seiner Hauptachse, außen gestrichelt das Jahresbild aus allen geplanten Phasen. Antippen einer Achse zeigt, was dort gewachsen ist und wo noch Raum ist.
