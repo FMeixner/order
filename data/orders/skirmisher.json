@@ -65,11 +65,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Bestie", "location": "reise", "minutes": 30,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Sprünge und Antritte", "location": "reise", "minutes": 35, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-sk-p", "name": "Pogo Hops", "sets": 3, "reps": "20", "prog": "none", "rest": 45}},
-        {"type": "beast", "id": "bx-sk-bst", "classes": ["bestie"]}
+        {"type": "single", "slot": {"id": "bx-sk-p", "name": "Pogo Hops", "sets": 3, "reps": "20", "prog": "none", "rest": 60}},
+        {"type": "single", "slot": {"id": "bx-sk-bj", "name": "Broad Jump", "sets": 4, "reps": "3", "prog": "none", "rest": 90}},
+        {"type": "module", "module": "run", "variant": "kurz"}
       ]
     }
   }

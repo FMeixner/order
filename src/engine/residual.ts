@@ -104,6 +104,11 @@ export function sessionHits(state: AppState, s: Session): Set<ClockId> {
   }
   for (const b of role.blocks) {
     if (b.type !== "module") continue;
+    // Lauf (1.64): ein abgehakter Abschnitt zählt; ruhig/lang/kurz → aerob, Intervall → aerob und anaerob
+    if (b.module === "run") {
+      if (Object.entries(s.drills).some(([k, v]) => k.startsWith("rn:") && v.some(Boolean))) { hits.add("aerob"); if (b.variant === "hart") hits.add("anaerob"); }
+      continue;
+    }
     const drills = b.module === "flow" ? FLOWS[b.variant]?.drills : b.module === "sharpen" ? SHARPEN[b.variant]?.drills : undefined;
     if (!drills?.some((d) => s.drills[d.id]?.some(Boolean))) continue;
     if (b.module === "flow") hits.add("mobility");

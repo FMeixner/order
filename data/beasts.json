@@ -93,5 +93,12 @@
   {"id":"pg-tiamat","name":"Tiamat","orig":"Tiamat","rounds":4,"minutes":14,"equipment":["sandbag"],"work":"15 Sandbag Bent-Over Row · 10 Sandbag Romanian Deadlift · 10 Sandbag Ground-to-Shoulder · Rest 60s","start":{"kg":20}},
   {"id":"pg-draugr","name":"Draugr","orig":"Draugr","rounds":5,"minutes":14,"equipment":["bar_or_rings"],"work":"5 Pullups · 10 Pike Pushups · 5 Chin-Ups · 20 Reverse Lunges"},
   {"id":"pg-fossegrim","name":"Fossegrim","orig":"Fossegrim","rounds":5,"minutes":13,"equipment":["bar_or_rings"],"work":"10/8/6/4/2 Pullups · 10/8/6/4/2 Hanging Leg Raises · 20/16/12/8/4 Pushups"},
-  {"id":"pg-myling","name":"Myling","orig":"Myling","rounds":4,"minutes":13,"equipment":["bar_or_rings"],"work":"15 Ring Rows · 20 Split Lunges · 15 Ring Rows · 30s Hollow Hold"}
+  {"id":"pg-myling","name":"Myling","orig":"Myling","rounds":4,"minutes":13,"equipment":["bar_or_rings"],"work":"15 Ring Rows · 20 Split Lunges · 15 Ring Rows · 30s Hollow Hold"},
+  {"id":"or-jagd","name":"Burak","orig":"Wilde Jagd","rounds":2,"minutes":32,"equipment":["kb_db","band"],"work":"1k Run · 15 DB Thrusters · 1k Run · 20 Band Ski Pulls"},
+  {"id":"or-erl","name":"Erlkönig","orig":"Erlkönig","rounds":5,"minutes":20,"equipment":["bodyweight_only"],"work":"400m Run · 15 Pushups · 20 Situps"},
+  {"id":"or-kelpie","name":"Kelpie","orig":"Kelpie","rounds":4,"minutes":22,"equipment":["rower","sword"],"work":"400m Row · Zornhau-Leiter 1-2-3-4-5 je Seite"},
+  {"id":"or-barg","name":"Shedim","orig":"Barghest","rounds":3,"minutes":28,"equipment":["sandbag","wall_or_open"],"work":"800m Run · 20m Sandbag Drag · 20m Bear Crawl · 10 Burpee Broad Jumps"},
+  {"id":"or-tatz","name":"Tatzelwurm","orig":"Tatzelwurm","rounds":1,"minutes":20,"equipment":["wall_or_open"],"work":"1k Run · 6 Hill Sprints · 1k Run · 20m Monkey Walk · 1k Run"},
+  {"id":"or-reiter","name":"Alû","orig":"Nachtreiter","rounds":3,"minutes":27,"equipment":["band","wall_or_open"],"work":"500m Run · 4x15m Band Drive · 500m Run · 20 Walking Lunges"},
+  {"id":"or-wolper","name":"Wolpertinger","orig":"Wolpertinger","rounds":3,"minutes":21,"equipment":["bodyweight_only"],"work":"600m Run · 10 Burpees · 20m Bear Crawl"}
 ]

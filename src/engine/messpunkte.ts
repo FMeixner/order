@@ -46,7 +46,7 @@ export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile:
   // Grundlage-Tag (1.54): nur der Pulstest, und zwar am Anfang — er ersetzt die ersten zehn Minuten
   if (opts.zone2) {
     const hr = MESSPUNKTE.find((d) => d.id === "t-hr10")!;
-    return hr.ok(profile) && messDue(state, hr, date) ? { start: { ...hr, pos: "start", how: "Die ersten 10 Minuten der Grundlage: feste Wattzahl, Puls der letzten 5 Minuten eintragen." } } : {};
+    return hr.ok(profile) && messDue(state, hr, date) ? { start: { ...hr, pos: "start", how: "Die ersten 10 Minuten des ruhigen Laufs: flache Strecke, gleiches Tempo wie beim letzten Mal (oder feste Wattzahl auf Rad oder Ruderer), Puls der letzten 5 Minuten eintragen." } } : {};
   }
   for (const d of MESSPUNKTE) {
     if (out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;

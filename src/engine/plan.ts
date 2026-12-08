@@ -5,7 +5,7 @@ import { dayMods, withDay } from "./dayadj";
 import { allRuns } from "./runs";
 import { blockSeconds, boostClass, estimateRole, roleSlots, weaponSeconds } from "./duration";
 import { musclesOf } from "./volume";
-import { BEAST_BY_ID, BEASTS, DM_VARIANTS, DRILL_LISTS, EXERCISES, FLOWS, FOCUS_BY_ID, LS_VARIANTS, SB_VARIANTS, SHARPEN, SKILLS, STAB, SWORD, LONGSWORD } from "../data";
+import { BEAST_BY_ID, BEASTS, DM_VARIANTS, DRILL_LISTS, EXERCISES, FLOWS, FOCUS_BY_ID, LS_VARIANTS, RUNS, SB_VARIANTS, SHARPEN, SKILLS, STAB, SWORD, LONGSWORD, type RunFormat } from "../data";
 import type { AppState, Beast, BeastClass, Block, Drill, EquipmentProfile, Focus, Goal, Load, PlanBlock, Role, UserProfile, Weekday, WeaponModule } from "../types";
 import { hasBands, WEEKDAYS } from "../types";
 import { beastOk, beastSkills, hexFor, hexWith } from "./skills";
@@ -118,13 +118,11 @@ export function trainingDays(state: AppState, b: PlanBlock | null = null): Weekd
 }
 
 /** Rollen in der Reihenfolge der Trainingstage */
-export function defaultRoles(f: Focus, nDays: number, zone2First = false): string[] {
+export function defaultRoles(f: Focus, nDays: number): string[] {
   if (nDays <= 3) return f.week_3.slice(0, Math.max(1, nDays));
   const base = [...f.week_4];
-  // Grundlage-Tag (1.54): nach dem eigenen Bonus; auf Wunsch statt ihm; im Falke (Schnellkraft) nur auf Wunsch
-  const falke = f.goals.primary === "power" || f.goals.primary === "speed";
-  let extras = Object.keys(f.roles).filter((r) => !base.includes(r) && r !== "zone2");
-  if (f.roles.zone2) extras = zone2First ? ["zone2", ...extras] : falke ? extras : [...extras, "zone2"];
+  // Fünfter Tag (1.64): der eigene Bonus des Ordens; der Grundlage-Tag als Zusatz entfällt
+  const extras = Object.keys(f.roles).filter((r) => !base.includes(r));
   // Ab fünf Tagen: Zusatztage zwischen die schweren Tage, damit nicht vier harte Tage am Stück kommen
   const out = [...base];
   extras.slice(0, Math.max(0, nDays - 4)).forEach((x, i) => out.splice(Math.min(out.length, 2 + i * 3), 0, x));
@@ -136,7 +134,7 @@ export function rolesFor(state: AppState, b: PlanBlock, focus?: Focus): string[]
   if (!f) return [];
   const n = trainingDays(state, b).length;
   const custom = state.roleOrder[b.id];
-  const def = defaultRoles(f, n, !!b.zone2);
+  const def = defaultRoles(f, n);
   // Eigene Verteilung gilt, solange sie zur Zahl der Einheiten passt (bei mehr Tagen als Einheiten bleiben Tage frei)
   if (custom && custom.length === def.length && custom.every((r) => f.roles[r])) return custom;
   return def;
@@ -278,6 +276,8 @@ export function beastFits(b: Beast, p: EquipmentProfile): boolean {
       case "rower": case "bike": return true;
       case "box": return p.has.box || true; // eine Bank oder Stufe tut es
       case "sandbag": return p.has.sandbag;
+      // Schwert-Bestien (1.64, Outrider): nur mit Schwert oder Stock
+      case "sword": return !!p.has.sword;
       default: return true;
     }
   });
@@ -1130,7 +1130,15 @@ export function swordList(variant: string, skills: string[] | null | undefined):
   return pathList("sword", variant, skills);
 }
 
-export function moduleDrills(variant: string, user: UserProfile, week: number, module: WeaponModule | "flow" | "sharpen" = "sword"): DrillView[] {
+/** Lauf-Format der Woche (1.64): reihum aus dem Pool, Woche 1 = erstes Format */
+export function runFormat(pool: string, week: number): { id: string; f: RunFormat } | null {
+  const ids = RUNS.pools[pool] ?? (RUNS.formats[pool] ? [pool] : []);
+  if (!ids.length) return null;
+  const id = ids[(Math.max(1, week) - 1) % ids.length];
+  return RUNS.formats[id] ? { id, f: RUNS.formats[id] } : null;
+}
+export function moduleDrills(variant: string, user: UserProfile, week: number, module: WeaponModule | "flow" | "sharpen" | "run" = "sword"): DrillView[] {
+  if (module === "run") return (runFormat(variant, week)?.f.steps ?? []).map((d) => drillView(d, week));
   const list = module === "flow" ? FLOWS[variant]?.drills ?? [] : module === "sharpen" ? SHARPEN[variant]?.drills ?? [] : pathList(module, variant, user.skills);
   return list.filter((d) => !d.rotation || d.rotation === (isAWeek(week) ? "A" : "B")).map((d) => drillView(d, week));
 }

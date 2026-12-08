@@ -16,10 +16,10 @@ describe("Springseil: fester Ersatz ohne Seil", () => {
     expect(reise.has.rope).toBe(false);
     expect(resolveSlot(slot("scout", "seil", "Seilsprints"), gym)?.name).toBe("Seilsprints");
     expect(resolveSlot(slot("scout", "seil", "Seilsprints"), reise)?.name).toBe("High Knees auf der Stelle");
-    expect(resolveSlot(slot("olympian", "bonus", "Seilspringen"), reise)?.name).toBe("Pogo Hops");
+    expect(resolveSlot(slot("pugilist", "bonus", "Seilspringen"), reise)?.name).toBe("Pogo Hops");
     expect(resolveSlot(slot("gladiator", "spiel", "Sprint oder Seilspringen 10 × 30 s"), reise)?.name).toBe("Sprints 10 × 30 s");
     // Leise: Sprünge fallen weg, Mountain Climber bleibt
-    expect(resolveSlot(slot("olympian", "bonus", "Seilspringen"), { ...reise, quiet: true })?.name).toBe("Mountain Climber");
+    expect(resolveSlot(slot("pugilist", "bonus", "Seilspringen"), { ...reise, quiet: true })?.name).toBe("Mountain Climber");
   });
   it("Bestien: Single Unders ohne Seil als Pogo Hops (mutiert)", () => {
     const b = beastLocSub(BEAST_BY_ID["ng-solveig"], reise)!;

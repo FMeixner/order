@@ -65,7 +65,9 @@ export function roleSlots(blocks: Block[], p: EquipmentProfile): Resolved[] {
 }
 
 export function drillSeconds(d: Drill, groups: { value: number; sets: number }[]): number {
-  return groups.reduce((sum, g) => sum + g.sets * (d.mode === "reps" ? g.value * (d.rep_s ?? 3) : g.value), 0) + 10;
+  // Strecke (1.64): Laufen etwa 6 min/km, kurze Einschübe (Kriechen, Tiergang) etwa 1 s je Meter
+  const act = (m: number) => (m >= 200 ? m * 0.36 : m);
+  return groups.reduce((sum, g) => sum + g.sets * (d.mode === "reps" ? g.value * (d.rep_s ?? 3) : d.mode === "activity" ? act(g.value) : g.value), 0) + 10;
 }
 
 /** Viel Energie: Bestie eine Klasse länger (nicht bei −1 Satz und nicht bei festen Pools) */
@@ -74,7 +76,7 @@ export const boostClass = (c: BeastClass): BeastClass => CLASS_ORDER[Math.min(CL
 /** Satzende am letzten Satz: Myo-Reps (Mini-Sätze mit 15 s), Drop-Set (zwei Abstufungen), mechanischer Drop (Kette) */
 export const FINISH_SEC = { myo: 45, drop: 35, mech: 45 } as const;
 
-export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost = false, skills?: string[] | null, pace: Pace = NEUTRAL_PACE): number {
+export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost = false, skills?: string[] | null, pace: Pace = NEUTRAL_PACE, week = 1): number {
   switch (b.type) {
     case "single": {
       const s = b.slot;
@@ -111,6 +113,8 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
     }
     case "module": {
       if (b.module === "call") return callSeconds(b, p);
+      // Lauf (1.64): das Format dieser Woche, Kurztag halbiert
+      if (b.module === "run") { const ds = moduleDrills(b.variant, NEUTRAL_USER, week, "run"); return (b.short ? shortDrills(ds) : ds).reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP; }
       if (b.module === "flow" || b.module === "sharpen") return moduleDrills(b.variant, NEUTRAL_USER, 1, b.module).reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP;
       if (p.has.sword) return weaponSeconds(b.module, b.variant, skills, boost, b.short) + SETUP;
       if (b.fallbackFlow) { const ds = b.short ? shortDrills(moduleDrills(b.fallbackFlow, NEUTRAL_USER, 1, "flow")) : moduleDrills(b.fallbackFlow, NEUTRAL_USER, 1, "flow"); return ds.reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP; }
@@ -132,6 +136,6 @@ export function estimateRole(role: Role, p: EquipmentProfile, user: UserProfile 
   // Aufwärmsätze vor der ersten schweren Mehrgelenksübung je Körperhälfte
   const warmSets = [...warmupKeys(roleSlots(blocks, p)).values()].reduce((a, c) => a + c, 0);
   const skills = user === NEUTRAL_USER ? undefined : user.skills ?? null;
-  const main = (blocks.reduce((s, b) => s + blockSeconds(b, p, reduced, boost && !reduced, skills, pace), 0) + warmSets * WARM_SEC) / 60;
+  const main = (blocks.reduce((s, b) => s + blockSeconds(b, p, reduced, boost && !reduced, skills, pace, week), 0) + warmSets * WARM_SEC) / 60;
   return { warmup, main, cooldown, total: warmup + main + cooldown };
 }

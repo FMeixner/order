@@ -4,7 +4,7 @@ import { FLOWS, FOCUS_BY_ID, SHARPEN } from "../data";
 import type { BeastResult, Block, Role, Session, WeaponModule } from "../types";
 import { estimateRole } from "../engine/duration";
 import { swapRunBeast } from "../engine/cardio";
-import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
+import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, runFormat, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
 import { dayMods } from "../engine/dayadj";
 import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../engine/progression";
 import type { Resolved } from "../engine/resolve";
@@ -15,7 +15,7 @@ import { Collapse, Seg } from "./common";
 import { paceFor } from "../engine/pace";
 import { BeastCard } from "./session/BeastCard";
 import { CallCard } from "./session/CallCard";
-import { allDrillsDone, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
+import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { SlotCard, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
 import { collectItems, type Item, pinBeasts } from "./session/items";
@@ -46,13 +46,15 @@ function sessionMess(ctx: SessionCtx) {
   const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
   // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
   const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
-  const m = messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
+  // Pulstest (1.64): am ruhigen Lauftag (früher am Grundlage-Tag)
+  const easyRun = (focus.roles[roleKey]?.blocks ?? []).some((b) => b.type === "module" && b.module === "run" && b.variant !== "hart" && b.variant !== "kurz");
+  const m = messFor(state, ctx.profile, at, { noEnd, zone2: easyRun });
   // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
   for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
   return m;
 }
 /** Dauer (1.60.1): Übungen, Warm-up und Cool-down wie gezeigt (eigene Änderungen, engere Seite) plus fällige Messpunkte */
-const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx), ctx.roleKey === "zone2")) / 5) * 5);
+const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx), true)) / 5) * 5);
 
 /* ---------- Hauptansicht ---------- */
 export function SessionView(ctx: SessionCtx) {
@@ -283,8 +285,9 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
   // Aufrufer (ItemCard) stellt module-Block mit drills sicher
   const b = it.block as Extract<Block, { type: "module" }>;
   const drills = it.drills ?? [];
-  const prefix = b.module === "flow" ? "fl" : b.module === "sharpen" ? "sh" : b.module === "longsword" ? "ls" : b.module === "stab" ? "sb" : "dm";
-  const title = it.fill ?? (b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? sharpenTitle(ctx, b.variant) : isWeaponModule(b.module) ? MODULE_LABEL[b.module] : "");
+  const prefix = b.module === "run" ? "rn" : b.module === "flow" ? "fl" : b.module === "sharpen" ? "sh" : b.module === "longsword" ? "ls" : b.module === "stab" ? "sb" : "dm";
+  const run = b.module === "run" ? runFormat(b.variant, ctx.week) : null;
+  const title = it.fill ?? (run ? `Lauf · ${run.f.name}` : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? sharpenTitle(ctx, b.variant) : isWeaponModule(b.module) ? MODULE_LABEL[b.module] : "");
   const allDone = allDrillsDone(drills, session?.drills ?? {}, prefix);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -293,7 +296,8 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
     return () => clearTimeout(id);
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Collapse title={title} meta={`${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open} onOpenChange={setOpen}>
+    <Collapse title={title} meta={run ? `${drills.length} Abschnitte` : `${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open} onOpenChange={setOpen}>
+      {run && <div className="muted small">{run.f.how} Tempo nach Sprechtest: ruhig = ganze Sätze, zügig = kurze Sätze, hart = einzelne Wörter. Ohne Laufstrecke: gleiche Abschnitte auf Ruderer oder Rad.</div>}
       {it.sword && <div className="muted small">Statt {MODULE_LABEL[it.sword.module]}: „{ctx.profile.name}“ hat kein Schwert und keinen Stock. Mit Stock kommt hier dein {MODULE_LABEL[it.sword.module]}-Block.</div>}
       {b.module === "flow" && <div className="muted small">Jede Zeile ist eine Kette: einmal durch ist eine Wiederholung. Erst alle Wiederholungen einer Seite, dann die andere.</div>}
       {b.module === "sharpen" && <div className="muted small">{SHARPEN[b.variant]?.why}</div>}
@@ -533,8 +537,8 @@ export function SessionPreview(ctx: SessionCtx) {
           if (it.drills) {
             if (it.block.type === "module" && !isWeaponModule(it.block.module)) return (
               <div key={i} className="preview-group">
-                <div className="block-label amber">{it.fill ?? (it.block.module === "flow" ? FLOWS[it.block.variant]?.name : sharpenTitle(ctx, it.block.variant))}</div>
-                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{d.mode === "reps" ? `${d.value}×` : fmt(d.value)}{d.sides ? " je Seite" : ""}</span></div>)}
+                <div className="block-label amber">{it.fill ?? (it.block.module === "run" ? `Lauf · ${runFormat(it.block.variant, ctx.week)?.f.name ?? ""}` : it.block.module === "flow" ? FLOWS[it.block.variant]?.name : sharpenTitle(ctx, it.block.variant))}</div>
+                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d)}</span></div>)}
               </div>
             );
             let w: (Extract<Block, { type: "module" }> & { module: WeaponModule }) | null = null;
@@ -543,7 +547,7 @@ export function SessionPreview(ctx: SessionCtx) {
             return (
               <div key={i} className="preview-group">
                 <div className="block-label amber">{w ? MODULE_LABEL[w.module] : ""}{lv ? ` · Stufe ${lv}` : ""}</div>
-                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{d.mode === "reps" ? `${d.sets && d.sets > 1 ? `${d.sets} × ` : ""}${d.value}` : fmt(d.value * (d.sets ?? 1))}{d.sides ? " je Seite" : ""}</span></div>)}
+                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d)}</span></div>)}
               </div>
             );
           }

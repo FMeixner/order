@@ -76,11 +76,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Bestie", "location": "home", "minutes": 30,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Masse und Bestie", "location": "home", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "beast", "id": "bx-me-bst", "classes": ["bestie"]},
-        {"type": "single", "slot": {"id": "bx-me-c", "name": "Copenhagen Plank", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 2, "prog": "hold", "rest": 30, "note": "pro Seite"}}
+        {"type": "superset", "rest": 75, "slots": [{"id": "bx-me-sp", "name": "DB Shoulder Press", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}, {"id": "bx-me-ro", "name": "Double DB Row", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "bx-me-bs", "name": "Bulgarian Split Squat", "sets": 3, "reps": "10-12/Seite", "prog": "double", "rest": 60}},
+        {"type": "beast", "id": "bx-me-bst", "classes": ["plage"]}
       ]
     }
   }

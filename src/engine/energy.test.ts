@@ -62,7 +62,8 @@ describe("Bestien an Tag 5 und Energie", () => {
       if (x.minutes > n.minutes) longer++;
       expect(pickBeast(b, { ...o, reduced: true, boost: true })?.id).toBe(pickBeast(b, { ...o, reduced: true })?.id);
     }
-    expect(longer).toBeGreaterThan(12);
+    // 1.64: Assassins Bonus hat nur noch eine Bestie (vorher zwei)
+    expect(longer).toBeGreaterThan(6);
   });
 });
 

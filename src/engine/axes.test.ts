@@ -38,6 +38,6 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     }
   });
   it("Reinheits-Gate (1.56): Hybride sind bewusst geführt und nehmen nicht teil", () => {
-    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "conqueror", "gladiator", "monk", "troubadour"]);
+    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "conqueror", "gladiator", "monk", "outrider", "troubadour"]);
   });
 });

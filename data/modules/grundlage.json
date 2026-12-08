@@ -1,6 +1,0 @@
-{
-  "_info": "Grundlage-Tag (1.54): eine gemeinsame Rolle für alle Orden, als Schlüssel `zone2` in jeden Orden eingehängt (src/data.ts), außer in Ausdauer-Orden mit eigener Grundlage. Ab sechs Trainingstagen automatisch, für den fünften Tag im Ordensstart wählbar. Im Falke (Schnellkraft) nur auf Wunsch.",
-  "role": {"name": "Grundlage", "location": "reise", "minutes": 35, "warmup": ["short_base"], "cooldown": ["cd_general"], "blocks": [
-    {"type": "single", "slot": {"id": "zone2-1", "name": "Lockere Grundlage", "kind": "timer", "minutes": 30, "max": 45, "step": 5, "prog": "minutes", "note": "Zone 2, Sprechtempo: ganze Sätze gehen noch. Rad, Rudergerät oder zügiges Gehen; Laufen nur, wenn nichts anderes geht."}}
-  ]}
-}

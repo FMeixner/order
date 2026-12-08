@@ -73,19 +73,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Unterarme und Nacken", "location": "home", "minutes": 45,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Pump und Bestie", "location": "home", "minutes": 30, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "bx-as-fa", "name": "Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"},
-          {"id": "bx-as-fb", "name": "Reverse Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"}
-        ]},
-        {"type": "superset", "rest": 45, "slots": [
-          {"id": "bx-as-na", "name": "Neck Curl", "sets": 2, "reps": "15-25", "prog": "reps"},
-          {"id": "bx-as-nb", "name": "Neck Extension", "sets": 2, "reps": "15-25", "prog": "reps"}
-        ]},
-        {"type": "beast", "id": "bx-as-bst", "classes": ["plage"]},
-        {"type": "beast", "id": "bx-as-bst2", "classes": ["plage"]}
+        {"type": "superset", "rest": 45, "slots": [{"id": "bx-as-la", "name": "DB Lateral Raise", "sets": 3, "reps": "15-20", "prog": "double", "rest": 60}, {"id": "bx-as-hc", "name": "Hammer Curl", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "bx-as-pu", "name": "Push-Up", "sets": 2, "reps": "AMRAP-2", "prog": "reps", "rest": 60}},
+        {"type": "beast", "id": "bx-as-bst", "classes": ["plage"]}
       ]
     }
   }

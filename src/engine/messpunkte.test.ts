@@ -55,18 +55,12 @@ describe("Keine Testwochen mehr (1.53)", () => {
   });
 });
 
-describe("Grundlage-Tag (1.54)", async () => {
+describe("Fünfter Tag ohne Grundlage-Schalter (1.64)", async () => {
   const { defaultRoles } = await import("./plan");
-  it("als sechster Tag automatisch, auf Wunsch statt Orden-Bonus, im Falke nur auf Wunsch", () => {
-    expect(defaultRoles(FOCUS_BY_ID.knight, 6)).toContain("zone2");
-    expect(defaultRoles(FOCUS_BY_ID.knight, 5)).not.toContain("zone2");
-    expect(defaultRoles(FOCUS_BY_ID.knight, 5, true)).toContain("zone2");
-    expect(defaultRoles(FOCUS_BY_ID.olympian, 6)).not.toContain("zone2");
-    expect(defaultRoles(FOCUS_BY_ID.olympian, 5, true)).toContain("zone2");
-    expect(FOCUS_BY_ID.pilgrim.roles.zone2).toBeUndefined();
-  });
-  it("King ohne eigenen Bonus: Grundlage ist der fünfte Tag", () => {
-    expect(defaultRoles(FOCUS_BY_ID.king, 5)).toContain("zone2");
+  it("kein Grundlage-Tag mehr; jeder Orden hat seinen eigenen fünften Tag", () => {
+    for (const f of Object.values(FOCUS_BY_ID)) expect(f.roles.zone2).toBeUndefined();
+    expect(defaultRoles(FOCUS_BY_ID.knight, 6)).not.toContain("zone2");
+    expect(defaultRoles(FOCUS_BY_ID.king, 5)).toContain("bonus");
   });
   it("am Grundlage-Tag nur der Pulstest, am Anfang", () => {
     const m = messFor(emptyState(), gym, "2026-12-08", { zone2: true });

@@ -25,6 +25,8 @@ const PATHS: Record<string, string> = {
   pugilist: "M13 21c0-8 6-13 13-13h3c6 0 9 6 9 13v7c0 7-5 11-11 11h-5c-6 0-9-4-9-9zM13 25c5 0 9 2 9 7M17 39v5h16v-5",
   scout: "M6 24C13 14 35 14 42 24C35 34 13 34 6 24zM27 24a3 3 0 1 1-6 0a3 3 0 1 1 6 0M38 8l6 6M44 14l-7 1M44 14l-1-7",
   smith: "M5 13h31v3c0 5-4 8-9 8h-1v7h5v5H17v-5h5v-7h-3c-7 0-11-4-14-11zM36 13h7M14 42h20",
+  /** Outrider: Hufeisen mit Bewegungsstrichen (Aufbau und Laufen) */
+  outrider: "M17 42V24a11 11 0 0 1 22 0v18M13 42h8M35 42h8M4 18h8M2 26h8M4 34h8",
   troubadour: "M17 41c-8-7-7-17 1-22s17-3 17 5c0 10-10 23-18 17zM31 19l9-12M36 4l6 6M27 30a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
   /** Testwoche: Turnier der Klingen, gekreuzte Lanzen mit Schild */
   test: "M6 42L40 8M40 8l-1 5M40 8l-5 1M42 42L8 8M8 8l1 5M8 8l5 1M24 16l9 3v7c0 6-4 10-9 12-5-2-9-6-9-12v-7z",

@@ -106,7 +106,7 @@ export type Block =
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
     }
-  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true }
+  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true }
 
 /** Die drei Waffen-Module mit Lernweg: Messer, Langschwert, Stab (Stock reicht). */
 export type WeaponModule = "sword" | "longsword" | "stab";
@@ -324,6 +324,7 @@ export interface PlanBlock {
   /** Seiten ausgleichen (1.51): je Einheit und Körperhälfte eine Nebenübung einseitig */
   unilateral?: boolean;
   /** Grundlage-Tag (1.54): der fünfte Tag wird Grundlage statt Orden-Bonus (im Falke: Grundlage überhaupt erst dabei) */
+  /** veraltet seit 1.64 (Grundlage-Tag entfällt), bleibt nur für alte Sicherungen */
   zone2?: boolean;
 }
 

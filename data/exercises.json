@@ -1957,5 +1957,66 @@
   "Slider Plank Jack": {
     "equip": "bodyweight",
     "desc": "Unterarmstütz, Füße auf Slidern oder Handtüchern auf glattem Boden. Beine langsam auseinander und wieder zusammen gleiten lassen, Becken ruhig, gleichmäßig weiteratmen."
+  },
+  "DB Thruster": {
+    "equip": "dumbbell",
+    "desc": "Zwei Kurzhanteln auf den Schultern, tief in die Hocke, kraftvoll hoch und die Hanteln im selben Zug über den Kopf drücken. Ersatz für Wall Balls."
+  },
+  "Band Ski Pull": {
+    "equip": "band",
+    "desc": "SkiErg-Ersatz: Band hoch verankert, beide Enden greifen, mit gestreckten Armen kraftvoll nach unten ziehen, Hüfte beugt mit, wieder aufrichten.",
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "reps": "20/Seite"
+      }
+    ]
+  },
+  "Band Drive": {
+    "equip": "band",
+    "space": true,
+    "desc": "Schlitten-Ersatz: Band hinter dir am Pfosten verankert, um die Hüfte gelegt. Mit starker Vorlage gegen den Zug laufen, kurze kraftvolle Schritte, Knie hoch.",
+    "instead": [
+      {
+        "name": "Wall Drive March",
+        "reps": "20/Seite"
+      }
+    ]
+  },
+  "Wall Drive March": {
+    "equip": "bodyweight",
+    "desc": "Hände an der Wand, Körper schräg wie beim Schlittenschieben, im Wechsel Knie kraftvoll zur Brust treiben."
+  },
+  "Sandbag Drag": {
+    "equip": "sandbag",
+    "space": true,
+    "desc": "Schlitten-Ersatz zum Ziehen: Seil am Sandsack oder Rucksack, Hand über Hand heranziehen oder rückwärts gehend ziehen.",
+    "instead": [
+      {
+        "name": "Band Row",
+        "reps": "20"
+      }
+    ]
+  },
+  "Towel Push": {
+    "equip": "bodyweight",
+    "space": true,
+    "desc": "Schlitten-Ersatz zum Schieben: Hände auf einem Handtuch oder einer Hantelscheibe auf glattem Boden, mit flachem Rücken vorwärts schieben."
+  },
+  "Monkey Walk": {
+    "equip": "bodyweight",
+    "space": true,
+    "desc": "Tief in der Hocke, Hände seitlich aufsetzen und mit beiden Füßen seitlich nachspringen, wie ein Affe. Hüfte bleibt unten."
+  },
+  "Bear Crawl": {
+    "equip": "bodyweight",
+    "space": true,
+    "desc": "Auf Händen und Füßen, Knie knapp über dem Boden, diagonal krabbeln, Rücken flach.",
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "reps": "20/Seite"
+      }
+    ]
   }
 }

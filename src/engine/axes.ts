@@ -65,6 +65,12 @@ function blockAxis(b: Block): [AxisId, number][] {
       // außer Schattenboxen (Technikfluss) und Stab (ausdrücklich ruhig und genau statt schnell).
       if (b.module === "call") return [[b.variant === "schatten" || b.variant === "stab" ? "skill" : "schnellkraft", m]];
       if (b.module === "sharpen") return [];
+      // Lauf (1.64): ruhig und lang ist Ausdauer; Intervalle vor allem Ausdauer (VO₂max), etwas Kondition; kurz mit Antritten
+      if (b.module === "run") {
+        if (b.variant === "hart") return [["ausdauer", 30], ["kondition", 6]];
+        if (b.variant === "kurz") return [["ausdauer", 18], ["schnellkraft", 4]];
+        return [["ausdauer", b.variant === "lang" ? 75 : 55]];
+      }
       return [["skill", m]];
     }
   }

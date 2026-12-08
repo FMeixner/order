@@ -113,7 +113,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     // Schwerpunkt Skill (1.51): die schwächste(n) Dimension(en) auf den nächsten Stern hin, als echte Übung zum Loggen
     if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") return skillItem(ctx, b);
     if (b.type === "module" && b.module === "call") return { block: b, resolved: [], call: callView(b, ctx.state.user, ctx.week, ctx.profile, { deload: ctx.reduced }) ?? undefined };
-    if (b.type === "module" && b.module !== "call" && (b.module === "flow" || b.module === "sharpen" || ctx.profile.has.sword)) {
+    if (b.type === "module" && b.module !== "call" && (b.module === "flow" || b.module === "sharpen" || b.module === "run" || ctx.profile.has.sword)) {
       const full = moduleDrills(b.variant, ctx.state.user, ctx.week, b.module);
       // Kurztag: beim Schwert bleibt jede Übung, ein Satz weniger (der Ersatz-Flow ohne Schwert läuft in der Kurzfassung)
       const drills = b.short ? shortSwordDrills(full) : full;

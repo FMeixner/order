@@ -75,12 +75,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Griff und Tragen", "location": "gym", "minutes": 30,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Technikvolumen", "location": "gym", "minutes": 30, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-sm-f", "name": "Farmer's Carry", "sets": 4, "reps": "40 m", "prog": "weight", "rest": 90}},
-        {"type": "single", "slot": {"id": "bx-sm-h", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "rest": 60, "max": 90, "step": 5}},
-        {"type": "beast", "id": "bx-sm-bst", "classes": ["bestie"]}
+        {"type": "single", "slot": {"id": "bx-sm-fs", "name": "Front Squat", "sets": 4, "reps": "4", "prog": "double", "rest": 120, "home": "Goblet Squat", "note": "Leicht und schnell: jede Wiederholung wie die erste."}},
+        {"type": "single", "slot": {"id": "bx-sm-rd", "name": "Romanian Deadlift", "sets": 3, "reps": "6", "prog": "double", "rest": 120, "home": "KB Romanian Deadlift"}},
+        {"type": "single", "slot": {"id": "bx-sm-fc", "name": "Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "none", "rest": 60}}
       ]
     }
   }

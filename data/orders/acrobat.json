@@ -65,7 +65,7 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Handgelenke und Handstand", "location": "home", "minutes": 30,
+      "name": "Bonus: Handstand", "location": "home", "minutes": 30,
       "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "bx-ac-w", "name": "Wrist Prep", "sets": 2, "reps": "10", "prog": "none", "rest": 30}},

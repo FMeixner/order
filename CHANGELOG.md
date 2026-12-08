@@ -2,6 +2,18 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.64.0] – 2026-12-08
+
+### Neu
+- **Outrider – Aufbau und Laufen.** Zweimal Ganzkörper für die Masse, ein ruhiger Lauf aus der Laufbibliothek, ein Stationen-Tag als Bestie im Hyrox-Stil und als Bonus ein kurzer Lauf mit Steigerungen oder Bergsprints. Neue Stationen-Bestien: Burak, Erlkönig, Kelpie (Rudern und Zornhau-Leiter, nur mit Schwert), Shedim, Tatzelwurm, Alû, Wolpertinger. Ersatz ohne Gerät: DB Thruster statt Wall Ball, Band Ski Pull statt SkiErg, Band Drive, Towel Push und Bergsprints statt Schlitten, Sandbag Drag zum Ziehen; dazu Monkey Walk und Bear Crawl.
+- **Laufbibliothek** für Outrider, Troubadour und Pilgrim: gewürzte Grundlage (mit Einschüben), Blocklauf, Fahrtspiel, langer Lauf, 4 × 4 Minuten, 15/15, 30/30, Bergintervalle, Steigerungen, Bergsprints. Das Format wechselt jede Woche; Zeiten laufen mit Uhr, Strecken hakst du ab, Tempo nach Sprechtest.
+
+### Geändert
+- **Troubadour: Kraft und Laufen.** Lauf ruhig, Laufintervall und als Bonus ein langer Lauf statt Schulterpflege.
+- **Pilgrim** läuft ruhig und im Intervall aus der Laufbibliothek; Bonus: Lauf kurz und Füße.
+- **Fünfter Tag je Orden.** Der Schalter „Grundlage statt Orden-Bonus“ und der eingehängte Grundlage-Tag entfallen. Jeder Orden hat einen Bonustag, der sein Ziel vertieft: Knight Masse C, Herald Pump, Mercenary Masse und Bestie, Assassin Pump und Bestie, Smith Technikvolumen, Olympian Sprung- und Sprinttechnik, Skirmisher Sprünge und Antritte, Pugilist Schattenboxen, Huntsman Parkour-Technik; Scout (Sprint-ABC) und King (kurze Bestie und Haltung) haben jetzt einen.
+- Der Pulstest läuft am ruhigen Lauftag der Lauf-Orden.
+
 ## [1.63.0] – 2026-12-08
 
 ### Geändert

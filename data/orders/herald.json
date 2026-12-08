@@ -71,12 +71,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Griff", "location": "home", "minutes": 25,
-      "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Pump", "location": "home", "minutes": 30, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-he-h", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "rest": 45, "max": 90, "step": 5}},
-        {"type": "single", "slot": {"id": "bx-he-f", "name": "Farmer's Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}},
-        {"type": "beast", "id": "bx-he-bst", "classes": ["plage"]}
+        {"type": "superset", "rest": 45, "slots": [{"id": "bx-he-la", "name": "DB Lateral Raise", "sets": 3, "reps": "15-20", "prog": "double", "rest": 60}, {"id": "bx-he-hc", "name": "Hammer Curl", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "bx-he-pu", "name": "Push-Up", "sets": 2, "reps": "AMRAP-2", "prog": "reps", "rest": 60}},
+        {"type": "single", "slot": {"id": "bx-he-ca", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45}}
       ]
     }
   }

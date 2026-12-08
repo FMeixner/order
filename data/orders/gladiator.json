@@ -73,12 +73,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Tragen und Griff", "location": "reise", "minutes": 35,
+      "name": "Bonus: Bestie und Tragen", "location": "reise", "minutes": 35,
       "warmup": ["short_base"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "beast", "id": "gl-bo-1", "classes": ["ungeheuer"], "pace": "easy"},
-        {"type": "single", "slot": {"id": "gl-bo-2", "name": "Farmer's Carry", "reise": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}},
-        {"type": "single", "slot": {"id": "gl-bo-3", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "rest": 60, "max": 90, "step": 5}}
+        {"type": "single", "slot": {"id": "gl-bo-2", "name": "Farmer's Carry", "reise": "Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}}
       ]
     }
   }

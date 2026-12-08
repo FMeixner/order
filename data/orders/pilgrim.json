@@ -83,20 +83,24 @@
       ]
     },
     "grundlage": {
-      "name": "Grundlage", "location": "reise", "minutes": 60,
-      "warmup": ["run_prep"], "cooldown": ["cd_lower", "cd_stab"],
+      "name": "Lauf ruhig", "location": "reise", "minutes": 60, "warmup": ["run_prep"], "cooldown": ["cd_lower", "cd_stab"],
       "blocks": [
-        {"type": "single", "slot": {"id": "rh-g-1", "name": "Lockere Grundlage", "kind": "timer", "minutes": 45, "max": 75, "step": 5, "prog": "minutes", "note": "Sprechtempo. Lauf, Rad, Rudern oder Wandern."}}
+        {"type": "module", "module": "run", "variant": "ruhig"}
       ]
     },
     "bonus": {
-      "name": "Bonus: Füße und Schienbein", "location": "home", "minutes": 45,
-      "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
+      "name": "Bonus: Lauf kurz und Füße", "location": "reise", "minutes": 35, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-pi-c", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45}},
-        {"type": "single", "slot": {"id": "bx-pi-t", "name": "Tibialis Raise", "sets": 3, "reps": "15-25", "prog": "reps", "rest": 45}},
-        {"type": "single", "slot": {"id": "bx-pi-b", "name": "Einbeinstand, Augen zu", "kind": "hold", "hold": 30, "sets": 2, "prog": "hold", "rest": 30, "max": 60, "step": 5, "note": "pro Seite"}},
-        {"type": "beast", "id": "bx-pi-bst", "classes": ["ungeheuer"], "pace": "easy"}
+        {"type": "module", "module": "run", "variant": "kurz"},
+        {"type": "single", "slot": {"id": "bx-pi-ca", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45}},
+        {"type": "single", "slot": {"id": "bx-pi-ti", "name": "Tibialis Raise", "sets": 3, "reps": "15-25", "prog": "reps", "rest": 45}}
+      ]
+    },
+    "intervalle": {
+      "name": "Laufintervall", "location": "reise", "minutes": 55, "warmup": ["short_base", "run_prep", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
+      "blocks": [
+        {"type": "module", "module": "run", "variant": "hart"},
+        {"type": "superset", "rest": 60, "slots": [{"id": "rh-i-2a", "name": "Bodyweight Squat", "sets": 2, "reps": "15-30", "prog": "ladder", "ladder": ["Bodyweight Squat", "Squat Jump"]}, {"id": "rh-i-2b", "name": "Push-Up", "sets": 2, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Deficit Push-Up", "Archer Push-Up"]}, {"id": "rh-i-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}]}
       ]
     }
   }

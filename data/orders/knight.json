@@ -67,15 +67,11 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Unterarme und Bestie", "location": "gym", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Masse C", "location": "gym", "minutes": 35, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "bx-kn-fa", "name": "Wrist Curl", "sets": 2, "reps": "12-20", "prog": "double"},
-          {"id": "bx-kn-fb", "name": "Reverse Wrist Curl", "sets": 2, "reps": "12-20", "prog": "double"}
-        ]},
-        {"type": "single", "slot": {"id": "bx-kn-h", "name": "Dead Hang", "kind": "hold", "hold": 30, "sets": 2, "prog": "hold", "rest": 60, "max": 90, "step": 5}},
-        {"type": "single", "slot": {"id": "kn-b-rd", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 60}},
-        {"type": "beast", "id": "bx-kn-bst", "classes": ["bestie", "ungeheuer"]}
+        {"type": "superset", "rest": 60, "slots": [{"id": "bx-kn-la", "name": "DB Lateral Raise", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}, {"id": "kn-b-rd", "name": "DB Rear Delt Fly", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}]},
+        {"type": "superset", "rest": 60, "slots": [{"id": "bx-kn-cu", "name": "Incline DB Curl", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}, {"id": "bx-kn-tr", "name": "DB Overhead Triceps Extension", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}]},
+        {"type": "single", "slot": {"id": "bx-kn-ca", "name": "Standing Calf Raise", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60, "home": "Single-Leg Calf Raise"}}
       ]
     }
   }

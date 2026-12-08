@@ -60,14 +60,10 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Seil und Unterarme", "location": "home", "minutes": 35, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
+      "name": "Bonus: Schattenboxen", "location": "home", "minutes": 30, "warmup": ["short_base", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "single", "slot": {"id": "bx-pu-r", "name": "Seilspringen", "kind": "interval", "interval": {"work": 40, "rest": 20, "rounds": 8}, "prog": "none"}},
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "bx-pu-fa", "name": "Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"},
-          {"id": "bx-pu-fb", "name": "Reverse Wrist Curl", "sets": 3, "reps": "12-20", "prog": "double"}
-        ]},
-        {"type": "beast", "id": "bx-pu-bst", "classes": ["plage"]}
+        {"type": "single", "slot": {"id": "bx-pu-sb", "name": "Shadow Boxing", "prog": "none", "kind": "interval", "interval": {"work": 180, "rest": 60, "rounds": 4}, "note": "Runden wie im Kampf: Kombinationen, Beinarbeit, Abwehr."}},
+        {"type": "single", "slot": {"id": "bx-pu-r", "name": "Seilspringen", "prog": "none", "kind": "interval", "interval": {"work": 40, "rest": 20, "rounds": 8}}}
       ]
     }
   }

@@ -264,6 +264,13 @@
         "Wasser und Elektrolyte bei langen Ausflügen; der Schwertarm trinkt mit."
       ]
     },
+    "outrider": {
+      "goal": "Masse aufbauen und weit laufen",
+      "lines": [
+        "Laufen und Aufbau zugleich: eher Erhaltung als Defizit, Kohlenhydrate um die Läufe herum.",
+        "Eiweiß über den Tag verteilt, nach dem Stationen-Tag eine richtige Mahlzeit."
+      ]
+    },
     "pilgrim": {
       "goal": "Ausdauer für den langen Weg",
       "lines": [

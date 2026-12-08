@@ -25,7 +25,7 @@ import { halfOf } from "./warmup";
 
 /** Die vier Kernübungen des Tages (Kern zuerst, dann schwer, dann Mehrgelenk); verdichtet darf eine fünfte bleiben */
 /** Bleibt am Kurztag drin, nur kürzer: Waffen-Module und der Ansage-Drill (halbe Runden) */
-const keptModule = (m: string) => isWeaponModule(m) || m === "call";
+const keptModule = (m: string) => isWeaponModule(m) || m === "call" || m === "run";
 export const SHORT_KEEP = 4;
 export const SHORT_MAX = 5;
 /** Zielzeit der kurzen Einheit in Minuten */

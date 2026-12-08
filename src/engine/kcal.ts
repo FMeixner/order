@@ -17,6 +17,8 @@ const SLOT_BURN: Record<SlotKind, number> = { interval: 0.85, timer: 0.8, streng
 /** Burn je Block, nach seinen Übungen: Bestien verbrennen am meisten, Kontrastpaare und Supersets liegen dahinter, Module/Skill kaum. */
 function blockBurn(b: Block): number {
   if (b.type === "beast") return 1;
+  // Lauf (1.64): verbrennt wie eine Bestie
+  if (b.type === "module" && b.module === "run") return 1;
   if (b.type === "contrast") return 0.65;
   if (b.type === "module") return 0.15;
   const slots = b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : [];
@@ -36,7 +38,7 @@ export function burnOf(f: Focus, load: Load = "medium"): number {
     const blocks = r.blocks.filter((b) => b.rotation !== "B");
     let score = 0, weight = 0;
     for (const b of blocks) {
-      const w = b.type === "beast" ? 2 : 1;
+      const w = b.type === "beast" || (b.type === "module" && b.module === "run") ? 2 : 1;
       score += blockBurn(b) * w;
       weight += w;
     }

@@ -52,6 +52,7 @@ function BlockLines({ b, c }: { b: Block; c: Ctx }) {
 }
 
 /** Kurzfassung eines Blocks: nur Namen, ohne Dosis */
+const RUN_LABEL: Record<string, string> = { ruhig: "Lauf ruhig", hart: "Laufintervall", kurz: "Lauf kurz", lang: "Langer Lauf", grundlage: "Grundlage gewürzt" };
 function blockNames(b: Block, c: Ctx): string[] {
   const nm = (s: Slot) => slotLine(s, c)?.split(" · ")[0] ?? null;
   switch (b.type) {
@@ -59,7 +60,7 @@ function blockNames(b: Block, c: Ctx): string[] {
     case "superset": return b.slots.map(nm).filter(Boolean) as string[];
     case "contrast": return [nm(b.heavy), b.explosive.name].filter(Boolean) as string[];
     case "beast": return ["Bestie"];
-    case "module": return [b.module === "call" ? CALLS[b.variant]?.name ?? "Ansage" : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? "Schwerpunkt" : MODULE_LABEL[b.module]];
+    case "module": return [b.module === "call" ? CALLS[b.variant]?.name ?? "Ansage" : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? "Schwerpunkt" : b.module === "run" ? RUN_LABEL[b.variant] ?? "Lauf" : MODULE_LABEL[b.module]];
   }
 }
 

@@ -58,6 +58,14 @@
         ]},
         {"type": "beast", "id": "sc-k-b", "classes": ["plage"]}
       ]
+    },
+    "bonus": {
+      "name": "Bonus: Sprint-ABC", "location": "reise", "minutes": 35, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
+      "blocks": [
+        {"type": "single", "slot": {"id": "bx-sc-sk", "name": "Skipping Jumps", "sets": 3, "reps": "30", "prog": "none", "rest": 60}},
+        {"type": "module", "module": "run", "variant": "kurz"},
+        {"type": "single", "slot": {"id": "bx-sc-ti", "name": "Tibialis Raise", "sets": 2, "reps": "15-25", "prog": "reps", "rest": 45}}
+      ]
     }
   }
 }

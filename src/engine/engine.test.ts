@@ -171,8 +171,8 @@ describe("Progression", () => {
 });
 
 describe("Orden und Plan", () => {
-  it("lädt alle 23 Orden", () => {
-    expect(FOCI.length).toBe(23);
+  it("lädt alle 24 Orden", () => {
+    expect(FOCI.length).toBe(24);
   });
   it("jede Rolle ist mit jedem Standardprofil auflösbar", () => {
     for (const f of FOCI) for (const role of Object.values(f.roles)) for (const b of role.blocks) {
@@ -503,7 +503,8 @@ describe("hexed und Grundlagentempo", () => {
   });
   it("jeder Orden hat mindestens eine Bestie pro Woche", () => {
     for (const f of FOCI.filter((x) => !x.medley)) for (const ab of ["A", "B"]) {
-      const n = f.week_4.flatMap((rk) => f.roles[rk].blocks).filter((b) => b.type === "beast" && (!b.rotation || b.rotation === ab)).length;
+      // 1.64: In den Lauf-Orden (Troubadour) trägt der Lauf, was sonst die Bestie trägt
+      const n = f.week_4.flatMap((rk) => f.roles[rk].blocks).filter((b) => (b.type === "beast" || (b.type === "module" && b.module === "run")) && (!b.rotation || b.rotation === ab)).length;
       expect(n, `${f.id} ${ab}`).toBeGreaterThanOrEqual(1);
     }
   });
@@ -545,7 +546,7 @@ describe("Wochenform", () => {
     for (const f of FOCI.filter((x) => !x.medley)) {
       const s = shapeFocus(f, 3);
       for (const k of s.week_3) expect(estimateRole(s.roles[k], P[s.roles[k].location]).total, `${f.id}.${k}`).toBeLessThanOrEqual(Math.max(f.roles[k].minutes, 60) + 8);
-      expect(s.week_3.some((k) => s.roles[k].blocks.some((b) => b.type === "beast")), f.id).toBe(true);
+      expect(s.week_3.some((k) => s.roles[k].blocks.some((b) => b.type === "beast" || (b.type === "module" && b.module === "run"))), f.id).toBe(true);
     }
     const k3 = shapeFocus(FOCUS_BY_ID.knight, 3);
     const names = k3.week_3.flatMap((k) => k3.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : [])));
@@ -781,8 +782,8 @@ describe("Nord und Süd", () => {
   it("Morgenlandbestien haben externen Widerstand, Nordbestien nicht, und die Namen passen", async () => {
     const { beastRegion } = await import("./plan");
     const sued = BEASTS.filter((b) => beastRegion(b) === "sued").map((b) => b.name).sort();
-    expect(sued).toEqual(["Anzu", "Asag", "Bahamut", "Bakhtak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
-    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(59);
+    expect(sued).toEqual(["Alû", "Anzu", "Asag", "Bahamut", "Bakhtak", "Burak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Shedim", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
+    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(63);
     expect(beastRegion(BEASTS.find((b) => b.name === "Undine")!)).toBe("nord");
   });
 });

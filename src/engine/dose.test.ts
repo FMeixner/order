@@ -148,19 +148,13 @@ describe("Wahl und feste Konditionsslots", () => {
       expect(over / n, fid).toBeLessThan(0.15);
     }
   });
-  it("Pilgrim: Intervalle wachsen in der Welle, nach der Entlastung zurück, nie über das Zeitlimit", () => {
-    const st = state("pilgrim");
-    const b = st.plan[0];
-    const rounds = (w: number) => {
-      const r = focusFor(st, b, w)!.roles.intervalle;
-      const s = r.blocks.find((x) => x.type === "single" && x.slot.kind === "interval");
-      return s && s.type === "single" ? s.slot.interval!.rounds : 0;
-    };
-    const base = (FOCUS_BY_ID.pilgrim.roles.intervalle.blocks.find((x) => x.type === "single" && x.slot.kind === "interval") as { slot: { interval: { rounds: number } } }).slot.interval.rounds;
-    expect(rounds(1)).toBe(base);
-    expect(rounds(4)).toBeGreaterThanOrEqual(base);
-    expect(rounds(4)).toBeLessThanOrEqual(base + 2);
-    expect(rounds(6)).toBe(base);
+  it("Pilgrim (1.64): Intervalle kommen aus der Laufbibliothek, das Format wechselt jede Woche", async () => {
+    const { runFormat } = await import("./plan");
+    const r = FOCUS_BY_ID.pilgrim.roles.intervalle;
+    expect(r.blocks.some((x) => x.type === "module" && x.module === "run" && x.variant === "hart")).toBe(true);
+    const ids = [1, 2, 3, 4].map((w) => runFormat("hart", w)!.id);
+    expect(new Set(ids).size).toBe(4);
+    for (let w = 2; w <= 12; w++) expect(runFormat("ruhig", w)!.id, `W${w}`).not.toBe(runFormat("ruhig", w - 1)!.id);
   });
 });
 

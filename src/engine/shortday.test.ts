@@ -83,20 +83,15 @@ describe("Kurztag", () => {
     expect(added).toBeLessThanOrEqual(f.roles.push.blocks.filter((b) => b.type === "superset").length);
     for (const k of Object.keys(f.roles).filter((k) => k !== "push")) expect(out.roles[k]).toBe(f.roles[k]);
   });
-  it("Grundlagentag ohne Kraftübungen: Inhalt bleibt, Dauer geht Richtung 30 Minuten", () => {
+  it("Lauftag (1.64): der Lauf bleibt, als Kurzfassung", () => {
     const f = FOCUS_BY_ID.pilgrim;
-    const orig = f.roles.grundlage.blocks.flatMap(slotsOf).find((s) => s.kind === "timer")!;
     const { focus, report } = shortDay(f, "grundlage", user, defaultRoles(f, 4));
     const r = focus.roles.grundlage;
     expect(report.dropped).toEqual([]);
-    expect(r.blocks.length).toBe(f.roles.grundlage.blocks.length);
-    const t = r.blocks.flatMap(slotsOf).find((s) => s.kind === "timer")!;
-    expect(t.minutes!).toBeLessThan(orig.minutes!);
-    expect(t.minutes!).toBeGreaterThanOrEqual(Math.max(10, Math.ceil(orig.minutes! / 2 / (orig.step ?? 5)) * (orig.step ?? 5)));
-    expect(estimateRole(r, P[r.location]).total <= SHORT_LIMIT + 0.6 || t.minutes! <= Math.max(10, Math.ceil(orig.minutes! / 2 / (orig.step ?? 5)) * (orig.step ?? 5))).toBe(true);
-    expect(report.unresolved).toEqual([]);
-    expect(report.changes).toEqual([]);
+    expect(r.blocks.some((b) => b.type === "module" && b.module === "run" && b.short)).toBe(true);
+    expect(estimateRole(r, P[r.location]).total).toBeLessThan(estimateRole(f.roles.grundlage, P[r.location]).total);
   });
+
   it("Schwerttraining: kurze Fassung behält jede Übung und zieht nur je einen Satz ab", () => {
     const full = moduleDrills("einzelmesser", user, 1);
     const short = shortSwordDrills(full);
