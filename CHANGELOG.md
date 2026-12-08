@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.63.0] – 2026-12-08
+
+### Geändert
+- **Jahr-Reiter neu geordnet.** Oben die Draufsicht (Zeitstrahl mit Last, Fokus, Orden und Jahresbilanz), darunter das Jahresnetz, dann der Stapel. Die Statuszeile „bald / mit Raum“ ist weg.
+- **Abgeschlossene Orden** liegen hinter einem schmalen Reiter „Abgeschlossen“ und lassen sich aufklappen.
+- **Form des Jahres statt Zielauswahl.** In „Jahr planen“, Schritt 1, ziehst oder tippst du die gewünschte Form ins Netz; das Netz greift überall, nicht nur an den Punkten, und ist größer. Fein geht es mit − / + je Achse. Was deutlich über dem Mittel liegt, wird Ziel (höchstens drei), eine gleichmäßige Form heißt Allround. Gestrichelt zeigt das Netz live, was der Plan daraus macht. „Jahr gestalten“ im Stand entfällt.
+
 ## [1.62.0] – 2026-12-08
 
 ### Neu

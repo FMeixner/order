@@ -11,8 +11,6 @@ import { Onboarding } from "./ui/Onboarding";
 import { PlanList } from "./ui/PlanEditor";
 import { yearAimOf } from "./ui/SectionsCard";
 import { YearWizard } from "./ui/YearWizard";
-import { Sign } from "./ui/Signs";
-import { bereiche, bereicheSummary } from "./engine/bereiche";
 import { addDays, freezePlan, setOrderNames, trainingDays } from "./engine/plan";
 import { deficitsBefore, deficitWeights, slotsFor } from "./engine/sharpen";
 import { residualClocks } from "./engine/residual";
@@ -81,13 +79,6 @@ export default function App() {
   // Domänen-Bilanz: effektive Wochen je Bereich, für Karte und Plan-Stapel
   // Lenkung: rote Uhren als Gewichte für Blockfolge und Meso-Wizard (Vorschlag, nie Einplanung)
   const steer = steerWeights(clocks);
-  // Jahresblick: eine Statuszeile statt dreier Karten — die Mechanik läuft im Hintergrund weiter
-  // Status-Symbol im Plan: fällige Bereiche (Frische) und Lücken im Plan (nächstes halbes Jahr)
-  const ber = bereicheSummary(bereiche(state, today, state.plan, clocks));
-  const overClocks = ber.due;
-  const gapNames = ber.gaps.map((r) => r.def.name);
-  const yearMeta = [overClocks.length ? `Bald: ${overClocks.map((r) => r.def.name).join(", ")}` : null, gapNames.length ? `Fehlt: ${gapNames.join(", ")}` : null]
-    .filter(Boolean).join(" · ") || "alles im Lot";
 
   if (!state.onboarded) {
     return <div className="app" onPointerDown={unlockAudio}><Onboarding state={state} update={update} replace={replace} today={today} /></div>;
@@ -108,18 +99,11 @@ export default function App() {
           {tab === "plan" && (
             <div className="stack">
               <div className="plan-head">
-                {state.user.level !== "einsteiger" && (
-                  <button className="status-chip" onClick={() => setTab("stand")} aria-label={`Stand: ${yearMeta}`} title={yearMeta}>
-                    {overClocks.length === 0 && gapNames.length === 0 ? <><Sign kind="ok" />im Fluss</> : null}
-                    {overClocks.length > 0 && <><Sign kind="clock" />{overClocks.length} bald</>}
-                    {gapNames.length > 0 && <><Sign kind="gap" />{gapNames.length} mit Raum</>}
-                  </button>
-                )}
                 <button className="btn primary" onClick={() => setWizard(0)}>Jahr planen</button>
               </div>
-              <YearNetCard state={state} update={update} today={today} compact />
               <PlanList plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
                 deficits={deficits} deficitNames={deficitNames} slotInfo={(b) => slotsFor(state, b)} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
+                net={<YearNetCard state={state} today={today} compact />}
                 onKlammer={() => setWizard(3)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}
                 ideas={state.ideas ?? []} onIdeas={(ideas) => update((s) => ({ ...s, ideas }))}
                 onChange={(plan) => update((s) => ({ ...s, plan }))} />

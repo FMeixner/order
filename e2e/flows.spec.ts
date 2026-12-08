@@ -142,7 +142,10 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   page.on("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Jahr planen" }).click();
   const dlg = page.getByRole("dialog");
-  await dlg.getByRole("checkbox", { name: "Ausdauer" }).click();
+  // 1.63: Form statt Zielauswahl — Ausdauer per + nach außen, der Rest nach innen
+  await dlg.getByRole("button", { name: "Gleichmäßig" }).click();
+  for (let i = 0; i < 3; i++) await dlg.getByRole("button", { name: "Ausdauer mehr" }).click();
+  await expect(dlg.getByText("Daraus: 1 Ausdauer")).toBeVisible();
   await dlg.getByRole("button", { name: "Weiter" }).click();
   await dlg.getByRole("button", { name: "Vorlage Semester-Rhythmus" }).click();
   await expect(dlg.locator(".sec-row").nth(3)).toBeVisible();
@@ -165,6 +168,7 @@ test("Jahr planen: Vorlage, Richtung, Zeichen, Orden, Übernehmen", async ({ pag
   expect(st.yearAim).toBe("ausdauer");
   expect(st.yearAims).toEqual([{ aim: "ausdauer", prio: 1 }]);
   expect(st.testPolicy).toBe("none");
+  expect(st.yearShape?.ausdauer).toBe(1);
   await expect(page.locator(".yp-kl").first()).toBeVisible();
 });
 
@@ -411,8 +415,7 @@ test("Stand: Jahresnetz oben, Details je Achse aufklappbar, Verlauf eine Ebene; 
   await page.locator(".collapse-head").filter({ hasText: "Details je Achse" }).click();
   await expect(page.getByText("Kraftausdauer", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Messpunkte" })).toBeVisible();
-  await page.getByRole("button", { name: "Jahr gestalten" }).click();
-  await expect(page.locator(".net-handle")).toHaveCount(7);
+  await expect(page.getByRole("button", { name: "Jahr gestalten" })).toHaveCount(0);
   await page.getByRole("button", { name: "Setup", exact: true }).click();
   await expect(page.getByText("Equipment-Profile")).toBeVisible();
   await expect(page.getByText("Getauschte Übungen")).toHaveCount(0);

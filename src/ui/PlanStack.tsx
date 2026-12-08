@@ -39,6 +39,10 @@ export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onK
   const ahead = klammernOf(plan).filter((k) => k.end >= today);
   const cutoff = ahead.length > 2 ? ahead[1].end : null;
   const later = cutoff ? sorted.filter((b) => b.start > cutoff && !isTestBlock(b)).length : 0;
+  // Abgeschlossene Orden (1.63): hinter einem schmalen Reiter, aufklappbar
+  const [showPast, setShowPast] = useState(false);
+  const pastN = sorted.filter((b) => isPast(b, today) && !isTestBlock(b)).length;
+  const hidden = (b: PlanBlock) => isTestBlock(b) || (!all && !!cutoff && b.start > cutoff) || (!showPast && isPast(b, today));
 
   return (
     <div className="stack plan-stack">
@@ -52,15 +56,16 @@ export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onK
           </div>
         </Modal>
       )}
+      {pastN > 0 && <button className="btn ghost small past-tab" onClick={() => setShowPast((x) => !x)} aria-expanded={showPast}>{showPast ? "Abgeschlossene ausblenden" : `Abgeschlossen · ${pastN} Orden`}</button>}
       {sorted.map((b) => {
         const past = isPast(b, today), now = b.start <= today && today <= b.end;
         // Testwochen stehen nicht als eigene Karte im Stapel: das Testwochen-Symbol am Orden davor öffnet sie
-        if (isTestBlock(b)) return null;
-        if (!all && cutoff && b.start > cutoff) return null;
+        if (hidden(b)) return null;
         const t = testAfter(sorted, b);
         // Zeichen-Kopf vor dem ersten Orden eines Zeichens: Tier, Stichwort, Kalorien, Zeitraum — einmal statt je Orden
         const k = b.klammer && b.meso ? klammernOf(plan).find((x) => x.meso === b.meso) : undefined;
-        const head = k && k.parts[0].id === b.id ? k : undefined;
+        // Kopf vor dem ersten sichtbaren Orden des Fokus (auch wenn frühere Teile abgeschlossen und eingeklappt sind)
+        const head = k && k.parts.find((x) => !hidden(x))?.id === b.id ? k : undefined;
         const flags = flagsOf(b, sections);
         return (
           <Fragment key={b.id}>

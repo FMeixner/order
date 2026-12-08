@@ -15,7 +15,10 @@ import { DEFAULT_TEST_POLICY } from "../types";
 import { Modal } from "./common";
 import { Bereiche } from "./Bereiche";
 import { OrderMark } from "./OrderIcon";
-import { AimsPicker, SectionList } from "./SectionsCard";
+import { SectionList } from "./SectionsCard";
+import { NetShape } from "./NetShape";
+import { AXIS_META } from "./Axes";
+import { aimsFromShape, flatShape, shapeOf, yearNet, type WishShape } from "../engine/yearnet";
 import { KlammerIcon, Sign } from "./Signs";
 import { YearTimeline } from "./YearPicture";
 import { IdeasList } from "./Ideas";
@@ -36,6 +39,9 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   const [aims, setAims] = useState<AimPrio[]>(state.yearAims ?? (aim0 !== "allround" && aim0 !== "deficits" && aim0 !== "ruhe" ? [{ aim: aim0, prio: 1 }] : []));
   const [mode, setMode] = useState<"allround" | "deficits">(aim0 === "deficits" || (fromTest?.length && !state.yearAims?.length) ? "deficits" : "allround");
   const aim: Aim = aims.find((a) => a.prio === 1)?.aim ?? mode;
+  // Wunschform (1.63): ersetzt die Zielauswahl; Ziele entstehen aus der Form, erst wenn du sie änderst
+  const [shape, setShape] = useState<WishShape>(() => shapeOf(state.yearShape, state.yearAims));
+  const setFromShape = (x: WishShape) => { setShape(x); const a = aimsFromShape(x); setAims(a); if (!a.length) setMode("allround"); };
   // Seit 1.53 keine Testwochen: Messpunkte stecken in den Einheiten
   const policy: Policy = DEFAULT_TEST_POLICY;
   const [pool, setPool] = useState<string[]>(state.user.pool ?? []);
@@ -73,10 +79,11 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
   // Schwerpunkte des Entwurfs in der Jahresgesamtschau (ein Slot je Orden)
   const slots = useMemo(() => yearSlots({ ...state, plan: draft, yearAims: aims }, today), [state, draft, aims, today]);
   const eff = useMemo(() => effectiveLoads(sections), [sections]);
+  const draftNet = useMemo(() => yearNet(state, today, draft), [state, today, draft]);
 
   const apply = () => {
     const plan = dirty ? build(unpinned(state.plan), sections, {}, {}, {}) : draft;
-    update((st) => unpinBeasts({ ...st, plan, sections, sectionsChanged: false, yearAim: aim, yearAims: aims, testPolicy: policy, user: { ...st.user, pool } }, (s) => s.date > today));
+    update((st) => unpinBeasts({ ...st, plan, sections, sectionsChanged: false, yearAim: aim, yearAims: aims, yearShape: shape, testPolicy: policy, user: { ...st.user, pool } }, (s) => s.date > today));
     onClose();
   };
 
@@ -94,8 +101,15 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, c
         )}
         {step === 0 && (
           <>
-            <div className="field-label">Ziele des Jahres · bis zu drei, in Reihenfolge antippen</div>
-            <AimsPicker aims={aims} mode={mode} deficits={deficits} onChange={(a, m) => { setAims(a); setMode(m); }} />
+            <div className="field-label">Form des Jahres</div>
+            <p className="muted small">Zieh oder tipp ins Netz: Je weiter außen, desto mehr Raum bekommt die Achse. Gestrichelt siehst du, was der Plan daraus macht.</p>
+            <NetShape shape={shape} onChange={setFromShape} plan={draftNet.planWeeks ? draftNet.plan : null} />
+            <div className="row wrap" style={{ gap: 6, alignItems: "center" }}>
+              <span className="small">{aims.length ? <>Daraus: {[...aims].sort((a, b) => a.prio - b.prio).map((a) => `${a.prio} ${AXIS_META[a.aim].name}`).join(" · ")}</> : mode === "deficits" ? "Daraus: Defizite zuerst" : "Daraus: Allround"}</span>
+              <span className="grow" />
+              <button className="btn ghost small" onClick={() => { setShape(flatShape()); setAims([]); setMode("allround"); }}>Gleichmäßig</button>
+              {deficits.length > 0 && <button className={`btn ${!aims.length && mode === "deficits" ? "" : "ghost "}small`} onClick={() => { setShape(flatShape()); setAims([]); setMode("deficits"); }}>Defizite zuerst</button>}
+            </div>
             <div className="row between"><div className="field-label">Hausorden {pool.length ? `· ${pool.length}` : "· alle"}</div>{pool.length > 0 && <button className="btn ghost small" onClick={() => setPool([])}>Alle</button>}</div>
             <div className="pool-grid" role="group" aria-label="Hausorden">
               {FOCI.map((f) => {

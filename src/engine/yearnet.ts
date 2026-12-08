@@ -167,3 +167,22 @@ function addDaysLocal(iso: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
+
+/* ---------- Wunschform im Assistenten (1.63) ----------
+   Die Form wird als Radius je Achse gespeichert (0..1, wie gezeichnet). Fläche zählt: Anteil ∝ r². Aus der Form werden die
+   Jahresziele: Achsen deutlich über dem Mittel (≥ 1,3 × 1/7 des Anteils), höchstens drei, größte zuerst. Flach → Allround. */
+export type WishShape = Record<AxisId, number>;
+export const flatShape = (r = 0.7): WishShape => Object.fromEntries(AXIS_ORDER.map((a) => [a, r])) as WishShape;
+export function aimsFromShape(shape: WishShape): { aim: AxisId; prio: 1 | 2 | 3 }[] {
+  const sh = norm(Object.fromEntries(AXIS_ORDER.map((a) => [a, Math.max(0, shape[a]) ** 2])) as AxisShares);
+  return AXIS_ORDER.filter((a) => sh[a] >= 1.3 / AXIS_ORDER.length)
+    .sort((a, b) => sh[b] - sh[a]).slice(0, 3)
+    .map((aim, i) => ({ aim, prio: (i + 1) as 1 | 2 | 3 }));
+}
+/** Startform: gespeicherte Form, sonst aus den Zielen (1: voll, 2: 0,85, 3: 0,75, Rest 0,45), sonst flach */
+export function shapeOf(saved: Partial<WishShape> | undefined, aims: { aim: AxisId; prio: number }[] | undefined): WishShape {
+  if (saved && AXIS_ORDER.every((a) => typeof saved[a] === "number")) return saved as WishShape;
+  if (!aims?.length) return flatShape();
+  const r: Record<number, number> = { 1: 1, 2: 0.85, 3: 0.75 };
+  return Object.fromEntries(AXIS_ORDER.map((a) => [a, r[aims.find((x) => x.aim === a)?.prio ?? 0] ?? 0.45])) as WishShape;
+}

@@ -521,6 +521,8 @@ export interface AppState {
   yearAim?: string;
   /** Mehrere Jahresziele mit Priorität 1–3 (seit 1.3); leer: Richtung aus yearAim (Allround oder Defizite zuerst) */
   yearAims?: { aim: AxisId; prio: 1 | 2 | 3 }[];
+  /** Wunschform des Jahres (1.63): Radius je Achse 0..1, wie im Assistenten gezogen; daraus werden `yearAims` */
+  yearShape?: Partial<Record<AxisId, number>>;
   /** Testwochen beim Vorschlag der Phasen: nach jeder Klammer, zweimal im Jahr oder keine. Fehlt: DEFAULT_TEST_POLICY. */
   testPolicy?: "each" | "twice" | "none";
   /** Intensiv (Session-Id → true): Bestien eine Klasse länger, Schwertübungen +1 Satz */

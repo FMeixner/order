@@ -22,7 +22,7 @@ export function Dashboard({ state, update, today, clocks }: { state: AppState; u
     <div className="stack dash">
       <ClosingCard state={state} update={update} today={today} />
 
-      <YearNetCard state={state} update={update} today={today} />
+      <YearNetCard state={state} today={today} />
 
       <WeekCard state={state} today={today} />
 

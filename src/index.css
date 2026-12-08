@@ -965,3 +965,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 
 /* Offene Karte: Titel klappt ein (1.61.1) */
 .ex-open .slot-name, .ex-open .drill-name, .ex-open .beast-name, .ex-open .block-label, .ex-open .mob-title { cursor: pointer; }
+
+/* Wunschform im Assistenten (1.63) */
+.net-svg.big { max-width: 440px; cursor: crosshair; }
+.net-wish.fill { fill: var(--text); fill-opacity: .08; }
+.net-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; }
+.net-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; }
+.past-tab { align-self: flex-start; }
