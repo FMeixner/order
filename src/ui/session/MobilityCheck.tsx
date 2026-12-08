@@ -17,7 +17,6 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
   const saved = [MOB_TESTS.srL, MOB_TESTS.srR, MOB_TESTS.bsL, MOB_TESTS.bsR].map(today);
   const done = saved.every(Boolean);
   const [open, setOpen] = useState(false);
-  const [later, setLater] = useState(false);
   const [v, setV] = useState<Record<string, string>>({});
   const [lim, setLim] = useState<Record<string, "oben" | "unten">>({});
   useEffect(() => {
@@ -25,7 +24,6 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
     const id = setTimeout(() => setOpen(false), 3000);
     return () => clearTimeout(id);
   }, [done]);
-  if (later && !done) return null;
   const ok = [MOB_TESTS.srL, MOB_TESTS.srR, MOB_TESTS.bsL, MOB_TESTS.bsR].every((id) => parse(v[id] ?? "") != null);
   const save = () => ctx.update((st0) => {
     let st: AppState = st0;
@@ -71,7 +69,7 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
         {done ? <div className="small muted">{line ? `${line}. Warm-up und Cool-down halten dort länger.` : "Beide Seiten ähnlich."}</div> : (
           <div className="row wrap">
             <button className="btn small" disabled={!ok} onClick={save}>Speichern</button>
-            <button className="btn ghost small" onClick={() => setLater(true)}>Nicht heute</button>
+            <button className="btn ghost small" onClick={() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [MOB_TESTS.srL]: ctx.date } }))}>Nicht heute</button>
           </div>
         )}
       </div>

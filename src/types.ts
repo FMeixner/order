@@ -500,7 +500,9 @@ export interface AppState {
   /** Eigene Supersets (1.59): "focusId:rolle" → Schritte (koppeln, lösen). Gilt dauerhaft für diesen Tag des Ordens. */
   pairEdits?: Record<string, PairEdit[]>;
   /** Technikabfrage (1.61): letzte Bewertung je Übung (Schlüssel „drill:<id>“ oder „slot:<slotId>|<Name>“) */
-  tech?: Record<string, { r: TechRating; date: string }>;
+  tech?: Record<string, { r: TechRating; date: string; /** Einheiten in Folge „perfekt“, diese eingeschlossen (1.62) */ n?: number; /** Serie aus früheren Tagen, für Umbewerten am selben Tag */ n0?: number }>;
+  /** „Nicht heute“ bei Messpunkten (1.62): Test-Id → Tag. Gilt nur an diesem Tag, die nächste Einheit fragt wieder. */
+  messLater?: Record<string, string>;
   /** Ordensabschluss-Karten, die schon gesehen sind (Block-Ids, 1.60) */
   closingSeen?: string[];
   /** Testwoche: abgehakte Warm-up- und Cool-down-Übungen je Testtag (Schlüssel `<blockId>:<Ort>`) */

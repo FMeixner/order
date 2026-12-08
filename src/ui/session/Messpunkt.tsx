@@ -1,6 +1,6 @@
 /* Messpunkt (1.53): ein Test mitten im Training statt Testwoche — frisch nach dem Warm-up oder vor dem Cool-down.
    Klappbare Karte wie jede andere (1.55): zugeklappt stehen Titel und letzter Wert, Antippen öffnet Anleitung, Timer und Eingabe.
-   Speichern legt den Wert als Checkpoint ab (Stand, Schwerpunkt-Freigabe); „Nicht heute“ verschiebt auf die nächste Einheit. */
+   Speichern legt den Wert als Checkpoint ab (Stand, Schwerpunkt-Freigabe); „Nicht heute“ verschiebt auf die nächste Einheit (1.62: gespeichert, fällt aus der Dauer, kommt beim Auf- und Zuklappen nicht zurück). */
 import { useEffect, useState } from "react";
 import { saveCheckpoint } from "../../engine/fitness";
 import { parseClock } from "../../engine/clock";
@@ -16,7 +16,6 @@ const fmtVal = (v: number, unit: string) => (unit === "mmss" ? `${Math.floor(v /
 export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
   const t = TEST_BY_ID[def.id];
   const [val, setVal] = useState("");
-  const [later, setLater] = useState(false);
   const [open, setOpen] = useState(false);
   const saved = t ? (ctx.state.checkpoints?.[t.id] ?? []).find((r) => r.date === ctx.date) : undefined;
   // Eingetragen (1.60): Haken, nach ein paar Sekunden einklappen und ausgrauen wie eine Übungskarte
@@ -26,7 +25,6 @@ export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
     return () => clearTimeout(id);
   }, [saved?.value]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!t) return null;
-  if (!saved && later) return null;
   const prev = valuesOf(ctx.state, t.id).filter((r) => r.date < ctx.date).pop();
   const v = t.unit === "mmss" ? parseClock(val) : parseFloat(val.replace(",", "."));
   const vo2 = t.id === "t-row2k" && saved ? vo2FromRow2k(saved.value, bodyweightNow(ctx.state)) : null;
@@ -44,7 +42,7 @@ export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
           <div className="row wrap">
             <input type="text" inputMode="decimal" className="test-in" placeholder={t.unit === "mmss" ? "m:ss,z" : "Wert"} value={val} onChange={(e) => setVal(e.target.value)} aria-label={`Messpunkt ${t.name}`} />
             <button className="btn small" disabled={v == null || isNaN(v)} onClick={() => { ctx.update((st) => saveCheckpoint(st, t.id, ctx.block.id, v!, val, ctx.date)); setVal(""); }}>Speichern</button>
-            <button className="btn ghost small" onClick={() => setLater(true)}>Nicht heute</button>
+            <button className="btn ghost small" onClick={() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [t.id]: ctx.date } }))}>Nicht heute</button>
           </div>
         </>
       )}

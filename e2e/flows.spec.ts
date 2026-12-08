@@ -639,3 +639,20 @@ test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile m
   await page.getByRole("button", { name: "Supersets bearbeiten" }).click();
   await expect(page.getByRole("button", { name: "Side Hyperextension lösen" })).toBeVisible();
 });
+
+test("Messpunkt „Nicht heute“ bleibt weg, auch nach Auf- und Zuklappen und Neuladen (1.62)", async ({ page }) => {
+  await seed(page);
+  await page.goto("./");
+  await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  const card = page.locator(".messpunkt").first();
+  await expect(card).toBeVisible();
+  const before = await page.locator(".messpunkt").count();
+  await card.locator(".collapse-head").click();
+  await card.getByRole("button", { name: "Nicht heute" }).click();
+  await expect(page.locator(".messpunkt")).toHaveCount(before - 1);
+  const st = await stored(page);
+  expect(Object.keys(st.messLater ?? {}).length).toBe(1);
+  await page.reload();
+  await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
+  await expect(page.locator(".messpunkt")).toHaveCount(before - 1);
+});

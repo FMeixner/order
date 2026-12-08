@@ -86,21 +86,22 @@ export const pathOf = (c: StarCrit): StarCrit[] => [...(PATHS[c.name] ?? []), c]
 
 /** Was die Karte übt: im nächsten Stern das erste offene Kriterium, das am Ort geht, darin der erste offene Schritt.
     Geht kein Schritt eines Kriteriums am Ort, kommt das nächste Kriterium dran. */
-export function practiceFor(d: StarDim, level: number, p: EquipmentProfile, log: Log = new Map(), ticks: Set<string> = new Set()):
+/* Technik-Sperre (1.62): Eine Stufe, die zuletzt „unsauber“ bewertet war, gilt nicht als geschafft, auch wenn die Zahl stimmt. */
+export function practiceFor(d: StarDim, level: number, p: EquipmentProfile, log: Log = new Map(), ticks: Set<string> = new Set(), dirty: Set<string> = new Set()):
   { crit: StarCrit; step: StarCrit; target: number } | null {
   const ok = (c: StarCrit) => !!EXERCISES[c.name] && available(c.name, p);
   const star = STARS[d][level] ?? [];
   for (const crit of star) {
     if (critMet(crit, log, ticks)) continue;
-    const step = pathOf(crit).find((s) => ok(s) && !loggedMet(s, log));
+    const step = pathOf(crit).find((s) => ok(s) && (!loggedMet(s, log) || dirty.has(s.name)));
     if (step) return { crit, step, target: level + 1 };
   }
   return null;
 }
 
 /** Skill-Übung: zwei Sätze (Friedrich, 1.51.3). Wiederholungen so viele wie sauber gehen, Halten mit Zielzeit. */
-export function practiceSlot(d: StarDim, level: number, p: EquipmentProfile, roleKey: string, log?: Log, ticks?: Set<string>): Slot | null {
-  const x = practiceFor(d, level, p, log, ticks);
+export function practiceSlot(d: StarDim, level: number, p: EquipmentProfile, roleKey: string, log?: Log, ticks?: Set<string>, dirty?: Set<string>): Slot | null {
+  const x = practiceFor(d, level, p, log, ticks, dirty);
   if (!x) return null;
   const base = { id: `${roleKey}-skill-${d}`, name: x.step.name, sets: 2, rest: 120 } as Slot;
   return x.step.seconds != null

@@ -173,7 +173,7 @@ export function Help() {
       <Sec title="Was bringt die Technikabfrage?">
       <ul>
         <li>Unter jedem Hieb (Schwert, Langschwert, Stab) und jeder Skill-Übung im Schwerpunkt fragt die App: Unsauber, Ordentlich oder Perfekt?</li>
-        <li>Das wirkt ab der nächsten Einheit: Nach „unsauber“ kommt die Übung mit etwa einem Fünftel weniger Wiederholungen, dafür langsam und sauber. Nach „perfekt“ schlägt die App die nächste Stufe vor – beim Lernweg mit „Skill abhaken“, das die nächste Stufe öffnet. „Ordentlich“ heißt: weiter wie bisher.</li>
+        <li>Das wirkt ab der nächsten Einheit: Nach „unsauber“ kommt die Übung mit etwa einem Fünftel weniger Wiederholungen, dafür langsam und sauber. „Ordentlich“ heißt: weiter wie bisher. Die Stufe steigt von selbst: Im Lernweg einer Waffe geht es beim Abschließen eine Stufe weiter, wenn alle Hiebe zweimal in Folge „perfekt“ waren. Im Skill-Schwerpunkt rückt die Übung vor, sobald du das Ziel schaffst – aber nicht, solange die Technik zuletzt „unsauber“ war.</li>
       </ul>
       </Sec>
       <Sec title="Was bedeuten die Skill-Sterne?">
@@ -336,7 +336,7 @@ export function Help() {
         <li><strong>Alle vier Wochen:</strong> Standweitsprung frisch nach dem Warm-up (bester von drei), an Tagen mit Sprintstrecke stattdessen 30 m Sprint; Burpees 1 Minute vor dem Cool-down; der Pulstest — 10 Minuten Rudern bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten. Sinkt er, ist die Grundlage besser (Buchheit, 2014).</li>
         <li><strong>Alle acht Wochen:</strong> 2000 m Rudern all-out am Concept2 im Studio. Daraus schätzt die App deine VO₂max nach der Hagerman-Formel (Watt × 12,9 + 382 ml/min, geteilt durch dein Gewicht) — ein Verlauf, keine Labormessung.</li>
         <li><strong>Beweglichkeit, alle vier Wochen</strong> (seit 1.60), ganz am Schluss nach dem Cool-down, wenn das Gewebe warm ist: Back-Saver Sit-and-Reach und Back-Scratch, je Seite. Beide Seiten werden gespeichert, kein „bester Wert“; beim Back-Scratch sagst du dazu, welche Hand nicht weiterkam (oben: Arm über Kopf; unten: Hand hinter dem Rücken). Allein messen: Handtuch zwischen den Händen, aufeinander zu wandern, Stelle mit den Daumen markieren, danach am Tuch messen.</li>
-        <li>Je Einheit höchstens ein Messpunkt am Anfang und einer am Ende; an Kurztagen und in Entlastungswochen keiner am Ende. Weitsprung und Sprint nicht an Tagen mit „Leise“ oder „Kein Platz“. „Nicht heute“ schiebt ihn auf die nächste Einheit. Abgehakt klappt die Karte nach ein paar Sekunden ein.</li>
+        <li>Je Einheit höchstens ein Messpunkt am Anfang und einer am Ende; an Kurztagen und in Entlastungswochen keiner am Ende. Weitsprung und Sprint nicht an Tagen mit „Leise“ oder „Kein Platz“. „Nicht heute“ schiebt ihn auf die nächste Einheit; er fällt aus der geschätzten Dauer. Abgehakt klappt die Karte nach ein paar Sekunden ein.</li>
         <li>Messpunkte sind Wirkung, nicht Wertung: Sie steuern leise, wie trainiert wird (Zonen aus dem 2k, Sprungdosis, längere Halte für die engere Seite). Ihre Werte stehen im Stand unter „Details je Achse“, nicht oben.</li>
       </ul>
       </Sec>

@@ -1,5 +1,5 @@
 /* Inhalte einer Einheit sammeln (Übungen, Bestien, Module) und Bestien festhalten. */
-import { lastTech, regressDrill } from "../../engine/technique";
+import { dirtySkills, lastTech, regressDrill } from "../../engine/technique";
 import { musclesOf } from "../../engine/volume";
 import { callView, type CallView } from "../../engine/call";
 import { EXERCISES } from "../../data";
@@ -277,7 +277,8 @@ function skillItem(ctx: SessionCtx, b: Block): Item {
   const lv = starLevels(ctx.state, sid);
   const weak = weakestDims(lv, ctx.week);
   const dims = weak.length > 1 && lv[weak[0]] === lv[weak[1]] ? weak.slice(0, 2) : weak.slice(0, 1);
-  const picks = dims.map((d) => ({ d, x: practiceFor(d, lv[d], ctx.profile, log, ticks), s: practiceSlot(d, lv[d], ctx.profile, ctx.roleKey, log, ticks) }))
+  const dirty = dirtySkills(ctx.state, ctx.date);
+  const picks = dims.map((d) => ({ d, x: practiceFor(d, lv[d], ctx.profile, log, ticks, dirty), s: practiceSlot(d, lv[d], ctx.profile, ctx.roleKey, log, ticks, dirty) }))
     .filter((x): x is { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>>; s: Slot } => !!x.s && !!x.x)
     // Kurz (1.51.7): ein Satz statt zwei
     .map((x) => (b.type === "module" && b.short ? { ...x, s: { ...x.s, sets: 1 } } : x));

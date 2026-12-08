@@ -2,6 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.62.0] – 2026-12-08
+
+### Neu
+- **Technik treibt die Stufe.** Im Lernweg einer Waffe (Langschwert, Schwert, Stab) steigt die Stufe von selbst: Sind alle Hiebe zweimal in Folge „perfekt“, geht es beim Abschließen der Einheit eine Stufe weiter. Die Karte sagt, wie weit du bist. Im Skill-Schwerpunkt rückt die Übung wie bisher über das geschaffte Ziel vor, aber nicht, solange die Technik zuletzt „unsauber“ war.
+
+### Behoben
+- **Messpunkt „Nicht heute“** wird gespeichert: Der Test kommt beim Auf- und Zuklappen des Teils nicht zurück und fällt aus der geschätzten Dauer. Die nächste Einheit fragt wieder.
+
 ## [1.61.4] – 2026-12-08
 
 ### Geändert

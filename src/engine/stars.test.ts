@@ -42,6 +42,8 @@ describe("Skill-Sterne (1.51)", () => {
     const x = practiceFor("pull", 4, gym, log)!;
     expect(x.crit.name).toBe("One-Arm Pull-Up");
     expect(["Band-Assisted One-Arm Chin-Up", "One-Arm Chin-Up Negative"]).toContain(x.step.name);
+    // Technik-Sperre (1.62): Archer zuletzt unsauber → bleibt die Übungsstufe, obwohl die Zahl stimmt
+    expect(practiceFor("pull", 4, gym, log, new Set(), new Set(["Archer Pull-Up"]))!.step.name).toBe("Archer Pull-Up");
   });
   it("Skill-Karte: zwei Sätze", () => {
     expect(practiceSlot("legs", 0, EQUIPMENT_PRESETS[0].make(), "r")?.sets).toBe(2);

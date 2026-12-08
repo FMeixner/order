@@ -33,6 +33,7 @@ import { mobilityState } from "../engine/mobility";
 import { messMinutes } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
 import { TechRate } from "./session/TechRate";
+import { blockReady, levelUps } from "../engine/technique";
 import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
@@ -45,7 +46,10 @@ function sessionMess(ctx: SessionCtx) {
   const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
   // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
   const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
-  return messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
+  const m = messFor(state, ctx.profile, at, { noEnd, zone2: roleKey === "zone2" });
+  // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
+  for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
+  return m;
 }
 /** Dauer (1.60.1): Übungen, Warm-up und Cool-down wie gezeigt (eigene Änderungen, engere Seite) plus fällige Messpunkte */
 const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx), ctx.roleKey === "zone2")) / 5) * 5);
@@ -109,9 +113,10 @@ export function SessionView(ctx: SessionCtx) {
       const prefix = m === "longsword" ? "ls" : m === "stab" ? "sb" : "dm";
       const nx = pathNext(m, ctx.state.user.skills);
       const next = nx ? { label: `Stufe „${nx.level}“`, skill: nx.skill } : null;
+      const ready = blockReady(ctx.state, it.drills.map((d) => `drill:${d.id}`), ctx.date);
       return it.drills.map((d) => (
         <DrillFold key={`${i}:${d.id}`} d={d} prefix={prefix} done={session?.drills ?? {}} onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))}
-          extra={<TechRate k={`drill:${d.id}`} ctx={ctx} next={next} />} />
+          extra={<TechRate k={`drill:${d.id}`} ctx={ctx} next={next} ready={ready} />} />
       ));
     }
     // Skill-Schwerpunkt (1.61): Technikabfrage je Übung unter der Karte
@@ -158,7 +163,11 @@ export function SessionView(ctx: SessionCtx) {
         const legacy = !cur.beastRuns && (cur.beast?.id === it.beast.id || cur.beastParts?.length) ? { beast: cur.beast, parts: cur.beastParts } : null;
         runs[it.block.id] = legacy ?? (it.beast.parts ? { parts: it.beast.parts.map((p) => ({ id: p.id, seconds: null })) } : { beast: { id: it.beast.id, seconds: null } });
       }
-      return { ...st, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      // Auto-Progression (1.62): Waffenblöcke, deren Hiebe alle zweimal in Folge perfekt waren, schalten die nächste Stufe frei
+      const ups = st.user.skills == null ? [] : levelUps(st, items.flatMap((it) => (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword
+        ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
+      const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
+      return { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
     });
   };
 
