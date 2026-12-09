@@ -236,8 +236,10 @@ export function slotsFor(state: AppState, b: PlanBlock): SlotsPlan {
 export function applySlots(f: Focus, state: AppState, b: PlanBlock): Focus {
   const plan = slotsFor(state, b);
   // Kein Schwerpunkt, obwohl automatisch (auch kurze Orden ohne Slot): an einem Tag „Mehr vom Ordensziel“ (Inhalt und
-  // Junk-Grenze in ui/session/fill.ts). Nicht bei „Aus“ und nicht bei Harlequin (dessen Wochen gehören anderen Orden).
-  if (!plan.s1.domain && !plan.s2.domain) return plan.s1.source === "none" && !(blockFocus(b) ?? f).medley?.length && !b.sharpen ? withFill(f, state, b) : f;
+  // Junk-Grenze in ui/session/fill.ts). Seit 1.67 auch bei „Aus“ (der Slot ist aus, das Ordensziel bekommt die Zeit);
+  // nicht bei Harlequin (dessen Wochen gehören anderen Orden).
+  const free = plan.s1.source === "off" || (plan.s1.source === "none" && (!b.sharpen || b.sharpen === "off"));
+  if (!plan.s1.domain && !plan.s2.domain) return free && !(blockFocus(b) ?? f).medley?.length ? withFill(f, state, b) : f;
   const roles = rolesFor(state, b, f);
   const p = state.equipment[0];
   const weekOf = (ff: Focus): number =>

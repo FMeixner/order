@@ -362,27 +362,6 @@ test("Laufen ersetzen: Auslaufen wird Rudergerät, gleiche Zeit", async ({ page 
   await expect(page.getByText("Lockeres Auslaufen")).toHaveCount(0);
 });
 
-test("Testwoche: Testtag mit Warm-up zum Abhaken für den ganzen Tag und Cool-down am Ende", async ({ page }) => {
-  const st = fixture();
-  st.plan = [{ id: "t1", focusId: "test", label: "Testwoche", start: st.plan[0].start, end: st.plan[0].start.slice(0, 8) + st.plan[0].start.slice(8), load: "medium", travel: false }];
-  const d = new Date(`${st.plan[0].start}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 6);
-  st.plan[0].end = d.toISOString().slice(0, 10);
-  await seed(page, st);
-  await page.goto("./");
-  await page.locator(".day-btn").filter({ hasText: "Park" }).click();
-  await expect(page.locator(".collapse-head").filter({ hasText: "Warm-up" })).toHaveCount(1);
-  await expect(page.locator(".collapse-head").filter({ hasText: "Cool-down" })).toHaveCount(1);
-  await page.locator(".collapse-head").filter({ hasText: "Warm-up" }).click();
-  await page.locator(".drill .set-btn").filter({ hasText: "×" }).first().click();
-  const saved = await stored(page);
-  expect(Object.keys(saved.testDrills?.["t1:Park"] ?? {}).length).toBe(1);
-  // Tagesbilanz, sobald ein Wert da ist
-  await page.locator(".test-row").filter({ hasText: "Standweitsprung" }).locator("input").first().fill("230");
-  await page.locator(".test-row").filter({ hasText: "Standweitsprung" }).getByRole("button", { name: "Speichern" }).click();
-  await expect(page.locator(".tw-sum")).toContainText("Standweitsprung");
-  await expect(page.locator(".tw-result")).toHaveCount(0);
-});
-
 test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde von Hand abhaken", async ({ page }) => {
   await seed(page, fixture("scout"));
   await page.goto("./");
@@ -494,7 +473,7 @@ test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die 
   await vol.screenshot({ path: "test-results/volume-card.png" });
 });
 
-test("Ideenparkplatz: Idee notieren, abhaken, in der Testwoche sichtbar", async ({ page }) => {
+test("Ideenparkplatz: Idee notieren, abhaken", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Jahr", exact: true }).click();
@@ -506,14 +485,8 @@ test("Ideenparkplatz: Idee notieren, abhaken, in der Testwoche sichtbar", async 
   await page.getByRole("button", { name: "Merken" }).click();
   await page.getByRole("button", { name: /Ideen für später/ }).click();
   await page.getByRole("checkbox", { name: "Kettlebell-Sport ausprobieren" }).check();
-  let st = await stored(page);
+  const st = await stored(page);
   expect(st.ideas?.map((i) => [i.text, !!i.done])).toEqual([["Kettlebell-Sport ausprobieren", true], ["Kletterblock im Sommer", false]]);
-  // Testwoche: die offene Idee wartet
-  st = { ...st, plan: st.plan.map((b) => ({ ...b, focusId: "test" })) };
-  await page.evaluate((s) => localStorage.setItem("order:v1", s), JSON.stringify(st));
-  await page.reload();
-  await expect(page.getByText("1 Idee wartet.")).toBeVisible();
-  await expect(page.getByText("Kletterblock im Sommer")).toBeVisible();
 });
 
 test("Notiz an der Übung: anlegen, bleibt nach dem Neuladen, gilt nur am eigenen Ort", async ({ page }) => {
@@ -559,77 +532,31 @@ test("Hilfe: Abschnitte zu, Suche öffnet Treffer und blendet den Rest aus", asy
   await expect(dlg.locator("details.help-sec[hidden]")).toHaveCount(0);
 });
 
-test("Schwerpunkt: „Für diesen Orden entfernen“ schaltet ihn für die Phase ab", async ({ page }) => {
+test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, „Mehr“ holt ihn zurück (1.67)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
+  const title = /^Schwerpunkt:|^Mehr vom Ordensziel/;
   let found = false;
   for (const d of await page.locator(".day-btn").all()) {
     await d.click();
-    const card = page.getByText(/^Schwerpunkt:|^Mehr vom Ordensziel/).first();
+    const card = page.getByText(title).first();
     if (await card.count()) { await card.click(); found = true; break; }
   }
   expect(found).toBe(true);
-  await page.getByRole("button", { name: "Für diesen Orden entfernen" }).click();
-  await page.getByRole("button", { name: "Entfernen", exact: true }).click();
-  expect((await stored(page)).plan.some((b: { sharpen?: string }) => b.sharpen === "off")).toBe(true);
-  await expect(page.getByText(/^Schwerpunkt:|^Mehr vom Ordensziel/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Für heute löschen", exact: true }).first().click();
+  await expect(page.getByText("Sicher, dass du dieses Element aus dem heutigen Training löschen willst?")).toBeVisible();
+  await page.getByRole("button", { name: "Ja", exact: true }).click();
+  await expect(page.getByText(title)).toHaveCount(0);
+  const st = await stored(page);
+  expect(st.plan.some((b: { sharpen?: string }) => b.sharpen === "off")).toBe(false);
+  expect(Object.values(st.dropToday ?? {}).flat()).toContain("slot");
+  // Grüner Punkt am Mehr-Knopf, dort wiederherstellen
+  await expect(page.locator(".adjust-btn .dot-changed")).toBeVisible();
+  await page.locator(".adjust-btn").click();
+  await page.getByRole("button", { name: /Heutigen Trainingstag wiederherstellen/ }).click();
+  await expect(page.getByText(title).first()).toBeVisible();
+  await expect(page.locator(".adjust-btn .dot-changed")).toHaveCount(0);
 });
-
-test("Testwoche: ein Versuch, Timer mit 4 s in Position, Korrektur, Auslassen, Cup erst komplett verdient (1.47 ohne 5RM)", async ({ page }) => {
-  const st = fixture();
-  const start = st.plan[0].start;
-  const d = new Date(`${start}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 6);
-  st.plan = [{ id: "t1", focusId: "test", label: "Testwoche", start, end: d.toISOString().slice(0, 10), load: "medium", travel: false }];
-  await seed(page, st);
-  await page.goto("./");
-  await page.locator(".day-btn").filter({ hasText: "Studio" }).click();
-  const balmung = page.locator(".collapse").filter({ hasText: "Balmung-Cup" }).first();
-  // Ein Feld je Test; keine 5RM-Tests mehr (1.47)
-  await expect(page.locator(".test-row").filter({ hasText: "Körpergewicht" }).locator("input")).toHaveCount(1);
-  await expect(page.locator(".test-row").filter({ hasText: "5RM" })).toHaveCount(0);
-  // Timer bei Burpees: Start → In Position, abbrechen geht
-  const burp = page.locator(".test-row").filter({ hasText: "Burpees 1 Min" });
-  await burp.getByRole("button", { name: "▶ Timer" }).click();
-  await expect(burp.locator(".test-timer-num")).toContainText("In Position");
-  await burp.getByRole("button", { name: "Abbrechen" }).click();
-  const bw = page.locator(".test-row").filter({ hasText: "Körpergewicht" });
-  await bw.locator("input").fill("80");
-  await bw.getByRole("button", { name: "Speichern" }).click();
-  // Ein Test reicht nicht für den Cup
-  await expect(balmung.locator(".collapse-head")).not.toContainText("✓");
-  // Korrektur: aufklappen, neuer Wert ersetzt den alten
-  await page.getByRole("button", { name: "Körpergewicht erledigt, aufklappen" }).click({ timeout: 6000 });
-  await bw.locator("input").fill("79");
-  await bw.getByRole("button", { name: "Korrigieren" }).click();
-  let s = await stored(page);
-  expect(s.tests["t-bodyweight"].filter((r: { blockId: string }) => r.blockId === "t1").map((r: { value: number }) => r.value)).toEqual([79]);
-  // Rest des Cups: Wert oder Auslassen, dann ist er verdient
-  await burp.locator("input").fill("20");
-  await burp.getByRole("button", { name: "Speichern" }).click();
-  await page.locator(".test-row").filter({ hasText: "500 m Rudern" }).getByRole("button", { name: "Auslassen" }).click();
-  s = await stored(page);
-  expect(s.testSkips?.["t1:t-row500"]).toBe(true);
-  await expect(page.locator(".collapse-head").filter({ hasText: "Balmung-Cup ✓" })).toHaveCount(1);
-});
-
-test("Testwoche: › zeigt die erste Woche des nächsten Ordens als Vorschau, ‹ führt zurück", async ({ page }) => {
-  const st = fixture();
-  const start = st.plan[0].start;
-  const d = new Date(`${start}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 6);
-  const end = d.toISOString().slice(0, 10);
-  const n = new Date(`${start}T12:00:00Z`); n.setUTCDate(n.getUTCDate() + 7);
-  const nEnd = new Date(n); nEnd.setUTCDate(nEnd.getUTCDate() + 27);
-  st.plan = [{ id: "t1", focusId: "test", label: "Testwoche", start, end, load: "medium", travel: false },
-    { id: "b2", focusId: "slayer", label: "", start: n.toISOString().slice(0, 10), end: nEnd.toISOString().slice(0, 10), load: "medium", travel: false }];
-  await seed(page, st);
-  await page.goto("./");
-  await page.getByRole("button", { name: /Nächste Woche: Slayer/ }).click();
-  await expect(page.locator(".hero-focus")).toContainText("Slayer");
-  await expect(page.locator(".tag").filter({ hasText: "Vorschau" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Zurück zur Testwoche" }).first().click();
-  await expect(page.locator(".hero-focus")).toContainText("Testwoche");
-});
-
 test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile mit //", async ({ page }) => {
   const f = fixture("slayer");
   await seed(page, { ...f, user: { ...f.user, bodyweight: 85 }, swaps: { "w-do-6a:g": "Side Hyperextension" },
@@ -645,7 +572,7 @@ test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile m
   await expect(page.getByRole("button", { name: "Side Hyperextension lösen" })).toBeVisible();
 });
 
-test("Messpunkt „Nicht heute“ bleibt weg, auch nach Auf- und Zuklappen und Neuladen (1.62)", async ({ page }) => {
+test("Messpunkt: Mülleimer (früher „Nicht heute“) – bleibt weg, auch nach Auf- und Zuklappen und Neuladen (1.62, 1.67)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
@@ -653,7 +580,8 @@ test("Messpunkt „Nicht heute“ bleibt weg, auch nach Auf- und Zuklappen und N
   await expect(card).toBeVisible();
   const before = await page.locator(".messpunkt").count();
   await card.locator(".collapse-head").click();
-  await card.getByRole("button", { name: "Nicht heute" }).click();
+  await card.getByRole("button", { name: "Für heute löschen", exact: true }).click();
+  await card.getByRole("button", { name: "Ja", exact: true }).click();
   await expect(page.locator(".messpunkt")).toHaveCount(before - 1);
   const st = await stored(page);
   expect(Object.keys(st.messLater ?? {}).length).toBe(1);

@@ -1,6 +1,7 @@
 /* Messpunkt (1.53): ein Test mitten im Training statt Testwoche — frisch nach dem Warm-up oder vor dem Cool-down.
    Klappbare Karte wie jede andere (1.55): zugeklappt stehen Titel und letzter Wert, Antippen öffnet Anleitung, Timer und Eingabe.
-   Speichern legt den Wert als Checkpoint ab (Stand, Schwerpunkt-Freigabe); „Nicht heute“ verschiebt auf die nächste Einheit (1.62: gespeichert, fällt aus der Dauer, kommt beim Auf- und Zuklappen nicht zurück). */
+   Speichern legt den Wert als Checkpoint ab (Stand, Schwerpunkt-Freigabe); der Mülleimer (1.67, vorher „Nicht heute“) löscht ihn nach Rückfrage
+   für heute: gespeichert, fällt aus der Dauer, kommt beim Auf- und Zuklappen nicht zurück, die nächste Einheit fragt wieder. */
 import { useEffect, useState } from "react";
 import { saveCheckpoint } from "../../engine/fitness";
 import { parseClock } from "../../engine/clock";
@@ -9,14 +10,16 @@ import { TestTimer } from "../TestTimer";
 import { AxisIcon, axisOfTest } from "../Axes";
 import { Collapse } from "../common";
 import type { SessionCtx } from "./ctx";
+import { useTrash } from "./Trash";
 
 const num = (v: number) => String(v).replace(".", ",");
 const fmtVal = (v: number, unit: string) => (unit === "mmss" ? `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}`.replace(".", ",") : `${num(v)}${unit === "cm" ? " cm" : unit === "s" ? " s" : unit === "bpm" ? " bpm" : unit === "m" ? " m" : ""}`);
 
-export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
+export function Messpunkt({ ctx, def, noTrash }: { ctx: SessionCtx; def: MessDef; /** Pulstest statt Bestie: dort führt „Doch die Bestie“ zurück */ noTrash?: boolean }) {
   const t = TEST_BY_ID[def.id];
   const [val, setVal] = useState("");
   const [open, setOpen] = useState(false);
+  const trash = useTrash(() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [def.id]: ctx.date } })), "Die nächste Einheit fragt wieder.");
   const saved = t ? (ctx.state.checkpoints?.[t.id] ?? []).find((r) => r.date === ctx.date) : undefined;
   // Eingetragen (1.60): Haken, nach ein paar Sekunden einklappen und ausgrauen wie eine Übungskarte
   useEffect(() => {
@@ -42,8 +45,9 @@ export function Messpunkt({ ctx, def }: { ctx: SessionCtx; def: MessDef }) {
           <div className="row wrap">
             <input type="text" inputMode="decimal" className="test-in" placeholder={t.unit === "mmss" ? "m:ss,z" : "Wert"} value={val} onChange={(e) => setVal(e.target.value)} aria-label={`Messpunkt ${t.name}`} />
             <button className="btn small" disabled={v == null || isNaN(v)} onClick={() => { ctx.update((st) => saveCheckpoint(st, t.id, ctx.block.id, v!, val, ctx.date)); setVal(""); }}>Speichern</button>
-            <button className="btn ghost small" onClick={() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [t.id]: ctx.date } }))}>Nicht heute</button>
+            {!noTrash && trash.btn}
           </div>
+          {trash.dialog}
         </>
       )}
     </Collapse>

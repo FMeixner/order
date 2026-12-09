@@ -20,7 +20,6 @@ const FIX_LABEL: Record<FixKey, string> = { short: "Kurz", quiet: "Leise", tight
 
 const DAY_NAME: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 import { exportState } from "../store";
-import { TestWeek } from "./TestWeek";
 import { Seg } from "./common";
 import { Interview } from "./Interview";
 import { NutritionList } from "./Nutrition";
@@ -47,14 +46,9 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   }
   const ahead = anchor !== today;
   const here = blockAt(state.plan, anchor);
-  // In der Testwoche: › zeigt die erste Woche des nächsten Ordens als Vorschau (1.37)
-  const [peek, setPeek] = useState(false);
   const [nutri, setNutri] = useState(false);
-  const after = here && isTestBlock(here) ? nextBlock(state.plan, here.end) : null;
-  const peeking = peek && !!after && !isTestBlock(after);
-  const block = peeking ? after : here;
+  const block = here;
   const [pick, setPick] = useState<Weekday | null>(null);
-  const [showTraining, setShowTraining] = useState(false);
   const [view, setView] = useState<{ id: string; w: number } | null>(null);
   const [adjust, setAdjust] = useState(false);
   if (!block) {
@@ -69,36 +63,18 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
       </div>
     );
   }
-  if (isTestBlock(block)) return (
-    <div className="stack">
-      <div className="card hero">
-        <div className="hero-top">
-          <div><div className="hero-focus">Testwoche</div><div className="muted small">{fmtDate(block.start)} – {fmtDate(block.end)}</div></div>
-          {after && !isTestBlock(after) && (
-            <div className="week-nav">
-              <button disabled aria-label="Vorige Woche">‹</button>
-              <div className="hero-week">Test</div>
-              <button onClick={() => { setPeek(true); setPick(null); }} aria-label={`Nächste Woche: ${focusName(after.focusId)}`} title={`Danach: ${focusName(after.focusId)}`}>›</button>
-            </div>
-          )}
-        </div>
-      </div>
-      <TestWeek state={state} update={update} block={block} today={today} onPlan={onOptimize} />
-    </div>
-  );
   const baseFocus = blockFocus(block);
   if (!baseFocus) return <div className="card">Der Orden dieser Phase fehlt. <button className="btn small" onClick={goPlan}>Plan öffnen</button></div>;
-  const curWeek = peeking ? 0 : weekInBlock(block, anchor);
+  const curWeek = weekInBlock(block, anchor);
   const total = blockWeeks(block);
   const extTest = followedByTest(state.plan, block);
   // Folgt auf diesen Orden direkt eine Testwoche, öffnet der Pfeil in der letzten Woche die Vorschau
-  const testBlock = extTest ? state.plan.find((x) => isTestBlock(x) && x.start === addDays(block.end, 1)) ?? null : null;
-  const week = view?.id === block.id ? view.w : peeking ? 1 : curWeek;
+  const week = view?.id === block.id ? view.w : curWeek;
   const compass = compassOf(state, block, Math.min(week, total));
   const isCur = week === curWeek;
   const future = week > curWeek;
   const weekStart = addDays(mondayOf(block.start), (week - 1) * 7);
-  const go = (w: number) => { setView(w === curWeek ? null : { id: block.id, w }); setPick(null); setShowTraining(false); };
+  const go = (w: number) => { setView(w === curWeek ? null : { id: block.id, w }); setPick(null); };
   // Orden dieser Woche: Harlequin wechselt wöchentlich, bei drei Tagen die verdichtete Form
   const focus = focusFor(state, block, week) ?? baseFocus;
   const test = !extTest && isTestWeek(baseFocus, block, week);
@@ -106,28 +82,6 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const entlastet = isDeloaded(state, block, week);
   const beforeTest = extTest ? week === total : isTestWeek(baseFocus, block, week + 1);
   // Folgende Testwoche: ab dem Wochenende davor (oder wenn die Woche geschafft ist) echt geplant, vorher Vorschau
-  const testLive = !!testBlock && (today >= addDays(testBlock.start, -2) || weekDone(state, block, total));
-  if (testBlock && week > total) return (
-    <div className="stack">
-      <div className="card hero">
-        <div className="hero-top">
-          <div>
-            <div className="hero-focus">Testwoche</div>
-            <div className="muted small">{fmtDate(testBlock.start)} – {fmtDate(testBlock.end)} · folgt auf diesen Orden</div>
-          </div>
-          <div className="week-nav">
-            <button onClick={() => go(total)} aria-label="Vorige Woche">‹</button>
-            <div className="hero-week">{testLive ? "Test" : "Vorschau"}</div>
-            <button disabled aria-label="Nächste Woche">›</button>
-          </div>
-        </div>
-        <div className="progress"><div style={{ width: "100%" }} /></div>
-        {!testLive && <div className="tags"><span className="tag amber">Vorschau · eintragen ab dem Wochenende davor</span></div>}
-        {!isCur && <button className="btn ghost small back-now" onClick={() => go(curWeek)}>Zur aktuellen Woche</button>}
-      </div>
-      <TestWeek state={state} update={update} block={testBlock} today={today} preview={!testLive} onPlan={onOptimize} />
-    </div>
-  );
   // Wiedereinstieg: letzte abgeschlossene Einheit liegt 10 Tage oder mehr zurück
   // gilt für die ganze Woche: Abstand zwischen der letzten Einheit vor dieser Woche und der ersten in dieser Woche (oder heute)
   // Testwerte zählen als Training: Nach der Testwoche gibt es kein „Willkommen zurück“ (die Testwoche ist die Entlastung)
@@ -191,9 +145,18 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const modsLabel = chips.filter((c) => c.on).map((c) => c.label).join(" · ");
   // 1.54: die Tages-Chips stehen offen unter der Überschrift (wie im Mockup); Ort, Laufen, Fällt aus u. a. unter „Mehr“
   const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub].filter(Boolean).length : 0;
+  // Heute gelöscht (1.67): Schwerpunkt per Mülleimer, Messpunkte per Mülleimer, Bestie gegen Pulstest getauscht
+  const selDate = sel ? dateFor(sel.day) : "";
+  const changedToday = !!sel && ((state.dropToday?.[sid]?.length ?? 0) > 0 || Object.values(state.messLater ?? {}).includes(selDate) || Object.keys(state.beastMess ?? {}).some((k) => k.startsWith(`${sid}|`)));
+  const restoreToday = () => update((st) => {
+    const dt = { ...(st.dropToday ?? {}) }; delete dt[sid];
+    const ml = Object.fromEntries(Object.entries(st.messLater ?? {}).filter(([, d]) => d !== selDate));
+    const bm = Object.fromEntries(Object.entries(st.beastMess ?? {}).filter(([k]) => !k.startsWith(`${sid}|`)));
+    return { ...st, dropToday: dt, messLater: ml, beastMess: bm };
+  });
   const adjustButton = (
-    <button className={`btn ghost small adjust-btn ${moreActive ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust} aria-label="Anpassen für heute">
-      <span aria-hidden>⋯</span> Mehr{moreActive ? ` · ${moreActive}` : ""}
+    <button className={`btn ghost small adjust-btn ${moreActive ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust} aria-label={changedToday ? "Anpassen für heute (heute geändert)" : "Anpassen für heute"}>
+      <span aria-hidden>⋯</span> Mehr{moreActive ? ` · ${moreActive}` : ""}{changedToday && <span className="dot-changed" aria-hidden />}
     </button>
   );
   const quickChips = canAdjust && sel ? (
@@ -206,6 +169,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   ) : null;
   const adjustPanel = adjust && sel ? (
     <div className="card stack adjust-panel">
+      {changedToday && <button className="btn small restore-btn" onClick={restoreToday}><span className="dot-changed" aria-hidden /> Heutigen Trainingstag wiederherstellen</button>}
       {canAdjust && (
         <div className="stack">
           {!doneRoles.has(sel.role) && <div className="day-mods" role="group" aria-label="Ausfall"><button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button></div>}
@@ -274,7 +238,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const shortWeek = (on: boolean) => update((st) => unpinBeasts(setShortWeek(st, block, week, openRoles, on), (s) => s.blockId === block.id && s.week === week));
   return (
     <div className="stack">
-      {isCur && !test && !peeking && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
+      {isCur && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
       {needBackup && (
         <div className="note small row between wrap">
           <span>{backupAge == null ? "Noch keine Sicherung." : `Letzte Sicherung vor ${backupAge} Tagen.`} Deine Daten liegen nur auf diesem Gerät.</span>
@@ -334,7 +298,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
       ))}
       {/* 1.57: In der letzten Woche eines Ordens genau ein Vorschlag — den nächsten Orden nach Schwachstellen
           planen (der Assistent führt die Defizite mit). Nie automatisch, immer nur dieser Tipp. */}
-      {isCur && !test && !peeking && !extTest && curWeek === total && onOptimize && (
+      {isCur && !test && !extTest && curWeek === total && onOptimize && (
         <div className="note small row between wrap">
           <span>Nächster Orden: nach Schwachstellen planen{deficitNames && deficitNames.length > 0 ? ` — aktuell ${deficitNames.slice(0, 3).join(", ")}` : ""}?</span>
           <button className="btn small primary" onClick={onOptimize}>Nach Schwachstellen planen</button>
@@ -357,9 +321,9 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
             </div>
           </div>
           <div className="week-nav">
-            <button onClick={() => (peeking && week <= 1 ? (setPeek(false), setView(null)) : go(week - 1))} disabled={week <= 1 && !peeking} aria-label={peeking && week <= 1 ? "Zurück zur Testwoche" : "Vorige Woche"}>‹</button>
+            <button onClick={() => go(week - 1)} disabled={week <= 1} aria-label="Vorige Woche">‹</button>
             <div className="hero-week" aria-label={`Woche ${Math.min(week, total)} von ${total}`}><span className="wk-word">Woche </span>{Math.min(week, total)}<span className="muted">/{total}</span></div>
-            <button onClick={() => go(week + 1)} disabled={week >= (testBlock ? total + 1 : total)} aria-label="Nächste Woche">›</button>
+            <button onClick={() => go(week + 1)} disabled={week >= total} aria-label="Nächste Woche">›</button>
           </div>
         </div>
         {nutri && compass.kcal && <div className="nutri-panel"><NutritionList tips={orderTips(baseFocus, compass.kcal, bodyweightOf(state))} /></div>}
@@ -373,21 +337,11 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
           {!deload && beforeTest && !entlastet && <span className="tag">Zuspitzung vor der Testwoche</span>}
         </div>}
         {comeback && <div className="note small">Willkommen zurück. Nach {pauseDays} Tagen Pause läuft diese Woche mit −1 Satz, und Gewichte starten etwas leichter. Ab nächster Woche geht es normal weiter.</div>}
-        {!isCur && <button className="btn ghost small back-now" onClick={() => (peeking ? (setPeek(false), setView(null)) : go(curWeek))}>{peeking ? "Zurück zur Testwoche" : "Zur aktuellen Woche"}</button>}
+        {!isCur && <button className="btn ghost small back-now" onClick={() => go(curWeek)}>Zur aktuellen Woche</button>}
       </div>
 
 
-      {test && future && !showTraining ? (
-        <>
-          <TestWeek state={state} update={update} block={block} today={today} preview />
-          <button className="btn ghost small" onClick={() => setShowTraining(true)}>Trainingswoche stattdessen ansehen</button>
-        </>
-      ) : test && !showTraining ? (
-        <>
-          <TestWeek state={state} update={update} block={block} today={today} onPlan={onOptimize} />
-          <button className="btn ghost" onClick={() => setShowTraining(true)}>Stattdessen normal trainieren</button>
-        </>
-      ) : (
+      {(
         <>
           <div className="days">
             {days.map((d) => {

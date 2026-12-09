@@ -28,14 +28,14 @@ describe("Phase einfrieren", () => {
     // alter Stand: Dienstag noch mit drei Übungen
     const old: Focus = JSON.parse(JSON.stringify(FOCUS_BY_ID.assassin));
     old.roles.arme_schultern.blocks = old.roles.arme_schultern.blocks.slice(0, 3);
-    // Schwerpunkt aus: sonst hängt die Engine je nach Datum einen „Mehr vom Ordensziel“-Block an (kein Testwochen-Stand seit 1.55)
+    // Slot-Blöcke (Schwerpunkt, „Mehr vom Ordensziel“) hängt die Engine je nach Datum an; gezählt wird der Orden selbst
     const b = { ...p[0], sharpen: "off", frozen: { at: "2026-09-28", foci: { assassin: old } } };
     const f = focusFor({ ...s, plan: [b, p[1]] }, b, 2)!;
-    expect(f.roles.arme_schultern.blocks.length).toBe(3);
+    expect(f.roles.arme_schultern.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")).length).toBe(3);
     expect(newerFocus(b)).toBe(true);
     const nb = refreeze(b, "2026-10-07");
     expect(newerFocus(nb)).toBe(false);
-    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks.length).toBe(FOCUS_BY_ID.assassin.roles.arme_schultern.blocks.length);
+    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")).length).toBe(FOCUS_BY_ID.assassin.roles.arme_schultern.blocks.length);
   });
   it("Medley: die Orden der Rotation werden mit eingefroren", () => {
     const s = state();

@@ -979,3 +979,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .info-dot { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 50%; border: 1px solid currentColor; font-size: 10px; font-style: italic; text-decoration: none; margin-left: 2px; }
 .nutri-panel { margin: 8px 0 4px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface2); }
 
+
+/* 1.67: Für heute löschen (Mülleimer mit Rückfrage), Wiederherstellen unter „Mehr“, Pulstest statt Bestie */
+.trash-btn { margin-left: 6px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.trash-btn:hover { color: var(--red); }
+.trash-ask { display: flex; flex-direction: column; gap: 6px; background: var(--surface2); border-radius: var(--r-ctl); padding: 10px 12px; margin: 4px 0; }
+.dot-changed { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); margin-left: 6px; vertical-align: middle; }
+.restore-btn .dot-changed { margin: 0 6px 0 0; }
+.restore-btn { align-self: flex-start; }
+.pulse-offer, .pulse-back { align-self: flex-start; margin-top: 6px; }
+.slot .tech { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }

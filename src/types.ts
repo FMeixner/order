@@ -271,7 +271,7 @@ export interface EquipmentProfile {
   /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. für Plate Cocoon oder als Gürtellast. Fehlt oder leer: keine — Langhantel-Scheiben zählen mit. */
   plates?: number[];
   bands: string[];
-  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean };
+  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean; /** Brustgurt für die Pulsmessung (1.67); fehlt: keiner. Ohne ihn kein Pulstest. */ hrStrap?: boolean };
   /** Alt (bis 0.45): Schweißfrei am Ort; wird beim Laden zu „Leise“ an den Wochentagen dieses Orts */
   sweatFree?: boolean;
   /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */
@@ -504,6 +504,10 @@ export interface AppState {
   tech?: Record<string, { r: TechRating; date: string; /** Einheiten in Folge „perfekt“, diese eingeschlossen (1.62) */ n?: number; /** Serie aus früheren Tagen, für Umbewerten am selben Tag */ n0?: number }>;
   /** „Nicht heute“ bei Messpunkten (1.62): Test-Id → Tag. Gilt nur an diesem Tag, die nächste Einheit fragt wieder. */
   messLater?: Record<string, string>;
+  /** Für heute gelöscht (1.67): Session-Id → Teile ("slot" = Schwerpunkt oder „Mehr vom Ordensziel“). Nur diese Einheit; dauerhaft über den Plan. */
+  dropToday?: Record<string, string[]>;
+  /** Bestie heute durch den Pulstest ersetzt (1.67): `${Session-Id}|${Block-Id}` → true */
+  beastMess?: Record<string, boolean>;
   /** Ordensabschluss-Karten, die schon gesehen sind (Block-Ids, 1.60) */
   closingSeen?: string[];
   /** Testwoche: abgehakte Warm-up- und Cool-down-Übungen je Testtag (Schlüssel `<blockId>:<Ort>`) */

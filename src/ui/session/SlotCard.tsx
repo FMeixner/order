@@ -1,5 +1,6 @@
 /* Satzkarte einer Übung: Dosis, Sätze, Rückmeldung, Tausch. */
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { TrashAsk, TrashBtn } from "./Trash";
 import { EXERCISES } from "../../data";
 import { type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry } from "../../types";
 import { snapDown, snapNearest } from "../../engine/loads";
@@ -64,8 +65,9 @@ const EQUIP_LABEL: Record<string, string> = {
   vest: "Weste", band: "Band", bodyweight: "Körpergewicht", sandbag: "Sandsack",
 };
 
-export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void }) {
+export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
   const t = useTimer();
+  const [askTrash, setAskTrash] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
   const canSwap = r.kind === "strength" || r.kind === "hold";
   const st = sharedState(ctx.state.slots, r, estimateEnv(ctx.state, ctx.date));
@@ -238,10 +240,10 @@ export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     if (!complete) { setFolded(false); return; }
-    if (typing || folded) return;
+    if (typing || folded || keepOpen) return;
     const id = setTimeout(() => setFolded(true), 2500);
     return () => clearTimeout(id);
-  }, [complete, typing, entry.feedback, askValue]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [complete, typing, entry.feedback, askValue, keepOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (folded && complete) {
     return (
@@ -270,8 +272,10 @@ export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx
           {!note && !noteOpen && <button className="note-btn" onClick={() => setNoteOpen(true)} aria-label="Notiz zur Übung" title="Notiz zur Übung, z. B. Sitzhöhe">✎</button>}
           <Desc text={desc} />
           {canSwap && <button className="info-btn swap-btn" onClick={() => setSwapOpen(true)} aria-label="Übung tauschen" title="Übung tauschen">⇄</button>}
+          {onTrash && <TrashBtn onClick={() => setAskTrash(true)} />}
         </div>
       </div>
+      {askTrash && onTrash && <TrashAsk onYes={() => { setAskTrash(false); onTrash(); }} onNo={() => setAskTrash(false)} hint={trashHint} />}
       {noteOpen
         ? <input className="ex-note-input" type="text" autoFocus maxLength={80} defaultValue={note} placeholder="z. B. Sitz 4, Rolle auf Loch 6" aria-label="Notiz zur Übung"
             onBlur={(e) => saveNote(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setNoteOpen(false); }} />
@@ -365,6 +369,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone }: { r: Resolved; ctx
             onChange={(e) => writeAsked(e.target.value === "" ? undefined : parseInt(e.target.value))} aria-label="Geschaffte Wiederholungen" />
         </label>
       )}
+      {extra}
     </div>
   );
 }

@@ -62,9 +62,13 @@ describe("Fünfter Tag ohne Grundlage-Schalter (1.64)", async () => {
     expect(defaultRoles(FOCUS_BY_ID.knight, 6)).not.toContain("zone2");
     expect(defaultRoles(FOCUS_BY_ID.king, 5)).toContain("bonus");
   });
-  it("am Grundlage-Tag nur der Pulstest, am Anfang", () => {
-    const m = messFor(emptyState(), gym, "2026-12-08", { zone2: true });
-    expect(m.start?.id).toBe("t-hr10");
-    expect(m.end).toBeUndefined();
+  it("Pulstest (1.67): nie von selbst, nur mit Brustgurt als Tausch für die Bestie", async () => {
+    const { pulseDue } = await import("./messpunkte");
+    expect(messFor(emptyState(), gym, "2026-12-08").end?.id).not.toBe("t-hr10");
+    const strap = { ...gym, has: { ...gym.has, hrStrap: true } };
+    expect(Object.values(messFor(emptyState(), strap, "2026-12-08")).map((d) => d?.id)).not.toContain("t-hr10");
+    expect(pulseDue(emptyState(), gym, "2026-12-08")).toBeNull();
+    expect(pulseDue(emptyState(), strap, "2026-12-08")?.id).toBe("t-hr10");
+    expect(pulseDue(emptyState(), { ...strap, has: { ...strap.has, rower: false } }, "2026-12-08")).toBeNull();
   });
 });

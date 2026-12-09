@@ -1298,6 +1298,31 @@
     "perSide": true,
     "weighted": true
   },
+  "Inverted Row": {
+    "equip": "bodyweight",
+    "weighted": true,
+    "needs": [
+      "lowbar"
+    ],
+    "desc": "Unter der Multipresse oder einer Langhantel im Rack, Stange etwa auf Hüfthöhe. Körper steif wie ein Brett, Brust zur Stange ziehen."
+  },
+  "Inverted Row (Feet Elevated)": {
+    "equip": "bodyweight",
+    "weighted": true,
+    "needs": [
+      "lowbar"
+    ],
+    "desc": "Wie Inverted Row, Füße auf Bank oder Box: Körper waagerecht, also mehr Gewicht am Zug."
+  },
+  "Archer Inverted Row": {
+    "equip": "bodyweight",
+    "needs": [
+      "lowbar"
+    ],
+    "desc": "Inverted Row mit einem Arm als Zugarm, der andere liegt fast gestreckt weit außen auf der Stange und hilft nur mit. Erst eine Seite komplett, dann die andere.",
+    "perSide": true,
+    "weighted": true
+  },
   "BB Romanian Deadlift": {
     "equip": "barbell",
     "desc": "Knie leicht gebeugt, Hüfte nach hinten schieben, Hantel nah am Bein bis unter die Knie, Rücken lang."

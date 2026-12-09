@@ -1,6 +1,6 @@
 /* Beweglichkeit messen (1.60): Back-Saver Sit-and-Reach und Back-Scratch, je Seite, nach dem Cool-down. Beide Seiten
    werden gespeichert (kein „bester Wert“); beim Back-Scratch dazu, welche Hand nicht weiterkam. Daraus macht
-   `mobilityState` die leise Korrektur in Warm-up und Cool-down. Wie jeder Messpunkt: „Nicht heute“ schiebt auf die nächste Einheit. */
+   `mobilityState` die leise Korrektur in Warm-up und Cool-down. Wie jeder Messpunkt: der Mülleimer (1.67) löscht ihn für heute, die nächste Einheit fragt wieder. */
 import { useEffect, useState } from "react";
 import { saveCheckpoint } from "../../engine/fitness";
 import { MOB_TESTS, mobilityLine, mobilityState } from "../../engine/mobility";
@@ -8,6 +8,7 @@ import { TEST_BY_ID } from "../../engine/messpunkte";
 import { Desc } from "../common";
 import type { AppState } from "../../types";
 import type { SessionCtx } from "./ctx";
+import { useTrash } from "./Trash";
 
 const num = (v: number) => `${v > 0 ? "+" : ""}${String(v).replace(".", ",")} cm`;
 const parse = (s: string) => { const v = parseFloat(s.replace(",", ".")); return isNaN(v) ? null : v; };
@@ -19,6 +20,7 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
   const [open, setOpen] = useState(false);
   const [v, setV] = useState<Record<string, string>>({});
   const [lim, setLim] = useState<Record<string, "oben" | "unten">>({});
+  const trash = useTrash(() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [MOB_TESTS.srL]: ctx.date } })), "Die nächste Einheit fragt wieder.");
   useEffect(() => {
     if (!done) return;
     const id = setTimeout(() => setOpen(false), 3000);
@@ -69,9 +71,10 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
         {done ? <div className="small muted">{line ? `${line}. Warm-up und Cool-down halten dort länger.` : "Beide Seiten ähnlich."}</div> : (
           <div className="row wrap">
             <button className="btn small" disabled={!ok} onClick={save}>Speichern</button>
-            <button className="btn ghost small" onClick={() => ctx.update((st) => ({ ...st, messLater: { ...(st.messLater ?? {}), [MOB_TESTS.srL]: ctx.date } }))}>Nicht heute</button>
+            {trash.btn}
           </div>
         )}
+        {!done && trash.dialog}
       </div>
     </div>
   );

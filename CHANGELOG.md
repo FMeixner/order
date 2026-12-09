@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.67.0] – 2026-12-09
+
+### Geändert
+- **Technik in der Skill-Karte.** Die Zeile „Technik: Unsauber / Ordentlich / Perfekt“ steht jetzt in der Karte, direkt unter den Sätzen. Die Karte klappt erst ein, wenn die Technik für heute bewertet ist.
+- **Mülleimer statt Text-Knöpfen.** Schwerpunkt, „Mehr vom Ordensziel“ und Messpunkte haben ein kleines Mülleimer-Symbol. Nach der Rückfrage „Sicher, dass du dieses Element aus dem heutigen Training löschen willst?“ ist es nur für heute weg und zählt nicht in die Dauer. Dauerhaft schaltest du den Schwerpunkt im Plan aus. Ersetzt „Für diesen Orden entfernen“ und „Nicht heute“.
+- **Heutigen Trainingstag wiederherstellen.** Ist heute etwas gelöscht, trägt „Mehr“ einen grünen Punkt. Darunter holt „Heutigen Trainingstag wiederherstellen“ alles zurück.
+- **Pulstest nur mit Brustgurt.** Neuer Schalter je Ort: „Brustgurt (Pulsmessung)“. Ohne ihn gibt es keinen Pulstest. Mit ihm kommt der Test nicht mehr von selbst: Ist er fällig, bietet die Bestienkarte „Heutige Bestie durch Ausdauer-Messpunkt ersetzen?“ an, „Doch die Bestie“ führt zurück. Der Test: 10 Minuten Rudergerät bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten.
+- **Schwerpunkt aus heißt mehr vom Ordensziel.** Ist der Schwerpunkt-Slot im Plan ausgeschaltet, bekommt der Orden die Zeit mit „Mehr vom Ordensziel“ (nur, wenn es kein Junk-Volumen wäre).
+- **Ring-Sterne ohne Ringe.** Jedes Ring-Kriterium hat eine gleichwertige Variante, die genauso für den Stern zählt, mit etwa einem Viertel mehr Wiederholungen: Inverted Row × 13 statt Ring Row × 10, Inverted Row (Feet Elevated) × 13 statt Ring Row (Feet Elevated) × 10, Archer Inverted Row × 8 statt Archer Ring Row × 6, Dip × 8 statt Ring Dip × 5. Ohne Ringe und Schlinge übt die Skill-Karte die Variante an der tiefen Stange (Multipresse oder Langhantel im Rack). Neu im Katalog: Inverted Row, Inverted Row (Feet Elevated), Archer Inverted Row.
+
+### Entfernt
+- Reste der alten Testwoche in der Heute-Ansicht (Testwochen-Karte, Cups, Vorschau auf den nächsten Orden aus der Testwoche). Seit 1.53 messen Messpunkte in normalen Einheiten.
+
 ## [1.66.1] – 2026-12-09
 
 ### Geändert

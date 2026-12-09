@@ -13,7 +13,7 @@ import type { AppState, EquipmentProfile, Slot } from "../types";
 import { available } from "./resolve";
 
 export type StarDim = "push" | "pull" | "legs" | "control";
-export interface StarCrit { name: string; reps?: number; seconds?: number; skill?: string }
+export interface StarCrit { name: string; reps?: number; seconds?: number; skill?: string; /** Gleichwertig ohne Ringe/Schlinge (1.67): zählt genauso für den Stern */ alt?: StarCrit }
 const S = starsJson as unknown as { dims: Record<StarDim, string>; stars: Record<StarDim, StarCrit[][]>; paths: Record<string, StarCrit[]> };
 export const STAR_DIMS = Object.keys(S.dims) as StarDim[];
 export const DIM_NAME = S.dims;
@@ -43,7 +43,7 @@ const loggedMet = (c: StarCrit, log: Log) =>
 export const critKey = (c: StarCrit) => c.skill ?? `crit:${c.name}:${c.seconds != null ? `${c.seconds}s` : c.reps}`;
 export { loggedMet };
 /** Kriterium geschafft: geloggt oder händisch abgehakt */
-export const critMet = (c: StarCrit, log: Log, ticks: Set<string>) => loggedMet(c, log) || ticks.has(critKey(c));
+export const critMet = (c: StarCrit, log: Log, ticks: Set<string>) => loggedMet(c, log) || ticks.has(critKey(c)) || (!!c.alt && loggedMet(c.alt, log));
 
 /** Geloggte Kriterien mit Häkchen (zum Nachtragen in user.skills) */
 export function loggedStars(state: Pick<AppState, "sessions">): { level: Record<StarDim, number>; skills: Set<string> } {
@@ -93,8 +93,12 @@ export function practiceFor(d: StarDim, level: number, p: EquipmentProfile, log:
   const star = STARS[d][level] ?? [];
   for (const crit of star) {
     if (critMet(crit, log, ticks)) continue;
-    const step = pathOf(crit).find((s) => ok(s) && (!loggedMet(s, log) || dirty.has(s.name)));
+    const open = (c: StarCrit) => pathOf(c).find((s) => ok(s) && (!loggedMet(s, log) || dirty.has(s.name)));
+    const step = open(crit);
     if (step) return { crit, step, target: level + 1 };
+    // Ring-Kriterium ohne Ringe (1.67): die gleichwertige Variante, die am Ort geht, zählt genauso
+    const alt = crit.alt && !pathOf(crit).some(ok) ? open(crit.alt) : undefined;
+    if (alt) return { crit: crit.alt!, step: alt, target: level + 1 };
   }
   return null;
 }
@@ -112,4 +116,4 @@ export function practiceSlot(d: StarDim, level: number, p: EquipmentProfile, rol
 /** Klartext: „Ziehen ★★★☆☆“ */
 export const starLine = (d: StarDim, n: number) => `${DIM_NAME[d]} ${"★".repeat(n)}${"☆".repeat(Math.max(0, maxStar(d) - n))}`;
 /** Ziel als Text */
-export const critText = (c: StarCrit) => `${c.name} ${c.seconds != null ? `${c.seconds} s` : `${c.reps} Wdh`}`;
+export const critText = (c: StarCrit) => `${c.name} ${c.seconds != null ? `${c.seconds} s` : `${c.reps} Wdh`}${c.alt ? ` oder ${c.alt.name} ${c.alt.reps} Wdh` : ""}`;

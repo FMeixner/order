@@ -1,5 +1,5 @@
 {
- "_info": "Skill-Sterne (1.51, Friedrich; seit 1.51.3 strenger): vier Dimensionen, je bis zu fünf Sterne. Ein Stern gilt erst, wenn ALLE seine Kriterien geschafft sind (geloggt: ein erledigter Satz mit so vielen Wiederholungen bzw. Sekunden; oder das Können-Häkchen skill des Kriteriums). Ein höherer Stern schließt die niedrigeren ein. paths: Lernpfad je Kriterium, die Schritte davor in Reihenfolge (Progressionen nach Low, 2016); die Schwerpunkt-Karte übt den ersten noch nicht geschafften Schritt, der am Ort geht, zuletzt das Kriterium selbst.",
+ "_info": "Skill-Sterne (1.51, Friedrich; seit 1.51.3 strenger): vier Dimensionen, je bis zu fünf Sterne. Ein Stern gilt erst, wenn ALLE seine Kriterien geschafft sind (geloggt: ein erledigter Satz mit so vielen Wiederholungen bzw. Sekunden; oder das Können-Häkchen skill des Kriteriums). Ein höherer Stern schließt die niedrigeren ein. paths: Lernpfad je Kriterium, die Schritte davor in Reihenfolge (Progressionen nach Low, 2016); die Schwerpunkt-Karte übt den ersten noch nicht geschafften Schritt, der am Ort geht, zuletzt das Kriterium selbst. alt (1.67): gleichwertige Variante ohne Ringe/Schlinge, zählt genauso für den Stern (etwa ein Viertel mehr Wiederholungen, weil Ringe instabiler und damit schwerer sind; Werte gesetzt, nicht aus Studien). Die Karte übt sie, wo das Original am Ort nicht geht.",
  "dims": {
   "push": "Drücken",
   "pull": "Ziehen",
@@ -37,7 +37,11 @@
     {
      "name": "Ring Dip",
      "reps": 5,
-     "skill": "ring_dip"
+     "skill": "ring_dip",
+     "alt": {
+      "name": "Dip",
+      "reps": 8
+     }
     },
     {
      "name": "Pike Push-Up",
@@ -61,7 +65,11 @@
    [
     {
      "name": "Ring Row",
-     "reps": 10
+     "reps": 10,
+     "alt": {
+      "name": "Inverted Row",
+      "reps": 13
+     }
     }
    ],
    [
@@ -72,7 +80,11 @@
     },
     {
      "name": "Ring Row (Feet Elevated)",
-     "reps": 10
+     "reps": 10,
+     "alt": {
+      "name": "Inverted Row (Feet Elevated)",
+      "reps": 13
+     }
     }
    ],
    [
@@ -82,7 +94,11 @@
     },
     {
      "name": "Archer Ring Row",
-     "reps": 6
+     "reps": 6,
+     "alt": {
+      "name": "Archer Inverted Row",
+      "reps": 8
+     }
     }
    ],
    [
@@ -514,6 +530,18 @@
    {
     "name": "Tuck Dragon Flag",
     "reps": 5
+   }
+  ],
+  "Inverted Row (Feet Elevated)": [
+   {
+    "name": "Inverted Row",
+    "reps": 15
+   }
+  ],
+  "Archer Inverted Row": [
+   {
+    "name": "Inverted Row (Feet Elevated)",
+    "reps": 12
    }
   ]
  }

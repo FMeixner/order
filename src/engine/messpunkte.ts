@@ -15,7 +15,8 @@ export const MESSPUNKTE: MessDef[] = [
   { id: "t-sprint30", every: 28, pos: "start", ok: (p) => p.has.sprint && !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, zwei Versuche, der bessere zählt." },
   { id: "t-broad", every: 28, pos: "start", ok: (p) => !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, drei Versuche, der beste zählt." },
   { id: "t-row2k", every: 56, pos: "end", ok: (p) => p.has.rower && (p.has.machines || p.has.cable), how: "Am Ende, vor dem Cool-down. Alle acht Wochen." },
-  { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower, how: "Am Ende, locker. Ersetzt eine Bestie oder den Ausklang, wenn du magst." },
+  // Pulstest (1.67): nur mit Brustgurt, nie von selbst — die Bestienkarte bietet an, die Bestie heute dafür zu tauschen
+  { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower && !!p.has.hrStrap, how: "10 Minuten Rudergerät bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten." },
   { id: "t-burpees", every: 28, pos: "end", ok: (p) => !p.quiet && !p.tight, how: "Am Ende, vor dem Cool-down. Timer: 60 s." },
   // Beweglichkeit je Seite (1.60): ganz am Schluss nach dem Cool-down, mit warmem Gewebe; überall machbar (Wand, Handtuch)
   { id: "t-sr-l", every: 28, pos: "close", ok: () => true, how: "Nach dem Cool-down, Gewebe ist warm. Beide Tests, je Seite." },
@@ -41,15 +42,10 @@ export function messDue(state: Pick<AppState, "tests" | "checkpoints">, d: MessD
 }
 
 /** Messpunkte einer Einheit: höchstens einer am Anfang und einer am Ende */
-export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[]; zone2?: boolean } = {}): Partial<Record<MessPos, MessDef>> {
+export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[] } = {}): Partial<Record<MessPos, MessDef>> {
   const out: Partial<Record<MessPos, MessDef>> = {};
-  // Grundlage-Tag (1.54): nur der Pulstest, und zwar am Anfang — er ersetzt die ersten zehn Minuten
-  if (opts.zone2) {
-    const hr = MESSPUNKTE.find((d) => d.id === "t-hr10")!;
-    return hr.ok(profile) && messDue(state, hr, date) ? { start: { ...hr, pos: "start", how: "Die ersten 10 Minuten des ruhigen Laufs: flache Strecke, gleiches Tempo wie beim letzten Mal (oder feste Wattzahl auf Rad oder Ruderer), Puls der letzten 5 Minuten eintragen." } } : {};
-  }
   for (const d of MESSPUNKTE) {
-    if (out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
+    if (d.id === PULSE || out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
     if ((d.pos === "end" || d.pos === "close") && opts.noEnd) continue;
     if (d.ok(profile) && messDue(state, d, date)) out[d.pos] = d;
   }
@@ -65,9 +61,15 @@ export function vo2FromRow2k(seconds: number, kg: number | null | undefined): nu
   return Math.round(((watts * 12.9 + 382) / kg) * 10) / 10;
 }
 
-/** Minuten je Messpunkt für die Dauer der Einheit (1.60.1): Versuche, Pausen, Aufbau. Pulstest am Grundlage-Tag sind
-    die ersten zehn Minuten der Grundlage selbst, zählt dort also nicht extra. */
+export const PULSE = "t-hr10";
+/** Pulstest fällig und möglich (Rudergerät und Brustgurt im Profil)? Dann darf die Bestie heute dafür weichen (1.67). */
+export function pulseDue(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string): MessDef | null {
+  const d = MESSPUNKTE.find((x) => x.id === PULSE)!;
+  return d.ok(profile) && messDue(state, d, date) ? d : null;
+}
+
+/** Minuten je Messpunkt für die Dauer der Einheit (1.60.1): Versuche, Pausen, Aufbau. */
 const MESS_MIN: Record<string, number> = { "t-broad": 3, "t-sprint30": 4, "t-row2k": 10, "t-hr10": 10, "t-burpees": 2, "t-sr-l": 3 };
-export function messMinutes(m: Partial<Record<MessPos, MessDef>>, zone2 = false): number {
-  return Object.values(m).reduce((t, d) => t + (d ? (zone2 && d.id === "t-hr10" ? 0 : MESS_MIN[d.id] ?? 3) : 0), 0);
+export function messMinutes(m: Partial<Record<MessPos, MessDef>>): number {
+  return Object.values(m).reduce((t, d) => t + (d ? MESS_MIN[d.id] ?? 3 : 0), 0);
 }

@@ -81,11 +81,11 @@ describe("Jahresnetz (1.60)", () => {
 });
 
 describe("Dauer mit Messpunkten und engerer Seite (1.60.1)", () => {
-  it("Messpunkte zählen mit, Pulstest am Grundlage-Tag nicht extra", async () => {
+  it("Messpunkte zählen mit", async () => {
     const { messMinutes } = await import("./messpunkte");
     const def = (id: string) => MESSPUNKTE.find((d) => d.id === id)!;
     expect(messMinutes({ start: def("t-broad"), end: def("t-row2k") })).toBe(13);
-    expect(messMinutes({ start: def("t-hr10") }, true)).toBe(0);
+    expect(messMinutes({ end: def("t-hr10") })).toBe(10);
   });
   it("engere Seite verlängert das Cool-down in der Schätzung", async () => {
     const { estimateRole } = await import("./duration");

@@ -109,6 +109,8 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
     // Fähigkeiten (1.60): Schlinge = TRX oder Ringe (dieselben Übungen), Hängen = Stange oder hohe Ringe
     if (n === "sling" && !p.has.trx && !p.has.rings) return false;
     if (n === "hang" && !p.has.bar && !p.has.rings) return false;
+    // Tiefe Stange (1.67): Multipresse oder Langhantel im Rack, für Inverted Rows
+    if (n === "lowbar" && !(p.has.smith ?? p.has.machines) && !p.barbell) return false;
     if (n === "bench" && !p.has.bench) return false;
     if (n === "rower" && !p.has.rower) return false;
     if (n === "bike" && !p.has.bike) return false;

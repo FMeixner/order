@@ -62,3 +62,24 @@ describe("Händisch abhaken (1.51.4)", () => {
     expect(starLevels(st([], ["crit:Hollow Hold:30s", "crit:Crow Pose:10s"])).control).toBe(1);
   });
 });
+
+describe("Ring-Sterne ohne Schlinge (1.67)", () => {
+  const gym = EQUIPMENT_PRESETS[0].make();
+  const noSling = { ...gym, has: { ...gym.has, trx: false, rings: false } };
+  it("Inverted Row × 13 zählt wie Ring Row × 10, × 12 noch nicht", () => {
+    expect(starLevels(st([sess([["Inverted Row", [{ reps: 12 }]]])])).pull).toBe(0);
+    expect(starLevels(st([sess([["Inverted Row", [{ reps: 13 }]]])])).pull).toBe(1);
+    expect(starLevels(st([sess([["Ring Row", [{ reps: 10 }]]])])).pull).toBe(1);
+  });
+  it("ohne Ringe und Schlinge übt die Karte die Variante an der Stange", () => {
+    const x = practiceFor("pull", 0, noSling);
+    expect(x?.crit.name).toBe("Inverted Row");
+    expect(x?.step.name).toBe("Inverted Row");
+    expect(practiceFor("pull", 0, gym)?.crit.name).toBe("Ring Row");
+  });
+  it("Ring Dip × 5 oder Dip × 8 für den dritten Drück-Stern", () => {
+    const base: [string, { reps?: number }[]][] = [["Push-Up (Kneeling)", [{ reps: 10 }]], ["Push-Up", [{ reps: 20 }]], ["Push-Up (Deficit)", [{ reps: 10 }]], ["Dip", [{ reps: 8 }]], ["Archer Push-Up", [{ reps: 5 }]], ["Pike Push-Up", [{ reps: 10 }]]];
+    expect(starLevels(st([sess(base)])).push).toBe(3);
+    expect(starLevels(st([sess(base.map(([n, s]) => [n, n === "Dip" ? [{ reps: 6 }] : s]))])).push).toBe(2);
+  });
+});

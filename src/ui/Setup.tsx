@@ -59,7 +59,7 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
                 <div><b>{"★".repeat(i + 1)}</b>{i + 1 <= lv[d] ? <span className="muted"> · erreicht</span> : null}</div>
                 {crits.map((c) => {
                   const done = critMet(c, log, ticks);
-                  const logged = loggedMet(c, log);
+                  const logged = loggedMet(c, log) || (!!c.alt && loggedMet(c.alt, log));
                   const steps = i === lv[d] && !done ? pathOf(c).slice(0, -1) : [];
                   return (
                     <div key={c.name} style={{ marginLeft: 12 }}>

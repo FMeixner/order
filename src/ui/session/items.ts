@@ -18,7 +18,22 @@ import { goalFill, isFillMarker } from "./fill";
 import { practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Isolationsübungen, für die es am Ort gar keinen Ersatz gibt (1.49): entfallen still */ dropped?: string[] }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Isolationsübungen, für die es am Ort gar keinen Ersatz gibt (1.49): entfallen still */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
+
+/** Schwerpunkt-Slot oder „Mehr vom Ordensziel“ (beides module/sharpen) */
+export const isSlotBlock = (b: Block) => b.type === "module" && b.module === "sharpen";
+/** Für heute gelöscht (1.67): Teile dieser Einheit, die heute nicht kommen */
+export const dropsOf = (state: Pick<AppState, "dropToday">, sid: string): Set<string> => new Set(state.dropToday?.[sid] ?? []);
+/** Tag ohne das heute Gelöschte (für Liste und Dauer) */
+export function withoutDrops<R extends { blocks: Block[] }>(role: R, state: Pick<AppState, "dropToday">, sid: string): R {
+  const d = dropsOf(state, sid);
+  return d.has("slot") ? { ...role, blocks: role.blocks.filter((b) => !isSlotBlock(b)) } : role;
+}
+/** Für heute löschen bzw. alles Gelöschte des Tages zurückholen (1.67) */
+export function dropToday(st: AppState, sid: string, part: string): AppState {
+  return { ...st, dropToday: { ...(st.dropToday ?? {}), [sid]: [...new Set([...(st.dropToday?.[sid] ?? []), part])] } };
+}
+export const pulseKey = (sid: string, blockId: string) => `${sid}|${blockId}`;
 
 /** Isolationsübung (1.49): höchstens ein Muskel — wie halfOf in warmup.ts, nur andersherum */
 export const isIsolation = (name: string) => Object.keys(musclesOf(name)).length < 2;
@@ -90,7 +105,8 @@ function runToBeast(b: Block, ctx: SessionCtx): Block {
 }
 
 export function collectItems(ctx: SessionCtx): Item[] {
-  const role = roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile);
+  const sid0 = sessionId(ctx.block.id, ctx.week, ctx.roleKey);
+  const role = withoutDrops(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.state, sid0);
   const ab = isAWeek(ctx.week) ? "A" : "B";
   const sub = runSubOf(ctx.state, sessionId(ctx.block.id, ctx.week, ctx.roleKey));
   const noRun = sub === "beast";
@@ -150,6 +166,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
         }
         return { ...beastItem(b), ...(cardio ? { cardio } : {}), alt: { blockId: b.id, on, label } };
       }
+      if (b.type === "beast" && ctx.state.beastMess?.[pulseKey(sid0, b.id)]) return { ...beastItem(b), pulse: true };
       return b.type === "beast" ? { ...beastItem(b), ...(cardio ? { cardio } : {}) } : otherItem(b);
     });
   // Erst geführt tauschen, dann Supersets prüfen (1.51.7): sonst landeten zwei Maschinen im Superset
@@ -258,7 +275,7 @@ export function pinBeasts(s: Session, items: Item[]): Session {
   // Fehlt der Eintrag oder zeigt die Einheit inzwischen eine andere Bestie (alter Eintrag ohne Zeit), gilt die gezeigte
   const shownId = (r: BeastRun) => (r.parts?.length ? r.parts.map((p) => p.id).join("+") : r.beast?.id);
   const missing = items.flatMap((it) => {
-    if (!it.beast || it.block.type !== "beast") return [];
+    if (!it.beast || it.block.type !== "beast" || it.pulse) return [];
     const r = s.beastRuns?.[it.block.id];
     return !r || (!hasTime(r) && shownId(r) !== shownId(runFor(it.beast))) ? [{ id: it.block.id, beast: it.beast }] : [];
   });

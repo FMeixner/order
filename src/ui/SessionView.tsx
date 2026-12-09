@@ -1,5 +1,5 @@
 /* Eine Einheit: Ansicht der laufenden Woche und Vorschau künftiger Wochen. */
-import { useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { FLOWS, FOCUS_BY_ID, SHARPEN } from "../data";
 import type { BeastResult, Block, Role, Session, WeaponModule } from "../types";
 import { estimateRole } from "../engine/duration";
@@ -18,13 +18,14 @@ import { CallCard } from "./session/CallCard";
 import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { SlotCard, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
-import { collectItems, type Item, pinBeasts } from "./session/items";
+import { collectItems, dropToday, hasTime, type Item, pinBeasts, pulseKey, withoutDrops } from "./session/items";
+import { useTrash } from "./session/Trash";
 import { PURPOSE_LABEL, slotsFor } from "../engine/sharpen";
 import { dayGear } from "./session/gear";
 import { Messpunkt } from "./session/Messpunkt";
 import { AxisChips } from "./Axes";
 import { roleMainAxes } from "../engine/axes";
-import { messFor } from "../engine/messpunkte";
+import { messFor, MESSPUNKTE, PULSE, pulseDue } from "../engine/messpunkte";
 import { isDeloaded } from "../engine/deload";
 import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
@@ -46,15 +47,14 @@ function sessionMess(ctx: SessionCtx) {
   const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
   // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
   const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
-  // Pulstest (1.64): am ruhigen Lauftag (früher am Grundlage-Tag)
-  const easyRun = (focus.roles[roleKey]?.blocks ?? []).some((b) => b.type === "module" && b.module === "run" && b.variant !== "hart" && b.variant !== "kurz");
-  const m = messFor(state, ctx.profile, at, { noEnd, zone2: easyRun });
+  // Pulstest (1.67): nie von selbst, nur als Tausch auf der Bestienkarte (mit Brustgurt)
+  const m = messFor(state, ctx.profile, at, { noEnd });
   // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
   for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
   return m;
 }
 /** Dauer (1.60.1): Übungen, Warm-up und Cool-down wie gezeigt (eigene Änderungen, engere Seite) plus fällige Messpunkte */
-const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx), true)) / 5) * 5);
+const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(withoutDrops(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.state, sessionId(ctx.block.id, ctx.week, ctx.roleKey)), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx))) / 5) * 5);
 
 /* ---------- Hauptansicht ---------- */
 export function SessionView(ctx: SessionCtx) {
@@ -93,6 +93,17 @@ export function SessionView(ctx: SessionCtx) {
   const renderItem = (i: number) => {
     const it = items[i];
     // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
+    // Pulstest statt Bestie (1.67): Messpunkt-Karte an ihrer Stelle, mit Weg zurück zur Bestie
+    if (it.pulse && it.block.type === "beast") {
+      const bid = it.block.id;
+      const def = MESSPUNKTE.find((d) => d.id === PULSE)!;
+      return (
+        <div key={i} className="stack" style={{ gap: 6 }}>
+          <Messpunkt ctx={ctx} def={def} noTrash />
+          <button className="btn ghost small pulse-back" onClick={() => update((st) => { const m = { ...(st.beastMess ?? {}) }; delete m[pulseKey(id, bid)]; return { ...st, beastMess: m }; })}>Doch die Bestie</button>
+        </div>
+      );
+    }
     const bst = it.beast;
     if (it.block.type === "beast" && !it.alt && bst?.parts?.length) {
       const blk = it.block;
@@ -123,11 +134,9 @@ export function SessionView(ctx: SessionCtx) {
     }
     // Skill-Schwerpunkt (1.61): Technikabfrage je Übung unter der Karte
     const skill = !!it.fill?.startsWith("Schwerpunkt: Skill");
+    // 1.67: die Technikabfrage steht in der Karte, direkt unter den Sätzen
     const card = skill ? (
-      <>
-        <ItemCard it={it} ctx={ctx} session={session} mut={mut} />
-        {it.resolved.map((r) => <TechRate key={r.key} k={`slot:${r.key}`} ctx={ctx} regress="eine Stufe leichter oder weniger Wiederholungen, dafür sauber." />)}
-      </>
+      <ItemCard it={it} ctx={ctx} session={session} mut={mut} tech={(r) => <TechRate k={`slot:${r.key}`} ctx={ctx} regress="eine Stufe leichter oder weniger Wiederholungen, dafür sauber." />} />
     ) : <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
     if (!foldable(it)) return <div key={i}>{card}</div>;
     const next = items.slice(i + 1).find(foldable);
@@ -161,7 +170,7 @@ export function SessionView(ctx: SessionCtx) {
       const feelingLog = feeling != null ? [...st.feeling, { date: ctx.date, sessionId: id, value: feeling }] : st.feeling;
       // Jede gezeigte Bestie merken, auch ohne Zeit: zählt für die Rotation
       const runs = { ...(cur.beastRuns ?? {}) };
-      for (const it of items) if (it.beast && it.block.type === "beast" && !runs[it.block.id]) {
+      for (const it of items) if (it.beast && it.block.type === "beast" && !it.pulse && !runs[it.block.id]) {
         const legacy = !cur.beastRuns && (cur.beast?.id === it.beast.id || cur.beastParts?.length) ? { beast: cur.beast, parts: cur.beastParts } : null;
         runs[it.block.id] = legacy ?? (it.beast.parts ? { parts: it.beast.parts.map((p) => ({ id: p.id, seconds: null })) } : { beast: { id: it.beast.id, seconds: null } });
       }
@@ -256,21 +265,9 @@ function PathLevel({ module, skills }: { module: WeaponModule; skills: string[] 
   );
 }
 
-/** Schwerpunkt oder „Mehr vom Ordensziel“ für diesen Orden (diese Phase) entfernen – wie ein Übungstausch, nur ohne Ersatz.
-    Zurück: Plan › Phase › Schwerpunkt „Automatisch“. */
-function DropSlot({ ctx }: { ctx: SessionCtx }) {
-  const [ask, setAsk] = useState(false);
-  const drop = () => ctx.update((st) => ({ ...st, plan: st.plan.map((x) => (x.id === ctx.block.id ? { ...x, sharpen: "off" } : x)) }));
-  return ask ? (
-    <div className="row wrap small">
-      <span className="muted">Für {ctx.focus.name} in dieser Phase entfernen? Zurückholen im Plan unter Schwerpunkt.</span>
-      <button className="btn small" onClick={drop}>Entfernen</button>
-      <button className="btn ghost small" onClick={() => setAsk(false)}>Abbrechen</button>
-    </div>
-  ) : (
-    <button className="btn ghost small drop-slot" onClick={() => setAsk(true)}>Für diesen Orden entfernen</button>
-  );
-}
+/** Schwerpunkt oder „Mehr vom Ordensziel“ für heute löschen (1.67): nur diese Einheit. Dauerhaft: Plan › Phase › Schwerpunkt. */
+const dropSlot = (ctx: SessionCtx) => () => ctx.update((st) => dropToday(st, sessionId(ctx.block.id, ctx.week, ctx.roleKey), "slot"));
+const SLOT_HINT = "Dauerhaft geht das im Plan unter Schwerpunkt.";
 
 /** Überschrift der Schwerpunkt-Karte mit dem echten Zweck (Testdefizit, Erhalt, Double down, Sekundärziel, selbst gewählt) */
 function sharpenTitle(ctx: SessionCtx, variant: string): string {
@@ -290,20 +287,23 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
   const title = it.fill ?? (run ? `Lauf · ${run.f.name}` : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? sharpenTitle(ctx, b.variant) : isWeaponModule(b.module) ? MODULE_LABEL[b.module] : "");
   const allDone = allDrillsDone(drills, session?.drills ?? {}, prefix);
   const [open, setOpen] = useState(false);
+  const slot = b.module === "sharpen" || !!it.fill;
+  const trash = useTrash(dropSlot(ctx), SLOT_HINT);
   useEffect(() => {
     if (!allDone) return;
     const id = setTimeout(() => setOpen(false), 2500);
     return () => clearTimeout(id);
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <Collapse title={title} meta={run ? `${drills.length} Abschnitte` : `${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open} onOpenChange={setOpen}>
+    <Collapse title={title} meta={run ? `${drills.length} Abschnitte` : `${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open || trash.ask} onOpenChange={setOpen}
+      extra={slot ? trash.btn : undefined}>
+      {trash.dialog}
       {run && <div className="muted small">{run.f.how} Tempo nach Sprechtest: ruhig = ganze Sätze, zügig = kurze Sätze, hart = einzelne Wörter. Ohne Laufstrecke: gleiche Abschnitte auf Ruderer oder Rad.</div>}
       {it.sword && <div className="muted small">Statt {MODULE_LABEL[it.sword.module]}: „{ctx.profile.name}“ hat kein Schwert und keinen Stock. Mit Stock kommt hier dein {MODULE_LABEL[it.sword.module]}-Block.</div>}
       {b.module === "flow" && <div className="muted small">Jede Zeile ist eine Kette: einmal durch ist eine Wiederholung. Erst alle Wiederholungen einer Seite, dann die andere.</div>}
       {b.module === "sharpen" && <div className="muted small">{SHARPEN[b.variant]?.why}</div>}
       {isWeaponModule(b.module) && PATHS[b.module].leveled.includes(b.variant) && <PathLevel module={b.module} skills={ctx.state.user.skills} />}
       <DrillList drills={drills} done={session?.drills ?? {}} prefix={prefix} onToggle={(k, i) => mut((s) => toggleDrill(s, k, i))} />
-      {(b.module === "sharpen" || it.fill) && <DropSlot ctx={ctx} />}
     </Collapse>
   );
 }
@@ -328,9 +328,22 @@ function AltPick({ it, ctx }: { it: Item; ctx: SessionCtx }) {
   );
 }
 
-function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; nextBeast?: string }) {
+/** Pulstest statt Bestie (1.67): nur mit Brustgurt und Rudergerät, wenn der Test fällig ist und die Bestie noch nicht läuft */
+function PulseOffer({ blockId, ctx, session }: { blockId: string; ctx: SessionCtx; session?: Session }) {
+  const sid = sessionId(ctx.block.id, ctx.week, ctx.roleKey);
+  if (session?.done || hasTime(session?.beastRuns?.[blockId]) || !pulseDue(ctx.state, ctx.profile, ctx.date)) return null;
+  return (
+    <button className="btn ghost small pulse-offer" onClick={() => ctx.update((st) => ({ ...st, beastMess: { ...(st.beastMess ?? {}), [pulseKey(sid, blockId)]: true } }))}>
+      Heutige Bestie durch Ausdauer-Messpunkt ersetzen?
+    </button>
+  );
+}
+
+function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; nextBeast?: string; tech?: (r: Resolved) => ReactNode }) {
   const b = it.block;
   const t = useTimer();
+  // Für heute löschen (1.67): Mülleimer neben dem Stift der ersten Übung, nur bei Schwerpunkt und „Mehr vom Ordensziel“
+  const trash = (i: number) => (it.fill && i === 0 ? { onTrash: dropSlot(ctx), trashHint: SLOT_HINT } : {});
   if (!it.resolved.length && it.dropped?.length && !it.beast && !it.drills && !it.call) return <section className="card"><Dropped it={it} /></section>;
   if (it.alt) return (
     <>
@@ -338,7 +351,12 @@ function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: Session
       <ItemCard it={{ ...it, alt: undefined }} ctx={ctx} session={session} mut={mut} nextBeast={nextBeast} />
     </>
   );
-  if (b.type === "beast") return <BeastCard blockId={b.id} beast={it.beast ?? null} cardio={it.cardio} ctx={ctx} session={session} mut={mut} note={b.note || undefined} easy={b.pace === "easy"} nextBeast={nextBeast} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />;
+  if (b.type === "beast") return (
+    <>
+      <BeastCard blockId={b.id} beast={it.beast ?? null} cardio={it.cardio} ctx={ctx} session={session} mut={mut} note={b.note || undefined} easy={b.pace === "easy"} nextBeast={nextBeast} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
+      <PulseOffer blockId={b.id} ctx={ctx} session={session} />
+    </>
+  );
   if (b.type === "module" && it.call) return <CallCard call={it.call} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "module" && it.drills) return <ModuleCard it={it} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "contrast") {
@@ -359,8 +377,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: Session
       <section className="card superset">
         {it.fill && <div className="block-label amber">{it.fill}</div>}
         <div className="block-label teal">Im Wechsel{b.sameStation && b.label && it.resolved.every((r) => r.equip === "cable") ? ` · ${b.label}` : ""}</div>
-        {it.resolved.map((r) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} onSetDone={(lastSet) => { if (r === last && !lastSet) t.rest("Pause, dann nächste Runde", b.rest ?? 60); }} />)}
-        {it.fill && <DropSlot ctx={ctx} />}
+        {it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(lastSet) => { if (r === last && !lastSet) t.rest("Pause, dann nächste Runde", b.rest ?? 60); }} />)}
         <Dropped it={it} />
       </section>
     );
@@ -368,7 +385,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast }: { it: Item; ctx: Session
   if (b.type === "module") {
     return <section className="card">{it.resolved.map((r) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} onSetDone={() => {}} />)}</section>;
   }
-  return <section className="card">{it.fill && <div className="block-label amber">{it.fill}</div>}{it.resolved.map((r) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} onSetDone={(last) => { if (!last) t.rest(`Pause nach ${r.name}`, r.rest); }} />)}{it.fill && <DropSlot ctx={ctx} />}<Dropped it={it} /></section>;
+  return <section className="card">{it.fill && <div className="block-label amber">{it.fill}</div>}{it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(last) => { if (!last) t.rest(`Pause nach ${r.name}`, r.rest); }} />)}<Dropped it={it} /></section>;
 }
 
 

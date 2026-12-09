@@ -8,7 +8,7 @@ import { Check, Field } from "./common";
 const HAS_LABEL: Record<keyof EquipmentProfile["has"], string> = {
   bar: "Klimmzugstange", rings: "Ringe (hoch aufgehängt)", trx: "Schlingentrainer (TRX)", bench: "Bank", rower: "Rudergerät", bike: "Rad/Ergometer",
   box: "Box/Stufe", sandbag: "Sandsack", cable: "Kabelzug", machines: "Maschinen", smith: "Multipresse", medball: "Medizinball 2 kg", sword: "Schwert oder Stock", handles: "Liegestützgriffe oder Yoga-Blöcke", dip: "Dip-Barren", wheel: "Bauchroller", roll: "Black Roll", ball: "Black-Roll-Ball",
-  run: "Laufen möglich", sprint: "Sprints möglich", rope: "Springseil", bands: "Widerstandsbänder",
+  run: "Laufen möglich", sprint: "Sprints möglich", rope: "Springseil", bands: "Widerstandsbänder", hrStrap: "Brustgurt (Pulsmessung)",
 };
 
 function ListInput({ value, onChange, placeholder }: { value: number[]; onChange: (v: number[]) => void; placeholder: string }) {
@@ -46,7 +46,7 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
       )}
       <div className="grid-checks">
         {(Object.keys(HAS_LABEL) as (keyof EquipmentProfile["has"])[]).map((k) => (
-          <Check key={k} checked={k === "smith" ? (p.has.smith ?? !!p.has.machines) : k === "bands" ? hasBands(p) : (p.has[k] ?? true)}
+          <Check key={k} checked={k === "smith" ? (p.has.smith ?? !!p.has.machines) : k === "bands" ? hasBands(p) : k === "hrStrap" ? !!p.has.hrStrap : (p.has[k] ?? true)}
             onChange={(v) => set(k === "bands" ? { has: { ...p.has, bands: v }, ...(v && !p.bands.length ? { bands: ["leicht", "mittel", "schwer"] } : {}) } : { has: { ...p.has, [k]: v } })} label={HAS_LABEL[k]} />
         ))}
       </div>
