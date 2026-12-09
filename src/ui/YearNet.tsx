@@ -22,9 +22,6 @@ export function YearNetCard({ state, today, compact }: { state: AppState; today:
   if (!net.planWeeks && !net.trainedWeeks) return null;
 
   const shown = [...net.rings].reverse();
-  const wish = state.yearShape && AXIS_ORDER.every((a) => typeof state.yearShape?.[a] === "number") ? state.yearShape : null;
-  const wishMax = wish ? Math.max(1e-6, ...AXIS_ORDER.map((a) => wish[a] ?? 0)) : 1;
-  const wishR = (R * Math.min(1.15, rad(Math.max(...AXIS_ORDER.map((a) => net.plan[a])), max))) / wishMax;
   return (
     <section className={`card stack year-net${compact ? " compact" : ""}`}>
       {!compact && (
@@ -38,8 +35,6 @@ export function YearNetCard({ state, today, compact }: { state: AppState; today:
         {[0.33, 0.66, 1].map((k) => <polygon key={k} points={AXIS_ORDER.map((_, i) => pt(i, R * k).join(",")).join(" ")} className="net-grid" />)}
         {AXIS_ORDER.map((a, i) => { const [x, y] = pt(i, R); return <line key={a} x1={C} y1={C} x2={x} y2={y} className="net-grid" />; })}
         {net.planWeeks > 0 && <polygon points={poly(net.plan, max)} className="net-plan" />}
-        {/* 1.66: deine Wunschform aus „Jahr planen“, auf die Größe des Jahresbilds skaliert — so sieht man, wo der Plan von ihr abweicht */}
-        {wish && <polygon points={AXIS_ORDER.map((a, i) => pt(i, Math.max(0, wish[a] ?? 0) * wishR).join(",")).join(" ")} className="net-wishline" />}
         {shown.map((r) => (
           <polygon key={r.blockId} points={poly(r.cum, max)} className={`net-ring${r.running ? " running" : ""}`} style={{ fill: axisColor(r.main), stroke: axisColor(r.main) }} />
         ))}
@@ -55,7 +50,6 @@ export function YearNetCard({ state, today, compact }: { state: AppState; today:
         })}
       </svg>
 
-      {wish && <div className="muted small net-key"><span><i className="dash" />Plan</span><span><i className="dots" />deine Form</span></div>}
       {sel && <AxisDetail a={sel} net={net} />}
 
       {!compact && net.rings.length > 0 && (
