@@ -64,7 +64,7 @@
         {"type": "single", "slot": {"id": "dc-b-2", "name": "Sissy Squat", "sets": 3, "reps": "8", "prog": "reps", "rest": 90}},
         {"type": "single", "slot": {"id": "dc-b-3", "name": "Bodyweight Leg Extension", "sets": 3, "reps": "12", "prog": "none", "rest": 60}},
         {"type": "single", "slot": {"id": "dc-b-4", "name": "Nordic Curl Negative", "sets": 4, "reps": "4", "prog": "reps", "rest": 150}},
-        {"type": "single", "slot": {"id": "dc-b-5", "name": "Plage", "kind": "hold", "hold": 40, "sets": 3, "prog": "hold", "max": 90, "step": 10, "rest": 60}}
+        {"type": "single", "slot": {"id": "dc-b-5", "name": "Plank", "kind": "hold", "hold": 40, "sets": 3, "prog": "hold", "max": 90, "step": 10, "rest": 60}}
       ]
     },
     "bonus": {

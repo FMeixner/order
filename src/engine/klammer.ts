@@ -13,6 +13,7 @@ import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID } from "../data";
 import type { AppState, AxisId, Focus, Kcal, KlammerDef, KlammerId, Load, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
 import { goalVector, type AxisId as BalanceAxisId } from "./balance";
+import { AXIS_ORDER, orderProfile } from "./axes";
 import { primaryAxis } from "./kcal";
 import { addDays, fitScore, isTestBlock, mondayOf, parseIso, TEST_BLOCK, trainingDays } from "./plan";
 import { loadOfWindow, setTestWeek, testAfter, travelOfWindow } from "./stack";
@@ -109,7 +110,24 @@ export function placeWindows(sections: Section[], from: string, endOf: string): 
 
 /* ---------- Art der Klammer ---------- */
 
-export interface KindCtx { aim: Aim; deficits: DeficitWeights; steer: DeficitWeights; prev?: KlammerId; used: KlammerId[]; pool?: string[]; aims?: AimPrio[] }
+export interface KindCtx { aim: Aim; deficits: DeficitWeights; steer: DeficitWeights; prev?: KlammerId; used: KlammerId[]; pool?: string[]; aims?: AimPrio[]; /** Form des Jahres (1.68): Abweichung je Achse vom flachen Anteil */ dev?: ShapeDev }
+
+/* ---------- Form des Jahres (1.68): alle sieben Achsen gewichtet ----------
+   Die gezeichnete Form (Radius je Achse) wird zu Anteilen (∝ r²); was über 1/7 liegt, zieht, was darunter liegt, schiebt
+   leicht weg. Ersetzt die Rangliste aus höchstens drei Zielen beim Planen; Abweichungen bleiben erlaubt (Körnung). */
+export type ShapeDev = Partial<Record<AxisId, number>>;
+export function shapeDev(shape: Partial<Record<AxisId, number>> | undefined): ShapeDev | undefined {
+  if (!shape || !AXIS_ORDER.every((a) => typeof shape[a] === "number")) return undefined;
+  const sq = AXIS_ORDER.map((a) => Math.max(0, shape[a]!) ** 2);
+  const tot = sq.reduce((x, y) => x + y, 0);
+  if (tot <= 0) return undefined;
+  const dev = Object.fromEntries(AXIS_ORDER.map((a, i) => [a, sq[i] / tot - 1 / AXIS_ORDER.length])) as ShapeDev;
+  return AXIS_ORDER.some((a) => Math.abs(dev[a]!) > 0.01) ? dev : undefined;
+}
+/** Punkte je Anteil über dem Mittel: ein deutliches Hauptziel (+0,15) zählt etwa wie Priorität 1 (3 Punkte) */
+const SHAPE_K = 20;
+/** Passung des Ordensprofils zur Form: Σ Abweichung × Anteil im Orden */
+const shapeFit = (f: Focus, dev: ShapeDev): number => { const p = orderProfile(f); return AXIS_ORDER.reduce((t, a) => t + (dev[a] ?? 0) * (p[a] / 100), 0); }
 
 /** Punkte für eine Klammer-Art in einem Fenster: Richtung des Jahres, Saison, Last, Reise, rote Uhren, Abwechslung */
 export function kindScore(k: KlammerDef, load: Load, travel: boolean, win: { start: string; end: string }, ctx: KindCtx): number {
@@ -120,7 +138,10 @@ export function kindScore(k: KlammerDef, load: Load, travel: boolean, win: { sta
   const { aim } = ctx;
   // lead nimmt auch Werte aus der Jahresbalance an (acht Werte); die Klammern tragen nur die sieben Trainingsachsen (1.58)
   const lead = (a: BalanceAxisId) => (k.axes.some((x) => x === a) ? 1 : k.accept.some((x) => x === a) ? 1 / 3 : 0);
-  if (ctx.aims?.length) {
+  if (ctx.dev) {
+    // Form des Jahres (1.68): jede Achse nach ihrem Gewicht, auch die kleinen
+    for (const a of AXIS_ORDER) s += SHAPE_K * (ctx.dev[a] ?? 0) * lead(a);
+  } else if (ctx.aims?.length) {
     // Mehrere Ziele mit Priorität: 1 zählt dreifach, 2 doppelt, 3 einfach
     for (const a of ctx.aims) s += (4 - a.prio) * lead(a.aim);
   } else if (aim !== "allround" && aim !== "deficits") s += 3 * lead(aim);
@@ -168,7 +189,7 @@ export const aimsOf = (aim: Aim, aims?: AimPrio[]): AimPrio[] => aims?.length ? 
 export const posOf = (i: number, n: number): "early" | "mid" | "late" | "single" => (n === 1 ? "single" : i === 0 ? "early" : i === n - 1 ? "late" : "mid");
 
 /** Punkte eines Ordens für einen Teil der Klammer */
-export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnType<typeof posOf>, prev: Focus | undefined, usedInK: string[], usedBefore: string[], steer: DeficitWeights, aims: AimPrio[] = [], gymDays?: number): number {
+export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnType<typeof posOf>, prev: Focus | undefined, usedInK: string[], usedBefore: string[], steer: DeficitWeights, aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev): number {
   const bind = bindOf(f, k);
   let s = bind === "lead" ? 3 : bind === "accept" ? 1.2 : 0;
   if ((pos === "early" || pos === "single") && k.early.includes(f.id)) s += 1.5;
@@ -189,7 +210,13 @@ export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnTyp
   const aimHit = aims.find((a) => a.aim === p && !k.axes.includes(a.aim));
   // Ziel Nr. 1 zählt hier nur halb (1.18): Es wählt schon die Zeichen des Jahres. Sonst füllte bei Ziel Muskel ein
   // Aufbau-Orden auch den Stier, und das Zeichen verlöre seinen Sinn. Nebenziele (2, 3) färben mit vollem Gewicht.
-  if (aimHit && f.session_min >= 35 && (k.early.includes(f.id) || k.late.includes(f.id))) s += aimHit.prio === 1 ? 1.5 : 4 - aimHit.prio;
+  if (dev) {
+    // Form des Jahres (1.68): Mitläufer rücken nach dem Gewicht ihrer Hauptachse vor (höchstens wie Priorität 1),
+    // und jeder Orden ein Stück nach seiner ganzen Passung zur Form
+    const w = p && !k.axes.includes(p) ? Math.max(0, dev[p] ?? 0) : 0;
+    if (w > 0 && f.session_min >= 35 && (k.early.includes(f.id) || k.late.includes(f.id))) s += Math.min(3, SHAPE_K * w);
+    s += SHAPE_K * 0.5 * shapeFit(f, dev);
+  } else if (aimHit && f.session_min >= 35 && (k.early.includes(f.id) || k.late.includes(f.id))) s += aimHit.prio === 1 ? 1.5 : 4 - aimHit.prio;
   // Zeit-Orden (Herald, unter 35 Minuten): wählbar, aber nie Vorschlag — für Wochen mit wenig Zeit wählt man ihn bewusst
   if (f.session_min < 35) s -= 3;
   // Ortsregel (1.13): Studio-Orden (Smith, Knight, Olympian …) brauchen mindestens die Hälfte ihrer Studio-Tage im Studio.
@@ -225,7 +252,7 @@ export function orderFits(f: Focus, b: PlanBlock, weeks: number): boolean {
 }
 
 /** Kandidaten für einen Teil, beste zuerst (für Assistent und Phasenblatt) */
-export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], steer: DeficitWeights = [], aims: AimPrio[] = [], gymDays?: number): { f: Focus; score: number; bind: Bind }[] {
+export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], steer: DeficitWeights = [], aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev): { f: Focus; score: number; bind: Bind }[] {
   const b = plan.find((x) => x.id === id);
   if (!b?.klammer || !b.meso) return [];
   const k = KLAMMER_BY_ID[b.klammer];
@@ -241,7 +268,7 @@ export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], st
   const weeks = weeksLeft(b.start, b.end);
   return candidates(pool)
     .filter((f) => orderFits(f, b, weeks) || f.id === b.focusId)
-    .map((f) => ({ f, bind: bindOf(f, k), score: orderScore(f, k, b, posOf(i, parts.length), prev, usedInK, usedBefore, steer, aims, gymDays) }))
+    .map((f) => ({ f, bind: bindOf(f, k), score: orderScore(f, k, b, posOf(i, parts.length), prev, usedInK, usedBefore, steer, aims, gymDays, dev) }))
     .sort((x, y) => y.score - x.score);
 }
 
@@ -276,6 +303,8 @@ export interface PlanYearOpts {
   aims?: AimPrio[];
   /** Studio-Tage pro Woche (Ortsregel); ohne Angabe gilt die Regel nicht */
   gymDays?: number;
+  /** Form des Jahres (1.68): Radius je Achse wie gezeichnet; gesetzt, ersetzt sie `aims` beim Bewerten */
+  shape?: Partial<Record<AxisId, number>>;
   /** Klammer-Art je Fenster (Index), von Hand gewählt im Assistenten */
   kinds?: Partial<Record<number, KlammerId>>;
 }
@@ -303,7 +332,8 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
   const windows = placeWindows(secs, from, endOf);
   let out: PlanBlock[] = [...kept];
   const keptKinds = kept.filter((b) => b.klammer).map((b) => b.klammer!);
-  const ctx: KindCtx = { aim, deficits, steer, prev: keptKinds[keptKinds.length - 1], used: [...keptKinds], pool, aims: opts.aims };
+  const dev = shapeDev(opts.shape);
+  const ctx: KindCtx = { aim, deficits, steer, prev: keptKinds[keptKinds.length - 1], used: [...keptKinds], pool, aims: opts.aims, dev };
   let prevF: Focus | undefined = FOCUS_BY_ID[[...kept].reverse().find((b) => !isTestBlock(b))?.focusId ?? ""];
   let usedBefore: string[] = yearBefore(kept, from);
 
@@ -338,7 +368,7 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
         const fits = candidates(pool).filter((f) => orderFits(f, b, weeks));
         const bound = fits.filter((f) => bindOf(f, k) !== "none");
         const best = (bound.length ? bound : fits)
-          .map((f) => ({ f, s: orderScore(f, k, b, posOf(i, n), prevF, usedInK, usedBefore, steer, aimList, opts.gymDays) }))
+          .map((f) => ({ f, s: orderScore(f, k, b, posOf(i, n), prevF, usedInK, usedBefore, steer, aimList, opts.gymDays, dev) }))
           .sort((x, y) => y.s - x.s)[0];
         if (best) b.focusId = best.f.id;
       }

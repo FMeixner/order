@@ -116,7 +116,7 @@ describe("Stab-Lernweg", () => {
     expect(sb("lernweg", ["stab_haltung"])).toEqual([...echoOf("stab", 1).map((d) => d.id), ...SB_VARIANTS.zeitlupe.map((d) => d.id), "sb-frei"]);
     expect(sb("lernweg", ["stab_haltung", "stab_zeitlupe"])).toContain("sb-form"); // Zeptertanz offen
   });
-  it("Alchemist und King arbeiten mit dem Stab-Modul, Ersatz ohne Stock", () => {
+  it("Magician und King arbeiten mit dem Stab-Modul, Ersatz ohne Stock", () => {
     const a = FOCUS_BY_ID.alchemist;
     const stabBlock = a.roles.stab_tanz.blocks.find((b) => b.type === "module" && b.module === "stab");
     expect(stabBlock).toMatchObject({ variant: "lernweg", fallbackFlow: "taichi" });
@@ -142,6 +142,7 @@ describe("Slayer", () => {
     expect(w.roles.kraft_a.blocks.some((b) => b.type === "beast")).toBe(false);
     const beasts = Object.entries(w.roles).filter(([k]) => k !== "wochenende_kondition").flatMap(([k, r]) => r.blocks.filter((b) => b.type === "beast" || (b.type === "superset" && b.finisher)).map(() => k));
     expect(beasts).toEqual(["home_hypertrophie"]);
-    expect(w.roles.home_hypertrophie.blocks.find((b) => b.type === "beast")).toMatchObject({ fill: true });
+    // 1.68: Auffüllen ist Standard für alle Bestien (abschaltbar mit fill: false)
+    expect((w.roles.home_hypertrophie.blocks.find((b) => b.type === "beast") as { fill?: boolean }).fill).not.toBe(false);
   });
 });

@@ -20,11 +20,11 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     expect(top("skirmisher")).toBe("schnellkraft");
     expect(orderProfile(FOCUS_BY_ID.knight).muskel).toBeGreaterThanOrEqual(60);
   });
-  it("entschlackt (1.54): King, Pugilist, Scout mit klarer Hauptachse, Alchemist Beweglichkeit vorn", () => {
-    for (const [id, ax] of [["king", "kondition"], ["pugilist", "skill"], ["scout", "schnellkraft"], ["alchemist", "beweglichkeit"]] as const) {
+  it("entschlackt (1.54): King, Pugilist, Scout mit klarer Hauptachse", () => {
+    for (const [id, ax] of [["king", "kondition"], ["pugilist", "skill"], ["scout", "schnellkraft"]] as const) {
       const p = orderProfile(FOCUS_BY_ID[id]);
       expect(top(id), id).toBe(ax);
-      expect(p[ax], id).toBeGreaterThanOrEqual(id === "alchemist" ? 35 : 40);
+      expect(p[ax], id).toBeGreaterThanOrEqual(40);
       expect(AXIS_ORDER.filter((a) => p[a] >= 10).length, id).toBeLessThanOrEqual(4);
     }
   });
@@ -32,12 +32,18 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     for (const f of FOCI.filter((x) => !x.medley && !x.hybrid)) {
       const p = orderProfile(f);
       const main = [...AXIS_ORDER].sort((a, b) => p[b] - p[a])[0];
-      // Alchemist: bewusstes 1.54-Ziel „Beweglichkeit 38 %“, Floor 35
-      expect(p[main], f.id).toBeGreaterThanOrEqual(f.id === "alchemist" ? 35 : 40);
+      expect(p[main], f.id).toBeGreaterThanOrEqual(40);
       expect(AXIS_ORDER.filter((a) => a !== main && p[a] >= 20).length, f.id).toBeLessThanOrEqual(1);
     }
   });
   it("Reinheits-Gate (1.56): Hybride sind bewusst geführt und nehmen nicht teil", () => {
-    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "conqueror", "gladiator", "monk", "outrider", "troubadour"]);
+    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "alchemist", "conqueror", "gladiator", "monk", "outrider", "paladin", "troubadour"]);
+  });
+  it("Achsen je Übung (1.68): Katalog schlägt Stichwort, Huntsman und Acrobat tragen Skill, Troubadour Kraft", () => {
+    expect(orderProfile(FOCUS_BY_ID.huntsman).skill).toBeGreaterThanOrEqual(40);
+    expect(orderProfile(FOCUS_BY_ID.acrobat).skill).toBeGreaterThanOrEqual(40);
+    expect(orderProfile(FOCUS_BY_ID.troubadour).kraft).toBeGreaterThanOrEqual(30);
+    // „Nordic“ und „cHOPper“ waren Stichwort-Fehlgriffe
+    expect(orderProfile(FOCUS_BY_ID.paladin).kraft).toBeGreaterThan(orderProfile(FOCUS_BY_ID.paladin).schnellkraft);
   });
 });

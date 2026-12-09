@@ -311,3 +311,24 @@ describe("Kein ⦸-Orden vom Generator (1.64)", () => {
     }
   });
 });
+
+describe("Form des Jahres über sieben Achsen (1.68)", async () => {
+  const { shapeDev, kindScore } = await import("./klammer");
+  const flat = { muskel: 0.7, kraft: 0.7, schnellkraft: 0.7, kondition: 0.7, ausdauer: 0.7, skill: 0.7, beweglichkeit: 0.7 };
+  it("flache Form zieht nichts, eine gezeichnete Form gewichtet jede Achse", () => {
+    expect(shapeDev(flat)).toBeUndefined();
+    const dev = shapeDev({ ...flat, beweglichkeit: 1, skill: 0.85, muskel: 0.4 })!;
+    expect(dev.beweglichkeit!).toBeGreaterThan(dev.skill!);
+    expect(dev.skill!).toBeGreaterThan(0);
+    expect(dev.muskel!).toBeLessThan(0);
+  });
+  it("die Fokus-Art folgt der Form, auch für die dritte und vierte Achse", () => {
+    const win = { start: "2027-03-01", end: "2027-05-30" };
+    const ctx = (shape: typeof flat) => ({ aim: "allround" as const, deficits: [], steer: [], used: [], dev: shapeDev(shape) });
+    const k = (id: string) => KLAMMER_BY_ID[id as keyof typeof KLAMMER_BY_ID];
+    const ids = Object.keys(KLAMMER_BY_ID);
+    const top = (shape: typeof flat) => [...ids].sort((a, b) => kindScore(k(b), "medium", false, win, ctx(shape)) - kindScore(k(a), "medium", false, win, ctx(shape)))[0];
+    expect(top({ ...flat, kraft: 1, muskel: 0.5 })).toBe("kraft");
+    expect(top({ ...flat, kondition: 1, ausdauer: 0.9, muskel: 0.4, kraft: 0.4 })).not.toBe("muskel");
+  });
+});

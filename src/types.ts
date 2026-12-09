@@ -100,8 +100,8 @@ export type Block =
       benchmark_every?: number; note?: string; rotation?: "A" | "B";
       /** "easy": ruhiges Grundlagentempo, zählt nicht für die Bestzeit */
       pace?: "easy";
-      /** Auffüllen (1.50): Bedarf geht vor Abwechslung — die Bestie, die die Lücken der Woche (Rumpf eingeschlossen) am besten
-          schließt, nur nie dieselbe wie letzte Woche */
+      /** Auffüllen (1.50; seit 1.68 Standard für alle, `false` schaltet ab): Bedarf geht vor Abwechslung — die Bestie, die die
+          Lücken der Woche (Rumpf eingeschlossen) am besten schließt, nur nie dieselbe wie letzte Woche */
       fill?: boolean;
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
@@ -127,6 +127,8 @@ export interface Role {
   drillEdit?: DrillEdits;
   /** Fällt aus (Woche verdichten): was wohin gewandert ist */
   skipped?: { moved: string[]; dropped: string[]; unresolved: string[] };
+  /** Skill-Orden (1.68): Stern-Dimensionen dieses Tages für die Skill-Karte (höchstens zwei); fehlt: die schwächste */
+  skillDims?: ("push" | "pull" | "legs" | "control")[];
 }
 
 /** Warm-up (wu) und Cool-down (cd): entfernte und hinzugefügte Übungen (Drill-Ids) */
@@ -207,6 +209,8 @@ export interface Exercise {
   /** Je Seite gleich viele (Archer-Varianten): Wiederholungen immer gerade, Steigerung +2 (1.51.10) */
   perSide?: boolean;
   loadedReps?: string;
+  /** Achsen der Übung (1.68), gewichtet, Summe 1; fehlt: Zuordnung nach Name und Wiederholungen */
+  axes?: Partial<Record<AxisId, number>>;
 }
 
 export interface Beast {
@@ -303,11 +307,13 @@ export interface PlanBlock {
   schedule?: Partial<Record<Weekday, string | null>>;
   /** Schwerpunkt-Slot 1 (Schwachstelle): Bereich (speed, power, mobility, ke, anaerob, aerob) oder "off". Fehlt: automatisch nach der letzten Testwoche. */
   sharpen?: string;
+  /** Schwerpunkt 2 (1.68): Bereich, "off" oder fehlt (automatisch). Neuer Schlüssel, weil das alte `sharpen2` aus der Zeit vor 1.3 noch in Ständen stehen kann. */
+  sharpenS2?: string;
   /** 1.47: automatische Wahl, festgehalten, sobald die Phase läuft (bleibt stabil, auch wenn Tests oder Training die Uhren verschieben) */
   sharpenAuto?: { domain: string | null; purpose?: string; reason: string; /** 2 ab 1.51 */ v?: number };
   /** Bereiche, die in dieser Phase per Checkpoint frei wurden (1.47) — die automatische Wahl überspringt sie */
   sharpenReleased?: string[];
-  /** Schwerpunkt-Slot 2 (Vertiefung): Bereich oder "off". Fehlt: automatisch — Vertiefung des Sekundärziels, beim Allrounder stattdessen das zweite Defizit. */
+  /** Alt (vor 1.3): Schwerpunkt-Slot 2. Wird nicht mehr gelesen; Schwerpunkt 2 seit 1.68 in `sharpenS2`. */
   sharpen2?: string;
   /** Mesozyklus: gleiche Id = Teile eines Mesozyklus (zwei à 4–6 Wochen oder drei à 5). Testwoche am Meso-Ende, jeder Teil folgt aus den Successors des vorherigen. */
   meso?: string;

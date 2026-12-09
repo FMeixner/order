@@ -28,7 +28,7 @@ Läuft im Browser und lässt sich auf dem Handy wie eine App installieren. Alle 
 | Herald | Einheiten unter 30 Minuten |
 | Monk | Kraft, Yoga, Meditation |
 | King | Harte, wechselnde Bestien, Kraft dazwischen |
-| Alchemist | Beweglichkeit und Haltung, getragen von Atem |
+| Magician | Beweglichkeit und Haltung, getragen von Atem |
 | Acrobat | Körpergewichts-Skills und Flow |
 | Dancer | Belastbare Endpositionen, Beweglichkeit unter Last |
 | Huntsman | Parkour und wechselnde Circuits |

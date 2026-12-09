@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
 import { FOCI, FOCUS_BY_ID, SHARPEN } from "../data";
-import { coveredBy, domainName, interferes, PURPOSE_LABEL, slotEligible, type DomainId, type SlotPlan, type SlotsPlan } from "../engine/sharpen";
+import { coveredBy, domainName, interferes, PURPOSE_LABEL, s2Allowed, slotEligible, type DomainId, type SlotPlan, type SlotsPlan } from "../engine/sharpen";
 import type { DeficitWeights } from "../engine/sequence";
 import { timeBias } from "../engine/sequence";
 import { KCAL_LABEL } from "../engine/kcal";
@@ -184,6 +184,15 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
 
       {f && !f.medley?.length && b.end >= day && (<>
         <SlotField f={f} label="Schwerpunkt" value={b.sharpen} auto={slotInfo?.({ ...b, sharpen: undefined }).s1} hint="Ein Slot je Orden, im Jahr verteilt: Testdefizit, Erhalt, Double down oder Sekundärziel." onChange={(sharpen) => setB({ ...b, sharpen })} />
+        {slotEligible(f) && b.sharpen !== "off" && (
+          <Field label="Schwerpunkt 2" hint={b.sharpenS2 === "off" ? "Nur ein Schwerpunkt." : "Kürzer als Schwerpunkt 1 (etwa 8–10 statt 12–15 Minuten), an einem eigenen Tag. Nicht bei Skill-Orden; Explosiv ohne Ausdauer, Erneuerung nur Leichtes."}>
+            <select value={b.sharpenS2 ?? ""} onChange={(e) => setB({ ...b, sharpenS2: e.target.value || undefined })}>
+              <option value="">Automatisch{(() => { const s2 = slotInfo?.({ ...b, sharpenS2: undefined }).s2; return s2?.domain ? `: ${domainName(s2.domain)}${s2.purpose ? ` · ${PURPOSE_LABEL[s2.purpose]}` : ""}` : " (derzeit keiner)"; })()}</option>
+              {Object.keys(SHARPEN).filter((d) => !interferes(f, d as DomainId) && s2Allowed(f, b, d as DomainId) && d !== b.sharpen).map((d) => <option key={d} value={d}>{domainName(d as DomainId)}</option>)}
+              <option value="off">Aus</option>
+            </select>
+          </Field>
+        )}
         <label className="row small" style={{ gap: 8 }}><input type="checkbox" checked={!!b.unilateral} onChange={(e) => setB({ ...b, unilateral: e.target.checked || undefined })} /> Seiten ausgleichen: je Einheit eine Nebenübung für Oberkörper und Beine einseitig</label>
       </>)}
 
@@ -226,7 +235,7 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
 /** Schwerpunkt-Slot einer Phase: automatisch (Testwoche bzw. Sekundärziel), fester Bereich oder aus */
 function SlotField({ f, label, hint, value, auto, onChange }: { f: Focus; label: string; hint: string; value?: string; auto?: SlotPlan; onChange: (v: string | undefined) => void }) {
   return (
-    <Field label={label} hint={value ? (value === "off" ? "Kein Slot und kein Auffüllen, der Orden bleibt, wie er ist." : SHARPEN[value]?.why) : !slotEligible(f) ? "Kurzer Orden ohne Slot: an einem Tag mehr vom Ordensziel, wenn es kein Junk-Volumen wäre." : auto?.reason || hint}>
+    <Field label={label} hint={value ? (value === "off" ? "Kein Schwerpunkt; an einem Tag mehr vom Ordensziel, wenn es kein Junk-Volumen wäre." : SHARPEN[value]?.why) : !slotEligible(f) ? "Kurzer Orden ohne Slot: an einem Tag mehr vom Ordensziel, wenn es kein Junk-Volumen wäre." : auto?.reason || hint}>
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
         <option value="">Automatisch{auto?.domain ? `: ${domainName(auto.domain)}${auto.purpose ? ` · ${PURPOSE_LABEL[auto.purpose]}` : ""}` : slotEligible(f) ? ": mehr vom Ordensziel" : " (derzeit keiner)"}</option>
         {/* Kurze Orden (unter 45 Min) haben keinen Slot: nur Automatisch (mehr vom Ordensziel) oder Aus */}

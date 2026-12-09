@@ -61,7 +61,7 @@
           {"id": "w-do-3", "core": true, "name": "Ring Row", "home": "Ring Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)", "Archer Ring Row"]}
         ]},
         {"type": "single", "slot": {"id": "w-do-5c", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
-        {"type": "beast", "id": "w-do-bst", "classes": ["bestie"], "fill": true}
+        {"type": "beast", "id": "w-do-bst", "classes": ["bestie"]}
       ]
     },
     "kraft_contrast": {

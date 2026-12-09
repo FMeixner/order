@@ -23,3 +23,19 @@ describe("Skill-Karte bleibt in der laufenden Einheit stehen (1.51.3)", () => {
     expect(after?.resolved.map((x) => x.name)).toEqual(before!.resolved.map((x) => x.name));
   });
 });
+
+describe("Skill-Karten je Tag (1.68)", () => {
+  it("Skill-Orden: der Tag nennt seine Dimensionen, je Dimension eine Karte (höchstens zwei)", () => {
+    const b = { id: "b1", focusId: "acrobat", label: "", start: "2026-11-16", end: "2027-01-24", load: "medium" as const, travel: false };
+    const base = { ...emptyState(), equipment: [gym], plan: [b] };
+    const F = focusFor(base as never, b as never, 1)!;
+    const skill = { type: "module", module: "sharpen", variant: "skill" };
+    const withSkill = (rk: string) => ({ ...F, roles: { ...F.roles, [rk]: { ...F.roles[rk], blocks: [skill, ...F.roles[rk].blocks] } } });
+    const cards = (rk: string) => collectItems({ state: base, block: b, focus: withSkill(rk), week: 1, roleKey: rk, profile: gym, date: "2026-11-16", reduced: false } as never).filter((x) => x.fill?.startsWith("Schwerpunkt: Skill"));
+    const zug = cards("skill_zug");
+    expect(zug.length).toBe(2);
+    expect(zug[0].fill).toContain("Ziehen");
+    expect(zug[1].fill).toContain("Körperbeherrschung");
+    expect(cards("flow_frei").length).toBeGreaterThanOrEqual(1);
+  });
+});

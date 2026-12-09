@@ -19,7 +19,7 @@
   "week_3": ["skill_zug", "skill_druck", "animal_flow"],
   "roles": {
     "skill_zug": {
-      "name": "Skill Zug", "location": "home", "minutes": 30,
+      "name": "Skill Zug", "location": "home", "minutes": 30, "skillDims": ["pull", "control"],
       "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "pm-z-1", "name": "Front Lever (Tuck)", "kind": "hold", "hold": 8, "sets": 5, "prog": "ladder", "ladder": ["Front Lever (Tuck)", "Front Lever (Advanced Tuck)", "Front Lever (Single-Leg)", "Front Lever (Straddle)"], "rest": 90, "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}}},
@@ -30,7 +30,7 @@
       ]
     },
     "animal_flow": {
-      "name": "Animal Flow", "location": "reise", "minutes": 40,
+      "name": "Animal Flow", "location": "reise", "minutes": 40, "skillDims": ["control"],
       "warmup": ["short_base", "full_prep", "stab_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pm-a-1", "name": "Bear Crawl, Crab Walk, Ape Walk (Zirkel)", "sets": 3, "reps": "20 m je Form", "prog": "none", "rest": 60}},
@@ -40,7 +40,7 @@
       ]
     },
     "skill_druck": {
-      "name": "Skill Druck", "location": "home", "minutes": 40,
+      "name": "Skill Druck", "location": "home", "minutes": 40, "skillDims": ["push", "legs"],
       "warmup": ["short_base", "dislocate", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "pm-d-1", "name": "Wall Handstand (Chest to Wall)", "kind": "hold", "hold": 30, "sets": 5, "prog": "ladder", "ladder": ["Wall Handstand (Chest to Wall)", "Wall Handstand (Toes Free)", "Freier Handstand (Versuche)"], "rest": 60}},

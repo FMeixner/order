@@ -69,9 +69,9 @@
         {"type": "single", "slot": {"id": "rh-k-3", "core": true, "name": "Pistol Squat (Box)", "sets": 3, "reps": "6-15/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"], "rest": 75}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "rh-k-4", "name": "DB Farmer's Carry", "reise": "KB Suitcase Carry", "sets": 2, "reps": "40 m", "prog": "weight"},
-          {"id": "rh-k-r1", "name": "Russian Twist", "sets": 3, "reps": "10/Seite", "prog": "reps"}
+          {"id": "rh-k-r1", "name": "Russian Twist", "sets": 2, "reps": "10/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "rh-k-6", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
+        {"type": "single", "slot": {"id": "rh-k-6", "name": "Dead Bug", "sets": 2, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "single", "slot": {"id": "rh-k-5", "name": "Lockeres Ausfahren", "kind": "timer", "minutes": 8, "prog": "none"}}
       ]
     },

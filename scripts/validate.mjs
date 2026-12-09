@@ -105,6 +105,12 @@ for (const [name, e] of Object.entries(exercises)) {
   for (const n of e.needs ?? []) if (!["bar", "rings", "bench", "rower", "bike", "medball", "box", "deficit", "dip", "wheel", "sword", "rope", "machines", "plates", "sling", "hang", "lowbar"].includes(n)) err("exercises.json", `${name}: unbekanntes needs "${n}"`);
   if ((e.needs ?? []).includes("rope") && !e.instead?.length) err("exercises.json", `${name}: braucht ein Seil, aber keinen Ersatz (instead)`);
   for (const x of e.instead ?? []) if (!exercises[x.name]) err("exercises.json", `${name}: Ersatz "${x.name}" fehlt`);
+  if (e.axes) {
+    const AX = ["muskel", "kraft", "schnellkraft", "kondition", "ausdauer", "skill", "beweglichkeit"];
+    for (const a of Object.keys(e.axes)) if (!AX.includes(a)) err("exercises.json", `${name}: unbekannte Achse "${a}"`);
+    const sum = Object.values(e.axes).reduce((t, v) => t + v, 0);
+    if (Math.abs(sum - 1) > 0.01) err("exercises.json", `${name}: Achsen-Gewichte summieren sich auf ${sum}, nicht 1`);
+  }
 }
 for (const b of beasts) {
   if (!b.id || !b.name || !b.rounds || !b.minutes) err("beasts.json", `unvollständig: ${JSON.stringify(b).slice(0, 60)}`);
@@ -189,6 +195,8 @@ for (const [f, d] of allFoci) {
   for (const k of [...Object.keys(d.high_load?.odd || {}), ...Object.keys(d.high_load?.even || {})]) if (!d.roles[k]) err(f, `high_load: Rolle "${k}" fehlt in roles`);
   if (d.dose) for (const [ax, v] of Object.entries(d.dose)) if (!["muscle", "cardio"].includes(ax) || !["progress", "soft", "maintain"].includes(v)) err(f, `dose: ${ax}=${v} (Achse muscle/cardio, Modus progress/soft/maintain)`);
   for (const [rk, r] of [...Object.entries(d.roles || {}), ...hl]) {
+    for (const x of r.skillDims ?? []) if (!["push", "pull", "legs", "control"].includes(x)) err(f, `${rk}: unbekannte skillDims "${x}"`);
+    if ((r.skillDims ?? []).length > 2) err(f, `${rk}: höchstens zwei skillDims`);
     const ctx = `${rk}`;
     if (!TIERS.has(r.location)) err(f, `${ctx}: location muss gym, home oder reise sein`);
     for (const w of [...(r.warmup || []), ...(r.cooldown || [])]) if (w !== "auto" && !correctives[w]) err(f, `${ctx}: Liste "${w}" fehlt in correctives.json`);

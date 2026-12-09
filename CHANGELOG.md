@@ -2,6 +2,22 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.68.0] – 2026-12-09
+
+### Geändert
+- **Achsen je Übung.** Jede Übung mit doppeldeutigem Namen hat ihre Achse jetzt fest im Katalog, auf Wunsch zwei Ziele gewichtet. Vorher entschied ein Stichwort im Namen, und das traf oft daneben: Nordic Curl zählte als Beweglichkeit, „Woodchopper“ als Schnellkraft, „Skipping“ als Skill, Seitenangaben („8/Seite“) als Kraft, Flow, Vaults und Landungen als Kondition. Korrigiert sind 20 Übungen; 13 zählen auf zwei Ziele (etwa Pistol Squat (Box) Skill und Muskel, KB Swing Schnellkraft und Kondition, Farmer's Carry Kraft und Kondition).
+- **Acrobat** trägt damit 43 % Skill (vorher 24 %).
+- **Huntsman** ist ein Parkour-Orden mit Sprungkraft: Box Jump 4 × 3 zum Start des Kraft-und-Sprung-Tags, an der freien Linie Precision Jumps und Skater Jumps statt Goblet Squat und Squat Jump, die Bestie aus der Klasse „Bestie“ statt „Ungeheuer“. Der Oberkörper bleibt komplett (Pull-Up-Leiter bis Muscle-Up, Push-Up-Leiter, Pike Push-Up).
+- **Troubadour** hat schwere Krafttage: Back Squat und Bench Press 4 × 3–5, Pull-Up 4 × 3–6, Romanian Deadlift 4 × 4–6, BB Overhead Press und BB Row statt Incline DB Press und Chest-Supported Row, Leg Press 3 × 6–8. Armübungen bleiben mit zwei Sätzen. Die Einheiten werden etwas länger (etwa 55 Minuten).
+- **Paladin und Magician** laufen als Hybride aus Muskel und Beweglichkeit.
+- **Pilgrim:** Russian Twist und Dead Bug je ein Satz weniger.
+- **„Plage“ heißt jetzt „Plank“** (Unterarmstütz). Verlauf und Gewichte ziehen mit um.
+- **Drücken hat einen fünften Stern:** Tuck Planche Push-Up × 5 und Wall Handstand Push-Up (Deficit) × 5, mit Lernpfaden (Pseudo Planche Push-Up → Planche Lean → Tuck Planche → Tuck Planche Push-Up Negative; Wall Handstand Push-Up × 8 → Wall Handstand Push-Up (Deficit, Partial)).
+- **Skill-Karten je Tag.** In Skill-Orden übt die Skill-Karte die Dimension des Tages (bei Acrobat Ziehen und Körperbeherrschung am Zugtag, Drücken und Beine am Drücktag), höchstens zwei Karten. Tage ohne Angabe und alle anderen Orden üben die schwächste Dimension.
+- **Bestien füllen auf, in allen Orden.** Die Bestie wählt, was in der Woche fehlt, unter den am längsten nicht gelaufenen und unter der Obergrenze. Ohne echte Lücke entscheidet die Abwechslung. Barbarian und Skirmisher haben nur noch eine Bestie pro Woche.
+- **Jahr planen über alle sieben Achsen.** Die gezeichnete Form zählt jetzt ganz: Jede Achse zieht nach ihrem Anteil, auch die kleinen, statt höchstens drei Ziele in einer Rangliste. Auch die Orden rücken nach ihrer Passung zur Form vor.
+- **Schwerpunkt 1 und 2.** Verträgt es der Orden, kommt ein zweiter, kürzerer Schwerpunkt dazu, an einem eigenen Tag am Ende der Einheit. Bei zwei Slot-Tagen je einer, ab drei Tagen zwei für Schwerpunkt 1 und einer für Schwerpunkt 2. Skill-Orden geben nichts ab, Explosiv-Orden nehmen keine Ausdauer, die Erneuerung nur Leichtes; Ausdauer-Orden bekommen bevorzugt Kraft. Sichtbar und änderbar in „Jahr planen“ (Stift am Orden) und im Phasenblatt.
+
 ## [1.67.0] – 2026-12-09
 
 ### Geändert

@@ -54,14 +54,13 @@
       ]
     },
     "kettlebell": {
-      "name": "Kettlebell", "location": "home", "minutes": 40,
+      "name": "Kettlebell", "location": "home", "minutes": 35,
       "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "sk-d-1", "core": true, "name": "KB Swing", "sets": 5, "reps": "10", "prog": "weight", "rest": 75, "note": "explosiv aus der Hüfte, jede Wiederholung gleich schnell"}},
         {"type": "single", "slot": {"id": "sk-d-2", "core": true, "name": "KB Press (Half-Kneeling)", "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "sk-d-3", "core": true, "name": "KB Cossack Squat", "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "sk-d-4", "name": "KB Turkish Get-Up", "sets": 2, "reps": "1/Seite", "prog": "weight", "rest": 60}},
-        {"type": "beast", "id": "sk-d-bst", "classes": ["plage"]}
+        {"type": "single", "slot": {"id": "sk-d-4", "name": "KB Turkish Get-Up", "sets": 2, "reps": "1/Seite", "prog": "weight", "rest": 60}}
       ]
     },
     "bonus": {

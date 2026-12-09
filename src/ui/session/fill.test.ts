@@ -46,9 +46,13 @@ describe("Schwerpunkt-Tage (1.44)", () => {
     const { dayRoleMap } = await import("../../engine/plan");
     const { st, b } = mk("knight");
     const where = (s: typeof st) => { const f = focusFor(s, b, 1)!; return dayRoleMap(s, b, f, 1).filter((d) => f.roles[d.role].blocks.some((x) => x.type === "module" && x.module === "sharpen")).map((d) => d.day); };
-    expect(where(st)).toEqual(["Mo", "Do"]);
-    expect(where({ ...st, sharpenDays: ["Mo", "Do", "Fr"] })).toEqual(["Mo", "Do"]);
+    // 1.68: mit Schwerpunkt 2 trägt der letzte Slot-Tag S2, S1 bleibt am ersten und mittleren
+    expect(where(st)).toEqual(["Mo", "Do", "Fr"]);
+    expect(where({ ...st, sharpenDays: ["Mo", "Do", "Fr"] })).toEqual(["Mo", "Do", "Fr"]);
     expect(where({ ...st, sharpenDays: ["Di", "Fr"] })).toEqual(["Di", "Fr"]);
+    const off = { ...st, plan: st.plan.map((x) => ({ ...x, sharpenS2: "off" })) };
+    const where2 = (s: typeof st) => { const bb = s.plan[0]; const f = focusFor(s, bb, 1)!; return dayRoleMap(s, bb, f, 1).filter((d) => f.roles[d.role].blocks.some((x) => x.type === "module" && x.module === "sharpen")).map((d) => d.day); };
+    expect(where2(off)).toEqual(["Mo", "Do"]);
     expect(where({ ...st, sharpenDays: [] })).toEqual([]);
   });
 });

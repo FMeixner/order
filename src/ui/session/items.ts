@@ -15,7 +15,7 @@ import { focusFor, guidedLevel } from "../../engine/weekplan";
 import { boostOf, runSubOf, type SessionCtx, sessionId, skillSet } from "./ctx";
 import { type CardioSub, SUB_EXERCISE } from "../../engine/cardio";
 import { goalFill, isFillMarker } from "./fill";
-import { practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
+import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
 export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Isolationsübungen, für die es am Ort gar keinen Ersatz gibt (1.49): entfallen still */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
@@ -127,7 +127,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     // Mehr vom Ordensziel: nur, wenn es kein Junk-Volumen wäre (sonst fällt der Platzhalter weg)
     if (isFillMarker(b)) { const g = goalFill(ctx, b); return g ? { ...g.item, fill: g.title } : { block: b, resolved: [] }; }
     // Schwerpunkt Skill (1.51): die schwächste(n) Dimension(en) auf den nächsten Stern hin, als echte Übung zum Loggen
-    if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") return skillItem(ctx, b);
+    if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") return skillItems(ctx, b, role.skillDims)[0] ?? { block: b, resolved: [] };
     if (b.type === "module" && b.module === "call") return { block: b, resolved: [], call: callView(b, ctx.state.user, ctx.week, ctx.profile, { deload: ctx.reduced }) ?? undefined };
     if (b.type === "module" && b.module !== "call" && (b.module === "flow" || b.module === "sharpen" || b.module === "run" || ctx.profile.has.sword)) {
       const full = moduleDrills(b.variant, ctx.state.user, ctx.week, b.module);
@@ -167,8 +167,10 @@ export function collectItems(ctx: SessionCtx): Item[] {
         return { ...beastItem(b), ...(cardio ? { cardio } : {}), alt: { blockId: b.id, on, label } };
       }
       if (b.type === "beast" && ctx.state.beastMess?.[pulseKey(sid0, b.id)]) return { ...beastItem(b), pulse: true };
+      // Skill-Karten (1.68): in Skill-Orden je Tages-Dimension eine eigene Karte, höchstens zwei
+      if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") { const xs = skillItems(ctx, b, role.skillDims); return xs.length ? xs : [{ block: b, resolved: [] }]; }
       return b.type === "beast" ? { ...beastItem(b), ...(cardio ? { cardio } : {}) } : otherItem(b);
-    });
+    }).flat();
   // Erst geführt tauschen, dann Supersets prüfen (1.51.7): sonst landeten zwei Maschinen im Superset
   // Phase mit hoher Alltagslast: etwa die Hälfte aller Übungen geführt (schon geführte zählen mit), sofern das Profil Maschinen oder Kabel hat
   const guided = guidedLevel(ctx.state.sections, ctx.block, ctx.week);
@@ -285,23 +287,36 @@ export function pinBeasts(s: Session, items: Item[]): Session {
   return { ...s, beastRuns: runs };
 }
 
-/** Schwerpunkt Skill (1.51): Übung(en) für den nächsten Stern der schwächsten Dimension; bei Gleichstand zwei im Wechsel */
-function skillItem(ctx: SessionCtx, b: Block): Item {
+/** Schwerpunkt Skill (1.51): Übung(en) für den nächsten Stern der schwächsten Dimension; bei Gleichstand zwei im Wechsel.
+    Skill-Orden (1.68): Der Tag nennt seine Dimensionen (`role.skillDims`, höchstens zwei) — je Dimension eine eigene Karte;
+    eine Dimension mit allen Sternen fällt weg. Tage ohne Angabe üben wie bisher die schwächste. */
+function skillItems(ctx: SessionCtx, b: Block, dayDims?: StarDim[]): Item[] {
   // Eingefroren (1.51.3): Was in dieser Einheit geloggt wird, zählt erst ab der nächsten — die Karte springt nicht um
   const sid = sessionId(ctx.block.id, ctx.week, ctx.roleKey);
   const log = starLog(ctx.state, sid);
   const ticks = new Set(ctx.state.user.skills ?? []);
   const lv = starLevels(ctx.state, sid);
+  const dirty = dirtySkills(ctx.state, ctx.date);
+  const short = b.type === "module" && b.short;
+  const pick = (d: StarDim) => {
+    const x = practiceFor(d, lv[d], ctx.profile, log, ticks, dirty);
+    const sl = practiceSlot(d, lv[d], ctx.profile, ctx.roleKey, log, ticks, dirty);
+    // Kurz (1.51.7): ein Satz statt zwei
+    return x && sl ? { d, x, s: short ? { ...sl, sets: 1 } : sl } : null;
+  };
+  const title = (ps: { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>> }[]) => `Schwerpunkt: Skill · ${ps.map(({ d, x }) => `${starLine(d, lv[d])} → ${x.crit.name}`).join(" · ")}`;
+  const day = (dayDims ?? []).filter((d) => lv[d] < maxStar(d)).slice(0, 2);
+  if (day.length) {
+    return day.map(pick).filter((p): p is NonNullable<ReturnType<typeof pick>> => !!p).flatMap((p) => {
+      const r = resolveSlot(p.s, ctx.profile, false);
+      return r ? [{ block: { type: "single", slot: p.s } as Block, resolved: [r], fill: title([p]) }] : [];
+    });
+  }
   const weak = weakestDims(lv, ctx.week);
   const dims = weak.length > 1 && lv[weak[0]] === lv[weak[1]] ? weak.slice(0, 2) : weak.slice(0, 1);
-  const dirty = dirtySkills(ctx.state, ctx.date);
-  const picks = dims.map((d) => ({ d, x: practiceFor(d, lv[d], ctx.profile, log, ticks, dirty), s: practiceSlot(d, lv[d], ctx.profile, ctx.roleKey, log, ticks, dirty) }))
-    .filter((x): x is { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>>; s: Slot } => !!x.s && !!x.x)
-    // Kurz (1.51.7): ein Satz statt zwei
-    .map((x) => (b.type === "module" && b.short ? { ...x, s: { ...x.s, sets: 1 } } : x));
-  if (!picks.length) return { block: b, resolved: [] };
+  const picks = dims.map(pick).filter((p): p is NonNullable<ReturnType<typeof pick>> => !!p);
+  if (!picks.length) return [];
   const resolved = picks.map((x) => resolveSlot(x.s, ctx.profile, false)).filter((r): r is Resolved => !!r);
-  const title = `Schwerpunkt: Skill · ${picks.map(({ d, x }) => `${starLine(d, lv[d])} → ${x.crit.name}`).join(" · ")}`;
   const block: Block = picks.length > 1 ? { type: "superset", rest: 120, slots: picks.map((x) => x.s) } : { type: "single", slot: picks[0].s };
-  return { block, resolved, fill: title };
+  return [{ block, resolved, fill: title(picks) }];
 }

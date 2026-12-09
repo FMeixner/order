@@ -2,14 +2,14 @@
    Jeder Schritt zeigt den Vorschlag oben und lässt ihn überschreiben; was von Hand gewählt wird, wird gepinnt
    und bleibt beim nächsten Neuplanen stehen. Ein Generator (planYear) statt vier Knöpfen. */
 import { useMemo, useState } from "react";
-import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID } from "../data";
-import { type AimPrio, aimsOf, gymDaysOf, whyCut, bindOf, klammerName, klammernOf, kcalOfKlammer, effectiveLoads, planYear, rankInKlammer } from "../engine/klammer";
+import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID, SHARPEN } from "../data";
+import { type AimPrio, aimsOf, shapeDev, type ShapeDev, gymDaysOf, whyCut, bindOf, klammerName, klammernOf, kcalOfKlammer, effectiveLoads, planYear, rankInKlammer } from "../engine/klammer";
 import { fmtDate, focusName, isTestBlock } from "../engine/plan";
 import { loadOfWindow, travelOfWindow } from "../engine/stack";
 import type { Aim, DeficitWeights } from "../engine/sequence";
 import { uid } from "../store";
-import { domainName, PURPOSE_LABEL, yearSlots, type YearSlot } from "../engine/sharpen";
-import type { AppState, Kcal, KlammerId, PlanBlock, Section } from "../types";
+import { type DomainId, domainName, interferes, PURPOSE_LABEL, s2Allowed, slotEligible, yearSlots, type YearSlot } from "../engine/sharpen";
+import type { AppState, Focus, Kcal, KlammerId, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
 import { Modal } from "./common";
 import { OrderMark } from "./OrderIcon";
@@ -58,6 +58,8 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   const [basePlan, setBasePlan] = useState<PlanBlock[]>(state.plan);
   const [kinds, setKinds] = useState<Partial<Record<number, KlammerId>>>({});
   const [orders, setOrders] = useState<Record<string, string>>({});
+  // Schwerpunkt 1 und 2 von Hand (1.68), je Teil nach Startdatum: Bereich, "off" oder fehlt (automatisch)
+  const [slotPick, setSlotPick] = useState<Record<string, { s1?: string; s2?: string }>>({});
   const [kcals, setKcals] = useState<Record<string, Kcal>>({});
   const [open, setOpen] = useState<string | null>(null);
   const dirty = JSON.stringify(sections) !== JSON.stringify(mapped);
@@ -66,11 +68,14 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   const unpinned = (p: PlanBlock[]) => p.map((b) => (b.start > today && b.pin ? { ...b, pin: b.pin.focus ? { focus: true } : undefined } : b));
 
   const build = (plan: PlanBlock[], secs: Section[], k: typeof kinds, o: typeof orders, kc: typeof kcals) => {
-    let p = planYear(plan, secs, today, () => uid("b"), { aim, aims, deficits, steer, testPolicy: policy, pool, kinds: k, gymDays: gymDaysOf(state) });
+    let p = planYear(plan, secs, today, () => uid("b"), { aim, aims, deficits, steer, testPolicy: policy, pool, kinds: k, gymDays: gymDaysOf(state), shape });
     p = p.map((b) => {
       if (b.start <= today || isTestBlock(b)) return b;
       let x = b;
       if (o[b.start]) x = { ...x, focusId: o[b.start], pin: { ...x.pin, focus: true } };
+      const sp = slotPick[b.start];
+      if (sp && "s1" in sp) x = { ...x, sharpen: sp.s1 };
+      if (sp && "s2" in sp) x = { ...x, sharpenS2: sp.s2 };
       const mesoStart = b.meso ? p.filter((y) => y.meso === b.meso).map((y) => y.start).sort()[0] : undefined;
       if (mesoStart && kc[mesoStart]) x = { ...x, kcal: kc[mesoStart], pin: { ...x.pin, kcal: true } };
       return x;
@@ -79,7 +84,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   };
   // Entwurf: ein Generator, danach die Handänderungen dieses Assistenten (nach Startdatum, damit sie Neuberechnungen überleben)
   const draft = useMemo(() => build(basePlan, mapped, kinds, orders, kcals), // eslint-disable-line react-hooks/exhaustive-deps
-    [basePlan, mapped, today, aim, aims, deficits, steer, policy, pool, kinds, orders, kcals]);
+    [basePlan, mapped, today, aim, aims, deficits, steer, policy, pool, kinds, orders, kcals, shape, slotPick]);
   const remap = () => { setMapped(sections); setBasePlan(unpinned(state.plan)); setKinds({}); setOrders({}); setKcals({}); };
   const go = (n: number) => { if (dirty) remap(); setStep(n); };
   const future = klammernOf(draft).filter((k) => k.parts[0].start > today);
@@ -174,7 +179,8 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
                   {KCAL_OPTS.map((m) => <button key={m} role="radio" aria-checked={k.kcal === m} className={`kl-${k.kind} ${k.kcal === m ? "on" : ""}`} onClick={() => setKcals((x) => ({ ...x, [k.start]: m }))}><Sign kind={m} /></button>)}
                   {k.parts[0].pin?.kcal && <Sign kind="pin" />}
                 </div>
-                {k.parts.map((p) => <PartRow key={p.id} slot={slots.get(p.id)} plan={draft} p={p} pool={pool} steer={steer} aims={aimsOf(aim, aims)} gymDays={gymDaysOf(state)} open={open === p.start} onToggle={() => setOpen((o) => (o === p.start ? null : p.start))} onPick={(id) => { setOrders((x) => ({ ...x, [p.start]: id })); setOpen(null); }} />)}
+                {k.parts.map((p) => <PartRow key={p.id} slot={slots.get(p.id)} plan={draft} p={p} pool={pool} steer={steer} aims={aimsOf(aim, aims)} dev={shapeDev(shape)} gymDays={gymDaysOf(state)} open={open === p.start} onToggle={() => setOpen((o) => (o === p.start ? null : p.start))} onPick={(id) => { setOrders((x) => ({ ...x, [p.start]: id })); setOpen(null); }}
+                  onSlot={(which, v) => setSlotPick((x) => ({ ...x, [p.start]: { ...x[p.start], [which]: v } }))} />)}
               </div>
             ))}
           </div>
@@ -189,10 +195,10 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   );
 }
 
-function PartRow({ plan, p, pool, steer, aims, gymDays, open, onToggle, onPick, slot }: { plan: PlanBlock[]; p: PlanBlock; pool: string[]; steer: DeficitWeights; aims: AimPrio[]; gymDays: number; open: boolean; onToggle: () => void; onPick: (id: string) => void; slot?: YearSlot }) {
+function PartRow({ plan, p, pool, steer, aims, dev, gymDays, open, onToggle, onPick, onSlot, slot }: { plan: PlanBlock[]; p: PlanBlock; pool: string[]; steer: DeficitWeights; aims: AimPrio[]; dev?: ShapeDev; gymDays: number; open: boolean; onToggle: () => void; onPick: (id: string) => void; onSlot: (which: "s1" | "s2", v: string | undefined) => void; slot?: YearSlot }) {
   const f = FOCUS_BY_ID[p.focusId];
   const k = KLAMMER_BY_ID[p.klammer!];
-  const alts = open ? rankInKlammer(plan, p.id, pool, steer, aims, gymDays).filter((r) => r.f.id !== p.focusId).slice(0, 4) : [];
+  const alts = open ? rankInKlammer(plan, p.id, pool, steer, aims, gymDays, dev).filter((r) => r.f.id !== p.focusId).slice(0, 4) : [];
   return (
     <>
       <button className="kl-part btn ghost small" onClick={onToggle} aria-expanded={open}>
@@ -202,7 +208,7 @@ function PartRow({ plan, p, pool, steer, aims, gymDays, open, onToggle, onPick, 
         {p.pin?.focus && <Sign kind="pin" />}
         <span className="block-dates">{fmtDate(p.start)} – {fmtDate(p.end)}</span>
       </button>
-      {slot?.domain && <div className="kl-slot small muted">+ {domainName(slot.domain)}{slot.purpose ? ` · ${PURPOSE_LABEL[slot.purpose]}` : ""}</div>}
+      <SlotLine f={f} p={p} slot={slot} onSlot={onSlot} />
       {open && (
         <div className="alt-row">
           {alts.map((r) => <button key={r.f.id} onClick={() => onPick(r.f.id)}><Sign kind={`bind-${r.bind}`} size={12} />{focusName(r.f.id)}</button>)}
@@ -211,3 +217,35 @@ function PartRow({ plan, p, pool, steer, aims, gymDays, open, onToggle, onPick, 
     </>
   );
 }
+
+/** Schwerpunkt 1 und 2 eines Teils (1.68): sichtbar im Schritt „Orden“, der Stift öffnet die Wahl */
+function SlotLine({ f, p, slot, onSlot }: { f?: Focus; p: PlanBlock; slot?: YearSlot; onSlot: (which: "s1" | "s2", v: string | undefined) => void }) {
+  const [edit, setEdit] = useState(false);
+  if (!f || !slotEligible(f)) return null;
+  const s1 = p.sharpen === "off" ? null : (p.sharpen as DomainId | undefined) ?? slot?.domain ?? null;
+  const s2 = !s1 || p.sharpenS2 === "off" ? null : (p.sharpenS2 as DomainId | undefined) ?? slot?.domain2 ?? null;
+  const opts = (which: "s1" | "s2") => (Object.keys(SHARPEN) as DomainId[]).filter((d) => !interferes(f, d) && (which === "s1" || (d !== s1 && s2Allowed(f, p, d))));
+  return (
+    <div className="kl-slot small muted row wrap" style={{ gap: 6 }}>
+      <span>{s1 ? <>S1 {domainName(s1)}{!p.sharpen && slot?.purpose ? ` · ${PURPOSE_LABEL[slot.purpose]}` : ""}</> : "Kein Schwerpunkt"}{s2 ? <> · S2 {domainName(s2)} (kürzer)</> : null}</span>
+      <button className="note-btn" onClick={() => setEdit((o) => !o)} aria-label="Schwerpunkte ändern" title="Schwerpunkte ändern">✎</button>
+      {edit && (
+        <div className="row wrap" style={{ gap: 6, width: "100%" }}>
+          <select aria-label="Schwerpunkt 1" value={p.sharpen ?? ""} onChange={(e) => onSlot("s1", e.target.value || undefined)}>
+            <option value="">S1 automatisch{slot?.domain ? `: ${domainName(slot.domain)}` : ""}</option>
+            {opts("s1").map((d) => <option key={d} value={d}>S1 {domainName(d)}</option>)}
+            <option value="off">S1 aus</option>
+          </select>
+          {s1 && (
+            <select aria-label="Schwerpunkt 2" value={p.sharpenS2 ?? ""} onChange={(e) => onSlot("s2", e.target.value || undefined)}>
+              <option value="">S2 automatisch{slot?.domain2 ? `: ${domainName(slot.domain2)}` : ""}</option>
+              {opts("s2").map((d) => <option key={d} value={d}>S2 {domainName(d)}</option>)}
+              <option value="off">S2 aus</option>
+            </select>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+

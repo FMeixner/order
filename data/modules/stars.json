@@ -59,7 +59,16 @@
      "reps": 3
     }
    ],
-   []
+   [
+    {
+     "name": "Tuck Planche Push-Up",
+     "reps": 5
+    },
+    {
+     "name": "Wall Handstand Push-Up (Deficit)",
+     "reps": 5
+    }
+   ]
   ],
   "pull": [
    [
@@ -542,6 +551,34 @@
    {
     "name": "Inverted Row (Feet Elevated)",
     "reps": 12
+   }
+  ],
+  "Tuck Planche Push-Up": [
+   {
+    "name": "Pseudo Planche Push-Up",
+    "reps": 10
+   },
+   {
+    "name": "Planche Lean",
+    "seconds": 20
+   },
+   {
+    "name": "Tuck Planche",
+    "seconds": 10
+   },
+   {
+    "name": "Tuck Planche Push-Up Negative",
+    "reps": 3
+   }
+  ],
+  "Wall Handstand Push-Up (Deficit)": [
+   {
+    "name": "Wall Handstand Push-Up",
+    "reps": 8
+   },
+   {
+    "name": "Wall Handstand Push-Up (Deficit, Partial)",
+    "reps": 5
    }
   ]
  }

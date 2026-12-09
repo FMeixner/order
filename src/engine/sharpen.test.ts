@@ -27,12 +27,24 @@ describe("Schwerpunkt-Slot", () => {
     // ohne Testwoche vor der Phase: nichts
     expect(deficitsBefore(base(mobKe), "2026-12-01")).toBeNull();
   });
-  it("Ein Schwerpunkt je Orden: ohne Testwoche greift der Jahresplan (Erhalt oder Ziel), Slot 2 gibt es nicht", () => {
+  it("ohne Testwoche greift der Jahresplan (Erhalt oder Ziel); Schwerpunkt 2 (1.68) auf einer anderen Achse, abschaltbar", () => {
     const s = base({}, [blk("assassin")]);
     const p = slotsFor(s, s.plan[1]);
     expect(p.s1.domain).not.toBeNull();
     expect(["erhalt", "double", "sekundaer"]).toContain(p.s1.purpose);
-    expect(p.s2.domain).toBeNull();
+    expect(p.s2.domain).not.toBeNull();
+    expect(p.s2.domain).not.toBe(p.s1.domain);
+    expect(slotsFor(s, { ...s.plan[1], sharpenS2: "off" }).s2.domain).toBeNull();
+    expect(slotsFor(s, { ...s.plan[1], sharpen: "off" }).s2.domain).toBeNull();
+  });
+  it("Schwerpunkt 2 nur, wo der Orden es verträgt: Skill gibt nichts ab, Explosiv keine Ausdauer, Erneuerung nur Leichtes", async () => {
+    const { s2Allowed } = await import("./sharpen");
+    const b0 = blk("acrobat") as never;
+    expect(s2Allowed(FOCUS_BY_ID.acrobat, b0, "mobility")).toBe(false);
+    expect(s2Allowed(FOCUS_BY_ID.skirmisher, b0, "aerob")).toBe(false);
+    expect(s2Allowed(FOCUS_BY_ID.skirmisher, b0, "strength")).toBe(true);
+    expect(s2Allowed(FOCUS_BY_ID.knight, { ...(b0 as object), klammer: "regeneration" } as never, "strength")).toBe(false);
+    expect(s2Allowed(FOCUS_BY_ID.knight, { ...(b0 as object), klammer: "regeneration" } as never, "mobility")).toBe(true);
   });
   it("Testdefizit geht vor: schwächster Bereich, den der Orden nicht selbst trainiert", () => {
     const s = base(mobKe, [blk("knight")]);
@@ -77,18 +89,31 @@ describe("Schwerpunkt-Slot", () => {
     const s = base(mobKe, [blk("knight")]);
     const f = FOCUS_BY_ID.knight;
     const roles = rolesFor(s, s.plan[1], f);
-    const withAn = applySlots(f, s, { ...s.plan[1], sharpen: "anaerob" });
+    const withAn = applySlots(f, s, { ...s.plan[1], sharpen: "anaerob", sharpenS2: "off" });
     expect(roles.filter((rk) => { const x = withAn.roles[rk].blocks.at(-1); return x?.type === "module" && x.module === "sharpen"; }).length).toBe(1);
-    const withSpeed = applySlots(f, s, { ...s.plan[1], sharpen: "speed" });
+    const withSpeed = applySlots(f, s, { ...s.plan[1], sharpen: "speed", sharpenS2: "off" });
     const first = roles.filter((rk) => { const b0 = withSpeed.roles[rk].blocks[0]; return b0.type === "module" && b0.module === "sharpen"; });
     expect(first.length).toBe(2);
     expect(SLOT_BUDGET).toBe(0.25);
     for (const dom of ["speed", "power", "anaerob"]) {
-      const x = applySlots(f, s, { ...s.plan[1], sharpen: dom });
+      const x = applySlots(f, s, { ...s.plan[1], sharpen: dom, sharpenS2: "off" });
       const week = (ff: typeof f) => roles.reduce((sum, rk) => sum + estimateRole(ff.roles[rk], g).total, 0);
       const extra = (week(x) - week(f)) / week(x);
       expect(extra, dom).toBeLessThan(SLOT_BUDGET + 0.01);
     }
+  });
+  it("Schwerpunkt 1 und 2 (1.68): S1 vorn an zwei Tagen, S2 kürzer am Ende des letzten Slot-Tags, beide unter dem Budget", () => {
+    const s = base(mobKe, [blk("knight")]);
+    const f = FOCUS_BY_ID.knight;
+    const roles = rolesFor(s, s.plan[1], f);
+    const x = applySlots(f, s, { ...s.plan[1], sharpen: "speed", sharpenS2: "anaerob" });
+    const s1 = roles.filter((rk) => { const b0 = x.roles[rk].blocks[0]; return b0.type === "module" && b0.module === "sharpen" && b0.variant === "speed"; });
+    const s2 = roles.filter((rk) => { const b0 = x.roles[rk].blocks.at(-1); return b0?.type === "module" && b0.module === "sharpen" && b0.variant === "anaerob" && b0.short; });
+    expect(s1.length).toBe(2);
+    expect(s2.length).toBe(1);
+    expect(s1).not.toContain(s2[0]);
+    const week = (ff: typeof f) => roles.reduce((sum, rk) => sum + estimateRole(ff.roles[rk], g).total, 0);
+    expect((week(x) - week(f)) / week(x)).toBeLessThan(SLOT_BUDGET + 0.01);
   });
   it("Ein Slot je Rolle", () => {
     const s = base(mobKe, [blk("knight")]);

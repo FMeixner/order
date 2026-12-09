@@ -2,7 +2,7 @@
    eines Ordens wird aus seinem Inhalt berechnet — geschätzte Trainingszeit der Woche je Achse —, nicht aus dem Etikett. So kann eine
    Klasse nicht mehr anderes versprechen, als der Orden trainiert. Warm-up und Cool-down zählen nicht. */
 import type { AppState, AxisId, Block, Focus, PlanBlock, Role, Slot } from "../types";
-import { BEAST_BY_ID, FOCUS_BY_ID } from "../data";
+import { BEAST_BY_ID, EXERCISES, FOCUS_BY_ID } from "../data";
 import { addDays, blockFocus, blockWeeks } from "./plan";
 import { parseReps } from "./resolve";
 
@@ -17,7 +17,15 @@ const REST = /atem|atmung|scan|meditat|ruhe/i;
 const EASY = /grundlage|zone|locker|gehen|walk|auslauf/i;
 const CLASS_MIN: Record<string, number> = { plage: 6, bestie: 12, ungeheuer: 20, uralte: 30, verfluchte: 15 };
 
+/** Zuordnung je Übung (1.68): `axes` in exercises.json schlägt die Stichwortsuche; die Minuten bleiben die der Satzform */
 function slotAxis(s: Slot): [AxisId, number][] {
+  const ax = EXERCISES[s.name ?? ""]?.axes;
+  const raw = slotAxis0(s);
+  if (!ax) return raw;
+  const m = raw.reduce((t, [, v]) => t + v, 0) || slotAxis0({ ...s, name: "" } as Slot).reduce((t, [, v]) => t + v, 0);
+  return (Object.entries(ax) as [AxisId, number][]).map(([a, w]) => [a, m * w]);
+}
+function slotAxis0(s: Slot): [AxisId, number][] {
   const n = s.name ?? "";
   const kind = s.kind ?? "strength";
   const sets = s.sets ?? 3;

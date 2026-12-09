@@ -789,18 +789,25 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   let pool = cands.filter(freshC);
   if (!pool.length && block.strict) return null; // Finisher: lieber das Superset als dieselbe Bestie wie letzte Woche
   if (!pool.length) pool = cands;
-  // Auffüllen (1.50, Slayer-Pilot): Bedarf vor Abwechslung. Unter den frischen Kandidaten (nie die Vorwoche) die, die die
-  // Lücken der Woche am besten schließt; ein Überhang über die Obergrenze bis zu einem Satz ist erlaubt.
-  if (block.fill && dw) {
+  // Auffüllen (1.50, Slayer-Pilot; seit 1.68 für alle Orden, abschaltbar mit `fill: false`): Bedarf vor Abwechslung.
+  // Unter den frischen Kandidaten (nie die Vorwoche) die, die die Lücken der Woche am besten schließt; ein Überhang über
+  // die Obergrenze bis zu einem Satz ist erlaubt.
+  if (block.fill !== false && dw) {
     const cover = (c: Cand) => {
       const d = groupShare(candDose(c));
       let hit = 0;
       for (const [g, ms] of Object.entries(DOSE_GROUPS)) hit += Math.min(ms.reduce((a0, mu) => a0 + Math.max(0, (dw.muscle[mu] ?? 0) - (dw.fixed[mu] ?? 0) - (weekDose[mu] ?? 0)), 0), d[g] ?? 0);
       return hit;
     };
-    const ok = pool.filter((c) => over(c) <= 1);
+    // 1.68 (für alle): erst die, die unter der Obergrenze bleiben, dann bis ein Satz Überhang; ohne echte Lücke
+    // (keine Bestie deckt etwas) entscheidet wie sonst die Abwechslung
+    // Abwechslung bleibt gewahrt: gefüllt wird unter den am längsten nicht gelaufenen (keine Familie doppelt im Orden)
+    const oldest = Math.min(...pool.map(age));
+    const fresh = pool.filter((c) => age(c) === oldest);
+    const under0 = fresh.filter((c) => over(c) <= 0.01 && cover(c) > 0.5);
+    const ok = under0.length ? under0 : fresh.filter((c) => over(c) <= 1 && cover(c) > 0.5);
     const k0 = (c: Cand) => c.units.map((x) => x.id).join("+");
-    const best = [...(ok.length ? ok : pool)].sort((a0, c0) => cover(c0) - cover(a0) || hash(seed + k0(a0)) - hash(seed + k0(c0)))[0];
+    const best = [...ok].sort((a0, c0) => cover(c0) - cover(a0) || hash(seed + k0(a0)) - hash(seed + k0(c0)))[0];
     if (best) return build(best);
   }
   // Varianz zuerst: die am längsten nicht gelaufenen Bestien. Darin bleibt eine unter der Obergrenze, wenn es geht;

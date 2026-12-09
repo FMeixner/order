@@ -19,7 +19,7 @@ export const STAR_DIMS = Object.keys(S.dims) as StarDim[];
 export const DIM_NAME = S.dims;
 export const STARS = S.stars;
 export const PATHS = S.paths;
-/** Höchster erreichbarer Stern je Dimension (Drücken hat keinen fünften) */
+/** Höchster erreichbarer Stern je Dimension (seit 1.68 überall fünf) */
 export const maxStar = (d: StarDim) => STARS[d].filter((x) => x.length).length;
 
 type SetLike = { done: boolean; reps?: number; seconds?: number };

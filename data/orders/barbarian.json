@@ -67,15 +67,14 @@
       ]
     },
     "unten_b": {
-      "name": "Unterkörper B", "location": "home", "minutes": 50,
+      "name": "Unterkörper B", "location": "home", "minutes": 45,
       "warmup": ["short_base", "lower_prep", "hip9090"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "single", "slot": {"id": "ba-ub-1", "core": true, "name": "KB Goblet Squat (Paused)", "reise": {"name": "DB Split Squat", "prog": "reps", "reps": "15-20/Seite"}, "sets": 4, "reps": "10-15", "prog": "double", "rest": 90, "note": "unten 2 s"}},
         {"type": "single", "slot": {"id": "ba-ub-2", "core": true, "name": "DB Hip Thrust", "reise": {"name": "Glute Bridge", "prog": "reps", "reps": "15-25"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 90}},
         {"type": "single", "slot": {"id": "ba-ub-3", "name": "KB Cossack Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 75}},
         {"type": "single", "slot": {"id": "ba-ub-4", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 90}},
-        {"type": "single", "slot": {"id": "ba-ub-5", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45, "finish": {"kind": "myo"}}},
-        {"type": "beast", "id": "ba-ub-bst", "classes": ["plage"]}
+        {"type": "single", "slot": {"id": "ba-ub-5", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45, "finish": {"kind": "myo"}}}
       ]
     },
     "bonus": {

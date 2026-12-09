@@ -138,7 +138,10 @@
       {
         "name": "Klingen-Außenrotation"
       }
-    ]
+    ],
+    "axes": {
+      "muskel": 1
+    }
   },
   "Band Face Pull": {
     "equip": "band",
@@ -412,7 +415,11 @@
         "name": "Mountain Climber",
         "reps": "20/Seite"
       }
-    ]
+    ],
+    "axes": {
+      "skill": 0.5,
+      "kondition": 0.5
+    }
   },
   "Beinarbeit-Drill (Linien)": {
     "equip": "skill"
@@ -517,7 +524,10 @@
   },
   "Cable Woodchopper": {
     "equip": "cable",
-    "desc": "Kabel oben seitlich, diagonal nach unten zur Gegenseite ziehen, Drehung aus Rumpf und Hüfte, Arme bleiben lang."
+    "desc": "Kabel oben seitlich, diagonal nach unten zur Gegenseite ziehen, Drehung aus Rumpf und Hüfte, Arme bleiben lang.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Chair Dip": {
     "equip": "bodyweight"
@@ -543,7 +553,10 @@
     ]
   },
   "Chin Tuck (Hold)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Chin-Up": {
     "equip": "bodyweight",
@@ -566,18 +579,28 @@
   },
   "Clap Push-Up": {
     "equip": "bodyweight",
-    "desc": "Liegestütz explosiv abdrücken, in der Luft klatschen, weich landen."
+    "desc": "Liegestütz explosiv abdrücken, in der Luft klatschen, weich landen.",
+    "axes": {
+      "schnellkraft": 1
+    }
   },
   "Copenhagen Plank": {
     "equip": "bodyweight",
     "needs": [
       "bench"
     ],
-    "desc": "Seitstütz, oberes Bein auf einer Bank, unteres Bein frei. Hüfte hoch halten. Kräftigt die Adduktoren."
+    "desc": "Seitstütz, oberes Bein auf einer Bank, unteres Bein frei. Hüfte hoch halten. Kräftigt die Adduktoren.",
+    "axes": {
+      "kraft": 1
+    }
   },
   "Cossack Squat": {
     "equip": "bodyweight",
-    "weighted": true
+    "weighted": true,
+    "axes": {
+      "muskel": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "Crow Pose": {
     "equip": "bodyweight",
@@ -638,13 +661,20 @@
   },
   "Dead Bug": {
     "equip": "bodyweight",
-    "desc": "Rückenlage, Arme und Beine hoch. Gegenüberliegenden Arm und Bein langsam absenken, unterer Rücken bleibt am Boden."
+    "desc": "Rückenlage, Arme und Beine hoch. Gegenüberliegenden Arm und Bein langsam absenken, unterer Rücken bleibt am Boden.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Dead Hang": {
     "equip": "bodyweight",
     "needs": [
       "bar"
-    ]
+    ],
+    "axes": {
+      "kraft": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "BB Deadlift": {
     "equip": "barbell",
@@ -702,7 +732,10 @@
   },
   "Einbeinstand, Augen zu": {
     "equip": "bodyweight",
-    "desc": "Auf einem Bein stehen, Knie weich, Augen schließen. Mit offenen Augen beginnen, wenn es zu wackelig ist."
+    "desc": "Auf einem Bein stehen, Knie weich, Augen schließen. Mit offenen Augen beginnen, wenn es zu wackelig ist.",
+    "axes": {
+      "skill": 1
+    }
   },
   "Cable Face Pull": {
     "equip": "cable",
@@ -716,7 +749,11 @@
         "name": "DB Farmer's March",
         "reps": "40 Schritte"
       }
-    ]
+    ],
+    "axes": {
+      "kraft": 0.5,
+      "kondition": 0.5
+    }
   },
   "Fliegende 20 m": {
     "equip": "cardio",
@@ -727,10 +764,17 @@
     "equip": "skill"
   },
   "Freie Flow-Session, Musik an": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Freie Linie durchs Gelände, eigene Route": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 0.5,
+      "kondition": 0.5
+    }
   },
   "Freier Handstand (Versuche)": {
     "equip": "bodyweight"
@@ -809,11 +853,19 @@
   },
   "Hollow Hold": {
     "equip": "bodyweight",
-    "desc": "Rückenlage, unterer Rücken am Boden, Arme und Beine leicht angehoben. Spannung halten."
+    "desc": "Rückenlage, unterer Rücken am Boden, Arme und Beine leicht angehoben. Spannung halten.",
+    "axes": {
+      "skill": 0.5,
+      "kraft": 0.5
+    }
   },
   "Hollow-Arch Rocks": {
     "equip": "bodyweight",
-    "desc": "Aus der Hollow-Position schaukeln, dann in Bauchlage in der Arch-Position schaukeln."
+    "desc": "Aus der Hollow-Position schaukeln, dann in Bauchlage in der Arch-Position schaukeln.",
+    "axes": {
+      "skill": 0.5,
+      "muskel": 0.5
+    }
   },
   "Jackknife": {
     "equip": "bodyweight",
@@ -911,7 +963,11 @@
   },
   "KB Cossack Squat": {
     "equip": "kettlebell",
-    "desc": "Breiter Stand, Kettlebell vor der Brust. Tief zur einen Seite sinken, das andere Bein bleibt gestreckt mit Zehen nach oben, Ferse am Boden. Über die Mitte zur anderen Seite."
+    "desc": "Breiter Stand, Kettlebell vor der Brust. Tief zur einen Seite sinken, das andere Bein bleibt gestreckt mit Zehen nach oben, Ferse am Boden. Über die Mitte zur anderen Seite.",
+    "axes": {
+      "muskel": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "KB Deadlift": {
     "equip": "kettlebell"
@@ -927,7 +983,11 @@
   },
   "KB Swing": {
     "equip": "kettlebell",
-    "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen."
+    "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen.",
+    "axes": {
+      "schnellkraft": 0.5,
+      "kondition": 0.5
+    }
   },
   "KB Sumo High Pull": {
     "equip": "kettlebell",
@@ -990,16 +1050,28 @@
   },
   "Landmine Rotational Press": {
     "equip": "barbell",
-    "desc": "Langhantel in der Landmine, aus der Hüftdrehung nach vorn-oben drücken."
+    "desc": "Langhantel in der Landmine, aus der Hüftdrehung nach vorn-oben drücken.",
+    "axes": {
+      "schnellkraft": 1
+    }
   },
   "Landungen: Drop aus 30 cm, Rolle": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Landungen: Drop aus 60 cm, Rolle": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Landungen: Drop aus 90 cm, Rolle": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Langsamer Flow (Tai-Chi-artig)": {
     "equip": "skill"
@@ -1105,11 +1177,17 @@
   },
   "Nackenisometrie, 4 Richtungen": {
     "equip": "bodyweight",
-    "desc": "Hand gegen die Stirn, den Hinterkopf, die linke und rechte Kopfseite drücken, Kopf bleibt still."
+    "desc": "Hand gegen die Stirn, den Hinterkopf, die linke und rechte Kopfseite drücken, Kopf bleibt still.",
+    "axes": {
+      "kraft": 1
+    }
   },
   "KB Neck Curl Complex (Light)": {
     "equip": "kettlebell",
-    "desc": "Leichte Kettlebell, Nacken in alle vier Richtungen: vorwärts, links, rückwärts, rechts. Langsam, voller Bewegungsumfang, kein Ruck."
+    "desc": "Leichte Kettlebell, Nacken in alle vier Richtungen: vorwärts, links, rückwärts, rechts. Langsam, voller Bewegungsumfang, kein Ruck.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Neck Curl": {
     "equip": "bodyweight",
@@ -1126,11 +1204,17 @@
     ]
   },
   "Nordic Curl": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "axes": {
+      "kraft": 1
+    }
   },
   "Nordic Curl Negative": {
     "equip": "bodyweight",
-    "desc": "Kniend, Füße fixiert. Oberkörper gerade so langsam wie möglich nach vorn absenken, mit den Händen abfangen."
+    "desc": "Kniend, Füße fixiert. Oberkörper gerade so langsam wie möglich nach vorn absenken, mit den Händen abfangen.",
+    "axes": {
+      "kraft": 1
+    }
   },
   "Single-Arm Pull-Up": {
     "equip": "bodyweight",
@@ -1156,7 +1240,11 @@
   },
   "Pike Push-Up": {
     "equip": "bodyweight",
-    "desc": "Gesäß hoch, Körper als umgekehrtes V, Kopf zwischen den Händen Richtung Boden senken."
+    "desc": "Gesäß hoch, Körper als umgekehrtes V, Kopf zwischen den Händen Richtung Boden senken.",
+    "axes": {
+      "muskel": 0.5,
+      "skill": 0.5
+    }
   },
   "Pike Push-Up (Feet Elevated)": {
     "equip": "bodyweight"
@@ -1166,7 +1254,11 @@
   },
   "Pistol Squat (Box)": {
     "equip": "bodyweight",
-    "desc": "Einbeinige Kniebeuge auf eine Box, freies Bein nach vorn gestreckt."
+    "desc": "Einbeinige Kniebeuge auf eine Box, freies Bein nach vorn gestreckt.",
+    "axes": {
+      "skill": 0.5,
+      "muskel": 0.5
+    }
   },
   "Pistol Squat (Counterweight)": {
     "equip": "bodyweight"
@@ -1241,7 +1333,10 @@
     ]
   },
   "Quadrupedal Movement auf Linien und Geländern": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Reaktion auf Ansage": {
     "equip": "skill",
@@ -1359,10 +1454,16 @@
   },
   "Windshield Wipers (Lying)": {
     "equip": "bodyweight",
-    "desc": "Rückenlage, Arme seitlich ausgestreckt, Beine angewinkelt angehoben. Knie kontrolliert abwechselnd zu einer Seite ablegen und zurück, Schultern bleiben am Boden. Schwerer mit gestreckten Beinen."
+    "desc": "Rückenlage, Arme seitlich ausgestreckt, Beine angewinkelt angehoben. Knie kontrolliert abwechselnd zu einer Seite ablegen und zurück, Schultern bleiben am Boden. Schwerer mit gestreckten Beinen.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Safety Vault, Step Vault, Lazy Vault": {
-    "equip": "skill"
+    "equip": "skill",
+    "axes": {
+      "skill": 1
+    }
   },
   "Sandbag Bent-Over Row": {
     "equip": "sandbag",
@@ -1502,7 +1603,10 @@
       {
         "name": "High Knees auf der Stelle"
       }
-    ]
+    ],
+    "axes": {
+      "schnellkraft": 1
+    }
   },
   "Skater Jumps": {
     "equip": "bodyweight",
@@ -1536,7 +1640,11 @@
   },
   "Sissy Squat": {
     "equip": "bodyweight",
-    "desc": "Fersen hoch, Knie nach vorn schieben, Oberkörper nach hinten lehnen, an etwas festhalten."
+    "desc": "Fersen hoch, Knie nach vorn schieben, Oberkörper nach hinten lehnen, an etwas festhalten.",
+    "axes": {
+      "muskel": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "Sit-Up": {
     "equip": "bodyweight"
@@ -1610,7 +1718,11 @@
         "name": "KB Suitcase March",
         "reps": "40 Schritte"
       }
-    ]
+    ],
+    "axes": {
+      "kraft": 0.5,
+      "kondition": 0.5
+    }
   },
   "Table Row": {
     "equip": "bodyweight",
@@ -1619,7 +1731,10 @@
   "Tibialis Raise": {
     "equip": "bodyweight",
     "weighted": true,
-    "desc": "Rücken an der Wand, Fersen etwa eine Fußlänge davor. Fußspitzen so hoch wie möglich ziehen, langsam absetzen. Schützt Schienbein und Knie bei Sprüngen und Läufen."
+    "desc": "Rücken an der Wand, Fersen etwa eine Fußlänge davor. Fußspitzen so hoch wie möglich ziehen, langsam absetzen. Schützt Schienbein und Knie bei Sprüngen und Läufen.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Trap Bar Deadlift": {
     "equip": "barbell",
@@ -1674,7 +1789,10 @@
   },
   "Wall Sit": {
     "equip": "bodyweight",
-    "desc": "Rücken an der Wand, Knie 90°, halten."
+    "desc": "Rücken an der Wand, Knie 90°, halten.",
+    "axes": {
+      "kraft": 1
+    }
   },
   "Dip": {
     "equip": "bodyweight",
@@ -1694,7 +1812,10 @@
   },
   "DB Wrist Curl": {
     "equip": "dumbbell",
-    "desc": "Unterarme auf den Oberschenkeln oder einer Bank, Handflächen nach oben. Nur das Handgelenk beugt, Hantel bis in die Fingerspitzen abrollen lassen."
+    "desc": "Unterarme auf den Oberschenkeln oder einer Bank, Handflächen nach oben. Nur das Handgelenk beugt, Hantel bis in die Fingerspitzen abrollen lassen.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Wrist Prep": {
     "equip": "bodyweight",
@@ -1749,7 +1870,10 @@
   },
   "Y-T-W (Prone)": {
     "equip": "bodyweight",
-    "desc": "Bauchlage, Stirn auf einem Handtuch. Arme als Y, dann T, dann W anheben, Daumen zeigen nach oben, Schulterblätter nach hinten unten. Jede Position eine Wiederholung."
+    "desc": "Bauchlage, Stirn auf einem Handtuch. Arme als Y, dann T, dann W anheben, Daumen zeigen nach oben, Schulterblätter nach hinten unten. Jede Position eine Wiederholung.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "KB Halo": {
     "equip": "kettlebell",
@@ -1761,12 +1885,20 @@
   },
   "DB Pullover": {
     "equip": "dumbbell",
-    "desc": "Rücken quer oder längs auf der Bank (oder auf dem Boden), eine Kurzhantel mit beiden Händen über der Brust. Mit leicht gebeugten Armen langsam hinter den Kopf sinken, bis Lat und Brust dehnen, Rippen bleiben unten. Zurück bis über die Brust."
+    "desc": "Rücken quer oder längs auf der Bank (oder auf dem Boden), eine Kurzhantel mit beiden Händen über der Brust. Mit leicht gebeugten Armen langsam hinter den Kopf sinken, bis Lat und Brust dehnen, Rippen bleiben unten. Zurück bis über die Brust.",
+    "axes": {
+      "muskel": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "ATG Split Squat": {
     "equip": "bodyweight",
     "weighted": true,
-    "desc": "Langer Schritt, vorderes Knie weit über die Zehen schieben, bis der Oberschenkel auf der Wade liegt, hinteres Knie nah am Boden. Vordere Ferse bleibt unten. Erst eine Seite komplett, dann die andere. Kraft, Beweglichkeit und Knie-Prehab in einem; anfangs mit Händen an einer Stütze."
+    "desc": "Langer Schritt, vorderes Knie weit über die Zehen schieben, bis der Oberschenkel auf der Wade liegt, hinteres Knie nah am Boden. Vordere Ferse bleibt unten. Erst eine Seite komplett, dann die andere. Kraft, Beweglichkeit und Knie-Prehab in einem; anfangs mit Händen an einer Stütze.",
+    "axes": {
+      "muskel": 0.5,
+      "beweglichkeit": 0.5
+    }
   },
   "Rückwärtsgehen": {
     "equip": "cardio",
@@ -1804,9 +1936,12 @@
     "equip": "kettlebell",
     "desc": "Im Grätschsitz, Beine gestreckt, Kettlebell vor dem Körper. Oberkörper nach vorunten schieben, Last nah am Boden halten — die Hüftbeuge unter Spannung öffnen."
   },
-  "Plage": {
+  "Plank": {
     "equip": "bodyweight",
-    "desc": "Frontstütz, Ellbogen senkrecht unter den Schultern, Rumpf fest wie ein Brett. Rippen unten, Gesäß leicht angespannt."
+    "desc": "Frontstütz, Ellbogen senkrecht unter den Schultern, Rumpf fest wie ein Brett. Rippen unten, Gesäß leicht angespannt.",
+    "axes": {
+      "kraft": 1
+    }
   },
   "Band Spanish Squat": {
     "equip": "band",
@@ -1815,7 +1950,10 @@
       {
         "name": "Wall Sit"
       }
-    ]
+    ],
+    "axes": {
+      "kraft": 1
+    }
   },
   "Spagat-Übergang": {
     "equip": "bodyweight",
@@ -1823,11 +1961,17 @@
   },
   "KB Suitcase Side Bend": {
     "equip": "kettlebell",
-    "desc": "Kettlebell in einer Hand wie ein Reisekoffer, kontrolliert zur Lastseite neigen und aufrichten. Seitliche Rumpfmuskulatur arbeitet gegen das Kippen."
+    "desc": "Kettlebell in einer Hand wie ein Reisekoffer, kontrolliert zur Lastseite neigen und aufrichten. Seitliche Rumpfmuskulatur arbeitet gegen das Kippen.",
+    "axes": {
+      "muskel": 1
+    }
   },
   "Tiefer Ausfallschritt-Halt": {
     "equip": "bodyweight",
-    "desc": "Hinteres Bein weit zurück, vorderes Knie über der Ferse, hintere Hüfte ganz gestreckt und gesenkt. Dehnung aushalten, Rumpf aufrecht."
+    "desc": "Hinteres Bein weit zurück, vorderes Knie über der Ferse, hintere Hüfte ganz gestreckt und gesenkt. Dehnung aushalten, Rumpf aufrecht.",
+    "axes": {
+      "beweglichkeit": 1
+    }
   },
   "Mobility-Nachlauf": {
     "equip": "bodyweight",
@@ -1870,6 +2014,28 @@
   "Wall Handstand Push-Up Negative": {
     "equip": "bodyweight",
     "desc": "Im Handstand an der Wand in 5 Sekunden kontrolliert absenken, bis der Kopf den Boden (oder ein Kissen) berührt. Unten abrollen oder absteigen."
+  },
+  "Wall Handstand Push-Up (Deficit, Partial)": {
+    "equip": "bodyweight",
+    "needs": [
+      "deficit"
+    ],
+    "desc": "Handstand-Liegestütz an der Wand, Hände auf Parallettes, Griffen oder Scheiben. Nur so tief, wie es sauber geht, dann Stück für Stück tiefer.",
+    "axes": {
+      "kraft": 0.5,
+      "skill": 0.5
+    }
+  },
+  "Wall Handstand Push-Up (Deficit)": {
+    "equip": "bodyweight",
+    "needs": [
+      "deficit"
+    ],
+    "desc": "Handstand-Liegestütz an der Wand, Hände auf Parallettes, Griffen oder Scheiben. Kopf tiefer als die Hände, ganz hoch drücken.",
+    "axes": {
+      "kraft": 0.5,
+      "skill": 0.5
+    }
   },
   "Single-Arm Push-Up (Incline)": {
     "equip": "bodyweight",
@@ -1948,6 +2114,22 @@
   "Pseudo Planche Push-Up": {
     "equip": "bodyweight",
     "desc": "Liegestütz mit den Händen auf Hüfthöhe, Finger nach außen, Schultern bleiben die ganze Zeit vor den Händen. Langsam."
+  },
+  "Tuck Planche Push-Up Negative": {
+    "equip": "bodyweight",
+    "desc": "Aus dem Tuck-Planche-Stütz oben in 3–5 Sekunden absenken, Knie an der Brust, Schultern bleiben vor den Händen. Unten abstellen, neu ansetzen.",
+    "axes": {
+      "skill": 0.5,
+      "kraft": 0.5
+    }
+  },
+  "Tuck Planche Push-Up": {
+    "equip": "bodyweight",
+    "desc": "Im Tuck-Planche-Stütz die Arme beugen und wieder strecken, Füße bleiben in der Luft, Schultern vor den Händen.",
+    "axes": {
+      "skill": 0.5,
+      "kraft": 0.5
+    }
   },
   "Straddle Planche": {
     "equip": "bodyweight",

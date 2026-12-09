@@ -5,7 +5,8 @@
   "tagline": "Sehnen stählen, Gelenke wappnen.",
   "description": "Belastbarkeit für die Strukturen, die Schwert und Schreibtisch gemeinsam fordern: Sehnen, Knie, Hüfte, Schulter, Ellbogen, Nacken und Handgelenke. Langsame Wirbelsäulenarbeit, isometrische Halte, und das Messer trainiert die Handgelenke mit. Fortschritt misst sich an Haltedauer und belastbaren Positionen.",
   "goals": {"primary": "mobility", "secondary": ["strength", "conditioning"]},
-  "class": {"primary": "beweglichkeit", "secondary": "kraft"},
+  "class": {"primary": "beweglichkeit", "secondary": "muskel"},
+  "hybrid": true,
   "nutrition": "maintenance",
   "load_fit": "high",
   "level": "beginner–intermediate",
@@ -69,7 +70,7 @@
         {"type": "single", "slot": {"id": "pal-r-3", "name": "KB Suitcase Side Bend", "sets": 3, "reps": "10/Seite", "prog": "weight", "rest": 60}},
         {"type": "single", "slot": {"id": "pal-r-4", "name": "KB Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 60}},
         {"type": "single", "slot": {"id": "pal-r-5", "name": "KB Windmill", "sets": 3, "reps": "6/Seite", "prog": "weight", "rest": 90}},
-        {"type": "single", "slot": {"id": "pal-r-6", "name": "Plage", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 60}}
+        {"type": "single", "slot": {"id": "pal-r-6", "name": "Plank", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 60}}
       ]
     },
     "bonus": {

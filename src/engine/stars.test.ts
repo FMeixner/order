@@ -30,10 +30,11 @@ describe("Skill-Sterne (1.51)", () => {
     expect(skillsToAdd(st([sess([["Pull-Up", [{ reps: 5 }]]])], ["pullup"]))).toBeNull();
     expect(skillsToAdd(st([sess([["Pull-Up", [{ reps: 5 }]]])], null))).toBeNull();
   });
-  it("Drücken hat vier, die anderen fünf Sterne; schwächste Dimension zuerst", () => {
-    expect([maxStar("push"), maxStar("pull"), maxStar("legs"), maxStar("control")]).toEqual([4, 5, 5, 5]);
+  it("alle Dimensionen haben fünf Sterne (Drücken seit 1.68); schwächste Dimension zuerst", () => {
+    expect([maxStar("push"), maxStar("pull"), maxStar("legs"), maxStar("control")]).toEqual([5, 5, 5, 5]);
     expect(weakestDims({ push: 2, pull: 3, legs: 1, control: 2 }, 1)[0]).toBe("legs");
-    expect(weakestDims({ push: 4, pull: 5, legs: 5, control: 5 }, 1)).toEqual([]);
+    expect(weakestDims({ push: 4, pull: 5, legs: 5, control: 5 }, 1)).toEqual(["push"]);
+    expect(weakestDims({ push: 5, pull: 5, legs: 5, control: 5 }, 1)).toEqual([]);
   });
   it("Lernpfad: erst die Vorstufen, dann das Kriterium (One-Arm Pull-Up)", () => {
     const gym = EQUIPMENT_PRESETS[0].make();

@@ -271,7 +271,8 @@ const SLOT_HINT = "Dauerhaft geht das im Plan unter Schwerpunkt.";
 
 /** Überschrift der Schwerpunkt-Karte mit dem echten Zweck (Testdefizit, Erhalt, Double down, Sekundärziel, selbst gewählt) */
 function sharpenTitle(ctx: SessionCtx, variant: string): string {
-  const s1 = slotsFor(ctx.state, ctx.block).s1;
+  const { s1, s2 } = slotsFor(ctx.state, ctx.block);
+  if (s2.domain === variant && s1.domain !== variant) return `Schwerpunkt 2: ${SHARPEN[variant]?.name ?? variant}`;
   const why = s1.domain === variant ? (s1.purpose ? PURPOSE_LABEL[s1.purpose] : s1.source === "manual" ? "selbst gewählt" : "") : "";
   return `Schwerpunkt: ${SHARPEN[variant]?.name ?? variant}${why ? ` · ${why}` : ""}`;
 }

@@ -124,7 +124,18 @@ export interface SlotsPlan {
    zweimal in Folge kostet (außer bei einem Testdefizit). Eigene Wahl und „aus“ im Phasenblatt gehen immer vor. */
 export type SlotPurpose = "defizit" | "erhalt" | "double" | "sekundaer";
 export const PURPOSE_LABEL: Record<SlotPurpose, string> = { defizit: "Testdefizit", erhalt: "Erhalt", double: "Double down", sekundaer: "Sekundärziel" };
-export interface YearSlot { domain: DomainId | null; purpose?: SlotPurpose; reason: string }
+export interface YearSlot { domain: DomainId | null; purpose?: SlotPurpose; reason: string; /** Schwerpunkt 2 (1.68), kürzer */ domain2?: DomainId | null; purpose2?: SlotPurpose; reason2?: string }
+
+/** Schwerpunkt 2 (1.68): nur bei Orden, die es vertragen. Skill gibt nichts ab; Explosiv nimmt keine Ausdauer; die
+    Erneuerung nur Leichtes (Beweglichkeit, lockere Grundlage); Ausdauer-Orden profitieren von Kraft (günstig, +1). */
+export function s2Allowed(f: Focus, b: PlanBlock, d: DomainId): boolean {
+  const g = f.goals.primary;
+  if (g === "skill") return false;
+  if ((g === "power" || g === "speed") && d === "aerob") return false;
+  if (b.klammer === "regeneration" || g === "mobility" || g === "wellbeing") return d === "mobility" || d === "aerob";
+  return true;
+}
+const s2Bonus = (f: Focus, d: DomainId) => ((f.goals.primary === "endurance" || f.goals.primary === "conditioning") && d === "strength" ? 1 : 0);
 
 const clockOfDomain = (d: DomainId): ClockId | null => (d === "speed" || d === "power" ? "schnellkraft" : (["ke", "anaerob", "aerob", "mobility"] as string[]).includes(d) ? (d as ClockId) : null);
 const budgetOf = (c: ClockId) => CLOCKS.find((x) => x.id === c)?.budget ?? 21;
@@ -158,6 +169,7 @@ export function yearSlots(state: AppState, today: string = isoDate(new Date())):
     const touches = orderTouches(f);
     const defs = deficitsBefore(state, b.start)?.list ?? [];
     let best: { d: DomainId; s: number; purpose: SlotPurpose; reason: string } | null = null;
+    const all: { d: DomainId; s: number; purpose: SlotPurpose; reason: string }[] = [];
     for (const d of Object.keys(SHARPEN) as DomainId[]) {
       if (blockedFor(f, d) || b.sharpenReleased?.includes(d)) continue;
       let sc = 0, purpose: SlotPurpose = "sekundaer", reason = "";
@@ -173,6 +185,7 @@ export function yearSlots(state: AppState, today: string = isoDate(new Date())):
       if (b.klammer === "regeneration" && aim1 && DOMAIN_AXIS[d] === aim1 && !own.has(d) && 4.5 > sc) { sc = 4.5; purpose = "erhalt"; reason = `Erhalt in der Erneuerung: ${domainName(d)} ist dein wichtigstes Ziel und bleibt in der Atempause warm.`; }
       if (sec.has(d) && !own.has(d) && 1.8 > sc) { sc = 1.8; purpose = "sekundaer"; reason = `Sekundärziel: ${domainName(d)} vertieft das Nebenziel von ${focusName(f.id)}.`; }
       if (sc > 0 && prev === d && purpose !== "defizit") sc -= 0.8;
+      if (sc > 0) all.push({ d, s: sc, purpose, reason });
       if (sc > 0 && (!best || sc > best.s)) best = { d, s: sc, purpose, reason };
     }
     let chosen: DomainId | null = best?.d ?? null;
@@ -183,8 +196,21 @@ export function yearSlots(state: AppState, today: string = isoDate(new Date())):
     else if (b.sharpen === "off") { chosen = null; out.set(b.id, { domain: null, reason: "Für diese Phase ausgeschaltet." }); }
     else if (b.sharpen && SHARPEN[b.sharpen]) { chosen = b.sharpen as DomainId; out.set(b.id, { domain: chosen, reason: "Selbst gewählt." }); }
     else out.set(b.id, best ? { domain: best.d, purpose: best.purpose, reason: best.reason } : { domain: null, reason: "Kein Bereich braucht hier einen Slot." });
+    // Schwerpunkt 2 (1.68): der nächstbeste Bereich auf einer anderen Achse, wenn der Orden es verträgt; eigene Wahl oder „Aus“ gehen vor
+    let chosen2: DomainId | null = null;
+    if (chosen) {
+      const cur = out.get(b.id)!;
+      const ok2 = (d: DomainId) => d !== chosen && DOMAIN_AXIS[d] !== DOMAIN_AXIS[chosen!] && s2Allowed(f, b, d) && !blockedFor(f, d);
+      if (b.sharpenS2 === "off") out.set(b.id, { ...cur, domain2: null, reason2: "Für diese Phase ausgeschaltet." });
+      else if (b.sharpenS2 && SHARPEN[b.sharpenS2] && b.sharpenS2 !== chosen) { chosen2 = b.sharpenS2 as DomainId; out.set(b.id, { ...cur, domain2: chosen2, reason2: "Selbst gewählt." }); }
+      else {
+        const b2 = all.filter((x) => ok2(x.d)).sort((x, y) => y.s + s2Bonus(f, y.d) - (x.s + s2Bonus(f, x.d)))[0];
+        if (b2) { chosen2 = b2.d; out.set(b.id, { ...cur, domain2: b2.d, purpose2: b2.purpose, reason2: b2.reason }); }
+        else out.set(b.id, { ...cur, domain2: null, reason2: s2Allowed(f, b, chosen) || f.goals.primary !== "skill" ? "Kein zweiter Bereich braucht hier einen Slot." : "Skill-Orden geben keine Zeit an einen zweiten Schwerpunkt ab." });
+      }
+    }
     // Hochrechnung fortschreiben: Was Orden und Slot in dieser Phase reizen, ist zum Phasenende frisch
-    for (const d of [...touches, ...(chosen ? [chosen] : [])]) { const c = clockOfDomain(d); if (c) last.set(c, b.end); }
+    for (const d of [...touches, ...(chosen ? [chosen] : []), ...(chosen2 ? [chosen2] : [])]) { const c = clockOfDomain(d); if (c) last.set(c, b.end); }
     prev = chosen;
   }
   yearCache.set(state, out);
@@ -224,7 +250,12 @@ export function slotsFor(state: AppState, b: PlanBlock): SlotsPlan {
   // Eigene Wahl und „aus“ der übergebenen Phase gehen vor (auch wenn sie noch nicht im Plan gespeichert ist)
   const s1y: SlotPlan = b.sharpen === "off" || (b.sharpen && SHARPEN[b.sharpen]) ? s1
     : ys ? { domain: ys.domain, source: ys.domain ? "auto" : "none", reason: ys.reason, purpose: ys.purpose } : s1;
-  const s2: SlotPlan = { domain: null, source: "none", reason: "Ein Schwerpunkt je Orden." };
+  // Schwerpunkt 2 (1.68): aus dem Jahresplan; eigene Wahl und „Aus“ der übergebenen Phase gehen vor
+  const s2: SlotPlan = !s1y.domain ? none("Ohne Schwerpunkt 1 kein zweiter.")
+    : b.sharpenS2 === "off" ? { domain: null, source: "off", reason: "Für diese Phase ausgeschaltet." }
+    : b.sharpenS2 && SHARPEN[b.sharpenS2] && b.sharpenS2 !== s1y.domain ? { domain: b.sharpenS2 as DomainId, source: "manual", reason: "Selbst gewählt." }
+    : ys?.domain2 && ys.domain2 !== s1y.domain && s2Allowed(f, b, ys.domain2) ? { domain: ys.domain2, source: "auto", reason: ys.reason2 ?? "", purpose: ys.purpose2 }
+    : none(ys?.reason2 ?? "Kein zweiter Bereich.");
   return { s1: s1y, s2, deferred };
 
 }
@@ -248,30 +279,35 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock): Focus {
 
   const build = (d1: "full" | 1 | 0, d2: "full" | 1 | 0): Focus => {
     const out = { ...f.roles };
-    const place = (slot: SlotPlan, mode: "full" | 1 | 0): void => {
-      if (!slot.domain || mode === 0) return;
-      const mod = SHARPEN[slot.domain];
-      const free = slotRoles(state, b, f, roles).filter((rk) => out[rk] && !out[rk].blocks.some((x) => x.type === "module" && x.module === "sharpen"));
-      if (!free.length) return;
-      let idx: number[];
-      if (mode === "full" && mod.days === "all") idx = free.map((_, i) => i);
-      else if (mode === "full" && mod.days === 2) idx = [...new Set([0, Math.floor(free.length / 2)])];
-      else { // ein Tag: am kürzesten
-        let best = 0;
-        free.forEach((rk, i) => { if ((f.roles[rk]?.minutes ?? 99) < (f.roles[free[best]]?.minutes ?? 99)) best = i; });
-        idx = [best];
-      }
-      for (const i of idx) {
-        const rk = free[i];
-        const r = out[rk];
-        // Ausgefallener Tag (Woche verdichten): kein Schwerpunkt auf einem Tag, der nicht stattfindet (1.51.5)
-        if (!r || r.skipped) continue;
-        const blk: Block = { type: "module", module: "sharpen", variant: slot.domain };
-        out[rk] = { ...r, blocks: mod.place === "start" ? [blk, ...r.blocks] : [...r.blocks, blk] };
-      }
+    const isSlot = (x: Block) => x.type === "module" && x.module === "sharpen";
+    const free = slotRoles(state, b, f, roles).filter((rk) => out[rk] && !out[rk].skipped && !out[rk].blocks.some(isSlot));
+    const put = (rk: string, domain: string, start: boolean, short = false) => {
+      const blk: Block = { type: "module", module: "sharpen", variant: domain, ...(short ? { short: true } : {}) };
+      const r = out[rk];
+      out[rk] = { ...r, blocks: start ? [blk, ...r.blocks] : [...r.blocks, blk] };
     };
-    place(plan.s1, d1);
-    place(plan.s2, d2);
+    // Schwerpunkt 1 und 2 (1.68): ein Slot je Tag. S2 braucht mindestens zwei Slot-Tage — bei zwei Tagen je einer, ab drei
+    // Tagen zwei für S1 und einer für S2. S1 hat den besseren Platz (frisch, wie sein Modul es will) und die volle Dosis,
+    // S2 hängt kürzer am Ende.
+    if (plan.s1.domain && plan.s2.domain && d1 !== 0 && d2 !== 0 && free.length >= 2) {
+      const n1 = d1 === "full" && SHARPEN[plan.s1.domain].days !== 1 ? Math.min(2, free.length - 1) : 1;
+      const i1 = n1 === 2 ? [0, Math.floor(free.length / 2)] : [0]; // erster und mittlerer Tag, der letzte bleibt S2
+      const i2 = [...free.keys()].filter((i) => !i1.includes(i)).pop()!;
+      for (const i of i1) put(free[i], plan.s1.domain, SHARPEN[plan.s1.domain].place === "start");
+      put(free[i2], plan.s2.domain, false, true);
+      return { ...f, roles: out };
+    }
+    if (!plan.s1.domain || d1 === 0 || !free.length) return { ...f, roles: out };
+    const mod = SHARPEN[plan.s1.domain];
+    let idx: number[];
+    if (d1 === "full" && mod.days === "all") idx = free.map((_, i) => i);
+    else if (d1 === "full" && mod.days === 2) idx = [...new Set([0, Math.floor(free.length / 2)])];
+    else { // ein Tag: am kürzesten
+      let best = 0;
+      free.forEach((rk, i) => { if ((f.roles[rk]?.minutes ?? 99) < (f.roles[free[best]]?.minutes ?? 99)) best = i; });
+      idx = [best];
+    }
+    for (const i of idx) put(free[i], plan.s1.domain, mod.place === "start");
     return { ...f, roles: out };
   };
   if (!p || w0 <= 0) return build("full", "full");
