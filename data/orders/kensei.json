@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "kensei",
+  "name": "Kensei", "name_w": "Kensei",
+  "tagline": "Körper wie Klinge.",
+  "description": "Muskelaufbau aus Körperbeherrschung: vier Tage Drücken, Beine und Rumpf, Ziehen und Ganzkörper, jeder beginnt mit lockeren Hieben als Warm-up und frisch mit der Skill-Leiter des Tages. Danach Hypertrophie nahe am Versagen, zu vier Fünfteln an Ringen, Stange und Boden; Gewichte nur dort, wo der Körper allein schlecht skaliert – Beine, Hüftstrecker, kleine Muskeln (Schoenfeld et al., 2017). Der Ganzkörper-Tag übt die schwächste Skill-Dimension und endet mit einem mechanischen Dropsatz für die Beine.",
+  "goals": {"primary": "hypertrophy", "secondary": ["skill", "strength"]},
+  "class": {"primary": "muskel", "secondary": "skill"},
+  "nutrition": "surplus",
+  "load_fit": "medium",
+  "level": "intermediate",
+  "session_min": 50,
+  "weeks": {"min": 8, "max": 12},
+  "travel": true,
+  "modules": ["correctives"],
+  "successors": ["acrobat", "slayer", "smith", "pugilist"],
+  "week_4": ["druecken", "beine_rumpf", "ziehen", "ganzkoerper"],
+  "week_3": ["druecken", "beine_rumpf", "ziehen"],
+  "roles": {
+    "druecken": {
+      "name": "Drücken", "location": "home", "minutes": 45, "skillDims": ["push", "control"],
+      "warmup": ["short_base", "sword_prep", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "blocks": [
+        {"type": "module", "module": "sharpen", "variant": "skill"},
+        {"type": "single", "slot": {"id": "ke-d-1", "core": true, "name": "Ring Dip", "sets": 4, "reps": "6-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-d-2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "6-10", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Feet Elevated)", "Wall Handstand Push-Up (Partial)", "Wall Handstand Push-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-d-3", "name": "Ring Push-Up", "sets": 3, "reps": "8-15", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "ke-d-4", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}}
+      ]
+    },
+    "beine_rumpf": {
+      "name": "Beine und Rumpf", "location": "gym", "minutes": 50, "skillDims": ["legs"],
+      "warmup": ["short_base", "sword_prep", "lower_prep"], "cooldown": ["cd_lower"],
+      "blocks": [
+        {"type": "module", "module": "sharpen", "variant": "skill"},
+        {"type": "single", "slot": {"id": "ke-b-1", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "ke-b-2", "core": true, "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
+        {"type": "superset", "rest": 60, "slots": [
+          {"id": "ke-b-3", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 3, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"]},
+          {"id": "ke-b-4", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps"}
+        ]},
+        {"type": "single", "slot": {"id": "ke-b-5", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 45}}
+      ]
+    },
+    "ziehen": {
+      "name": "Ziehen", "location": "home", "minutes": 45, "skillDims": ["pull"],
+      "warmup": ["short_base", "sword_prep", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "blocks": [
+        {"type": "module", "module": "sharpen", "variant": "skill"},
+        {"type": "single", "slot": {"id": "ke-z-1", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-z-2", "core": true, "name": "Ring Row", "sets": 3, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
+        {"type": "superset", "rest": 60, "slots": [
+          {"id": "ke-z-3", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
+          {"id": "ke-z-4", "name": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+        ]},
+        {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
+      ]
+    },
+    "ganzkoerper": {
+      "name": "Ganzkörper", "location": "home", "minutes": 45,
+      "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_general"],
+      "blocks": [
+        {"type": "module", "module": "sharpen", "variant": "skill"},
+        {"type": "superset", "rest": 90, "slots": [
+          {"id": "ke-g-1", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"},
+          {"id": "ke-g-2", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}
+        ]},
+        {"type": "single", "slot": {"id": "ke-g-3", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}},
+        {"type": "single", "slot": {"id": "ke-g-4", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-g-5", "name": "KB Goblet Jump Squat", "chain": ["KB Goblet Jump Squat", "KB Goblet Squat", "Bodyweight Squat", "Bodyweight Squat (Assisted)"], "sets": 3, "reps": "AMRAP", "prog": "weight", "rest": 90, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}}}
+      ]
+    },
+    "bonus": {
+      "name": "Bonus: Handstand und Pump", "location": "home", "minutes": 25, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "blocks": [
+        {"type": "single", "slot": {"id": "bx-ke-hs", "name": "Wall Handstand (Chest to Wall)", "kind": "hold", "hold": 30, "max": 60, "step": 5, "sets": 4, "prog": "hold", "rest": 60}},
+        {"type": "single", "slot": {"id": "bx-ke-ls", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 4, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"], "rest": 60}},
+        {"type": "superset", "rest": 45, "slots": [
+          {"id": "bx-ke-lr", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "15-20", "prog": "double"},
+          {"id": "bx-ke-hc", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+        ]}
+      ]
+    }
+  }
+}

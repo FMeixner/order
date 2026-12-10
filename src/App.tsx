@@ -4,6 +4,7 @@ import { gymDaysOf } from "./engine/klammer";
 import { useEffect, useRef, useState } from "react";
 import { autoBackup } from "./backup";
 import { isoDate } from "./engine/plan";
+import { seasonOf } from "./engine/season";
 import { useAppState } from "./store";
 import { dropFutureTests } from "./engine/stack";
 import { Almanac } from "./ui/Almanac";
@@ -37,6 +38,9 @@ export default function App() {
     const t = state.theme ?? "auto";
     if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   }, [state.theme]);
+  // Jahreszeit des Designs (1.69): Winter oder Sommer, Wechsel an der Ordensgrenze nahe Frühlings- und Herbstanfang
+  const season = seasonOf(state.plan, isoDate(new Date()));
+  useEffect(() => { document.documentElement.dataset.season = season; }, [season]);
   // Einmalig: festgeschriebene Schwerpunkte, die „Automatisch“ entsprechen, wieder automatisch
   useEffect(() => { if (!state.autoSlots) update((s) => unpinAutoSlots(s)); }, [state.autoSlots]); // eslint-disable-line react-hooks/exhaustive-deps
   // Laufende Phase: automatische Schwerpunkt-Wahl festhalten (1.47), damit sie nicht mitten in der Phase springt

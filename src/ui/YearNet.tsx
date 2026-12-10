@@ -36,7 +36,7 @@ export function YearNetCard({ state, today, compact }: { state: AppState; today:
         {AXIS_ORDER.map((a, i) => { const [x, y] = pt(i, R); return <line key={a} x1={C} y1={C} x2={x} y2={y} className="net-grid" />; })}
         {net.planWeeks > 0 && <polygon points={poly(net.plan, max)} className="net-plan" />}
         {shown.map((r) => (
-          <polygon key={r.blockId} points={poly(r.cum, max)} className={`net-ring${r.running ? " running" : ""}`} style={{ fill: axisColor(r.main), stroke: axisColor(r.main) }} />
+          <polygon key={r.blockId} points={poly(r.cum, max)} className={`net-ring${r.running ? " running" : ""}`} style={{ fill: "var(--teal)", stroke: "var(--teal)" }} />
         ))}
         {AXIS_ORDER.map((a, i) => {
           const [x, y] = pt(i, R + 26);
@@ -55,7 +55,7 @@ export function YearNetCard({ state, today, compact }: { state: AppState; today:
       {!compact && net.rings.length > 0 && (
         <div className="net-legend">
           {net.rings.map((r, i) => (
-            <span key={r.blockId}><i style={{ background: axisColor(r.main) }} />{r.name} · {weeksLabel(r.weeks - (i ? 0 : 0))}{r.running ? " · wächst gerade" : ""}</span>
+            <span key={r.blockId}><i style={{ background: "var(--teal)" }} />{r.name} · {weeksLabel(r.weeks - (i ? 0 : 0))}{r.running ? " · wächst gerade" : ""}</span>
           ))}
           <span><i className="dash" />Jahresbild</span>
         </div>

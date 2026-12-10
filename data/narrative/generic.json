@@ -54,7 +54,8 @@
     "outrider": "strasse",
     "harlequin": "jahrmarkt",
     "paladin": "wehr",
-    "dancer": "tanzsaal"
+    "dancer": "tanzsaal",
+    "kensei": "kloster"
   },
   "scenes": {
     "stadt": {

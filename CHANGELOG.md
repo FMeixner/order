@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.69.0] – 2026-12-10
+
+### Neu
+- **Neuer Orden Kensei** (Muskelaufbau mit Körperbeherrschung): Drücken, Beine und Rumpf, Ziehen, Ganzkörper und ein Bonustag mit Handstand und Pump. Jeder Tag beginnt mit lockeren Hieben als Warm-up und frisch mit den Skill-Karten des Tages, danach Hypertrophie nahe am Versagen, vor allem an Ringen, Stange und Boden. Der Ganzkörper-Tag übt die schwächste Skill-Dimension und endet mit einem mechanischen Dropsatz (KB Goblet Jump Squat → KB Goblet Squat → Bodyweight Squat → Bodyweight Squat (Assisted), 3 Runden). Zu finden in den Fokussen Muskelaufbau und Skill.
+- **Mechanischer Dropsatz als eigene Satzform:** Jede Runde ist die ganze Kette, ohne Pause von Variante zu Variante, ein Gewicht für die Kette.
+- Neu im Katalog: KB Goblet Jump Squat, Bodyweight Squat (Assisted), Ring Push-Up, Ring Fly.
+- **Neues Design mit zwei Jahreszeiten.** Winter in Eukalyptus mit Beere, Sommer in Salbei mit Mohn, jeweils dunkel und hell. Die App wechselt an der Ordensgrenze, die dem Frühlings- bzw. Herbstanfang am nächsten liegt. Die Ordenskarte hat einen diagonalen Schnitt, Marke und Ordensname stehen in Versalien mit Serifen, die Wochenleiste ist schräg segmentiert, vor jedem Teil steht ein kurzer Schrägstrich, der Hauptknopf ist schräg geschnitten. Der Akzent (Beere bzw. Mohn) gehört den Live-Momenten: Messpunkte, Rekorde. Die Achsen tragen gedämpfte Farben aus dem Thema, das Jahresnetz ist einfarbig.
+
+### Geändert
+- Ring Dip weicht ohne Ringe zuerst auf den Dip aus, dann auf den Chair Dip.
+
 ## [1.68.0] – 2026-12-09
 
 ### Geändert

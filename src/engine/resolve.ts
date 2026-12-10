@@ -28,6 +28,8 @@ export interface Resolved {
   finish?: Finish;
   /** Cluster-Satz: Portionen mit kurzer Pause (nur an der Hauptübung des Slots) */
   cluster?: { size: number; rest: number };
+  /** Mechanischer Dropsatz (1.69): Kette je Satz */
+  chain?: string[];
   proposal?: boolean;
   missingEquipment: boolean;
   loadable: boolean;
@@ -237,6 +239,7 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     why: slot.why,
     finish: finishFor(slot, c.name, kind, loadable, equip),
     cluster: kind === "strength" && c.name === slot.name ? slot.cluster : undefined,
+    chain: c.name === slot.name ? slot.chain : undefined,
     proposal: slot.proposal,
     guideRule: slot.guided,
     missingEquipment: !chosen,

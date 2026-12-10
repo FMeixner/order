@@ -174,7 +174,8 @@ for (const [f, d] of allFoci) {
     if (prev && prev !== s.name) err(f, `${ctx}: Slot-ID ${s.id} doppelt mit anderer Übung (${prev} / ${s.name})`);
     slotIds.set(s.id, s.name);
     if (s.prog && !PROGS.has(s.prog)) err(f, `${ctx} ${s.id}: unbekannte prog "${s.prog}"`);
-    const names = [s.name];
+    const names = [s.name, ...(s.chain ?? [])];
+    if (s.chain && s.chain[0] !== s.name) err(f, `${ctx} ${s.id}: mechanischer Dropsatz beginnt mit ${s.name}`);
     for (const t of ["home", "reise"]) {
       const v = s[t];
       if (typeof v === "string") names.push(v);

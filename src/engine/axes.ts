@@ -72,7 +72,8 @@ function blockAxis(b: Block): [AxisId, number][] {
       // Ansage-Drill (1.58): Reaktion auf Zuruf ist Reaktivkraft, der Kern der Schnellkraft (Bührle/Schmidtbleicher) —
       // außer Schattenboxen (Technikfluss) und Stab (ausdrücklich ruhig und genau statt schnell).
       if (b.module === "call") return [[b.variant === "schatten" || b.variant === "stab" ? "skill" : "schnellkraft", m]];
-      if (b.module === "sharpen") return [];
+      // Skill-Karte fest im Orden (1.69, Kensei): zählt als Skill; eingeplante Schwerpunkte stehen nicht im Orden-Inhalt
+      if (b.module === "sharpen") return b.variant === "skill" ? [["skill", 10]] : [];
       // Lauf (1.64): ruhig und lang ist Ausdauer; Intervalle vor allem Ausdauer (VO₂max), etwas Kondition; kurz mit Antritten
       if (b.module === "run") {
         if (b.variant === "hart") return [["ausdauer", 30], ["kondition", 6]];

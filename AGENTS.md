@@ -82,8 +82,8 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 ## Umbauplan
 Die nächsten Pakete (Zeitstrahl, Befinden, Volumen Soll-Ist, Hopping-Schutz …) stehen als Vorgabe in `docs/UMBAU-1.21.md`: ein Paket je Release, in der dortigen Reihenfolge. Erledigte Pakete dort mit Version und Datum abhaken.
 
-## Gestaltung (1.20)
-Modern, klar, dunkel zuerst; kein Fantasy-Look. Tokens oben in `src/index.css` (Flächen, Haarlinien, Akzent `--teal`, `--on-accent` für Text auf Akzent, Radien `--r-card`/`--r-ctl`), darunter die „moderne Schicht“ am Dateiende. Systemschrift, keine Webfonts. Gefüllter Akzent nur für die eine Hauptaktion und erledigte Sätze. Navigation: vier Reiter mit Symbol (`TabIcon` in `Signs.tsx`), Setup als Symbol oben rechts.
+## Gestaltung (1.20, Jahreszeiten seit 1.69)
+Seit 1.69 zwei Themen (`data-season` winter/sommer aus `engine/season.ts`, Block „Design 1.69“ am Ende von `src/index.css`): `--teal` ist der Hauptakzent (Eukalyptus/Salbei), `--live` der Akzent für Live-Momente (Beere/Mohn), `--cut`/`--on-cut` der Schnitt der Ordenskarte und der Hauptknopf; Achsenfarben gedämpft aus dem Thema, Jahresnetz einfarbig. Mechanischer Dropsatz als Satzform: `slot.chain` (1.69). Modern, klar, dunkel zuerst; kein Fantasy-Look. Tokens oben in `src/index.css` (Flächen, Haarlinien, Akzent `--teal`, `--on-accent` für Text auf Akzent, Radien `--r-card`/`--r-ctl`), darunter die „moderne Schicht“ am Dateiende. Systemschrift, keine Webfonts. Gefüllter Akzent nur für die eine Hauptaktion und erledigte Sätze. Navigation: vier Reiter mit Symbol (`TabIcon` in `Signs.tsx`), Setup als Symbol oben rechts.
 
 ## Regeln
 - Keine persönlichen Daten ins Repo (keine Einrichtungsdateien, keine privaten Welten für den Erzähler).

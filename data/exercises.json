@@ -1361,6 +1361,15 @@
     "weighted": true,
     "needs": [
       "rings"
+    ],
+    "instead": [
+      {
+        "name": "Dip"
+      },
+      {
+        "name": "Chair Dip",
+        "reps": "12-20"
+      }
     ]
   },
   "Ring Curl": {
@@ -2229,5 +2238,49 @@
   "DB Goblet Squat": {
     "equip": "dumbbell",
     "desc": "Eine Kurzhantel senkrecht vor der Brust, an der oberen Scheibe gehalten, tief in die Hocke, Ellbogen innen an den Knien."
+  },
+  "KB Goblet Jump Squat": {
+    "equip": "kettlebell",
+    "loud": true,
+    "desc": "Kettlebell vor der Brust wie beim Goblet Squat, tief in die Hocke, dann explosiv abspringen und weich landen. Erstes Glied des mechanischen Dropsatzes.",
+    "axes": {
+      "muskel": 0.5,
+      "schnellkraft": 0.5
+    }
+  },
+  "Bodyweight Squat (Assisted)": {
+    "equip": "bodyweight",
+    "desc": "Kniebeuge mit Halt an Türrahmen, Ringen oder TRX: so tief wie möglich, die Hände helfen nur so viel wie nötig. Letztes Glied des mechanischen Dropsatzes."
+  },
+  "Ring Push-Up": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "weighted": true,
+    "desc": "Liegestütz an tief hängenden Ringen oder TRX: oben die Ringe nach außen drehen, unten tief in die Dehnung. Instabiler und tiefer als am Boden.",
+    "instead": [
+      {
+        "name": "Push-Up (Deficit)"
+      },
+      {
+        "name": "Push-Up"
+      }
+    ]
+  },
+  "Ring Fly": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "desc": "Aus dem Stütz an tief hängenden Ringen oder TRX die Arme leicht gebeugt weit nach außen öffnen, bis die Brust dehnt, dann zusammenziehen. Je flacher der Körper, desto schwerer.",
+    "instead": [
+      {
+        "name": "DB Fly"
+      },
+      {
+        "name": "Push-Up (Deficit)"
+      }
+    ]
   }
 }

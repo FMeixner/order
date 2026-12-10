@@ -5,6 +5,8 @@
       "BB Back Squat",
       "BB Front Squat",
       "KB Goblet Squat",
+      "KB Goblet Jump Squat",
+      "Bodyweight Squat (Assisted)",
       "KB Goblet Squat (Paused)",
       "Leg Press",
       "Sandbag Squat",
@@ -76,6 +78,7 @@
       "Chest Press Machine",
       "Push-Up",
       "Push-Up (Deficit)",
+      "Ring Push-Up",
       "Band Push-Up"
     ],
     "Drücken schräg": [
@@ -87,7 +90,8 @@
       "DB Fly",
       "Cable Chest Fly",
       "Cable Fly (Low to High)",
-      "Band Fly"
+      "Band Fly",
+      "Ring Fly"
     ],
     "Dips": [
       "Dip",

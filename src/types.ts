@@ -76,6 +76,9 @@ export interface Slot {
       Gleiche Anpassung wie normale Sätze, aber weniger Ermüdung und schnellere Wiederholungen (Davies et al., 2021).
       when "high": nur in Phasen mit hoher Alltagslast. */
   cluster?: { size: number; rest: number; when?: "high" };
+  /** Mechanischer Dropsatz (1.69): jeder Satz ist die ganze Kette, ohne Pause von Variante zu Variante, jeweils bis es nicht
+      mehr geht; ein Gewicht für die Kette. Der Slot-Name ist das erste Glied. */
+  chain?: string[];
 }
 
 export type FinishKind = "myo" | "drop" | "mech";

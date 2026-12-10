@@ -989,3 +989,90 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .restore-btn { align-self: flex-start; }
 .pulse-offer, .pulse-back { align-self: flex-start; margin-top: 6px; }
 .slot .tech { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+/* ==========================================================================
+   Design 1.69: Jahreszeiten (Winter = Eukalyptus mit Beere, Sommer = Salbei mit Mohn), je Dark und Light.
+   data-season setzt App.tsx (Wechsel an der Ordensgrenze nächst Frühlings- und Herbstanfang, engine/season.ts).
+   --teal bleibt der Name des Hauptakzents (Fläche, erledigt), --live ist der Akzent für Live-Momente
+   (Messpunkt, Rekord, laufender Timer), --cut der Schnitt der Ordenskarte. Achsenfarben gedämpft aus dem Thema.
+   ========================================================================== */
+:root[data-season] { --display: Georgia, "Times New Roman", serif; --r-card: 18px; }
+:root[data-season="winter"] {
+  --bg: #0d0f10; --surface: #171b1c; --surface2: #212728; --border: rgba(220, 235, 230, 0.08); --border-lit: rgba(220, 235, 230, 0.18);
+  --teal: #9db5ac; --teal-dim: rgba(157, 181, 172, 0.16); --amber: #e6decb; --amber-dim: rgba(230, 222, 203, 0.14); --red: #d04a63; --live: #d04a63;
+  --text: #eef1f1; --muted: #97a2a2; --faint: #97a2a2; --on-accent-muted: #2b3633; --on-accent: #0d0f10; --cut: #f1eee6; --on-cut: #121414;
+  --ax-muskel: #d04a63; --ax-kraft: #9aa8b4; --ax-schnellkraft: #d6ae55; --ax-kondition: #b58ac0; --ax-ausdauer: #9db5ac; --ax-skill: #e6decb; --ax-beweglichkeit: #76afc2;
+  color-scheme: dark;
+}
+:root[data-season="sommer"] {
+  --bg: #0c0f0d; --surface: #18201b; --surface2: #212b25; --border: rgba(220, 240, 225, 0.08); --border-lit: rgba(220, 240, 225, 0.18);
+  --teal: #9be0a8; --teal-dim: rgba(125, 176, 138, 0.18); --amber: #eee7d6; --amber-dim: rgba(238, 231, 214, 0.14); --red: #f0533a; --live: #f0533a;
+  --text: #eef2ec; --muted: #96a49a; --faint: #96a49a; --on-accent-muted: #24332a; --on-accent: #0c0f0d; --cut: #eee7d6; --on-cut: #131512;
+  --hero: #7db08a;
+  --ax-muskel: #f0533a; --ax-kraft: #9daab0; --ax-schnellkraft: #e2b347; --ax-kondition: #c08cc0; --ax-ausdauer: #7db08a; --ax-skill: #eee7d6; --ax-beweglichkeit: #5fb6be;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-season="winter"]:not([data-theme="dark"]) {
+    --bg: #edf0ef; --surface: #ffffff; --surface2: #e3e9e7; --border: rgba(20, 30, 30, 0.09); --border-lit: rgba(20, 30, 30, 0.2);
+    --teal: #557a6f; --teal-dim: rgba(85, 122, 111, 0.14); --amber: #6e6553; --amber-dim: rgba(110, 101, 83, 0.12); --red: #b5304a; --live: #b5304a;
+    --text: #141919; --muted: #5c6968; --faint: #5c6968; --on-accent-muted: #d8e4e0; --on-accent: #ffffff; --cut: #1a2021; --on-cut: #eef1f0; --hero: #a3bab1;
+    --ax-muskel: #b5304a; --ax-kraft: #5e6e7c; --ax-schnellkraft: #a67c1f; --ax-kondition: #8a5a94; --ax-ausdauer: #557a6f; --ax-skill: #6e6553; --ax-beweglichkeit: #3e7c90;
+    color-scheme: light;
+  }
+  :root[data-season="sommer"]:not([data-theme="dark"]) {
+    --bg: #f3f0e6; --surface: #ffffff; --surface2: #e9e6da; --border: rgba(20, 30, 20, 0.09); --border-lit: rgba(20, 30, 20, 0.2);
+    --teal: #3c8a52; --teal-dim: rgba(60, 138, 82, 0.14); --amber: #6e6553; --amber-dim: rgba(110, 101, 83, 0.12); --red: #e2412a; --live: #e2412a;
+    --text: #131611; --muted: #5e665a; --faint: #5e665a; --on-accent-muted: #d6eadb; --on-accent: #ffffff; --cut: #161a15; --on-cut: #f3f0e6; --hero: #82b58f;
+    --ax-muskel: #c8361f; --ax-kraft: #5c6b70; --ax-schnellkraft: #a87a12; --ax-kondition: #8f5a8f; --ax-ausdauer: #3c8a52; --ax-skill: #6e6553; --ax-beweglichkeit: #2f8790;
+    color-scheme: light;
+  }
+}
+:root[data-season="winter"][data-theme="light"] {
+  --bg: #edf0ef; --surface: #ffffff; --surface2: #e3e9e7; --border: rgba(20, 30, 30, 0.09); --border-lit: rgba(20, 30, 30, 0.2);
+  --teal: #557a6f; --teal-dim: rgba(85, 122, 111, 0.14); --amber: #6e6553; --amber-dim: rgba(110, 101, 83, 0.12); --red: #b5304a; --live: #b5304a;
+  --text: #141919; --muted: #5c6968; --faint: #5c6968; --on-accent-muted: #d8e4e0; --on-accent: #ffffff; --cut: #1a2021; --on-cut: #eef1f0; --hero: #a3bab1;
+  --ax-muskel: #b5304a; --ax-kraft: #5e6e7c; --ax-schnellkraft: #a67c1f; --ax-kondition: #8a5a94; --ax-ausdauer: #557a6f; --ax-skill: #6e6553; --ax-beweglichkeit: #3e7c90;
+  color-scheme: light;
+}
+:root[data-season="sommer"][data-theme="light"] {
+  --bg: #f3f0e6; --surface: #ffffff; --surface2: #e9e6da; --border: rgba(20, 30, 20, 0.09); --border-lit: rgba(20, 30, 20, 0.2);
+  --teal: #3c8a52; --teal-dim: rgba(60, 138, 82, 0.14); --amber: #6e6553; --amber-dim: rgba(110, 101, 83, 0.12); --red: #e2412a; --live: #e2412a;
+  --text: #131611; --muted: #5e665a; --faint: #5e665a; --on-accent-muted: #d6eadb; --on-accent: #ffffff; --cut: #161a15; --on-cut: #f3f0e6; --hero: #82b58f;
+  --ax-muskel: #c8361f; --ax-kraft: #5c6b70; --ax-schnellkraft: #a87a12; --ax-kondition: #8f5a8f; --ax-ausdauer: #3c8a52; --ax-skill: #6e6553; --ax-beweglichkeit: #2f8790;
+  color-scheme: light;
+}
+/* Ziele, Fokusse und Teile ziehen die gedämpften Achsenfarben */
+:root[data-season] {
+  --goal-hypertrophy: var(--ax-muskel); --goal-strength: var(--ax-kraft); --goal-power: var(--ax-schnellkraft); --goal-speed: var(--ax-schnellkraft);
+  --goal-conditioning: var(--ax-kondition); --goal-fatloss: var(--ax-kondition); --goal-endurance: var(--ax-ausdauer); --goal-skill: var(--ax-skill);
+  --goal-mobility: var(--ax-beweglichkeit); --goal-wellbeing: var(--ax-beweglichkeit);
+}
+:root[data-season] .part-wu { --part: var(--muted); }
+:root[data-season] .part-mess { --part: var(--live); }
+:root[data-season] .part-sword { --part: var(--ax-kraft); }
+:root[data-season] .part-sharpen { --part: var(--amber); }
+:root[data-season] .part-train { --part: var(--teal); }
+:root[data-season] .messpunkt { border-color: color-mix(in srgb, var(--live) 45%, transparent); }
+
+/* Formsprache: Ordenskarte mit diagonalem Schnitt, Marke und Ordensname in Versalien mit Serifen */
+:root[data-season] .brand { font-family: var(--display); font-weight: 700; letter-spacing: 0.2em; }
+:root[data-season] .card.hero { position: relative; overflow: hidden; background: var(--hero, var(--teal)); border: 0; border-radius: 20px; color: #101414; }
+:root[data-season] .card.hero::before { content: ""; position: absolute; inset: 0; background: var(--cut); clip-path: polygon(80% 0, 100% 0, 100% 100%, 64% 100%); pointer-events: none; }
+:root[data-season] .card.hero > * { position: relative; }
+:root[data-season] .card.hero .hero-focus { font-family: var(--display); font-weight: 700; letter-spacing: 0.08em; }
+:root[data-season] .card.hero .muted, :root[data-season] .card.hero .compass-link { color: #101414; }
+:root[data-season] .card.hero .hero-week { color: var(--on-cut); background: var(--cut); padding: 0 8px; border-radius: 8px; }
+:root[data-season] .card.hero .week-nav button { background: color-mix(in srgb, var(--on-cut) 14%, transparent); border-color: color-mix(in srgb, var(--on-cut) 30%, transparent); color: var(--on-cut); }
+:root[data-season] .card.hero .progress { height: 8px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(16, 20, 20, 0.2) 0 calc(10% - 4px), transparent calc(10% - 4px) 10%); transform: skewX(-20deg); }
+:root[data-season] .card.hero .progress > div { background: #101414; }
+:root[data-season] .card.hero .tag { color: #101414; border-color: rgba(16, 20, 20, 0.35); background: rgba(16, 20, 20, 0.08); }
+/* Teile: kurzer schräger Strich in der Teilfarbe vor der Versal-Überschrift */
+:root[data-season] .part-title { position: relative; padding-left: 12px; }
+:root[data-season] .part-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 14px; transform: translateY(-50%) skewX(-20deg); background: var(--part); }
+:root[data-season] .part .ex-row, :root[data-season] .part .card, :root[data-season] .part .collapse { border-left: 1px solid var(--border); }
+/* Hauptknopf: Knochenweiß bzw. fast schwarz mit schrägen Kanten */
+:root[data-season] .btn.primary { background: var(--cut); color: var(--on-cut); border: 0; border-radius: 0; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+:root[data-season] .day-btn.today .day { color: var(--amber); }
+:root[data-season] .tag.pr, :root[data-season] .pr-badge { background: var(--live); color: #fff; border-color: var(--live); }

@@ -17,7 +17,8 @@
       ],
       "late": [
         "smith",
-        "outrider"
+        "outrider",
+        "kensei"
       ],
       "kcal": "surplus",
       "deficitOk": false,
@@ -106,7 +107,8 @@
       "early": [
         "acrobat",
         "pugilist",
-        "mercenary"
+        "mercenary",
+        "kensei"
       ],
       "late": [
         "huntsman",

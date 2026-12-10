@@ -137,6 +137,14 @@
   "salt": "Über eine Stunde Training: danach Salz mit auffüllen, etwa eine salzige Mahlzeit.",
   "note": "Kalorien zwischen Trainings- und Ruhetagen zu verschieben ist praktisch, aber kaum belegt — entscheidend ist der Wochenschnitt.",
   "orders": {
+    "kensei": {
+      "goal": "Muskelaufbau mit Körperbeherrschung: Masse, die den Handstand noch trägt",
+      "lines": [
+        "Leichter Überschuss reicht: Jedes Kilo mehr muss jede Figur mittragen.",
+        "Protein über den Tag verteilt, vor allem nach den Einheiten nahe am Versagen.",
+        "Vor den Skill-Teilen keine große Mahlzeit: zwei bis drei Stunden Abstand."
+      ]
+    },
     "acrobat": {
       "goal": "Körperkunst: Kraft, Beweglichkeit und Kontrolle in einer Linie",
       "lines": [

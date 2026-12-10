@@ -267,6 +267,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
           {r.regressedFrom && <span className="tag" title={`statt ${r.regressedFrom}: Skill noch nicht abgehakt`}>leichter</span>}
           {r.finish && <span className="tag finish" title={finishText(r.finish)}>{FINISH_TAG[r.finish.kind]}</span>}
           {r.cluster && <span className="tag teal" title="Cluster-Satz">Cluster</span>}
+          {r.chain && <span className="tag teal" title="Mechanischer Dropsatz">Mech. Dropsatz</span>}
         </div>
         <div className="slot-icons">
           {!note && !noteOpen && <button className="note-btn" onClick={() => setNoteOpen(true)} aria-label="Notiz zur Übung" title="Notiz zur Übung, z. B. Sitzhöhe">✎</button>}
@@ -296,6 +297,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         </div>
       )}
       {r.finish && <div className="muted small">{finishText(r.finish)}</div>}
+      {r.chain && <div className="muted small">Mechanischer Dropsatz: jede Runde {r.chain.join(" → ")}, ohne Pause, jede Variante bis es nicht mehr geht. Ein Gewicht für die ganze Kette; eingetragen werden die Wiederholungen der ersten Variante.</div>}
       {r.cluster && <div className="muted small">Cluster: je Satz in Portionen zu {r.cluster.size === 1 ? "einer Wiederholung" : `${r.cluster.size} Wiederholungen`}, {r.cluster.rest} s Pause dazwischen — jede Wiederholung so schnell wie die erste.</div>}
       {warmSets.length > 0 && (
         <div className="muted small">Satz 0 aufwärmen: {warmSets.map((w) => `${w.reps} × ${w.kg != null ? kg(w.kg) : "leicht"}`).join(", dann ")}{warmSets.every((w) => w.kg == null) ? " (halbes Gewicht)" : ""}</div>
