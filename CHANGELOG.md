@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.69.1] – 2026-12-10
+
+### Geändert
+- **Ecken passend zu den Schnitten:** Die Ordenskarte hat oben links und unten rechts eine Fase, die exakt parallel zum Schnitt läuft. Der Schnitt hat jetzt einen festen Winkel (30°), unabhängig von der Kartengröße. Alle anderen Karten, Zeilen, Tage und Knöpfe haben knappe 4-px-Ecken statt der runden.
+- **Wochenleiste durchgehend:** keine Segmente, keine Schräge mehr. Die Zählung „1/10“ darüber reicht.
+- **Genaue Werte in der eingeklappten Übungszeile:** statt „3 × 10–12“ steht dort, was heute dran ist, z. B. „3 × 11 · 40 kg“, „3 × 30 s“ oder bei Leitern die aktuelle Stufe. Im Superset hat jede Zeile ihre eigene Dosis. Wird eine Zeile zu lang, fällt das Gewicht weg, die Wiederholungen bleiben.
+
+### Behoben
+- **Kontrast in allen vier Modi** (Winter/Sommer × dunkel/hell) auf WCAG AA geprüft: Die Ernährungstipps in der Ordenskarte waren im Dark Mode dunkel auf dunkel, die Teil-Überschriften (Messpunkt, Training …) und der heutige Tag lagen knapp unter 4,5:1.
+
 ## [1.69.0] – 2026-12-10
 
 ### Neu

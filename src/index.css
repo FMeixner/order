@@ -894,6 +894,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-row.done { opacity: .7; }
 .ex-row.multi .ex-name { white-space: normal; }
 .ex-row .ex-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-row .ex-line { display: flex; gap: 8px; justify-content: space-between; align-items: baseline; }
+.ex-row .ex-lname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ex-row .ex-ldose { flex: none; color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .pair-bar { gap: 6px; justify-content: flex-end; margin-top: 4px; }
 .ex-wrap { display: flex; flex-direction: column; }
 .pair-head { gap: 4px; margin-bottom: -4px; }
@@ -996,7 +999,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
    --teal bleibt der Name des Hauptakzents (Fläche, erledigt), --live ist der Akzent für Live-Momente
    (Messpunkt, Rekord, laufender Timer), --cut der Schnitt der Ordenskarte. Achsenfarben gedämpft aus dem Thema.
    ========================================================================== */
-:root[data-season] { --display: Georgia, "Times New Roman", serif; --r-card: 18px; }
+:root[data-season] { --display: Georgia, "Times New Roman", serif; --r-card: 4px; --r-ctl: 4px;
+  /* Winkel des Schnitts (1.69.1): ein Wert für Schnitt und Fasen, damit beide parallel laufen; tan 30° ≈ 0,577 */
+  --cut-angle: 30deg; --fase-h: 16px; --fase-w: 9.24px; }
+/* Ecken (1.69.1, Variante D): alles knapp gerundet, Pillen eingeschlossen; nur die Ordenskarte trägt Fasen */
+:root[data-season] .tag, :root[data-season] .status-chip, :root[data-season] .yp-chip,
+:root[data-season] .day-mods.quick .mod-chip, :root[data-season] .day-mods.quick .adjust-btn { border-radius: 4px; }
+:root[data-season] :is(.card, .note, .desc, .btn, .btn.small, .day-btn, .seg button, .chips button, .mod-chip, .stepper, .stepper button,
+  .fb button, .fs-scale button, .pill, .steps span, .swap-opt, .seq-row, .call-stage, .ax-chip, .kl-kinds button, .alt-row button,
+  .pool-grid button, .list-row, .ex-row, .collapse, .messpunkt, input, select, textarea) { border-radius: 4px; }
+:root[data-season] .modal { border-radius: 4px 4px 0 0; }
+@media (min-width: 700px) { :root[data-season] .modal { border-radius: 4px; } }
 :root[data-season="winter"] {
   --bg: #0d0f10; --surface: #171b1c; --surface2: #212728; --border: rgba(220, 235, 230, 0.08); --border-lit: rgba(220, 235, 230, 0.18);
   --teal: #9db5ac; --teal-dim: rgba(157, 181, 172, 0.16); --amber: #e6decb; --amber-dim: rgba(230, 222, 203, 0.14); --red: #d04a63; --live: #d04a63;
@@ -1057,22 +1070,35 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 
 /* Formsprache: Ordenskarte mit diagonalem Schnitt, Marke und Ordensname in Versalien mit Serifen */
 :root[data-season] .brand { font-family: var(--display); font-weight: 700; letter-spacing: 0.2em; }
-:root[data-season] .card.hero { position: relative; overflow: hidden; background: var(--hero, var(--teal)); border: 0; border-radius: 20px; color: #101414; }
-:root[data-season] .card.hero::before { content: ""; position: absolute; inset: 0; background: var(--cut); clip-path: polygon(80% 0, 100% 0, 100% 100%, 64% 100%); pointer-events: none; }
+:root[data-season] .card.hero { position: relative; overflow: hidden; background: var(--hero, var(--teal)); border: 0; border-radius: 0; color: #101414;
+  /* Fasen oben links und unten rechts, im Winkel des Schnitts (Breite = Höhe × tan 30°) */
+  clip-path: polygon(var(--fase-w) 0, 100% 0, 100% calc(100% - var(--fase-h)), calc(100% - var(--fase-w)) 100%, 0 100%, 0 var(--fase-h)); }
+/* Der Schnitt als geschertes Feld: fester Winkel, egal wie breit oder hoch die Karte ist */
+:root[data-season] .card.hero::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(100% - 74px); width: 400px; background: var(--cut);
+  transform: skewX(calc(-1 * var(--cut-angle))); transform-origin: 0 0; pointer-events: none; }
 :root[data-season] .card.hero > * { position: relative; }
 :root[data-season] .card.hero .hero-focus { font-family: var(--display); font-weight: 700; letter-spacing: 0.08em; }
 :root[data-season] .card.hero .muted, :root[data-season] .card.hero .compass-link { color: #101414; }
-:root[data-season] .card.hero .hero-week { color: var(--on-cut); background: var(--cut); padding: 0 8px; border-radius: 8px; }
-:root[data-season] .card.hero .week-nav button { background: color-mix(in srgb, var(--on-cut) 14%, transparent); border-color: color-mix(in srgb, var(--on-cut) 30%, transparent); color: var(--on-cut); }
-:root[data-season] .card.hero .progress { height: 8px; border-radius: 0; background: repeating-linear-gradient(90deg, rgba(16, 20, 20, 0.2) 0 calc(10% - 4px), transparent calc(10% - 4px) 10%); transform: skewX(-20deg); }
-:root[data-season] .card.hero .progress > div { background: #101414; }
+:root[data-season] .card.hero .hero-week { color: var(--on-cut); background: var(--cut); padding: 0 8px; border-radius: 4px; }
+:root[data-season] .card.hero .week-nav button { background: var(--cut); border: 0; border-radius: 4px; color: var(--on-cut); }
+:root[data-season] .card.hero .week-nav button:disabled { opacity: 0.45; }
+:root[data-season] .card.hero .hero-week * { color: var(--on-cut); }
+:root[data-season] .card.hero .progress { height: 6px; border-radius: 0; background: rgba(16, 20, 20, 0.18); }
+:root[data-season] .card.hero .progress > div { background: #101414; border-radius: 0; }
 :root[data-season] .card.hero .tag { color: #101414; border-color: rgba(16, 20, 20, 0.35); background: rgba(16, 20, 20, 0.08); }
 /* Teile: kurzer schräger Strich in der Teilfarbe vor der Versal-Überschrift */
 :root[data-season] .part-title { position: relative; padding-left: 12px; }
-:root[data-season] .part-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 14px; transform: translateY(-50%) skewX(-20deg); background: var(--part); }
+:root[data-season] .part-title::before { content: ""; position: absolute; left: 0; top: 50%; width: 4px; height: 14px; transform: translateY(-50%) skewX(calc(-1 * var(--cut-angle))); background: var(--part); }
 :root[data-season] .part .ex-row, :root[data-season] .part .card, :root[data-season] .part .collapse { border-left: 1px solid var(--border); }
 /* Hauptknopf: Knochenweiß bzw. fast schwarz mit schrägen Kanten */
 :root[data-season] .btn.primary { background: var(--cut); color: var(--on-cut); border: 0; border-radius: 0; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px;
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
 :root[data-season] .day-btn.today .day { color: var(--amber); }
 :root[data-season] .tag.pr, :root[data-season] .pr-badge { background: var(--live); color: #fff; border-color: var(--live); }
+
+/* 1.69.1 Kontrast (WCAG AA 4.5:1 in allen vier Modi) */
+:root[data-season] .card.hero .nutri-panel { background: var(--surface); color: var(--text); border: 1px solid var(--border-lit); }
+:root[data-season] .card.hero .nutri-panel * { color: var(--text); }
+:root[data-season] .card.hero .nutri-panel .muted, :root[data-season] .card.hero .nutri-panel .muted * { color: var(--muted); }
+:root[data-season] .part-title, :root[data-season] .part-title .chev { color: color-mix(in srgb, var(--part) 72%, var(--text)); }
+:root[data-season] .day-btn.today .day { color: color-mix(in srgb, var(--amber) 75%, var(--text)); }

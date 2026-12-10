@@ -16,7 +16,7 @@ import { paceFor } from "../engine/pace";
 import { BeastCard } from "./session/BeastCard";
 import { CallCard } from "./session/CallCard";
 import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
-import { SlotCard, WarmCtx } from "./session/SlotCard";
+import { doseText, SlotCard, slotSuggestion, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
 import { collectItems, dropToday, hasTime, type Item, pinBeasts, pulseKey, withoutDrops } from "./session/items";
 import { useTrash } from "./session/Trash";
@@ -114,7 +114,7 @@ export function SessionView(ctx: SessionCtx) {
         const p = { n: sec != null ? 1 : 0, of: 1, done: sec != null };
         const k = `${i}:${u}`;
         return (
-          <ExFold key={k} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
+          <ExFold key={k} ctx={ctx} it={{ ...it, beast: { ...bst, name: pt.name } }} p={p} open={isOpen(k, p.done)} onToggle={() => toggle(k, p.done)}>
             <BeastCard blockId={blk.id} beast={bst} only={u} cardio={it.cardio} ctx={ctx} session={session} mut={mut} easy={blk.pace === "easy"} nextBeast={next} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
           </ExFold>
         );
@@ -140,7 +140,7 @@ export function SessionView(ctx: SessionCtx) {
     ) : <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
     if (!foldable(it)) return <div key={i}>{card}</div>;
     const next = items.slice(i + 1).find(foldable);
-    const fold = <ExFold key={String(i)} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
+    const fold = <ExFold key={String(i)} ctx={ctx} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
     return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={next} ctx={ctx} /></div> : fold;
   };
 
@@ -407,10 +407,21 @@ function itemProgress(it: Item, session?: Session): { n: number; of: number; don
   return { n: Math.min(n, of), of, done: of > 0 && n >= of };
 }
 
-function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
-  const list = it.block.type === "beast" ? [it.beast ? `${it.beast.name}` : "Bestie"] : it.resolved.map((r) => r.name);
+/** Eingeklappte Zeile (1.69.1): das heutige Ziel wie in der offenen Karte („3 × 11 · 40 kg“), im Superset je Zeile.
+    Wird eine Zeile zu lang, fällt das Gewicht weg, die Wiederholungen bleiben. */
+const ROW_MAX = 34;
+function rowDose(r: Resolved, ctx: SessionCtx): { name: string; dose: string } {
+  const { sug } = slotSuggestion(r, ctx);
+  const name = sug.name || r.name;
+  const full = doseText(r, sug);
+  return { name, dose: name.length + full.length > ROW_MAX ? doseText(r, sug, { weight: false }) : full };
+}
+function ExFold({ it, ctx, p, open, onToggle, children }: { it: Item; ctx: SessionCtx; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const exact = it.block.type !== "beast" && it.block.type !== "contrast" && it.resolved.length > 0;
+  const rows = exact ? it.resolved.map((r) => rowDose(r, ctx)) : [];
+  const list = it.block.type === "beast" ? [it.beast ? `${it.beast.name}` : "Bestie"] : exact ? rows.map((x) => x.name) : it.resolved.map((r) => r.name);
   const names = list.join(" // ");
-  const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "im Wechsel";
+  const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? rows[0]?.dose ?? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "";
   if (open) return p.done ? <>{children}</> : (
     // Einklappen (1.61.1): Antippen des Titels in der offenen Karte, kein eigener Pfeil (die Karte springt sonst)
     <div className="ex-open" onClick={(e) => { if ((e.target as HTMLElement).closest(FOLD_TITLE)) onToggle(); }}>
@@ -421,8 +432,8 @@ function ExFold({ it, p, open, onToggle, children }: { it: Item; p: { n: number;
   return (
     <button className={`ex-row${p.done ? " done" : ""}${list.length > 1 ? " multi" : ""}`} onClick={onToggle} aria-expanded={false} aria-label={names}>
       <span className="ex-dot" aria-hidden>{p.done ? "✓" : ""}</span>
-      <span className="ex-name">{list.length > 1 ? list.map((n, k) => <span key={k} className="ex-line">{n}{k < list.length - 1 ? " //" : ""}</span>) : names}</span>
-      <span className="ex-dose">{p.n > 0 && !p.done ? `${p.n}/${p.of} · ` : ""}{dose}</span>
+      <span className="ex-name">{list.length > 1 ? list.map((n, k) => <span key={k} className="ex-line"><span className="ex-lname">{n}{k < list.length - 1 ? " //" : ""}</span>{rows[k] && <span className="ex-ldose">{rows[k].dose}</span>}</span>) : names}</span>
+      <span className="ex-dose">{p.n > 0 && !p.done ? `${p.n}/${p.of}${dose ? " · " : ""}` : ""}{dose}</span>
     </button>
   );
 }

@@ -2,7 +2,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { TrashAsk, TrashBtn } from "./Trash";
 import { EXERCISES } from "../../data";
-import { type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry } from "../../types";
+import { type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry, type SlotState } from "../../types";
 import { snapDown, snapNearest } from "../../engine/loads";
 import { daysBetween } from "../../engine/plan";
 import { advance, backoffLoad, capStage, evenUp, pauseCut, repStep, EMPTY_STATE, estimateEnv, packetStage, pullCapacity, sharedState, suggest, trendOf, type Suggestion } from "../../engine/progression";
@@ -65,11 +65,8 @@ const EQUIP_LABEL: Record<string, string> = {
   vest: "Weste", band: "Band", bodyweight: "Körpergewicht", sandbag: "Sandsack",
 };
 
-export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
-  const t = useTimer();
-  const [askTrash, setAskTrash] = useState(false);
-  const [swapOpen, setSwapOpen] = useState(false);
-  const canSwap = r.kind === "strength" || r.kind === "hold";
+/** Heutiges Ziel einer Übung (1.69.1): dieselbe Rechnung für die offene Karte und die eingeklappte Zeile */
+export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | undefined; sug: Suggestion } {
   const st = sharedState(ctx.state.slots, r, estimateEnv(ctx.state, ctx.date));
   let raw0: Suggestion = suggest(r, st, ctx.week, ctx.profile);
   // Päckchen-Anker (1.42): frischer Leiter-Slot startet eine Stufe höher, wenn das Päckchen über dem Bereich liegt
@@ -112,6 +109,27 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
       ? { ...sug0, weight: r.vestShared.kg, targetReps: r.vestShared.reps, repsLabel: `${r.vestShared.reps}+`, gap: `Ab heute mit Weste, gemeinsam mit ${r.vestShared.partner}.` }
       : { ...sug0, ...(r.vestShared.kg != null ? { weight: r.vestShared.kg } : {}), gap: `Gleiche Weste wie bei ${r.vestShared.partner}: Wiederholungen ab 6, das bleibt Muskelaufbau.` }
     : sug0;
+  return { st, sug };
+}
+
+/** Konkrete Vorgabe als Text: „3 × 13 · 10 kg“, Halten „3 × 30 s“; ohne festes Ziel der Bereich */
+export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean } = {}): string {
+  const rp0 = parseReps(r.reps ?? "");
+  const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false } : rp0;
+  const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
+  if (r.kind === "timer") return `${sug.minutes ?? r.minutes ?? 10} Min`;
+  if (r.kind === "interval" && r.interval) return `${r.interval.rounds} × ${fmt(r.interval.work)} / ${fmt(r.interval.rest)}`;
+  if (r.kind === "hold") return `${r.sets} × ${sug.seconds ?? r.hold ?? 20} s`;
+  const w = opts.weight !== false && r.loadable && sug.weight != null ? ` · ${kg(sug.weight)}` : "";
+  return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}` : `${r.sets} × ${sug.repsLabel}${w}`;
+}
+
+export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
+  const t = useTimer();
+  const [askTrash, setAskTrash] = useState(false);
+  const [swapOpen, setSwapOpen] = useState(false);
+  const canSwap = r.kind === "strength" || r.kind === "hold";
+  const { sug } = slotSuggestion(r, ctx);
   const entry: SessionEntry = session?.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
   const sets: SetEntry[] = Array.from({ length: r.kind === "timer" || r.kind === "interval" ? 1 : r.sets }, (_, i) => entry.sets[i] ?? { done: false });
   const desc = EXERCISES[sug.name]?.desc ?? EXERCISES[r.name]?.desc;
