@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.70.3] – 2026-12-11
+
+### Geändert
+- **Slayer zu Hause, Freitag:** Statt KB Goblet Squat kommt ein DB Goblet Squat (lässt sich schwer genug für 5–6 saubere Wiederholungen beladen), statt DB Floor Press die DB Bench Press auf der Bank. Gilt für das Kontrastpaar und die Einzelübung der anderen Woche. In einer laufenden Phase greift es nach „Übernehmen“ im Plan; sofort geht es über den Tausch ⇄ auf der Karte.
+
 ## [1.70.2] – 2026-12-11
 
 ### Behoben
