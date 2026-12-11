@@ -18,7 +18,7 @@ export const MESSPUNKTE: MessDef[] = [
   // Pulstest (1.67): nur mit Brustgurt, nie von selbst — die Bestienkarte bietet an, die Bestie heute dafür zu tauschen
   { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower && !!p.has.hrStrap, how: "10 Minuten Rudergerät bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten." },
   { id: "t-burpees", every: 28, pos: "end", ok: (p) => !p.quiet && !p.tight, how: "Am Ende, vor dem Cool-down. Timer: 60 s." },
-  // Beweglichkeit je Seite (1.60): ganz am Schluss nach dem Cool-down, mit warmem Gewebe; überall machbar (Wand, Handtuch)
+  // Beweglichkeit je Seite (1.60): seit 1.70 vor dem Cool-down (warm, noch nicht gedehnt); überall machbar (Wand, Handtuch)
   { id: "t-sr-l", every: 28, pos: "close", ok: () => true, how: "Nach dem Cool-down, Gewebe ist warm. Beide Tests, je Seite." },
 ];
 

@@ -2,6 +2,22 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.70.0] – 2026-12-11
+
+### Neu
+- **Eine Progression je Übung.** Es zählt immer dein jüngster Stand dieser Übung, egal an welcher Stelle im Orden und an welchem Ort. Läuft dieselbe Übung woanders in einem anderen Wiederholungsbereich (Bankdrücken 5–6 im Kontrast, 10–12 im Aufbau), rechnet die App über das geschätzte 1RM um. Jede Stelle lernt dabei ihr eigenes Verhältnis, falls Epley für dich dort nicht genau passt; bestehende Stände übernehmen, was sie selbst gezeigt haben.
+- **Gewichtsstufen je Maschine.** An Kabel und Maschine merkt sich die App die Gewichte, die du wirklich einträgst (auch ungleiche Stufen und Auflagen wie +1,25 kg), und schlägt nur noch diese vor. Eingaben werden dort nicht mehr auf ein Raster gerundet. Dein bisheriger Verlauf zählt schon mit.
+- **Ende des Stacks.** Neben dem Gewicht „Max“ antippen und das schwerste Gewicht des Geräts festhalten. Danach steigt die Übung über Wiederholungen bis 20, dann über Tempo (3 s ablassen, 1–2 s unten halten), und schließlich schlägt die Karte einen Tausch auf eine Übung mit mehr Luft nach oben vor.
+- **Bandstärke bei Bandübungen:** auf der Karte wählbar, die zuletzt benutzte ist vorgewählt und steht in der eingeklappten Zeile („3 × 15 · mittel“).
+
+### Geändert
+- **Kontrastpaare bei hoher Alltagslast:** Der schwere Teil wird nur noch gegen eine schwer beladbare geführte Variante getauscht (Kreuzheben → Hip Thrust an der Multipresse, neu im Katalog; Rudern → Row Machine (Chest-Supported)), sonst bleibt er frei. Vorher landete das Kreuzheben am Kabel-Pull-Through, dessen Stack für schwere 5er nicht reicht.
+- **„Zuletzt“ hängt an der Übung:** jüngster Eintrag dieser Übung, auch von einer anderen Stelle und auch aus einer nicht abgeschlossenen Einheit; mit „anderer Bereich“, wenn die Wiederholungen damals woanders lagen.
+- **Beweglichkeits-Check ist ein Messpunkt** und steht zusammen mit dem späten Test vor dem Cool-down: warm, aber noch nicht gedehnt.
+- **Ausdauer-Schwerpunkt und 2000-m-Test am selben Tag** sind ein Element: erst der Test, dann ohne Pause ruhig weiterrudern, bis die Ausdauerzeit voll ist.
+- **Eingeklappte Zeile:** AMRAP erscheint kurz als „3 × AMRAP“, damit der Übungsname lesbar bleibt; der Zusatz steht in der offenen Karte.
+- **Erledigte Bestie** bleibt eine Karte wie die anderen erledigten Übungen.
+
 ## [1.69.1] – 2026-12-10
 
 ### Geändert

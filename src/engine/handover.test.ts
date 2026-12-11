@@ -13,13 +13,13 @@ describe("Übergabe zwischen Wiederholungsbereichen", () => {
     const slots = { "a|BB Bench Press": st(60, 12, "2026-11-01") };
     const r = res("b|BB Bench Press", "4-6");
     const s = sharedState(slots, r)!;
-    expect(s.shifted).toEqual({ kg: 60, reps: 12 });
+    expect(s.shifted).toMatchObject({ kg: 60, reps: 12 });
     const sug = suggest(r, s, 1, gym);
     expect(sug.weight!).toBeGreaterThan(60);
     // Leistung 60 × (1 + 12/30) = 84; für 6 Wdh gerechnet: 70 → nicht mehr als das
     expect(sug.weight!).toBeLessThanOrEqual(70);
     expect(sug.targetReps).toBeLessThanOrEqual(6);
-    expect(sug.hint).toMatch(/umgerechnet/);
+    expect(sug.hint).toMatch(/umgerechnet/i);
   });
   it("Kraft 5er → Aufbau 8–12: leichter", () => {
     const s = rangeShift(res("b|BB Bench Press", "8-12"), st(100, 5, "2026-11-01"));
@@ -31,11 +31,11 @@ describe("Übergabe zwischen Wiederholungsbereichen", () => {
     const slots = { "a|BB Bench Press": st(40, 7, "2026-11-01") };
     const r = res("b|BB Bench Press", "5-6");
     const s = sharedState(slots, r)!;
-    expect(s.shifted).toEqual({ kg: 40, reps: 7 });
+    expect(s.shifted).toMatchObject({ kg: 40, reps: 7 });
     expect(s.target).toBe(5);
     const sug = suggest(r, s, 1, gym);
     expect(sug.targetReps!).toBeLessThanOrEqual(6);
-    expect(sug.hint).toMatch(/umgerechnet/);
+    expect(sug.hint).toMatch(/umgerechnet/i);
   });
   it("Ziel am oberen Ende des neuen Bereichs (6 in 5–6) bleibt, wie er ist", () => {
     const s = rangeShift(res("b|BB Bench Press", "5-6"), st(40, 6, "2026-11-01"));
@@ -49,10 +49,24 @@ describe("Übergabe zwischen Wiederholungsbereichen", () => {
     expect(s.weight).toBe(60);
     expect(s.shifted).toBeUndefined();
   });
-  it("eigener Stand der Stelle gewinnt gegen einen fremden Bereich (kein Pendeln zwischen schwerem und leichtem Tag)", () => {
-    const slots = { "heavy|BB Bench Press": st(80, 5, "2026-11-02"), "light|BB Bench Press": st(60, 12, "2026-11-06") };
-    expect(sharedState(slots, res("heavy|BB Bench Press", "4-6"))!.weight).toBe(80);
+  it("eine Wahrheit je Übung (1.70): Stelle mit Geschichte übernimmt die Leistung mit ihrem Verhältnis, ohne Pendeln", () => {
+    const slots: Record<string, SlotState> = { "heavy|BB Bench Press": st(80, 5, "2026-11-02"), "light|BB Bench Press": st(60, 12, "2026-11-06") };
+    const h = sharedState(slots, res("heavy|BB Bench Press", "4-6"))!;
+    // Leistung des schweren Tags bleibt erhalten (80 × 5 ≈ 82,4 × 4)
+    expect(h.weight! * (1 + h.target! / 30)).toBeCloseTo(80 * (1 + 5 / 30), 0);
     expect(sharedState(slots, res("light|BB Bench Press", "8-12"))!.weight).toBe(60);
+    // Der leichte Tag wächst: 60 × 14 → der schwere Tag zieht mit
+    slots["light|BB Bench Press"] = st(60, 14, "2026-11-13");
+    const h2 = sharedState(slots, res("heavy|BB Bench Press", "4-6"))!;
+    expect(h2.weight! * (1 + h2.target! / 30)).toBeGreaterThan(80 * (1 + 5 / 30));
+  });
+  it("Verhältnis lernt aus der Leistung nach einer Umrechnung (1.70)", () => {
+    const r = res("heavy|BB Bench Press", "4-6");
+    const s = sharedState({ "light|BB Bench Press": st(60, 12, "2026-11-06") }, r)!;
+    const next = advance(r, s, { feedback: "ok", sets: [1, 2, 3].map(() => ({ done: true, reps: 6, weight: 75 })) } as never, gym, "2026-11-10");
+    // 75 × 6 = 90 gegen 84 aus dem leichten Tag → die Stelle ist stärker als Epley sagt
+    expect(next.cal!).toBeGreaterThan(1);
+    expect(next.cal!).toBeLessThanOrEqual(1.2);
   });
   it("die Umrechnung wird nie gespeichert", () => {
     const r = res("b|BB Bench Press", "4-6");

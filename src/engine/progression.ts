@@ -18,7 +18,7 @@
    auf die Stufen des Profils um. Stand zuletzt »leicht« an, darf es dabei die nächsthöhere Stufe sein. */
 import type { AppState, EquipmentProfile, Feedback, Focus, SessionEntry, SlotState } from "../types";
 import { EXERCISES, TRANSFER } from "../data";
-import { loadScale, snapDown, snapNearest, stepLoad } from "./loads";
+import { atStackEnd, loadScale, snapDown, snapNearest, stepLoad } from "./loads";
 import { musclesOf } from "./volume";
 import { parseReps, type Resolved } from "./resolve";
 
@@ -53,6 +53,8 @@ const TRANSFER_CAP = 15;
 const MOVE_CAP = 30;
 /** Ab diesem Sprung gilt die Lückenregel bei festen Wiederholungen */
 export const FIXED_GAP = 0.075;
+/** Ende des Stacks (1.70): so weit über Wiederholungen, dann Tempo und Tauschvorschlag */
+export const STACK_REPS = 20;
 const RIR: Record<Feedback, number> = { zuschwer: 0, schwer: 0, ok: 1, leicht: 3, sehrleicht: 4 };
 
 /** Nächste Last und relativer Sprung dorthin */
@@ -128,26 +130,36 @@ export const vestLanding = (reps: number, bw: number, kg: number) => Math.floor(
 
 export const EMPTY_STATE: SlotState = { weight: null, target: null, stage: 0, fb: [], topHits: 0, updated: "" };
 
-/** Gewichtsdaten einer Übung: gleiche Übung, gleiche Daten, egal ob regulär oder als Ersatz an anderer Stelle.
-    Es zählt der jüngste Stand dieser Übung. Leitern und Übungen ohne Gewicht bleiben an ihrer Stelle. */
+/** Eine Wahrheit je Übung (1.70, Friedrich): Es zählt der jüngste Stand dieser Übung, egal an welcher Stelle und an
+    welchem Ort. Liegt er in einem anderen Wiederholungsbereich, rechnet die App ihn über das geschätzte 1RM (Epley) um,
+    mit dem gelernten Verhältnis der Stelle (`cal`). Frische Stellen starten vorsichtig, Stellen mit eigener Geschichte
+    übernehmen die Leistung ohne Abschlag (sonst ginge bei jedem Wechsel zwischen schwerem und leichtem Tag etwas verloren).
+    Leitern und Übungen ohne Gewicht bleiben an ihrer Stelle. */
 export function sharedState(slots: Record<string, SlotState>, r: Resolved, env: EstimateEnv = {}): SlotState | undefined {
   const own = slots[r.key];
   if (!r.loadable || r.ladder) return own;
   let best = own;
   for (const [k, st] of Object.entries(slots)) {
     if (k === r.key || k.slice(k.indexOf("|") + 1) !== r.name || st.weight == null) continue;
-    if (!best || (st.updated ?? "") > (best.updated ?? "")) best = st;
+    if (!best || best.weight == null || (st.updated ?? "") > (best.updated ?? "")) best = st;
   }
   if (!best || best.weight == null) return estimateFrom(slots, r, env) ?? best;
   if (best === own) return best;
-  // Stufe (Leiter) gehört zur Stelle, Gewicht und Wiederholungsziel zur Übung
-  const borrowed = { ...best, stage: own?.stage ?? 0 };
-  // Übergabe zwischen Wiederholungsbereichen (1.18): Dieselbe Übung läuft woanders in einem anderen Bereich
-  // (Bench Press 4 × 10 im Aufbau, dann 4 × 5 im Kraft-Orden). Dann zählt der eigene Stand dieser Stelle; gibt es
-  // noch keinen, wird das Gewicht umgerechnet statt übernommen.
-  const shifted = rangeShift(r, borrowed);
-  if (shifted === borrowed) return borrowed;
-  return own?.weight != null ? own : shifted;
+  // Stufe (Leiter) und Verhältnis gehören zur Stelle, Gewicht und Wiederholungsziel zur Übung
+  const borrowed: SlotState = { ...best, stage: own?.stage ?? 0 };
+  const to = own?.cal ?? seedCal(own, best);
+  if (to != null) borrowed.cal = to; else delete borrowed.cal;
+  return rangeShift(r, borrowed, { from: best.cal ?? 1, to: to ?? 1, keep: own?.weight != null });
+}
+/** Startverhältnis einer Stelle mit eigener Geschichte, aber noch ohne gelerntes Verhältnis (Umstieg 1.70): eigene Leistung
+    gegen die der jüngsten Stelle, wenn beide höchstens acht Wochen auseinanderliegen. So übernimmt die Stelle, was sie
+    selbst gezeigt hat, und wächst ab jetzt mit der Übung. */
+function seedCal(own: SlotState | undefined, best: SlotState): number | undefined {
+  if (own?.weight == null || own.target == null || best.weight == null || best.target == null || !own.updated || !best.updated) return undefined;
+  const days = (Date.parse(best.updated) - Date.parse(own.updated)) / 864e5;
+  if (!(days >= 0 && days <= 56)) return undefined;
+  const k = ((own.weight * (1 + own.target / 30)) / (best.weight * (1 + best.target / 30))) * (best.cal ?? 1);
+  return Math.round(Math.min(1.2, Math.max(0.8, k)) * 1000) / 1000;
 }
 
 /* ---------- Schätzwerte (1.19, lernend seit 1.33) ---------- */
@@ -279,15 +291,29 @@ export function estimateFrom(slots: Record<string, SlotState>, r: Resolved, env:
     Greift, wenn das alte Ziel außerhalb liegt (darüber oder mehr als 1 darunter): Ein geborrigtes Ziel über dem
     neuen Bereich stammt aus einem anderen Ordenskontext (etwa einer Lückenleiter) und wird umgerechnet,
     statt den neuen Bereich von oben her zu eröffnen (1.40). */
-export function rangeShift(r: Resolved, st: SlotState): SlotState {
+export function rangeShift(r: Resolved, st: SlotState, c: { from?: number; to?: number; keep?: boolean } = {}): SlotState {
   if (st.weight == null || st.target == null || !r.loadable || (r.prog !== "double" && r.prog !== "weight" && r.prog !== "topset")) return st;
   const rp = parseReps(r.reps);
   if (rp.lo == null || rp.amrap) return st;
   const lo = rp.lo, hi = rp.hi ?? rp.lo;
   if (st.target <= hi && st.target >= lo - 1) return st;
-  const cap = st.weight * (1 + st.target / 30);
-  const weight = Math.round((cap / (1 + hi / 30)) * 100) / 100;
-  return { ...st, weight, target: lo, fb: [], topHits: 0, shifted: { kg: st.weight, reps: st.target } };
+  const e1rm = st.weight * (1 + st.target / 30) / (c.from ?? 1);
+  const cap = e1rm * (c.to ?? 1);
+  // Stelle mit eigener Geschichte: Leistung voll übernehmen (für das untere Ende gerechnet); frisch: vorsichtig fürs obere Ende
+  const weight = Math.round((cap / (1 + (c.keep ? lo : hi) / 30)) * 100) / 100;
+  return { ...st, weight, target: lo, fb: [], topHits: 0, shifted: { kg: st.weight, reps: st.target, e1rm } };
+}
+
+/** Gelerntes Verhältnis der Stelle (1.70): geschaffte Leistung gegen das umgerechnete 1RM, halb gewichtet, 0,8–1,2 */
+export function calibrate(st: SlotState | undefined, entry: SessionEntry): number | undefined {
+  const e1rm = st?.shifted?.e1rm;
+  if (!e1rm) return st?.cal;
+  const done = entry.sets.filter((x) => x.done && x.reps != null && x.weight != null);
+  if (!done.length) return st?.cal;
+  const fb: Feedback = entry.feedback === "zuschwer" ? "schwer" : entry.feedback ?? "ok";
+  const perf = Math.min(...done.map((x) => x.weight! * (1 + (x.reps! + RIR[fb] - RIR.ok) / 30)));
+  const k = (st?.cal ?? 1) * 0.5 + (perf / e1rm) * 0.5;
+  return Math.round(Math.min(1.2, Math.max(0.8, k)) * 1000) / 1000;
 }
 
 /** Stand auf ein Profil übertragen, in dem es das gespeicherte Gewicht nicht gibt.
@@ -460,7 +486,7 @@ export function suggest(r: Resolved, st0: SlotState | undefined, weekInBlock = 1
     const src = e.bw ? `${e.from} mit Körpergewicht${e.kg ? ` + ${fmtKg(e.kg)} kg` : ""} × ${e.reps}` : `${e.from} (${fmtKg(e.kg)} kg × ${e.reps})`;
     hint = `Schätzung aus ${src}${e.how === "measured" ? ", nach deinem gemessenen Verhältnis" : e.how === "bridge" ? ", entfernt verwandt" : ""}, vorsichtig angesetzt. Passt es nicht, trag dein Gewicht ein.`;
   }
-  if (s.shifted && weight != null) hint = `Neuer Bereich: umgerechnet aus ${fmtKg(s.shifted.kg)} kg × ${s.shifted.reps}. Vorsichtig angesetzt, die Rückmeldung justiert.`;
+  if (s.shifted && weight != null) hint = `Umgerechnet aus deinem letzten Stand dieser Übung, ${fmtKg(s.shifted.kg)} kg × ${s.shifted.reps}. Die Rückmeldung justiert.`;
 
   let seconds: number | null = null;
   if (r.kind === "hold") seconds = r.prog === "hold" || r.prog === "ladder" ? Math.max(r.hold ?? 20, s.target ?? r.hold ?? 20) : r.hold ?? 20;
@@ -479,6 +505,8 @@ export function backoffLoad(p: EquipmentProfile, r: Resolved, top: number): numb
 /** Nach der Einheit: neuen Zustand berechnen */
 export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEntry, p: EquipmentProfile, today: string, bw?: number | null): SlotState {
   const s: SlotState = { ...(st ?? EMPTY_STATE), fb: [...(st?.fb ?? [])] };
+  const cal = calibrate(st, entry);
+  if (cal != null && cal !== 1) s.cal = cal; else delete s.cal;
   delete s.shifted;
   delete s.estimated;
   if (r.ladder && (r.ladderStart ?? 0) > s.stage) s.stage = r.ladderStart!; // Skillcheck: Leiter startet höher
@@ -533,6 +561,12 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
         else if (extended && (fb === "leicht" || fb === "sehrleicht")) s.target = Math.min(ceil, Math.max(lo, minReps + (fb === "sehrleicht" ? 2 : 1)));
         else if (rp.lo !== null) s.target = Math.min(ceil, Math.max(landFloor(r.name, lo), minReps + (fb === "schwer" ? 0 : 1)));
       }
+      // Ende des Stacks (1.70): Wiederholungen bis 20, danach Tempo; zählt die Einheiten mit 20 am schwersten Gewicht
+      if (r.loadable && atStackEnd(p, r.equip, s.weight)) {
+        const cap = Math.max(STACK_REPS, rp.hi ?? 0);
+        s.target = Math.min(s.target ?? cap, cap);
+        if (allDone && minReps >= cap && fb !== "schwer") s.tempo = (s.tempo ?? 0) + 1;
+      } else delete s.tempo;
       break;
     }
     case "weight":

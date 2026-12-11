@@ -1,6 +1,7 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, Weekday } from "./types";
+import { learnSteps } from "./engine/loads";
 
 const KEY = "order:v1";
 
@@ -86,6 +87,15 @@ export function migrate(raw: unknown): AppState {
   quietDays(s);
   s.equipment = s.equipment.map((e) => ({ ...e, has: { ...base_has(), ...(e.has ?? {}) } }));
   renameExercises(s);
+  // 1.70: Gewichtsstufen an Kabel und Maschine aus dem Verlauf lernen (einmalig)
+  if (!s.loadSteps) {
+    let steps: AppState["loadSteps"] = {};
+    for (const se of s.sessions ?? []) for (const e of Object.values(se.entries ?? {})) {
+      // Ohne Katalog (der Speicher lädt keine Daten): alle Gewichte merken, wirken tun sie nur an Kabel und Maschine
+      if (se.profileId) steps = learnSteps(steps, se.profileId, e.name, null, (e.sets ?? []).filter((x) => x.done && x.weight != null).map((x) => x.weight!)) ?? steps;
+    }
+    s.loadSteps = steps;
+  }
   // 0.75: Umbenennung Witcher → Slayer. 0.91: Soldier und Gladiator ziehen ein, ihre Phasen laufen auf dem Erben weiter
   renameFocus(s);
   // 0.78: Der Schalter „Leicht“ ist weg; der alte „Diese Woche −1 Satz“-Stand wird beim Laden entfernt

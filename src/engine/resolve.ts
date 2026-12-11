@@ -1,5 +1,5 @@
 /* Wählt für einen Slot die konkrete Übung passend zum Equipment-Profil des Tages. */
-import { EXERCISES, GUIDED, SWAP_GROUPS } from "../data";
+import { EXERCISES, GUIDED, GUIDED_HEAVY, SWAP_GROUPS } from "../data";
 import type { Choice, Equip, EquipmentProfile, Finish, Prog, Slot, SlotKind, Tier } from "../types";
 import { hasBands } from "../types";
 import { isLoadable, loadScale } from "./loads";
@@ -278,8 +278,8 @@ export const FREE_WEIGHT: Equip[] = ["barbell", "dumbbell", "kettlebell", "plate
 
 /** Die gleiche Stelle mit geführter Übung. null, wenn es keine gibt oder das Profil sie nicht hat.
     Eigener Wiederholungsbereich in guided.json (1.51.16): Die Maschine führt ihn nicht die Reps des freien Slots mit. */
-export function toGuided(r: Resolved, p: EquipmentProfile): Resolved | null {
-  const g = GUIDED[r.name];
+export function toGuided(r: Resolved, p: EquipmentProfile, heavy = false): Resolved | null {
+  const g = heavy ? GUIDED_HEAVY[r.name] : GUIDED[r.name];
   if (!g || !available(g.to, p)) return null;
   const equip = equipOf(g.to);
   if (!isLoadable(equip)) return null;

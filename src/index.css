@@ -1102,3 +1102,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 :root[data-season] .card.hero .nutri-panel .muted, :root[data-season] .card.hero .nutri-panel .muted * { color: var(--muted); }
 :root[data-season] .part-title, :root[data-season] .part-title .chev { color: color-mix(in srgb, var(--part) 72%, var(--text)); }
 :root[data-season] .day-btn.today .day { color: color-mix(in srgb, var(--amber) 75%, var(--text)); }
+
+/* Ende des Stacks (1.70) */
+.kg-line .stack-btn { padding: 4px 8px; min-height: 0; font-size: 12px; margin-left: auto; border-color: transparent; background: none; color: var(--muted); }
+.kg-line .stack-btn.on { border-color: var(--teal); color: var(--teal); }

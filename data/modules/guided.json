@@ -48,5 +48,11 @@
     "KB Woodchop": "Cable Woodchopper",
     "KB Russian Twist": "Cable Woodchopper",
     "DB Sit-Up": "Cable Crunch"
+  },
+  "_heavy": "Schwerer Teil eines Kontrastpaares (1.70): nur gegen eine schwer beladbare geführte Variante tauschen; fehlt sie hier, bleibt die Übung frei.",
+  "heavy": {
+    "BB Deadlift": "Smith Machine Hip Thrust",
+    "BB Romanian Deadlift": "Smith Machine Hip Thrust",
+    "BB Row": "Row Machine (Chest-Supported)"
   }
 }

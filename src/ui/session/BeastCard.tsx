@@ -256,10 +256,10 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nex
         const pb = beastById(pt.id)!;
         const sec = curPart(u)?.seconds;
         if (folded && sec != null) return (
-          <button key={u} className="slot slot-done" onClick={() => setFolded(false)} aria-label={`${pt.name} erledigt, aufklappen`}>
-            <span className="slot-done-check" aria-hidden>✓</span>
-            <span className="slot-name">{pt.name}</span>
-            <span className="muted small">{fmt(sec)}</span>
+          <button key={u} className="ex-row done" onClick={() => setFolded(false)} aria-label={`${pt.name} erledigt, aufklappen`}>
+            <span className="ex-dot" aria-hidden>✓</span>
+            <span className="ex-name">{pt.name}</span>
+            <span className="ex-dose">{fmt(sec)}</span>
           </button>
         );
         const known = (ctx.state.beastTimes[pt.id] ?? []).length > 0;
@@ -283,10 +283,10 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nex
       ? beast.parts.map((pt, u) => { const sec = run.parts?.[u]?.id === pt.id ? run.parts[u].seconds : null; return sec != null ? fmt(sec) : "–"; }).join(" · ")
       : run.beast?.seconds != null ? fmt(run.beast.seconds) : "";
     return (
-      <button className="slot slot-done" onClick={() => setFolded(false)} aria-label={`${beast.name} erledigt, aufklappen`}>
-        <span className="slot-done-check" aria-hidden>✓</span>
-        <span className="slot-name">{beast.name}</span>
-        <span className="muted small">{times}</span>
+      <button className="ex-row done" onClick={() => setFolded(false)} aria-label={`${beast.name} erledigt, aufklappen`}>
+        <span className="ex-dot" aria-hidden>✓</span>
+        <span className="ex-name">{beast.name}</span>
+        <span className="ex-dose">{times}</span>
       </button>
     );
   }

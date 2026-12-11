@@ -11,6 +11,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Liste der verfügbaren Lasten oder eine feste Schrittweite */
 export function loadScale(p: EquipmentProfile, equip: Equip): { list: number[] } | { step: number } | null {
+  if (p.stackOf && p.stackOf.equip === equip) return { list: p.stackOf.list };
   switch (equip) {
     case "barbell": {
       if (!p.barbell) return null;
@@ -117,3 +118,42 @@ export function parseWeightList(text: string): number[] {
 export function formatWeightList(list: number[]): string {
   return list.map((x) => String(x).replace(".", ",")).join("; ");
 }
+
+/* ---------- Gelernte Stufen an Kabel und Maschine (1.70) ---------- */
+/** Geräte mit Steckgewicht: Stufen je Maschine verschieden, deshalb gelernt statt fester Schrittweite */
+export const STATION: Equip[] = ["cable", "machine"];
+export const stepsKey = (profileId: string, name: string) => `${profileId}|${name}`;
+type Steps = Record<string, { used: number[]; max?: number }> | undefined;
+
+/** Profil für eine Übung: Die Stufen kommen aus den Gewichten, die du an diesem Gerät schon benutzt hast. Dazwischen
+    nichts erfinden; darunter und darüber in der Schrittweite des Orts, darüber höchstens bis zum Ende des Stacks. */
+export function exProfile(p: EquipmentProfile, r: { name: string; equip: Equip }, steps: Steps): EquipmentProfile {
+  if (!STATION.includes(r.equip)) return p;
+  const e = steps?.[stepsKey(p.id, r.name)];
+  if (!e || (!e.used.length && e.max == null)) return p;
+  const step = (r.equip === "cable" ? p.cableStep : p.machineStep) || (r.equip === "cable" ? 2.5 : 5);
+  const used = [...new Set(e.used.filter((x) => x > 0 && (e.max == null || x <= e.max + 1e-9)))].sort((a, b) => a - b);
+  const out = new Set(used);
+  const lo = used[0] ?? e.max!;
+  for (let k = 1; k <= 20; k++) { const w = round(lo - k * step); if (w > 0) out.add(w); }
+  const top = used[used.length - 1] ?? e.max!;
+  for (let k = 1; k <= 20; k++) { const w = round(top + k * step); if (e.max != null && w >= e.max - 1e-9) break; out.add(w); }
+  if (e.max != null) out.add(e.max);
+  return { ...p, stackOf: { equip: r.equip, list: [...out].sort((a, b) => a - b), ...(e.max != null ? { max: e.max } : {}) } };
+}
+
+/** Benutzte Gewichte merken (nur Kabel und Maschine) */
+export function learnSteps(steps: Steps, profileId: string, name: string, equip: Equip | null, weights: number[]): Steps {
+  if (equip != null && !STATION.includes(equip)) return steps;
+  const ws = weights.filter((w) => w > 0).map(round);
+  if (!ws.length) return steps;
+  const k = stepsKey(profileId, name);
+  const cur = steps?.[k] ?? { used: [] };
+  const used = [...new Set([...cur.used, ...ws])].sort((a, b) => a - b);
+  if (used.length === cur.used.length) return steps;
+  return { ...(steps ?? {}), [k]: { ...cur, used } };
+}
+
+/** Am Ende des Stacks: Es gibt das schwerste Gewicht, und das ist erreicht */
+export const atStackEnd = (p: EquipmentProfile, equip: Equip, w: number | null | undefined) =>
+  w != null && p.stackOf?.equip === equip && p.stackOf.max != null && w >= p.stackOf.max - 1e-9;

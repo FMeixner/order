@@ -842,6 +842,10 @@
   "BB Hip Thrust": {
     "equip": "barbell"
   },
+  "Smith Machine Hip Thrust": {
+    "equip": "smith",
+    "desc": "Schultern an die Bank, Stange der Multipresse über der Hüfte (Polster), Becken nach oben strecken, oben kurz halten. Mit Scheiben schwer beladbar."
+  },
   "Hip Thrust Machine": {
     "equip": "machine",
     "desc": "Rücken an das Polster, Becken gegen den Gurt nach oben strecken, oben kurz halten."

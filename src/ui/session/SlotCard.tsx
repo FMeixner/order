@@ -2,14 +2,14 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { TrashAsk, TrashBtn } from "./Trash";
 import { EXERCISES } from "../../data";
-import { type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry, type SlotState } from "../../types";
-import { snapDown, snapNearest } from "../../engine/loads";
+import { type EquipmentProfile, type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry, type SlotState } from "../../types";
+import { atStackEnd, exProfile, isLoadable, snapDown, snapNearest, STATION, stepsKey } from "../../engine/loads";
 import { daysBetween } from "../../engine/plan";
-import { advance, backoffLoad, capStage, evenUp, pauseCut, repStep, EMPTY_STATE, estimateEnv, packetStage, pullCapacity, sharedState, suggest, trendOf, type Suggestion } from "../../engine/progression";
+import { advance, backoffLoad, STACK_REPS, capStage, evenUp, pauseCut, repStep, EMPTY_STATE, estimateEnv, packetStage, pullCapacity, sharedState, suggest, trendOf, type Suggestion } from "../../engine/progression";
 import { parseReps, type Resolved, swapKey, swapOptions } from "../../engine/resolve";
 import { WARM_REST, warmupSets } from "../../engine/warmup";
 import { fmt, useTimer } from "../Timer";
-import { Desc, kg, Modal } from "../common";
+import { Desc, kg, Modal, Seg } from "../common";
 import { boostOf, type SessionCtx, skillSet } from "./ctx";
 
 /** Übungen mit Aufwärmsätzen in dieser Einheit (Schlüssel → Anzahl) */
@@ -18,19 +18,48 @@ export const WarmCtx = createContext<Map<string, number>>(new Map());
 const FB: Feedback[] = ["zuschwer", "schwer", "ok", "leicht", "sehrleicht"];
 
 
-/** Übung für diese Stelle tauschen. Die Wahl gilt je Slot und Ort und bleibt bei Updates erhalten. */
-function SwapDialog({ r, ctx, onClose }: { r: Resolved; ctx: SessionCtx; onClose: () => void }) {
-  const opts = swapOptions(r, ctx.profile, skillSet(ctx.state));
+/** Tausch speichern (je Stelle und Ort) */
+function setSwap(ctx: SessionCtx, r: Resolved, name: string | null) {
   const key = swapKey(r.slotId, ctx.profile.id);
-  const set = (name: string | null) => {
+  ctx.update((st) => {
+    const sw = { ...(st.swaps ?? {}) };
+    // Geführt und das freie Original gewählt: ausdrücklich merken, sonst käme wieder die Maschine (1.50)
+    if (name == null || (name === r.original && !r.guided)) delete sw[key]; else sw[key] = name;
+    return { ...st, swaps: sw };
+  });
+}
+
+/** Ende des Stacks an diesem Gerät festhalten oder aufheben (1.70) */
+function StackDialog({ r, ctx, w, onClose }: { r: Resolved; ctx: SessionCtx; w: number | null; onClose: () => void }) {
+  const k = stepsKey(ctx.profile.id, r.name);
+  const cur = ctx.state.loadSteps?.[k];
+  const save = (max: number | undefined) => {
     ctx.update((st) => {
-      const sw = { ...(st.swaps ?? {}) };
-      // Geführt und das freie Original gewählt: ausdrücklich merken, sonst käme wieder die Maschine (1.50)
-      if (name == null || (name === r.original && !r.guided)) delete sw[key]; else sw[key] = name;
-      return { ...st, swaps: sw };
+      const all = { ...(st.loadSteps ?? {}) };
+      const e = { used: all[k]?.used ?? [], ...(max != null ? { max } : {}) };
+      if (!e.used.length && max == null) delete all[k]; else all[k] = e;
+      return { ...st, loadSteps: all };
     });
     onClose();
   };
+  return (
+    <Modal title="Ende des Stacks" onClose={onClose}>
+      <div className="stack">
+        {cur?.max != null
+          ? <p className="small">Schwerstes Gewicht an diesem Gerät ({ctx.profile.name}): {kg(cur.max)}. Ab da steigt die Übung über Wiederholungen bis {STACK_REPS}, dann über Tempo.</p>
+          : <p className="small">Ist {w != null ? kg(w) : "das eingetragene Gewicht"} das schwerste Gewicht an diesem Gerät, mit Auflagen? Dann steigt die Übung ab da über Wiederholungen bis {STACK_REPS}, dann über Tempo, danach schlägt die App einen Tausch vor.</p>}
+        {cur?.max == null && w != null && <button className="btn primary wide" onClick={() => save(w)}>Ja, {kg(w)} ist das Maximum</button>}
+        {cur?.max != null && w != null && w !== cur.max && <button className="btn wide" onClick={() => save(w)}>Auf {kg(w)} ändern</button>}
+        {cur?.max != null && <button className="btn ghost wide" onClick={() => save(undefined)}>Aufheben</button>}
+      </div>
+    </Modal>
+  );
+}
+
+/** Übung für diese Stelle tauschen. Die Wahl gilt je Slot und Ort und bleibt bei Updates erhalten. */
+function SwapDialog({ r, ctx, onClose }: { r: Resolved; ctx: SessionCtx; onClose: () => void }) {
+  const opts = swapOptions(r, ctx.profile, skillSet(ctx.state));
+  const set = (name: string | null) => { setSwap(ctx, r, name); onClose(); };
   const usable = opts.filter((o) => o.available);
   const missing = opts.filter((o) => !o.available);
   return (
@@ -66,24 +95,26 @@ const EQUIP_LABEL: Record<string, string> = {
 };
 
 /** Heutiges Ziel einer Übung (1.69.1): dieselbe Rechnung für die offene Karte und die eingeklappte Zeile */
-export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | undefined; sug: Suggestion } {
+export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | undefined; sug: Suggestion; prof: EquipmentProfile; band?: string } {
   const st = sharedState(ctx.state.slots, r, estimateEnv(ctx.state, ctx.date));
-  let raw0: Suggestion = suggest(r, st, ctx.week, ctx.profile);
+  // Gelernte Stufen an diesem Gerät (1.70)
+  const prof = exProfile(ctx.profile, r, ctx.state.loadSteps);
+  let raw0: Suggestion = suggest(r, st, ctx.week, prof);
   // Päckchen-Anker (1.42): frischer Leiter-Slot startet eine Stufe höher, wenn das Päckchen über dem Bereich liegt
   // Übertrag (1.44): Wer genug Klimmzüge kann, rudert nicht auf der Grundstufe – die Stufe steigt, wenn sie klar zu leicht ist
   const cap = capStage(r, st, pullCapacity(ctx.state, ctx.date));
   const seed = cap ? null : packetStage(r, st, ctx.state.packets);
   if (cap)
-    raw0 = { ...suggest(r, { ...(st ?? EMPTY_STATE), stage: cap.stage, target: null }, ctx.week, ctx.profile)};
+    raw0 = { ...suggest(r, { ...(st ?? EMPTY_STATE), stage: cap.stage, target: null }, ctx.week, prof)};
   else if (seed != null)
-    raw0 = { ...suggest(r, { ...(st ?? EMPTY_STATE), stage: seed }, ctx.week, ctx.profile)};
+    raw0 = { ...suggest(r, { ...(st ?? EMPTY_STATE), stage: seed }, ctx.week, prof)};
   // Intensiv (1.51.7): der nächste Schritt, den die App nach einem geschafften Training geben würde (Gewicht oder Wdh).
   // Gespeichert wird nur, was du einträgst; das läuft danach ganz normal in die Progression.
   const boosted = boostOf(ctx) && !!st && r.kind === "strength" && raw0.targetReps != null && (r.prog === "double" || r.prog === "reps" || r.prog === "ladder" || r.prog === "weight" || r.prog === "topset");
   if (boosted) {
     const fake = { key: r.key, slotId: r.slotId, name: raw0.name, prog: r.prog, stage: raw0.stage, feedback: "ok", sets: Array.from({ length: r.sets }, () => ({ done: true, reps: raw0.targetReps!, weight: raw0.weight })) } as SessionEntry;
-    const next = advance(r, { ...st!, stage: raw0.stage, target: raw0.targetReps, weight: raw0.weight ?? st!.weight }, fake, ctx.profile, ctx.date);
-    raw0 = { ...suggest(r, next, ctx.week, ctx.profile), hint: "Intensiv: ein Schritt mehr als geplant." };
+    const next = advance(r, { ...st!, stage: raw0.stage, target: raw0.targetReps, weight: raw0.weight ?? st!.weight }, fake, prof, ctx.date);
+    raw0 = { ...suggest(r, next, ctx.week, prof), hint: "Intensiv: ein Schritt mehr als geplant." };
   }
   // Ältere Stände zählten bei Wiederholungs-Progression vom Ziel statt vom Geschafften (2 × 20 → 16): hier nachziehen
   const lastEntry = [...ctx.state.sessions].filter((x) => x.done && x.entries[r.key]?.sets.some((y) => y.done)).sort((a, b) => b.date.localeCompare(a.date))[0]?.entries[r.key];
@@ -101,7 +132,7 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
   const pausedDays = st?.updated && /^\d{4}-/.test(st.updated) ? daysBetween(st.updated, ctx.date) : 0;
   const cut = pauseCut(pausedDays);
   const sug0: Suggestion = cut && raw.weight != null && r.loadable
-    ? { ...raw, weight: snapDown(ctx.profile, r.equip, raw.weight * (1 - cut)), gap: `Nach ${pausedDays} Tagen Pause ${Math.round(cut * 100)} % leichter. Danach geht es normal weiter.` }
+    ? { ...raw, weight: snapDown(prof, r.equip, raw.weight * (1 - cut)), gap: `Nach ${pausedDays} Tagen Pause ${Math.round(cut * 100)} % leichter. Danach geht es normal weiter.` }
     : raw;
   // Weste im Superset (1.46): dieselbe Weste wie der Partner, Wiederholungen ab 6
   const sug: Suggestion = r.vestShared
@@ -109,27 +140,37 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
       ? { ...sug0, weight: r.vestShared.kg, targetReps: r.vestShared.reps, repsLabel: `${r.vestShared.reps}+`, gap: `Ab heute mit Weste, gemeinsam mit ${r.vestShared.partner}.` }
       : { ...sug0, ...(r.vestShared.kg != null ? { weight: r.vestShared.kg } : {}), gap: `Gleiche Weste wie bei ${r.vestShared.partner}: Wiederholungen ab 6, das bleibt Muskelaufbau.` }
     : sug0;
-  return { st, sug };
+  // Ende des Stacks (1.70): erst Wiederholungen bis 20, dann Tempo, dann ein Tauschvorschlag auf der Karte
+  const end = r.prog === "double" && r.loadable && atStackEnd(prof, r.equip, sug.weight);
+  const sugEnd: Suggestion = end && !sug.gap
+    ? { ...sug, gap: (st?.tempo ?? 0) >= 1 ? `Ende des Stacks und ${STACK_REPS} Wdh.: 3 s ablassen, 1–2 s unten halten.` : `Ende des Stacks: weiter über Wiederholungen, bis ${STACK_REPS}.` }
+    : sug;
+  // Bandstärke (1.70): zuletzt benutzte Stärke dieser Übung, sonst keine Vorgabe
+  const band = r.equip === "band" ? lastOfExercise(ctx.state.sessions, sugEnd.name, r.key)?.band : undefined;
+  return { st, sug: sugEnd, prof, band };
 }
 
 /** Konkrete Vorgabe als Text: „3 × 13 · 10 kg“, Halten „3 × 30 s“; ohne festes Ziel der Bereich */
-export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean } = {}): string {
+export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean; short?: boolean; band?: string } = {}): string {
   const rp0 = parseReps(r.reps ?? "");
   const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false } : rp0;
   const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
   if (r.kind === "timer") return `${sug.minutes ?? r.minutes ?? 10} Min`;
   if (r.kind === "interval" && r.interval) return `${r.interval.rounds} × ${fmt(r.interval.work)} / ${fmt(r.interval.rest)}`;
   if (r.kind === "hold") return `${r.sets} × ${sug.seconds ?? r.hold ?? 20} s`;
-  const w = opts.weight !== false && r.loadable && sug.weight != null ? ` · ${kg(sug.weight)}` : "";
-  return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}` : `${r.sets} × ${sug.repsLabel}${w}`;
+  const w = opts.weight !== false && r.loadable && sug.weight != null ? ` · ${kg(sug.weight)}` : opts.weight !== false && opts.band ? ` · ${opts.band}` : "";
+  // Kurzform für die Zeile (1.70): „3 × AMRAP“, der Zusatz („zum Einmessen“, „zuletzt 12“) steht in der offenen Karte
+  const label = opts.short ? sug.repsLabel.replace(/^AMRAP\b.*$/, "AMRAP") : sug.repsLabel;
+  return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}` : `${r.sets} × ${label}${w}`;
 }
 
 export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
   const t = useTimer();
   const [askTrash, setAskTrash] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
+  const [stackOpen, setStackOpen] = useState(false);
   const canSwap = r.kind === "strength" || r.kind === "hold";
-  const { sug } = slotSuggestion(r, ctx);
+  const { sug, st: slotSt, prof, band: lastBand } = slotSuggestion(r, ctx);
   const entry: SessionEntry = session?.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
   const sets: SetEntry[] = Array.from({ length: r.kind === "timer" || r.kind === "interval" ? 1 : r.sets }, (_, i) => entry.sets[i] ?? { done: false });
   const desc = EXERCISES[sug.name]?.desc ?? EXERCISES[r.name]?.desc;
@@ -141,7 +182,11 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   /** Ein Gewicht pro Übung: das eingetragene, sonst der Vorschlag. Beim Top-Satz gilt es für Satz 1, die Back-off-Sätze rechnet die App. */
   const enteredW = entry.sets[0]?.weight ?? null;
   const baseW = enteredW ?? sug.weight;
-  const topBack = r.prog === "topset" && baseW != null ? backoffLoad(ctx.profile, r, baseW) : null;
+  // Ende des Stacks, 20 Wdh. und Tempo ausgereizt (1.70): Tausch auf eine Übung mit mehr Luft nach oben vorschlagen
+  const heavyAlt = r.prog === "double" && (slotSt?.tempo ?? 0) >= 2 && atStackEnd(prof, r.equip, baseW)
+    ? swapOptions(r, ctx.profile, skillSet(ctx.state)).find((o) => { const e = EXERCISES[o.name]?.equip; return o.available && !!e && isLoadable(e) && !STATION.includes(e); })?.name ?? null
+    : null;
+  const topBack = r.prog === "topset" && baseW != null ? backoffLoad(prof, r, baseW) : null;
   const defaultWeight = (i: number) => (r.prog === "topset" && i > 0 ? topBack : baseW);
 
   const writeSet = (i: number, patch: Partial<SetEntry>) =>
@@ -160,11 +205,17 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   const setWeight = (w: number | null) =>
     mut((s) => {
       const e: SessionEntry = s.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
-      const back = r.prog === "topset" && w != null ? backoffLoad(ctx.profile, r, w) : w;
+      const back = r.prog === "topset" && w != null ? backoffLoad(prof, r, w) : w;
       const arr = Array.from({ length: sets.length }, (_, k) => ({ ...(e.sets[k] ?? { done: false }), weight: k > 0 && r.prog === "topset" ? back : w }));
       return { ...s, entries: { ...s.entries, [r.key]: { ...e, name: sug.name, stage: sug.stage, sets: arr } } };
     });
 
+  // Bandstärke (1.70): einmal je Übung und Einheit, Vorschlag ist die zuletzt benutzte
+  const bandOpts = r.equip === "band" && r.kind === "strength" ? ctx.profile.bands : [];
+  const setBand = (band: string) => mut((s) => {
+    const e: SessionEntry = s.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
+    return { ...s, entries: { ...s.entries, [r.key]: { ...e, band } } };
+  });
   const markDone = (i: number) => {
     const cur = sets[i];
     if (cur.done) return writeSet(i, { done: false });
@@ -175,13 +226,14 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
       reps: cur.reps ?? sug.targetReps ?? undefined,
       weight: r.loadable ? cur.weight ?? defaultWeight(i) : null,
     });
+    if (bandOpts.length && !entry.band && lastBand) setBand(lastBand);
     // Nach dem letzten Satz einer Übung keine Pause
     onSetDone(sets.every((x, k) => k === i || x.done));
   };
 
   // Aufwärmsätze: abhaken wie ein Satz, danach 30 s bis zum ersten Arbeitssatz
   const warmN = useContext(WarmCtx).get(r.key) ?? 0;
-  const warmSets = warmN ? warmupSets(r, baseW ?? null, ctx.profile, warmN) : [];
+  const warmSets = warmN ? warmupSets(r, baseW ?? null, prof, warmN) : [];
   const warmDone = entry.warm ?? [];
   const markWarm = (i: number) => {
     const was = !!warmDone[i];
@@ -218,13 +270,17 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
     return { ...s, entries: { ...s.entries, [r.key]: { ...e, sets: arr } } };
   });
 
-  const last = [...ctx.state.sessions].filter((x) => x.done && x.id !== session?.id && x.entries[r.key]?.sets.some((y) => y.done)).sort((a, b) => b.date.localeCompare(a.date))[0]?.entries[r.key];
+  // Zuletzt hängt an der Übung (1.70): jüngster Eintrag dieser Übung, egal an welcher Stelle; erledigte Sätze zählen
+  // auch ohne „Einheit abschließen“. Die eigene Stelle gewinnt bei gleichem Datum.
+  const last = lastOfExercise(ctx.state.sessions, sug.name, r.key, session?.id);
   // Zuletzt: „3 × 12“ bei gleichen Sätzen, sonst „12/11/10“; Gewicht nur, wenn es vom heutigen abweicht
   const lastDone = last?.sets.filter((y) => y.done) ?? [];
   const lastW = lastDone.find((y) => y.weight != null)?.weight;
   const lastReps = lastDone.map((y) => y.reps ?? "?");
+  const lastRp = parseReps(r.reps);
+  const otherRange = lastRp.lo != null && !lastRp.amrap && lastReps.some((x) => typeof x === "number" && (x < lastRp.lo! - 1 || x > (lastRp.hi ?? lastRp.lo!) + 2));
   const lastLine = last && r.kind === "strength" && lastDone.length
-    ? (lastReps.every((x) => x === lastReps[0]) ? `${lastReps.length} × ${lastReps[0]}` : lastReps.join("/")) + (lastW != null && lastW !== sug.weight ? ` mit ${kg(lastW)}` : "")
+    ? (lastReps.every((x) => x === lastReps[0]) ? `${lastReps.length} × ${lastReps[0]}` : lastReps.join("/")) + (lastW != null && lastW !== sug.weight ? ` mit ${kg(lastW)}` : "") + (otherRange ? ", anderer Bereich" : "")
     : null;
   // Konkrete Vorgabe statt des Bereichs: „3 × 13 · 10 kg“. Der Bereich steht in den Details.
   const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
@@ -321,18 +377,26 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         <div className="muted small">Satz 0 aufwärmen: {warmSets.map((w) => `${w.reps} × ${w.kg != null ? kg(w.kg) : "leicht"}`).join(", dann ")}{warmSets.every((w) => w.kg == null) ? " (halbes Gewicht)" : ""}</div>
       )}
       {swapOpen && <SwapDialog r={r} ctx={ctx} onClose={() => setSwapOpen(false)} />}
+      {stackOpen && <StackDialog r={r} ctx={ctx} w={baseW ?? null} onClose={() => setStackOpen(false)} />}
       {r.swapUnavailable && <div className="muted small">Dein Tausch „{r.swapUnavailable}“ geht mit „{ctx.profile.name}“ nicht, heute deshalb das Original.</div>}
       {r.missingEquipment && <div className="note warn small">Für diese Übung fehlt im Profil „{ctx.profile.name}“ Equipment. Nimm eine passende Alternative.</div>}
       {sug.gap && !detailGap && <div className="gap-note small">{sug.gap}</div>}
+      {heavyAlt && <div className="gap-note small">Mehr Luft nach oben: <button className="btn small" onClick={() => setSwap(ctx, r, heavyAlt)}>Tauschen auf {heavyAlt}</button></div>}
       {r.kind === "strength" && (
         <div className="sets">
           {r.loadable && (
             <div className="kg-line">
               <input type="number" inputMode="decimal" className="kg-in" placeholder={sug.weight != null ? String(sug.weight) : "kg"}
                 value={enteredW ?? ""} onChange={(e) => setWeight(e.target.value === "" ? null : parseFloat(e.target.value.replace(",", ".")))}
-                onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(snapNearest(ctx.profile, r.equip, v)); }}
+                onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(STATION.includes(r.equip) ? Math.round(v * 100) / 100 : snapNearest(prof, r.equip, v)); }}
                 aria-label="Gewicht" />
               <span className="muted small">kg{r.equip === "plate" ? (EXERCISES[r.name]?.held ? " Zusatzlast (Scheibe vor der Brust)" : " Zusatzlast (Weste oder Gürtel)") : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
+              {STATION.includes(r.equip) && <button className={`btn ghost small stack-btn${prof.stackOf?.max != null ? " on" : ""}`} onClick={() => setStackOpen(true)} title="Ende des Stacks" aria-label="Ende des Stacks">Max</button>}
+            </div>
+          )}
+          {bandOpts.length > 0 && (
+            <div className="band-line">
+              <Seg value={entry.band ?? lastBand ?? ""} options={bandOpts.map((b) => ({ value: b, label: b }))} onChange={setBand} />
             </div>
           )}
           <div className="set-pills">
@@ -402,4 +466,18 @@ function finishText(f: Finish): string {
   if (f.kind === "myo") return "Letzter Satz mit Myo-Reps: danach drei tiefe Atemzüge (etwa 15 s), dann 3–5 Wiederholungen; bis zu vier Mini-Sätze, Schluss, wenn die Zahl nicht mehr klappt.";
   if (f.kind === "drop") return "Letzter Satz als Drop-Set: bis 1–2 Wiederholungen vor dem Versagen, dann etwa ein Viertel leichter und sofort weiter — zweimal.";
   return `Letzter Satz als mechanischer Drop: ${(f.chain ?? []).join(" → ")}, ohne Pause, jede Stufe bis kurz vor dem Versagen.`;
+}
+
+/** Jüngster Eintrag einer Übung über alle Stellen (1.70); erledigte Sätze zählen auch in nicht abgeschlossenen Einheiten */
+export function lastOfExercise(sessions: Session[], name: string, key: string, skipId?: string): SessionEntry | undefined {
+  let best: { date: string; own: boolean; e: SessionEntry } | undefined;
+  for (const x of sessions) {
+    if (x.id === skipId) continue;
+    for (const e of Object.values(x.entries)) {
+      if (e.name !== name || !e.sets.some((y) => y.done)) continue;
+      const own = e.key === key;
+      if (!best || x.date > best.date || (x.date === best.date && own && !best.own)) best = { date: x.date, own, e };
+    }
+  }
+  return best?.e;
 }

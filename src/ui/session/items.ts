@@ -179,7 +179,8 @@ export function collectItems(ctx: SessionCtx): Item[] {
     const flat = all.flatMap((it, g) => it.resolved.map((r, i) => ({ r, contrast: it.block.type === "contrast" && i === 0, group: it.block.type === "superset" ? g : undefined })))
       .filter((x) => !x.r.guideRule);
     const keys = guidedKeys(flat, ctx.profile, guided - 1);
-    for (const it of all) it.resolved = it.resolved.map((r) => (r.freeChosen || r.swapped || r.guideRule === "never" ? r : (r.guideRule === "high" || keys.has(r.key)) ? toGuided(r, ctx.profile) ?? r : r));
+    // Schwerer Teil eines Kontrastpaares (1.70): nur gegen eine schwer beladbare Variante, sonst frei
+    for (const it of all) it.resolved = it.resolved.map((r, i) => (r.freeChosen || r.swapped || r.guideRule === "never" ? r : (r.guideRule === "high" || keys.has(r.key)) ? toGuided(r, ctx.profile, it.block.type === "contrast" && i === 0) ?? r : r));
   }
   // Nie zwei feste Geräte (Maschine, Kabel) im Superset, auch nicht nach Tausch oder Ortswechsel: dann nacheinander.
   // Ebenso, wenn nur ein Teil des Supersets mit Weste läuft.

@@ -10,6 +10,7 @@ import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../eng
 import type { Resolved } from "../engine/resolve";
 import { allRuns } from "../engine/runs";
 import { warmupKeys } from "../engine/warmup";
+import { exProfile, learnSteps } from "../engine/loads";
 import { fmt, useTimer } from "./Timer";
 import { Collapse, Seg } from "./common";
 import { paceFor } from "../engine/pace";
@@ -39,7 +40,7 @@ import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
 // Dein Tempo (1.51.7): geschätzt aus deinen Häkchen-Uhrzeiten, je Übungsart und Ausrichtung des Ordens
-/** Messpunkte der Einheit (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down, Beweglichkeit nach dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche */
+/** Messpunkte der Einheit (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down, Beweglichkeit seit 1.70 ebenfalls vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche */
 function sessionMess(ctx: SessionCtx) {
   const { state, block, week, roleKey, focus } = ctx;
   const session = state.sessions.find((s) => s.id === sessionId(block.id, week, roleKey));
@@ -62,10 +63,21 @@ export function SessionView(ctx: SessionCtx) {
   const role = roleAt(focus.roles[roleKey], ctx.profile);
   const id = sessionId(block.id, week, roleKey);
   const session = state.sessions.find((s) => s.id === id);
-  const items = useMemo(() => collectItems(ctx).filter((it) => !it.sword || it.drills || it.resolved.length), [ctx]);
+  const items0 = useMemo(() => collectItems(ctx).filter((it) => !it.sword || it.drills || it.resolved.length), [ctx]);
+  const mess = useMemo(() => sessionMess(ctx), [ctx]);
+  // Ausdauer-Schwerpunkt und Ruder-Messpunkt am selben Tag (1.70): ein Element — erst der Test, dann ruhig weiterrudern,
+  // bis die Schwerpunkt-Zeit voll ist. Der Test zählt mit.
+  const rowJoin = useMemo(() => {
+    if (mess.end?.id !== "t-row2k") return null;
+    const i = items0.findIndex((it) => it.block.type === "module" && it.block.module === "sharpen" && it.block.variant === "aerob");
+    return i < 0 ? null : i;
+  }, [mess, items0]);
+  const items = useMemo(() => rowJoin == null ? items0 : items0.map((it, i) => i !== rowJoin ? it : {
+    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Danach ruhig weiterrudern, Sprechtempo", value: Math.max(300, d.value - ROW_TEST_SEC) } : d),
+  }), [items0, rowJoin]);
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
-  const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, ctx.profile).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
+  const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, exProfile(ctx.profile, x, state.loadSteps)).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
   const mob = useMemo(() => mobilityState(state), [state]);
   const warm = roleDrills(role, "wu", ctx.profile, state.user, week, mob);
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short, mob);
@@ -79,13 +91,12 @@ export function SessionView(ctx: SessionCtx) {
   const isOpen = (k: string, done: boolean) => done || (manual[k] ?? false);
   const toggle = (k: string, done: boolean) => setManual((m) => ({ ...m, [k]: !isOpen(k, done) }));
   // Messpunkte (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche
-  const mess = useMemo(() => sessionMess(ctx), [ctx]);
 
   // Teile der Einheit (1.60): Warm-up und Cool-down starten zu, alles andere offen. Langschwert, Schwerpunkt und
   // Training sind eigene Teile in der Reihenfolge des Ordens.
   const [parts, setParts] = useState<Record<string, boolean>>({});
   const flip = (k: string, defOpen = false) => setParts((m) => ({ ...m, [k]: !(m[k] ?? defOpen) }));
-  const runs = useMemo(() => partRuns(items), [items]);
+  const runs = useMemo(() => partRuns(items).map((r) => ({ ...r, idx: r.idx.filter((i) => i !== rowJoin) })).filter((r) => r.idx.length), [items, rowJoin]);
   const swordMeta = (idx: number[]) => {
     const ds = idx.flatMap((i) => (items[i].drills ?? []).map((d) => ({ d, p: items[i].block.type === "module" && (items[i].block as { module: string }).module === "longsword" ? "ls" : (items[i].block as { module: string }).module === "stab" ? "sb" : "dm" })));
     return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length}/${ds.length}` : `${idx.length}`;
@@ -162,7 +173,13 @@ export function SessionView(ctx: SessionCtx) {
       for (const it of items) for (const r of it.resolved) {
         const e = cur.entries[r.key];
         if (!e || !e.sets.some((x) => x.done)) continue;
-        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, ctx.profile, ctx.date, bodyweightOf(st));
+        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, exProfile(ctx.profile, r, st.loadSteps), ctx.date, bodyweightOf(st));
+      }
+      // Gewichtsstufen an Kabel und Maschine lernen (1.70): was du eingetragen hast, gibt es an diesem Gerät
+      let loadSteps = st.loadSteps;
+      for (const it of items) for (const r of it.resolved) {
+        const e = cur.entries[r.key];
+        if (e) loadSteps = learnSteps(loadSteps, ctx.profile.id, r.name, r.equip, e.sets.filter((x) => x.done && x.weight != null).map((x) => x.weight!));
       }
       const beastTimes = { ...st.beastTimes };
       const load = (r: BeastResult) => ({ ...(r.kg != null ? { kg: r.kg } : {}), ...(r.band ? { band: r.band } : {}), ...(r.tech ? { tech: r.tech } : {}), ...(r.adj ? { adj: r.adj } : {}) });
@@ -178,7 +195,7 @@ export function SessionView(ctx: SessionCtx) {
       const ups = st.user.skills == null ? [] : levelUps(st, items.flatMap((it) => (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword
         ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
       const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
-      return { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      return { ...st, user, slots, loadSteps, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
     });
   };
 
@@ -216,9 +233,13 @@ export function SessionView(ctx: SessionCtx) {
         })}
       </WarmCtx.Provider>
 
-      {mess.end && (
+      {/* Späte Messpunkte (1.70): Test und Beweglichkeit gemeinsam vor dem Cool-down — warm, aber noch nicht gedehnt */}
+      {(mess.end || mess.close) && (
         <Part title="Messpunkt" tone="mess" open={parts.me !== false} onToggle={() => flip("me", true)}>
-          <Messpunkt ctx={ctx} def={mess.end} />
+          {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
+          {rowJoin != null && <div className="muted small">Ohne Pause weiter: ruhig rudern, bis die Ausdauerzeit voll ist. Der Test zählt mit.</div>}
+          {rowJoin != null && renderItem(rowJoin)}
+          {mess.close && <MobilityCheck ctx={ctx} />}
         </Part>
       )}
 
@@ -236,11 +257,6 @@ export function SessionView(ctx: SessionCtx) {
           </div>
         )} />
 
-      {mess.close && (
-        <Part title="Abschluss · Beweglichkeit" tone="mess" open={parts.mc !== false} onToggle={() => flip("mc", true)}>
-          <MobilityCheck ctx={ctx} />
-        </Part>
-      )}
 
       <div className="card finish">
         {!session?.done
@@ -410,11 +426,13 @@ function itemProgress(it: Item, session?: Session): { n: number; of: number; don
 /** Eingeklappte Zeile (1.69.1): das heutige Ziel wie in der offenen Karte („3 × 11 · 40 kg“), im Superset je Zeile.
     Wird eine Zeile zu lang, fällt das Gewicht weg, die Wiederholungen bleiben. */
 const ROW_MAX = 34;
+/** Geschätzte Dauer eines 2000-m-Tests (1.70), so viel kürzer wird das ruhige Rudern danach */
+const ROW_TEST_SEC = 480;
 function rowDose(r: Resolved, ctx: SessionCtx): { name: string; dose: string } {
-  const { sug } = slotSuggestion(r, ctx);
+  const { sug, band } = slotSuggestion(r, ctx);
   const name = sug.name || r.name;
-  const full = doseText(r, sug);
-  return { name, dose: name.length + full.length > ROW_MAX ? doseText(r, sug, { weight: false }) : full };
+  const full = doseText(r, sug, { short: true, band });
+  return { name, dose: name.length + full.length > ROW_MAX ? doseText(r, sug, { weight: false, short: true }) : full };
 }
 function ExFold({ it, ctx, p, open, onToggle, children }: { it: Item; ctx: SessionCtx; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   const exact = it.block.type !== "beast" && it.block.type !== "contrast" && it.resolved.length > 0;

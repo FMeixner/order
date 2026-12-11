@@ -16,13 +16,15 @@ describe("Slayer Kraft Kontrast bei hoher Last (1.50)", () => {
       expect(types.slice(0, 2)).toEqual(["contrast", "contrast"]);
     }
   });
-  it("Kniebeuge und Bankdrücken bleiben frei, Rudern wird geführt — auch als Kontrastpartner in der B-Woche", () => {
+  it("Kniebeuge und Bankdrücken bleiben frei, Rudern wird geführt — als Kontrastpartner in der B-Woche schwer beladbar (1.70)", () => {
     for (const ab of ["A", "B"] as const) {
       const names = at(weekOf(ab)).flatMap((x) => x.resolved.map((r) => r.name));
       expect(names).toContain("BB Back Squat");
       expect(names).toContain("BB Bench Press");
       expect(names).not.toContain("BB Row");
-      expect(names).toContain("Cable Row (Seated)");
+      // Einzelübung (A) ans Kabel; schwerer Teil im Kontrastpaar (B) nur schwer beladbar (1.70)
+      expect(names).toContain(ab === "A" ? "Cable Row (Seated)" : "Row Machine (Chest-Supported)");
+      if (ab === "B") { expect(names).toContain("Smith Machine Hip Thrust"); expect(names).not.toContain("Cable Pull-Through"); }
       expect(names).not.toContain("BB Deadlift");
       expect(names).not.toContain("BB Romanian Deadlift");
     }

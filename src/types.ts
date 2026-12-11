@@ -287,6 +287,8 @@ export interface EquipmentProfile {
   quiet?: boolean;
   /** Nur zur Laufzeit: Kein Platz an diesem Tag (Bestien und Übungen ohne Strecke) */
   tight?: boolean;
+  /** Nur zur Laufzeit (1.70): gelernte Stufen einer Übung an Kabel oder Maschine; max = Ende des Stacks erreicht */
+  stackOf?: { equip: Equip; list: number[]; max?: number };
 }
 
 /** Bänder im Profil (1.48): abgehakt (oder alt: Stärken eingetragen) und mindestens eine Stärke */
@@ -414,9 +416,13 @@ export interface SlotState {
   /** Nur zur Laufzeit: Gewicht ist aus einer verwandten Übung geschätzt (nie gespeichert) */
   estimated?: { from: string; kg: number; reps: number; how?: "measured" | "family" | "bridge"; bw?: boolean };
   /** Nur zur Laufzeit: Gewicht wurde aus einem anderen Wiederholungsbereich umgerechnet (nie gespeichert) */
-  shifted?: { kg: number; reps: number };
+  shifted?: { kg: number; reps: number; e1rm?: number };
+  /** Eigenes Verhältnis dieser Stelle zur gemeinsamen Leistung der Übung (1.70, gelernt; 1 = Epley stimmt) */
+  cal?: number;
   /** Übung ohne Gewicht hat die Wiederholungsgrenze erreicht: weiter mit Zusatzlast */
   loaded?: boolean;
+  /** Stack-Ende (1.70): Einheiten mit 20 Wiederholungen am schwersten Gewicht (danach Tempo, dann Tauschvorschlag) */
+  tempo?: number;
 }
 
 export interface SetEntry { done: boolean; reps?: number; weight?: number | null; seconds?: number; /** Wann der Satz abgehakt wurde (ISO mit Uhrzeit) — Voraussetzung fürs Zuordnen von Herzraten */ doneAt?: string }
@@ -432,6 +438,8 @@ export interface SessionEntry {
   stage?: number;
   /** Aufwärmsätze abgehakt (zählen nicht für Volumen und Progression) */
   warm?: boolean[];
+  /** Bandstärke bei Bandübungen (1.70) */
+  band?: string;
 }
 
 /** Ergebnis einer Bestie in einer Einheit. Lastbestien: Gewicht (kg, je Hantel) oder Band, dazu die Zeit im Timecap. */
@@ -472,6 +480,8 @@ export interface AppState {
   ideas?: { date: string; text: string; done?: boolean }[];
   /** Notiz an der Übung (1.34), z. B. Sitzhöhe: Schlüssel `${profileId}|${Übungsname}`, gilt über alle Orden und Wochen */
   exNotes?: Record<string, string>;
+  /** Gewichtsstufen je Ort und Übung an Kabel und Maschine (1.70): benutzte Gewichte und Ende des Stacks. Schlüssel `${profileId}|${Name}` */
+  loadSteps?: Record<string, { used: number[]; max?: number }>;
   /** Eigene Päckchengrößen je Bestienübung (Wiederholungen am Stück = ein halber Satz) */
   packets?: Record<string, number>;
   /** Ansage-Drill: Sprache und Schrift, nur Sprache oder nur Schrift */

@@ -11,7 +11,7 @@
       "BB Back Squat": 1.0, "Box Squat": 1.0, "BB Front Squat": 0.82, "KB Goblet Squat": 0.35, "DB Goblet Squat": 0.35, "Leg Press": 1.7, "Single-Leg Leg Press": 0.8
     },
     "Heben": {
-      "BB Deadlift": 1.0, "Trap Bar Deadlift": 1.05, "BB Romanian Deadlift": 0.75, "DB Romanian Deadlift": 0.28, "BB Hip Thrust": 1.0, "Hip Thrust Machine": 0.9
+      "BB Deadlift": 1.0, "Trap Bar Deadlift": 1.05, "BB Romanian Deadlift": 0.75, "DB Romanian Deadlift": 0.28, "BB Hip Thrust": 1.0, "Hip Thrust Machine": 0.9, "Smith Machine Hip Thrust": 1.0
     },
     "Ziehen": {
       "Cable Lat Pulldown": 1.0, "Cable Lat Pulldown (Underhand)": 1.05, "Cable Lat Pulldown (V-Grip)": 1.05,

@@ -18,3 +18,18 @@ describe("Geführte Variante: freies Original bleibt wählbar (1.50)", () => {
     expect(keys.has(r.key)).toBe(false);
   });
 });
+
+describe("Kontrastpaar, schwerer Teil (1.70)", () => {
+  const gym = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
+  it("Deadlift wird zum Hip Thrust an der Multipresse, nicht zum Pull-Through am Kabel", () => {
+    const r = resolveSlot({ id: "w-fr-3b", name: "BB Deadlift", sets: 3, reps: "4-5", prog: "double" } as never, gym)!;
+    expect(toGuided(r, gym)!.name).toBe("Cable Pull-Through");
+    const h = toGuided(r, gym, true)!;
+    expect(h.name).toBe("Smith Machine Hip Thrust");
+    expect(h.reps).toBe("4-5");
+  });
+  it("ohne schwere Variante bleibt der schwere Teil frei", () => {
+    const r = resolveSlot({ id: "x", name: "BB Back Squat", sets: 3, reps: "5-6", prog: "double" } as never, gym)!;
+    expect(toGuided(r, gym, true)).toBeNull();
+  });
+});

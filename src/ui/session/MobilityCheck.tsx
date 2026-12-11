@@ -1,4 +1,4 @@
-/* Beweglichkeit messen (1.60): Back-Saver Sit-and-Reach und Back-Scratch, je Seite, nach dem Cool-down. Beide Seiten
+/* Beweglichkeit messen (1.60): Back-Saver Sit-and-Reach und Back-Scratch, je Seite, seit 1.70 vor dem Cool-down. Beide Seiten
    werden gespeichert (kein „bester Wert“); beim Back-Scratch dazu, welche Hand nicht weiterkam. Daraus macht
    `mobilityState` die leise Korrektur in Warm-up und Cool-down. Wie jeder Messpunkt: der Mülleimer (1.67) löscht ihn für heute, die nächste Einheit fragt wieder. */
 import { useEffect, useState } from "react";
