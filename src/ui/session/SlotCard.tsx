@@ -3,9 +3,9 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { TrashAsk, TrashBtn } from "./Trash";
 import { EXERCISES } from "../../data";
 import { type EquipmentProfile, type Feedback, FEEDBACK_LABEL, type Finish, type Session, type SessionEntry, type SetEntry, type SlotState } from "../../types";
-import { atStackEnd, exProfile, isLoadable, snapDown, snapNearest, STATION, stepsKey } from "../../engine/loads";
+import { snapDown, snapNearest } from "../../engine/loads";
 import { daysBetween } from "../../engine/plan";
-import { advance, backoffLoad, STACK_REPS, capStage, evenUp, pauseCut, repStep, EMPTY_STATE, estimateEnv, packetStage, pullCapacity, sharedState, suggest, trendOf, type Suggestion } from "../../engine/progression";
+import { advance, backoffLoad, capStage, evenUp, pauseCut, repStep, EMPTY_STATE, estimateEnv, packetStage, pullCapacity, sharedState, suggest, trendOf, type Suggestion } from "../../engine/progression";
 import { parseReps, type Resolved, swapKey, swapOptions } from "../../engine/resolve";
 import { WARM_REST, warmupSets } from "../../engine/warmup";
 import { fmt, useTimer } from "../Timer";
@@ -27,34 +27,6 @@ function setSwap(ctx: SessionCtx, r: Resolved, name: string | null) {
     if (name == null || (name === r.original && !r.guided)) delete sw[key]; else sw[key] = name;
     return { ...st, swaps: sw };
   });
-}
-
-/** Ende des Stacks an diesem Gerät festhalten oder aufheben (1.70) */
-function StackDialog({ r, ctx, w, onClose }: { r: Resolved; ctx: SessionCtx; w: number | null; onClose: () => void }) {
-  const k = stepsKey(ctx.profile.id, r.name);
-  const cur = ctx.state.loadSteps?.[k];
-  const save = (max: number | undefined) => {
-    ctx.update((st) => {
-      const all = { ...(st.loadSteps ?? {}) };
-      const { max: _m, ...prev } = all[k] ?? { used: [] };
-      const e = { ...prev, ...(max != null ? { max } : {}) };
-      if (!e.used.length && max == null) delete all[k]; else all[k] = e;
-      return { ...st, loadSteps: all };
-    });
-    onClose();
-  };
-  return (
-    <Modal title="Ende des Stacks" onClose={onClose}>
-      <div className="stack">
-        {cur?.max != null
-          ? <p className="small">Schwerstes Gewicht an diesem Gerät ({ctx.profile.name}): {kg(cur.max)}. Ab da steigt die Übung über Wiederholungen bis {STACK_REPS}, dann über Tempo.</p>
-          : <p className="small">Ist {w != null ? kg(w) : "das eingetragene Gewicht"} das schwerste Gewicht an diesem Gerät, mit Auflagen? Dann steigt die Übung ab da über Wiederholungen bis {STACK_REPS}, dann über Tempo, danach schlägt die App einen Tausch vor.</p>}
-        {cur?.max == null && w != null && <button className="btn primary wide" onClick={() => save(w)}>Ja, {kg(w)} ist das Maximum</button>}
-        {cur?.max != null && w != null && w !== cur.max && <button className="btn wide" onClick={() => save(w)}>Auf {kg(w)} ändern</button>}
-        {cur?.max != null && <button className="btn ghost wide" onClick={() => save(undefined)}>Aufheben</button>}
-      </div>
-    </Modal>
-  );
 }
 
 /** Übung für diese Stelle tauschen. Die Wahl gilt je Slot und Ort und bleibt bei Updates erhalten. */
@@ -98,8 +70,7 @@ const EQUIP_LABEL: Record<string, string> = {
 /** Heutiges Ziel einer Übung (1.69.1): dieselbe Rechnung für die offene Karte und die eingeklappte Zeile */
 export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | undefined; sug: Suggestion; prof: EquipmentProfile; band?: string } {
   const st = sharedState(ctx.state.slots, r, estimateEnv(ctx.state, ctx.date));
-  // Gelernte Stufen an diesem Gerät (1.70)
-  const prof = exProfile(ctx.profile, r, ctx.state.loadSteps);
+  const prof = ctx.profile;
   let raw0: Suggestion = suggest(r, st, ctx.week, prof);
   // Päckchen-Anker (1.42): frischer Leiter-Slot startet eine Stufe höher, wenn das Päckchen über dem Bereich liegt
   // Übertrag (1.44): Wer genug Klimmzüge kann, rudert nicht auf der Grundstufe – die Stufe steigt, wenn sie klar zu leicht ist
@@ -141,14 +112,9 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
       ? { ...sug0, weight: r.vestShared.kg, targetReps: r.vestShared.reps, repsLabel: `${r.vestShared.reps}+`, gap: `Ab heute mit Weste, gemeinsam mit ${r.vestShared.partner}.` }
       : { ...sug0, ...(r.vestShared.kg != null ? { weight: r.vestShared.kg } : {}), gap: `Gleiche Weste wie bei ${r.vestShared.partner}: Wiederholungen ab 6, das bleibt Muskelaufbau.` }
     : sug0;
-  // Ende des Stacks (1.70): erst Wiederholungen bis 20, dann Tempo, dann ein Tauschvorschlag auf der Karte
-  const end = r.prog === "double" && r.loadable && atStackEnd(prof, r.equip, sug.weight);
-  const sugEnd: Suggestion = end && !sug.gap
-    ? { ...sug, gap: (st?.tempo ?? 0) >= 1 ? `Ende des Stacks und ${STACK_REPS} Wdh.: 3 s ablassen, 1–2 s unten halten.` : `Ende des Stacks: weiter über Wiederholungen, bis ${STACK_REPS}.` }
-    : sug;
   // Bandstärke (1.70): zuletzt benutzte Stärke dieser Übung, sonst keine Vorgabe
-  const band = r.equip === "band" ? lastOfExercise(ctx.state.sessions, sugEnd.name, r.key)?.band : undefined;
-  return { st, sug: sugEnd, prof, band };
+  const band = r.equip === "band" ? lastOfExercise(ctx.state.sessions, sug.name, r.key)?.band : undefined;
+  return { st, sug: sug, prof, band };
 }
 
 /** Konkrete Vorgabe als Text: „3 × 13 · 10 kg“, Halten „3 × 30 s“; ohne festes Ziel der Bereich */
@@ -169,9 +135,8 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   const t = useTimer();
   const [askTrash, setAskTrash] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
-  const [stackOpen, setStackOpen] = useState(false);
   const canSwap = r.kind === "strength" || r.kind === "hold";
-  const { sug, st: slotSt, prof, band: lastBand } = slotSuggestion(r, ctx);
+  const { sug, prof, band: lastBand } = slotSuggestion(r, ctx);
   const entry: SessionEntry = session?.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
   const sets: SetEntry[] = Array.from({ length: r.kind === "timer" || r.kind === "interval" ? 1 : r.sets }, (_, i) => entry.sets[i] ?? { done: false });
   const desc = EXERCISES[sug.name]?.desc ?? EXERCISES[r.name]?.desc;
@@ -183,10 +148,6 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   /** Ein Gewicht pro Übung: das eingetragene, sonst der Vorschlag. Beim Top-Satz gilt es für Satz 1, die Back-off-Sätze rechnet die App. */
   const enteredW = entry.sets[0]?.weight ?? null;
   const baseW = enteredW ?? sug.weight;
-  // Ende des Stacks, 20 Wdh. und Tempo ausgereizt (1.70): Tausch auf eine Übung mit mehr Luft nach oben vorschlagen
-  const heavyAlt = r.prog === "double" && (slotSt?.tempo ?? 0) >= 2 && atStackEnd(prof, r.equip, baseW)
-    ? swapOptions(r, ctx.profile, skillSet(ctx.state)).find((o) => { const e = EXERCISES[o.name]?.equip; return o.available && !!e && isLoadable(e) && !STATION.includes(e); })?.name ?? null
-    : null;
   const topBack = r.prog === "topset" && baseW != null ? backoffLoad(prof, r, baseW) : null;
   const defaultWeight = (i: number) => (r.prog === "topset" && i > 0 ? topBack : baseW);
 
@@ -378,21 +339,18 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         <div className="muted small">Satz 0 aufwärmen: {warmSets.map((w) => `${w.reps} × ${w.kg != null ? kg(w.kg) : "leicht"}`).join(", dann ")}{warmSets.every((w) => w.kg == null) ? " (halbes Gewicht)" : ""}</div>
       )}
       {swapOpen && <SwapDialog r={r} ctx={ctx} onClose={() => setSwapOpen(false)} />}
-      {stackOpen && <StackDialog r={r} ctx={ctx} w={baseW ?? null} onClose={() => setStackOpen(false)} />}
       {r.swapUnavailable && <div className="muted small">Dein Tausch „{r.swapUnavailable}“ geht mit „{ctx.profile.name}“ nicht, heute deshalb das Original.</div>}
       {r.missingEquipment && <div className="note warn small">Für diese Übung fehlt im Profil „{ctx.profile.name}“ Equipment. Nimm eine passende Alternative.</div>}
       {sug.gap && !detailGap && <div className="gap-note small">{sug.gap}</div>}
-      {heavyAlt && <div className="gap-note small">Mehr Luft nach oben: <button className="btn small" onClick={() => setSwap(ctx, r, heavyAlt)}>Tauschen auf {heavyAlt}</button></div>}
       {r.kind === "strength" && (
         <div className="sets">
           {r.loadable && (
             <div className="kg-line">
               <input type="number" inputMode="decimal" className="kg-in" placeholder={sug.weight != null ? String(sug.weight) : "kg"}
                 value={enteredW ?? ""} onChange={(e) => setWeight(e.target.value === "" ? null : parseFloat(e.target.value.replace(",", ".")))}
-                onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(STATION.includes(r.equip) ? Math.round(v * 100) / 100 : snapNearest(prof, r.equip, v)); }}
+                onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(snapNearest(prof, r.equip, v)); }}
                 aria-label="Gewicht" />
               <span className="muted small">kg{r.equip === "plate" ? (EXERCISES[r.name]?.held ? " Zusatzlast (Scheibe vor der Brust)" : " Zusatzlast (Weste oder Gürtel)") : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
-              {STATION.includes(r.equip) && <button className={`btn ghost small stack-btn${prof.stackOf?.max != null ? " on" : ""}`} onClick={() => setStackOpen(true)} title="Ende des Stacks" aria-label="Ende des Stacks">Max</button>}
             </div>
           )}
           {bandOpts.length > 0 && (

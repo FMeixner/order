@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.70.2] – 2026-12-11
+
+### Behoben
+- **Vergangene Tage zeigten alte Übungsnamen** (Montag Chin-Up statt Lat Pulldown, am Dienstag erledigte Übungen als offen). Ursache war die Umbenennung der Übungen in 1.65: Die beim Abschließen gespeicherte Fassung eines Tages behielt die alten Namen, die Einträge trugen schon die neuen. Jetzt werden auch diese Fassungen umbenannt; deine Einträge waren nie weg.
+- **Haken einheitlich:** Schwert-, Bestien- und Drill-Zeilen haben jetzt denselben Kreis, dieselbe Farbe und denselben Abstand vom Rand wie erledigte Übungskarten.
+- **Ausdauer nach dem 2000-m-Test:** Das ruhige Rudern füllt auf 20 Minuten Ausdauer auf. Die Restzeit richtet sich nach deiner Testzeit; bis du sie einträgst, rechnet die App mit der letzten (angezeigt als „ca.“).
+
+### Entfernt
+- **Gewichtsstufen je Maschine und „Max“ (Ende des Stacks)** aus 1.70.0/1.70.1 sind wieder raus, auf deinen Wunsch: Eingaben an Kabel und Maschine laufen wieder übers Raster des Orts, die gelernten Werte sind gelöscht. Ein neuer Anlauf kommt später.
+
 ## [1.70.1] – 2026-12-11
 
 ### Behoben

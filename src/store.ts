@@ -1,7 +1,6 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, Weekday } from "./types";
-import { learnSteps } from "./engine/loads";
 
 const KEY = "order:v1";
 
@@ -87,20 +86,8 @@ export function migrate(raw: unknown): AppState {
   quietDays(s);
   s.equipment = s.equipment.map((e) => ({ ...e, has: { ...base_has(), ...(e.has ?? {}) } }));
   renameExercises(s);
-  // 1.70: Gewichtsstufen an Kabel und Maschine aus dem Verlauf lernen (einmalig)
-  if (!s.loadSteps) {
-    let steps: AppState["loadSteps"] = {};
-    for (const se of s.sessions ?? []) for (const e of Object.values(se.entries ?? {})) {
-      // Ohne Katalog (der Speicher lädt keine Daten): alle Gewichte merken, wirken tun sie nur an Kabel und Maschine
-      if (se.profileId) steps = learnSteps(steps, se.profileId, e.name, null, (e.sets ?? []).filter((x) => x.done && x.weight != null).map((x) => x.weight!)) ?? steps;
-    }
-    s.loadSteps = steps;
-  }
-  // 1.70.1: Übernommenes war aufs 2,5-kg-Raster gerundet — vorläufig, bis an diesem Gerät ein echtes Gewicht eingetragen wird
-  if ((s.loadStepsV ?? 0) < 2) {
-    s.loadSteps = Object.fromEntries(Object.entries(s.loadSteps ?? {}).map(([k, v]) => [k, { ...v, legacy: true }]));
-    s.loadStepsV = 2;
-  }
+  // 1.70.2: gelernte Gewichtsstufen (1.70) wieder entfernt
+  delete (s as { loadSteps?: unknown }).loadSteps; delete (s as { loadStepsV?: unknown }).loadStepsV;
   // 0.75: Umbenennung Witcher → Slayer. 0.91: Soldier und Gladiator ziehen ein, ihre Phasen laufen auf dem Erben weiter
   renameFocus(s);
   // 0.78: Der Schalter „Leicht“ ist weg; der alte „Diese Woche −1 Satz“-Stand wird beim Laden entfernt
@@ -201,6 +188,15 @@ function renameExercises(s: AppState): void {
     const entries: typeof se.entries = {};
     for (const [k, e] of Object.entries(se.entries)) entries[renameKey(k)] = { ...e, key: renameKey(e.key), name: RENAMED[e.name] ?? e.name };
     return { ...se, entries };
+  });
+  // 1.70.2: Die Fassung beim Abschließen (`plan`) trägt die Namen von damals. Ohne Umbenennen passten die (umbenannten)
+  // Einträge nicht mehr: Übungen standen als nicht erledigt da, geführte Varianten fehlten (Montag Chin-Up statt Lat Pulldown).
+  s.sessions = s.sessions.map((se) => {
+    if (!se.plan) return se;
+    const before = JSON.stringify(se.plan);
+    let txt = before;
+    for (const [o, n] of Object.entries(RENAMED)) if (txt.includes(JSON.stringify(o))) txt = txt.split(JSON.stringify(o)).join(JSON.stringify(n));
+    return txt === before ? se : { ...se, plan: JSON.parse(txt) };
   });
   if (s.swaps) s.swaps = Object.fromEntries(Object.entries(s.swaps).map(([k, v]) => [k, RENAMED[v] ?? v]));
   // Eingefrorene Orden: alte Übungsnamen im eingefrorenen Stand umbenennen (die Fassung selbst bleibt, kein stilles „Übernehmen“)

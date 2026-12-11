@@ -1103,9 +1103,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 :root[data-season] .part-title, :root[data-season] .part-title .chev { color: color-mix(in srgb, var(--part) 72%, var(--text)); }
 :root[data-season] .day-btn.today .day { color: color-mix(in srgb, var(--amber) 75%, var(--text)); }
 
-/* Ende des Stacks (1.70) */
-.kg-line .stack-btn { padding: 4px 8px; min-height: 0; font-size: 12px; margin-left: auto; border-color: transparent; background: none; color: var(--muted); }
-.kg-line .stack-btn.on { border-color: var(--teal); color: var(--teal); }
 
 /* Haken mittig (1.70.1): gezeichnet statt Schriftzeichen, das ✓ der Systemschrift sitzt nicht in der Mitte */
 .ex-dot, .slot-done-check { font-size: 0 !important; }
@@ -1115,3 +1112,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.2 4 7.6 8.6 2.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .slot-done-check:not(:empty)::after { width: 12px; height: 12px; }
+
+/* Einheitliche Haken (1.70.2): eingeklappte Zeilen (Schwert, Bestie, Drills) sitzen und sehen aus wie erledigte Übungskarten
+   — gleicher Abstand vom Rand (Kartenrand 1 + Innenabstand 16), gleicher Kreis (22 px), gleiche Farbe */
+.ex-row { grid-template-columns: 22px minmax(0, 1fr) auto; padding-left: 16px; padding-right: 16px; }
+.ex-row .ex-dot, .messpunkt .ex-dot { width: 22px; height: 22px; }
+.ex-row.done .ex-dot, .part .ex-row.done .ex-dot, .part .messpunkt.done .ex-dot { background: var(--teal-dim); border-color: transparent; color: var(--text); }
+.ex-row.done .ex-dot::after, .messpunkt.done .ex-dot::after, .slot-done-check::after { width: 12px !important; height: 12px !important; }
+.ex-row.done { opacity: 1; }
+.ex-row.done > * { opacity: .55; }

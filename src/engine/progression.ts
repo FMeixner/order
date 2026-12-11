@@ -18,7 +18,7 @@
    auf die Stufen des Profils um. Stand zuletzt »leicht« an, darf es dabei die nächsthöhere Stufe sein. */
 import type { AppState, EquipmentProfile, Feedback, Focus, SessionEntry, SlotState } from "../types";
 import { EXERCISES, TRANSFER } from "../data";
-import { atStackEnd, loadScale, snapDown, snapNearest, stepLoad } from "./loads";
+import { loadScale, snapDown, snapNearest, stepLoad } from "./loads";
 import { musclesOf } from "./volume";
 import { parseReps, type Resolved } from "./resolve";
 
@@ -53,8 +53,6 @@ const TRANSFER_CAP = 15;
 const MOVE_CAP = 30;
 /** Ab diesem Sprung gilt die Lückenregel bei festen Wiederholungen */
 export const FIXED_GAP = 0.075;
-/** Ende des Stacks (1.70): so weit über Wiederholungen, dann Tempo und Tauschvorschlag */
-export const STACK_REPS = 20;
 const RIR: Record<Feedback, number> = { zuschwer: 0, schwer: 0, ok: 1, leicht: 3, sehrleicht: 4 };
 
 /** Nächste Last und relativer Sprung dorthin */
@@ -561,12 +559,6 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
         else if (extended && (fb === "leicht" || fb === "sehrleicht")) s.target = Math.min(ceil, Math.max(lo, minReps + (fb === "sehrleicht" ? 2 : 1)));
         else if (rp.lo !== null) s.target = Math.min(ceil, Math.max(landFloor(r.name, lo), minReps + (fb === "schwer" ? 0 : 1)));
       }
-      // Ende des Stacks (1.70): Wiederholungen bis 20, danach Tempo; zählt die Einheiten mit 20 am schwersten Gewicht
-      if (r.loadable && atStackEnd(p, r.equip, s.weight)) {
-        const cap = Math.max(STACK_REPS, rp.hi ?? 0);
-        s.target = Math.min(s.target ?? cap, cap);
-        if (allDone && minReps >= cap && fb !== "schwer") s.tempo = (s.tempo ?? 0) + 1;
-      } else delete s.tempo;
       break;
     }
     case "weight":

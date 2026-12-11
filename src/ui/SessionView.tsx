@@ -10,7 +10,6 @@ import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../eng
 import type { Resolved } from "../engine/resolve";
 import { allRuns } from "../engine/runs";
 import { warmupKeys } from "../engine/warmup";
-import { exProfile, learnSteps } from "../engine/loads";
 import { fmt, useTimer } from "./Timer";
 import { Collapse, Seg } from "./common";
 import { paceFor } from "../engine/pace";
@@ -32,7 +31,7 @@ import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 import { addPairEdit, pairKey } from "../engine/pairs";
 import { mobilityState } from "../engine/mobility";
-import { messMinutes } from "../engine/messpunkte";
+import { messMinutes, valuesOf } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
 import { TechRate } from "./session/TechRate";
 import { blockReady, levelUps } from "../engine/technique";
@@ -72,12 +71,20 @@ export function SessionView(ctx: SessionCtx) {
     const i = items0.findIndex((it) => it.block.type === "module" && it.block.module === "sharpen" && it.block.variant === "aerob");
     return i < 0 ? null : i;
   }, [mess, items0]);
+  // Ausdauer sammeln (1.70.2, Friedrich): 20 Minuten insgesamt. Der Rest hängt an deiner Testzeit — heute eingetragen,
+  // sonst die letzte, sonst geschätzt — auf die volle Minute aufgerundet.
+  const rowTest = useMemo(() => {
+    const all = valuesOf(state, "t-row2k");
+    const today = all.find((r) => r.date === ctx.date);
+    return { sec: today?.value ?? all.filter((r) => r.date < ctx.date).pop()?.value ?? ROW_TEST_SEC, exact: !!today };
+  }, [state, ctx.date]);
+  const rowRest = Math.max(60, Math.ceil((ROW_CARDIO_SEC - rowTest.sec) / 60) * 60);
   const items = useMemo(() => rowJoin == null ? items0 : items0.map((it, i) => i !== rowJoin ? it : {
-    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Ruhig weiterrudern, Sprechtempo", value: Math.max(300, d.value - ROW_TEST_SEC), groups: d.groups.map((g) => ({ ...g, value: Math.max(300, g.value - ROW_TEST_SEC) })) } : d),
-  }), [items0, rowJoin]);
+    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Ruhig weiterrudern, Sprechtempo", value: rowRest, groups: d.groups.map((g, k) => ({ ...g, sets: k ? 0 : 1, value: rowRest })).filter((g) => g.sets) } : d),
+  }), [items0, rowJoin, rowRest]);
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
-  const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, exProfile(ctx.profile, x, state.loadSteps)).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
+  const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, ctx.profile).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
   const mob = useMemo(() => mobilityState(state), [state]);
   const warm = roleDrills(role, "wu", ctx.profile, state.user, week, mob);
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short, mob);
@@ -173,13 +180,7 @@ export function SessionView(ctx: SessionCtx) {
       for (const it of items) for (const r of it.resolved) {
         const e = cur.entries[r.key];
         if (!e || !e.sets.some((x) => x.done)) continue;
-        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, exProfile(ctx.profile, r, st.loadSteps), ctx.date, bodyweightOf(st));
-      }
-      // Gewichtsstufen an Kabel und Maschine lernen (1.70): was du eingetragen hast, gibt es an diesem Gerät
-      let loadSteps = st.loadSteps;
-      for (const it of items) for (const r of it.resolved) {
-        const e = cur.entries[r.key];
-        if (e) loadSteps = learnSteps(loadSteps, ctx.profile.id, r.name, r.equip, e.sets.filter((x) => x.done && x.weight != null).map((x) => x.weight!));
+        slots[r.key] = advance(r, sharedState(slots, r, estimateEnv(st, ctx.date)), e, ctx.profile, ctx.date, bodyweightOf(st));
       }
       const beastTimes = { ...st.beastTimes };
       const load = (r: BeastResult) => ({ ...(r.kg != null ? { kg: r.kg } : {}), ...(r.band ? { band: r.band } : {}), ...(r.tech ? { tech: r.tech } : {}), ...(r.adj ? { adj: r.adj } : {}) });
@@ -195,7 +196,7 @@ export function SessionView(ctx: SessionCtx) {
       const ups = st.user.skills == null ? [] : levelUps(st, items.flatMap((it) => (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword
         ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
       const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
-      return { ...st, user, slots, loadSteps, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      return { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
     });
   };
 
@@ -240,9 +241,9 @@ export function SessionView(ctx: SessionCtx) {
             const ds = items[rowJoin].drills ?? [];
             const sec = ds.reduce((a, d) => a + (d.mode === "hold" ? d.groups.reduce((b, g) => b + g.value * g.sets, 0) : 0), 0);
             return {
-              label: `dann ${Math.round(sec / 60)} Min ruhig`,
+              label: `dann ${Math.round(sec / 60)} Min ruhig${rowTest.exact ? "" : " (ca.)"}`,
               done: allDrillsDone(ds, session?.drills ?? {}, "sh"),
-              node: <><div className="muted small">Danach ohne Pause weiter, ruhig im Sprechtempo: Das ist dein Ausdauer-Schwerpunkt, der Test zählt mit.</div>
+              node: <><div className="muted small">Danach ohne Pause weiter, ruhig im Sprechtempo, bis 20 Minuten Ausdauer voll sind: Der Test zählt mit. {rowTest.exact ? "Rest nach deiner Testzeit." : "Die Restzeit passt sich an, sobald du deine Testzeit einträgst."}</div>
                 <DrillList drills={ds} done={session?.drills ?? {}} prefix="sh" onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))} /></>,
             };
           })() : undefined} />}
@@ -435,6 +436,8 @@ function itemProgress(it: Item, session?: Session): { n: number; of: number; don
 const ROW_MAX = 34;
 /** Geschätzte Dauer eines 2000-m-Tests (1.70), so viel kürzer wird das ruhige Rudern danach */
 const ROW_TEST_SEC = 480;
+/** Ausdauer insgesamt an diesem Tag, Test eingerechnet (1.70.2) */
+const ROW_CARDIO_SEC = 20 * 60;
 function rowDose(r: Resolved, ctx: SessionCtx): { name: string; dose: string } {
   const { sug, band } = slotSuggestion(r, ctx);
   const name = sug.name || r.name;

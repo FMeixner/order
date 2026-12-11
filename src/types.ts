@@ -287,8 +287,6 @@ export interface EquipmentProfile {
   quiet?: boolean;
   /** Nur zur Laufzeit: Kein Platz an diesem Tag (Bestien und Übungen ohne Strecke) */
   tight?: boolean;
-  /** Nur zur Laufzeit (1.70): gelernte Stufen einer Übung an Kabel oder Maschine; max = Ende des Stacks erreicht */
-  stackOf?: { equip: Equip; list: number[]; max?: number };
 }
 
 /** Bänder im Profil (1.48): abgehakt (oder alt: Stärken eingetragen) und mindestens eine Stärke */
@@ -421,8 +419,6 @@ export interface SlotState {
   cal?: number;
   /** Übung ohne Gewicht hat die Wiederholungsgrenze erreicht: weiter mit Zusatzlast */
   loaded?: boolean;
-  /** Stack-Ende (1.70): Einheiten mit 20 Wiederholungen am schwersten Gewicht (danach Tempo, dann Tauschvorschlag) */
-  tempo?: number;
 }
 
 export interface SetEntry { done: boolean; reps?: number; weight?: number | null; seconds?: number; /** Wann der Satz abgehakt wurde (ISO mit Uhrzeit) — Voraussetzung fürs Zuordnen von Herzraten */ doneAt?: string }
@@ -480,10 +476,6 @@ export interface AppState {
   ideas?: { date: string; text: string; done?: boolean }[];
   /** Notiz an der Übung (1.34), z. B. Sitzhöhe: Schlüssel `${profileId}|${Übungsname}`, gilt über alle Orden und Wochen */
   exNotes?: Record<string, string>;
-  /** Gewichtsstufen je Ort und Übung an Kabel und Maschine (1.70): benutzte Gewichte und Ende des Stacks. Schlüssel `${profileId}|${Name}` */
-  loadSteps?: Record<string, { used: number[]; max?: number; /** aus dem Verlauf vor 1.70, gerundet: vorläufig bis zur ersten echten Eingabe */ legacy?: boolean }>;
-  /** Stand der Stufen-Übernahme (1.70.1) */
-  loadStepsV?: number;
   /** Eigene Päckchengrößen je Bestienübung (Wiederholungen am Stück = ein halber Satz) */
   packets?: Record<string, number>;
   /** Ansage-Drill: Sprache und Schrift, nur Sprache oder nur Schrift */

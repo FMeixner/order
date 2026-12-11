@@ -93,3 +93,17 @@ describe("Doppelte Übungen zusammengeführt (0.60)", () => {
     expect(m.slots["kas-5|Cable Curl"]?.weight).toBe(25);
   });
 });
+
+describe("Fassung beim Abschließen umbenennen (1.70.2)", () => {
+  it("alte Namen im gespeicherten Tagesplan passen nach dem Umbenennen wieder zu den Einträgen", () => {
+    const st = migrate({ ...JSON.parse(JSON.stringify(v030)), sessions: [{
+      id: "s1", date: "2026-12-07", blockId: "b", focusId: "slayer", week: 5, role: "r", profileId: "p", drills: {}, done: true,
+      entries: { "w-mo-4c|Close-Grip Chin-Up": { key: "w-mo-4c|Close-Grip Chin-Up", slotId: "w-mo-4c", name: "Close-Grip Chin-Up", prog: "double", sets: [{ done: true, reps: 6 }] } },
+      plan: { name: "Oberkörper schwer", blocks: [{ type: "single", slot: { id: "w-mo-4c", name: "Close-Grip Chin-Up", sets: 4, reps: "6", prog: "double" } }] },
+    }] } as never);
+    const se = st.sessions.find((x) => x.id === "s1")!;
+    expect(Object.keys(se.entries)).toEqual(["w-mo-4c|Chin-Up (Close-Grip)"]);
+    expect(JSON.stringify(se.plan)).toContain("Chin-Up (Close-Grip)");
+    expect(JSON.stringify(se.plan)).not.toContain("Close-Grip Chin-Up");
+  });
+});
