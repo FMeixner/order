@@ -123,7 +123,7 @@ export function formatWeightList(list: number[]): string {
 /** Geräte mit Steckgewicht: Stufen je Maschine verschieden, deshalb gelernt statt fester Schrittweite */
 export const STATION: Equip[] = ["cable", "machine"];
 export const stepsKey = (profileId: string, name: string) => `${profileId}|${name}`;
-type Steps = Record<string, { used: number[]; max?: number }> | undefined;
+type Steps = Record<string, { used: number[]; max?: number; legacy?: boolean }> | undefined;
 
 /** Profil für eine Übung: Die Stufen kommen aus den Gewichten, die du an diesem Gerät schon benutzt hast. Dazwischen
     nichts erfinden; darunter und darüber in der Schrittweite des Orts, darüber höchstens bis zum Ende des Stacks. */
@@ -142,13 +142,15 @@ export function exProfile(p: EquipmentProfile, r: { name: string; equip: Equip }
   return { ...p, stackOf: { equip: r.equip, list: [...out].sort((a, b) => a - b), ...(e.max != null ? { max: e.max } : {}) } };
 }
 
-/** Benutzte Gewichte merken (nur Kabel und Maschine) */
+/** Benutzte Gewichte merken (nur Kabel und Maschine). `legacy`: Übernahme aus altem Verlauf, vorläufig */
 export function learnSteps(steps: Steps, profileId: string, name: string, equip: Equip | null, weights: number[]): Steps {
   if (equip != null && !STATION.includes(equip)) return steps;
   const ws = weights.filter((w) => w > 0).map(round);
   if (!ws.length) return steps;
   const k = stepsKey(profileId, name);
   const cur = steps?.[k] ?? { used: [] };
+  // Übernommene Werte von vor 1.70 waren aufs Raster gerundet (1.70.1): die erste echte Eingabe ersetzt sie
+  if (cur.legacy) { const { legacy: _l, ...rest } = cur; return { ...(steps ?? {}), [k]: { ...rest, used: [...new Set(ws)].sort((a, b) => a - b) } }; }
   const used = [...new Set([...cur.used, ...ws])].sort((a, b) => a - b);
   if (used.length === cur.used.length) return steps;
   return { ...(steps ?? {}), [k]: { ...cur, used } };

@@ -39,4 +39,11 @@ describe("Gelernte Stufen an Kabel und Maschine (1.70)", () => {
     expect(st.tempo).toBe(1);
     expect(suggest(r, st, 1, p).targetReps).toBe(20);
   });
+  it("übernommene, gerundete Werte gelten nur bis zur ersten echten Eingabe (1.70.1)", () => {
+    const steps = { "gym|Cable Row (Seated)": { used: [45, 47.5, 50], legacy: true, max: 60 } };
+    const next = learnSteps(steps, "gym", "Cable Row (Seated)", "cable", [45.5, 45.5])!;
+    expect(next["gym|Cable Row (Seated)"]).toEqual({ used: [45.5], max: 60 });
+    const after = learnSteps(next, "gym", "Cable Row (Seated)", "cable", [52.5])!;
+    expect(after["gym|Cable Row (Seated)"].used).toEqual([45.5, 52.5]);
+  });
 });

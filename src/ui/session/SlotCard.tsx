@@ -36,7 +36,8 @@ function StackDialog({ r, ctx, w, onClose }: { r: Resolved; ctx: SessionCtx; w: 
   const save = (max: number | undefined) => {
     ctx.update((st) => {
       const all = { ...(st.loadSteps ?? {}) };
-      const e = { used: all[k]?.used ?? [], ...(max != null ? { max } : {}) };
+      const { max: _m, ...prev } = all[k] ?? { used: [] };
+      const e = { ...prev, ...(max != null ? { max } : {}) };
       if (!e.used.length && max == null) delete all[k]; else all[k] = e;
       return { ...st, loadSteps: all };
     });

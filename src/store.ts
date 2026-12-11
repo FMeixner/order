@@ -96,6 +96,11 @@ export function migrate(raw: unknown): AppState {
     }
     s.loadSteps = steps;
   }
+  // 1.70.1: Übernommenes war aufs 2,5-kg-Raster gerundet — vorläufig, bis an diesem Gerät ein echtes Gewicht eingetragen wird
+  if ((s.loadStepsV ?? 0) < 2) {
+    s.loadSteps = Object.fromEntries(Object.entries(s.loadSteps ?? {}).map(([k, v]) => [k, { ...v, legacy: true }]));
+    s.loadStepsV = 2;
+  }
   // 0.75: Umbenennung Witcher → Slayer. 0.91: Soldier und Gladiator ziehen ein, ihre Phasen laufen auf dem Erben weiter
   renameFocus(s);
   // 0.78: Der Schalter „Leicht“ ist weg; der alte „Diese Woche −1 Satz“-Stand wird beim Laden entfernt

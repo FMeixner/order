@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.70.1] – 2026-12-11
+
+### Behoben
+- **Gewichtsstufen aus dem alten Verlauf:** Vor 1.70 wurden Eingaben an Kabel und Maschine aufs 2,5-kg-Raster gerundet, die Übernahme hat also gerundete statt echter Stufen gelernt. Diese Werte gelten jetzt nur noch vorläufig: Sobald du an einem Gerät ein echtes Gewicht einträgst, ersetzt es sie, danach zählt nur noch, was du wirklich benutzt.
+- **2000-m-Test und Ausdauer-Schwerpunkt** sind jetzt wirklich ein Element: Test und das ruhige Weiterrudern stehen in derselben Karte („m:ss · dann 7 Min ruhig“), die Karte gilt erst mit beidem als erledigt. Die Zeit fürs ruhige Rudern zieht den Test jetzt auch in der Uhr ab (vorher stand dort weiter die volle Zeit).
+- **Haken mittig:** Die Haken in erledigten Zeilen sind gezeichnet statt ein Schriftzeichen und sitzen jetzt in der Mitte des Kreises.
+
 ## [1.70.0] – 2026-12-11
 
 ### Neu

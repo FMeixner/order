@@ -73,7 +73,7 @@ export function SessionView(ctx: SessionCtx) {
     return i < 0 ? null : i;
   }, [mess, items0]);
   const items = useMemo(() => rowJoin == null ? items0 : items0.map((it, i) => i !== rowJoin ? it : {
-    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Danach ruhig weiterrudern, Sprechtempo", value: Math.max(300, d.value - ROW_TEST_SEC) } : d),
+    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Ruhig weiterrudern, Sprechtempo", value: Math.max(300, d.value - ROW_TEST_SEC), groups: d.groups.map((g) => ({ ...g, value: Math.max(300, g.value - ROW_TEST_SEC) })) } : d),
   }), [items0, rowJoin]);
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
@@ -236,9 +236,16 @@ export function SessionView(ctx: SessionCtx) {
       {/* Späte Messpunkte (1.70): Test und Beweglichkeit gemeinsam vor dem Cool-down — warm, aber noch nicht gedehnt */}
       {(mess.end || mess.close) && (
         <Part title="Messpunkt" tone="mess" open={parts.me !== false} onToggle={() => flip("me", true)}>
-          {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
-          {rowJoin != null && <div className="muted small">Ohne Pause weiter: ruhig rudern, bis die Ausdauerzeit voll ist. Der Test zählt mit.</div>}
-          {rowJoin != null && renderItem(rowJoin)}
+          {mess.end && <Messpunkt ctx={ctx} def={mess.end} follow={rowJoin != null ? (() => {
+            const ds = items[rowJoin].drills ?? [];
+            const sec = ds.reduce((a, d) => a + (d.mode === "hold" ? d.groups.reduce((b, g) => b + g.value * g.sets, 0) : 0), 0);
+            return {
+              label: `dann ${Math.round(sec / 60)} Min ruhig`,
+              done: allDrillsDone(ds, session?.drills ?? {}, "sh"),
+              node: <><div className="muted small">Danach ohne Pause weiter, ruhig im Sprechtempo: Das ist dein Ausdauer-Schwerpunkt, der Test zählt mit.</div>
+                <DrillList drills={ds} done={session?.drills ?? {}} prefix="sh" onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))} /></>,
+            };
+          })() : undefined} />}
           {mess.close && <MobilityCheck ctx={ctx} />}
         </Part>
       )}

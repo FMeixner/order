@@ -481,7 +481,9 @@ export interface AppState {
   /** Notiz an der Übung (1.34), z. B. Sitzhöhe: Schlüssel `${profileId}|${Übungsname}`, gilt über alle Orden und Wochen */
   exNotes?: Record<string, string>;
   /** Gewichtsstufen je Ort und Übung an Kabel und Maschine (1.70): benutzte Gewichte und Ende des Stacks. Schlüssel `${profileId}|${Name}` */
-  loadSteps?: Record<string, { used: number[]; max?: number }>;
+  loadSteps?: Record<string, { used: number[]; max?: number; /** aus dem Verlauf vor 1.70, gerundet: vorläufig bis zur ersten echten Eingabe */ legacy?: boolean }>;
+  /** Stand der Stufen-Übernahme (1.70.1) */
+  loadStepsV?: number;
   /** Eigene Päckchengrößen je Bestienübung (Wiederholungen am Stück = ein halber Satz) */
   packets?: Record<string, number>;
   /** Ansage-Drill: Sprache und Schrift, nur Sprache oder nur Schrift */
