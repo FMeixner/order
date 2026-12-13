@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.71.0] – 2026-12-13
+
+### Geändert
+- **A- und B-Wochen wechseln je Tag nach erledigten Einheiten**, nicht mehr nach der Kalenderwoche. Fällt etwa der Samstag in der B-Woche aus, kommt nächste Woche wieder B – vorher war das Kontrastpaar dann erst nach vier Wochen wieder dran. Gekürzte Tage zählen als erledigt, „Fällt aus“ nicht. Gilt für alle Orden mit A/B (Slayer, Gladiator, Conqueror, Monk, Acrobat) und überall: Tagesansicht, Dauer, Volumen, Wochenansicht. Ohne Ausfall bleibt alles wie bisher.
+
 ## [1.70.3] – 2026-12-11
 
 ### Geändert

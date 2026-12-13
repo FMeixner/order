@@ -19,7 +19,7 @@ describe("Wiedereinstieg (1.51.8)", () => {
   });
   it("Einheiten im Fenster: halbe Sätze, keine Bestie; danach normal", () => {
     const st = { ...base, reentry: { from: "2026-11-23" }, sessions: [done("kraft_a", "2026-11-23")] } as never;
-    const normal = focusFor(base, b as never, 2)!, re = focusFor(st, b as never, 2)!;
+    const normal = focusFor({ ...base, sessions: [done("kraft_a", "2026-11-23")] } as never, b as never, 2)!, re = focusFor(st, b as never, 2)!;
     const sets = (f: typeof normal, rk: string) => f.roles[rk].blocks.flatMap(slotsOf).reduce((a, s) => a + (s.sets ?? 0), 0);
     expect(sets(re, "home_hypertrophie")).toBeLessThan(sets(normal, "home_hypertrophie")); // Do 26.11. im Fenster
     expect(re.roles.home_hypertrophie.blocks.some((x) => x.type === "beast")).toBe(false);

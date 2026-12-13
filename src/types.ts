@@ -62,7 +62,7 @@ export interface Slot {
   /** AMRAP nur zum Einmessen (1.52, lineare Progression): einmal so viele wie gehen, danach eine feste Zahl
       (der schwächste Satz), gesteigert wie gewohnt (ok +1, sehr leicht +2, schwer hält) */
   calibrate?: boolean;
-  /** Nur in A-Wochen (ungerade) oder B-Wochen (gerade) */
+  /** Nur in A- oder B-Einheiten. Seit 1.71 je Tag nach erledigten Einheiten (`rotationLetter`), nicht nach Kalenderwoche */
   rotation?: "A" | "B";
   note?: string;
   /** Dosis ist ein Vorschlag, noch nicht bestätigt */

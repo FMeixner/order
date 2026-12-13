@@ -358,6 +358,31 @@ export function medleySequence(state: AppState, b: PlanBlock): string[] {
   return out;
 }
 
+/** A oder B für einen Trainingstag (1.71, Friedrich): Es zählt, wie oft dieser Tag in der Phase schon erledigt wurde
+    (gerade → A, ungerade → B), nicht die Kalenderwoche. Fällt ein Tag aus, kommt nächste Woche derselbe Buchstabe —
+    sonst käme etwa ein Kontrastpaar nach einem ausgefallenen Samstag erst nach vier Wochen wieder. Gekürzte Tage zählen
+    als erledigt, „Fällt aus“ nicht. Für kommende Wochen nimmt die App an, dass jeder nicht abgesagte Tag stattfindet. */
+export function rotationLetter(state: AppState, b: PlanBlock, role: string, week: number): "A" | "B" {
+  const done = state.sessions.filter((s) => s.blockId === b.id && s.done);
+  const last = done.reduce((m, s) => Math.max(m, s.week), 0);
+  const upto = Math.min(week, last + 1);
+  let n = done.filter((s) => s.role === role && s.week < upto).length;
+  for (let v = upto; v < week; v++) if (!state.dayAdj?.[`${b.id}:${v}:${role}`]?.skip) n++;
+  return n % 2 === 0 ? "A" : "B";
+}
+/** Blöcke der anderen Rotation entfernen, je Tag nach `rotationLetter`. Danach trägt kein Block mehr eine Rotation,
+    alle späteren Filter (`week % 2`) lassen ihn durch. */
+function rotationShape(state: AppState, b: PlanBlock, week: number, f: Focus): Focus {
+  let changed = false;
+  const roles = Object.fromEntries(Object.entries(f.roles).map(([rk, r]) => {
+    if (!r.blocks.some((x) => x.rotation)) return [rk, r];
+    changed = true;
+    const ab = rotationLetter(state, b, rk, week);
+    return [rk, { ...r, blocks: r.blocks.filter((x) => !x.rotation || x.rotation === ab).map((x) => { const { rotation: _r, ...rest } = x; return rest as Block; }) }];
+  }));
+  return changed ? { ...f, roles } : f;
+}
+
 export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | null {
   const base = blockFocus(b);
   if (!base) return null;
@@ -366,6 +391,8 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const f = highLoadFinish(highLoadShape(med?.length ? blockFocus(b, med[(week - 1) % med.length]) ?? base : base, bw, week), bw);
   const n = trainingDays(state, b).length;
   let shaped = shapeFocus(f, n);
+  // A/B nach Einheit (1.71): jeder Tag wechselt erst, wenn er erledigt ist
+  shaped = rotationShape(state, b, week, shaped);
   // Kurz: gekürzte Rolle (die vier Kernübungen, Bestie eine Klasse kürzer, Schwertübungen einen Satz weniger, Ziel 35 Minuten); an jedem Tag möglich.
   // Die übrigen Tage gleichen aus, wenn das Ziel des Ordens leidet.
   // Gemerkter Kurztag: die ganze Woche gleicht aus. Spontan: nur die Tage danach.

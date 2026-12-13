@@ -802,6 +802,7 @@ describe("Zeitbudget der Bestie", () => {
   it("Bestie plus Rest der Einheit bleibt in der Tagesdauer (Rolle, mindestens Orden-Richtwert)", async () => {
     const { pickBeast, beastBudget, beastMinutes } = await import("./plan");
     const { estimateRole, blockSeconds } = await import("./duration");
+    const { rotationLetter } = await import("./weekplan");
     const s = sample();
     for (const f of Object.values(FOCUS_BY_ID)) for (const [rk, role] of Object.entries(f.roles)) for (const b of role.blocks) {
       if (b.type !== "beast" || b.pool?.length) continue;
@@ -811,7 +812,11 @@ describe("Zeitbudget der Bestie", () => {
         const x = pickBeast(b, opts);
         if (!x) continue;
         const budget = beastBudget(b, opts);
-        const rest = estimateRole(role, prof, st.user, week).total - blockSeconds(b, prof) / 60;
+        // A/B je Tag nach erledigten Einheiten (1.71): die Rolle so, wie die Woche sie zeigt
+        const ab = rotationLetter(st as never, st.plan[0] as never, rk, week);
+        if (b.rotation && b.rotation !== ab) continue; // Bestie der anderen Rotation ist diese Woche nicht da
+        const shown = { ...role, blocks: role.blocks.filter((x) => !x.rotation || x.rotation === ab).map((x) => ({ ...x, rotation: undefined })) };
+        const rest = estimateRole(shown, prof, st.user, week).total - blockSeconds(b, prof) / 60;
         if (budget < 6) continue; // Tag ohne Platz: kürzeste Bestie
         expect(rest + beastMinutes(x, undefined).min, `${f.id}.${rk} ${prof.id} W${week} ${x.name}`).toBeLessThanOrEqual((role.cap ?? Math.max(role.minutes, f.session_min)) + 0.5);
       }
