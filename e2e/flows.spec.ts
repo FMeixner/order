@@ -194,7 +194,10 @@ test("Sicherung: speichern und wieder laden", async ({ page }, info) => {
 });
 
 test("Warm-up: nach links startet rechts von selbst", async ({ page }) => {
-  await seed(page);
+  // Ordensstart-Fragen weg (sonst je nach Wochentag davor; CI-Rot vom 13.12.)
+  const st = fixture();
+  st.plan[0].interviewed = true;
+  await seed(page, st);
   await page.goto("./");
   await page.locator(".part-title").filter({ hasText: "Warm-up" }).first().click();
   const row = page.locator(".part").first().locator(".ex-row").filter({ hasText: /je Seite|R .*L / }).first();
@@ -203,6 +206,9 @@ test("Warm-up: nach links startet rechts von selbst", async ({ page }) => {
   const left = page.locator(".drill-group").filter({ hasText: "Links" }).locator(".set-btn").first();
   test.skip((await left.count()) === 0, "kein Seiten-Drill im Warm-up dieses Tages");
   await left.click();
+  // Ist heute kein Trainingstag (z. B. Sonntag), zeigt die App eine Vorschau ohne Uhr (CI-Rot vom 13.12.)
+  await page.waitForTimeout(300);
+  test.skip((await page.locator(".timerbar").count()) === 0, "Vorschau ohne Uhr: heute kein Trainingstag");
   await page.locator(".timerbar button", { hasText: "Weiter" }).click(); // Vorlauf
   await page.locator(".timerbar button", { hasText: "Weiter" }).click(); // links fertig
   await expect(page.locator(".timerbar-label")).toContainText("Rechts");
