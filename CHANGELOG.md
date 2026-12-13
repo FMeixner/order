@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.71.1] – 2026-12-13
+
+### Geändert
+- **Slayer zu Hause, Kontrastpaare der B-Woche:** DB Deadlift (neu im Katalog) mit Broad Jump statt KB Deadlift, und DB Row mit Chest-to-Bar Pull-Ups statt Jump Shrug. Chest-to-Bar ist strikt gemeint, ohne Kipping, so schnell wie möglich hoch. In einer laufenden Phase nach „Übernehmen“ im Plan, sofort über den Tausch ⇄.
+
 ## [1.71.0] – 2026-12-13
 
 ### Geändert

@@ -550,7 +550,8 @@
     "equip": "bodyweight",
     "needs": [
       "bar"
-    ]
+    ],
+    "desc": "Strikt, ohne Kipping: aus dem ruhigen Hang so schnell wie möglich hoch, bis die Brust die Stange berührt, kontrolliert absenken."
   },
   "Chin Tuck (Hold)": {
     "equip": "bodyweight",
@@ -975,6 +976,10 @@
   },
   "KB Deadlift": {
     "equip": "kettlebell"
+  },
+  "DB Deadlift": {
+    "equip": "dumbbell",
+    "desc": "Je eine Kurzhantel neben den Füßen, Hüfte zurück, Rücken lang, aus den Beinen hochdrücken und oben die Hüfte strecken. Gewicht je Hand."
   },
   "KB Press (Half-Kneeling)": {
     "equip": "kettlebell"
