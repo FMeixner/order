@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.71.3] – 2026-12-13
+
+### Geändert
+- **Schwerpunkt-Karte wie ein Messpunkt:** Haken vorn, nur der kurze Name („Ausdauer“ statt „Schwerpunkt 2: Ausdauer“ – die Überschrift sagt es schon), rechts die Dauer („15 Min“), der Mülleimer sitzt in der aufgeklappten Karte wie beim Messpunkt.
+
 ## [1.71.2] – 2026-12-13
 
 ### Behoben

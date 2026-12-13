@@ -1121,3 +1121,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .ex-row.done .ex-dot::after, .messpunkt.done .ex-dot::after, .slot-done-check::after { width: 12px !important; height: 12px !important; }
 .ex-row.done { opacity: 1; }
 .ex-row.done > * { opacity: .55; }
+
+/* Schwerpunkt-Karte wie ein Messpunkt (1.71.3), aber ohne roten Rand */
+:root[data-season] .messpunkt.focus-mod, .messpunkt.focus-mod { border-color: var(--border); }

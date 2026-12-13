@@ -319,9 +319,24 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
     const id = setTimeout(() => setOpen(false), 2500);
     return () => clearTimeout(id);
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Schwerpunkt wie ein Messpunkt (1.71.3): Haken vorn, kurzer Name (die Überschrift sagt schon „Schwerpunkt“),
+  // Dauer rechts, Mülleimer in der aufgeklappten Karte
+  if (slot) {
+    const secs = drills.every((d) => d.mode === "hold") ? drills.reduce((a, d) => a + d.groups.reduce((x, g) => x + g.value * g.sets, 0), 0) : 0;
+    const short = it.fill ?? (b.module === "sharpen" ? SHARPEN[b.variant]?.name ?? b.variant : title);
+    return (
+      <Collapse className={`messpunkt focus-mod${allDone ? " done" : ""}`} open={open || trash.ask} onOpenChange={setOpen}
+        title={<span className="row" style={{ gap: 8, alignItems: "center" }}><span className="ex-dot" aria-hidden>{allDone ? "✓" : ""}</span>{short}</span>}
+        meta={secs ? `${Math.round(secs / 60)} Min` : `${drills.length} Übungen`}>
+        {trash.dialog}
+        {b.module === "sharpen" && <div className="muted small">{SHARPEN[b.variant]?.why}</div>}
+        <DrillList drills={drills} done={session?.drills ?? {}} prefix={prefix} onToggle={(k, i) => mut((s) => toggleDrill(s, k, i))} />
+        <div className="row wrap">{trash.btn}</div>
+      </Collapse>
+    );
+  }
   return (
-    <Collapse title={title} meta={run ? `${drills.length} Abschnitte` : `${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open || trash.ask} onOpenChange={setOpen}
-      extra={slot ? trash.btn : undefined}>
+    <Collapse title={title} meta={run ? `${drills.length} Abschnitte` : `${drills.length} Übungen`} tone={isWeaponModule(b.module) ? "teal" : "amber"} open={open || trash.ask} onOpenChange={setOpen}>
       {trash.dialog}
       {run && <div className="muted small">{run.f.how} Tempo nach Sprechtest: ruhig = ganze Sätze, zügig = kurze Sätze, hart = einzelne Wörter. Ohne Laufstrecke: gleiche Abschnitte auf Ruderer oder Rad.</div>}
       {it.sword && <div className="muted small">Statt {MODULE_LABEL[it.sword.module]}: „{ctx.profile.name}“ hat kein Schwert und keinen Stock. Mit Stock kommt hier dein {MODULE_LABEL[it.sword.module]}-Block.</div>}

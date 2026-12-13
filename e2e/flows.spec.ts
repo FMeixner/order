@@ -541,18 +541,19 @@ test("Hilfe: Abschnitte zu, Suche öffnet Treffer und blendet den Rest aus", asy
 test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, „Mehr“ holt ihn zurück (1.67)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
-  const title = /^Schwerpunkt:|^Mehr vom Ordensziel/;
+  // Seit 1.71.3 sieht die Schwerpunkt-Karte aus wie ein Messpunkt (kurzer Name, Klasse focus-mod)
+  const cards = page.locator(".focus-mod");
   let found = false;
   for (const d of await page.locator(".day-btn").all()) {
     await d.click();
-    const card = page.getByText(title).first();
+    const card = cards.first();
     if (await card.count()) { await card.click(); found = true; break; }
   }
   expect(found).toBe(true);
   await page.getByRole("button", { name: "Für heute löschen", exact: true }).first().click();
   await expect(page.getByText("Sicher, dass du dieses Element aus dem heutigen Training löschen willst?")).toBeVisible();
   await page.getByRole("button", { name: "Ja", exact: true }).click();
-  await expect(page.getByText(title)).toHaveCount(0);
+  await expect(cards).toHaveCount(0);
   const st = await stored(page);
   expect(st.plan.some((b: { sharpen?: string }) => b.sharpen === "off")).toBe(false);
   expect(Object.values(st.dropToday ?? {}).flat()).toContain("slot");
@@ -560,7 +561,7 @@ test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, „Meh
   await expect(page.locator(".adjust-btn .dot-changed")).toBeVisible();
   await page.locator(".adjust-btn").click();
   await page.getByRole("button", { name: /Heutigen Trainingstag wiederherstellen/ }).click();
-  await expect(page.getByText(title).first()).toBeVisible();
+  await expect(cards.first()).toBeVisible();
   await expect(page.locator(".adjust-btn .dot-changed")).toHaveCount(0);
 });
 test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile mit //", async ({ page }) => {
