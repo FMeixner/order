@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.71.2] – 2026-12-13
+
+### Behoben
+- **Vorschau der Folgewoche bei A/B:** Ein Tag der laufenden Woche, der noch offen ist (etwa der Freitag, den du am Sonntag nachholst), galt für die Vorschau als ausgefallen – die nächste Woche zeigte dann denselben Buchstaben. Jetzt gilt ein offener Tag der laufenden Woche als „kommt noch“, außer er ist abgesagt oder ein späterer Tag der Woche ist schon erledigt.
+
 ## [1.71.1] – 2026-12-13
 
 ### Geändert

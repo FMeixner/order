@@ -362,22 +362,35 @@ export function medleySequence(state: AppState, b: PlanBlock): string[] {
     (gerade → A, ungerade → B), nicht die Kalenderwoche. Fällt ein Tag aus, kommt nächste Woche derselbe Buchstabe —
     sonst käme etwa ein Kontrastpaar nach einem ausgefallenen Samstag erst nach vier Wochen wieder. Gekürzte Tage zählen
     als erledigt, „Fällt aus“ nicht. Für kommende Wochen nimmt die App an, dass jeder nicht abgesagte Tag stattfindet. */
-export function rotationLetter(state: AppState, b: PlanBlock, role: string, week: number): "A" | "B" {
+export function rotationLetter(state: AppState, b: PlanBlock, role: string, week: number, order: string[] = []): "A" | "B" {
   const done = state.sessions.filter((s) => s.blockId === b.id && s.done);
   const last = done.reduce((m, s) => Math.max(m, s.week), 0);
-  const upto = Math.min(week, last + 1);
+  const upto = Math.min(week, last);
   let n = done.filter((s) => s.role === role && s.week < upto).length;
-  for (let v = upto; v < week; v++) if (!state.dayAdj?.[`${b.id}:${v}:${role}`]?.skip) n++;
+  const skipped = (v: number) => !!state.dayAdj?.[`${b.id}:${v}:${role}`]?.skip;
+  for (let v = Math.max(upto, 1); v < week; v++) {
+    if (v < last) continue;
+    // Laufende Woche (die jüngste mit Einheiten, 1.71.2): Ein offener Tag gilt als ausgefallen, wenn er abgesagt ist
+    // oder ein späterer Tag der Woche schon erledigt wurde — sonst kommt er noch (heute nachgeholt, später in der Woche).
+    if (v === last && !done.some((s) => s.role === role && s.week === v)) {
+      const i = order.indexOf(role);
+      const later = i >= 0 && done.some((s) => s.week === v && order.indexOf(s.role) > i);
+      if (skipped(v) || later) continue;
+    } else if (v > last && skipped(v)) continue;
+    n++;
+  }
   return n % 2 === 0 ? "A" : "B";
 }
 /** Blöcke der anderen Rotation entfernen, je Tag nach `rotationLetter`. Danach trägt kein Block mehr eine Rotation,
     alle späteren Filter (`week % 2`) lassen ihn durch. */
 function rotationShape(state: AppState, b: PlanBlock, week: number, f: Focus): Focus {
+  if (!Object.values(f.roles).some((r) => r.blocks.some((x) => x.rotation))) return f;
+  const order = dayRoleMap(state, b, f, week).map((d) => d.role);
   let changed = false;
   const roles = Object.fromEntries(Object.entries(f.roles).map(([rk, r]) => {
     if (!r.blocks.some((x) => x.rotation)) return [rk, r];
     changed = true;
-    const ab = rotationLetter(state, b, rk, week);
+    const ab = rotationLetter(state, b, rk, week, order);
     return [rk, { ...r, blocks: r.blocks.filter((x) => !x.rotation || x.rotation === ab).map((x) => { const { rotation: _r, ...rest } = x; return rest as Block; }) }];
   }));
   return changed ? { ...f, roles } : f;
