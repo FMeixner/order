@@ -152,9 +152,9 @@ export function checkpointDue(state: AppState, blockStart: string, domain: strin
   return addDays(ref, CHECKPOINT_EVERY) <= today && !(state.checkpoints?.[id] ?? []).some((r) => r.date === today);
 }
 
-export function saveCheckpoint(st: AppState, testId: string, blockId: string, value: number, raw: string, date: string): AppState {
+export function saveCheckpoint(st: AppState, testId: string, blockId: string, value: number, raw: string, date: string, session?: string): AppState {
   const keep = (st.checkpoints?.[testId] ?? []).filter((r) => r.date !== date);
-  const entry: TestResult = { date, blockId, value, raw };
+  const entry: TestResult = { date, blockId, value, raw, ...(session ? { session } : {}) };
   return { ...st, checkpoints: { ...(st.checkpoints ?? {}), [testId]: [...keep, entry].sort((a, b) => a.date.localeCompare(b.date)) } };
 }
 

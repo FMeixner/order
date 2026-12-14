@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { DM_VARIANTS, FOCUS_BY_ID, LS_VARIANTS, SB_VARIANTS, SKILLS, SWORD } from "../data";
-import { moduleDrills, pathLevel, pathList, pathNext, PATHS, swordLevel, swordList, swordNext, weaponTag } from "./plan";
+import { moduleDrills, pathLevel, pathList, pathNext, swordLevel, swordList, swordNext, weaponTag } from "./plan";
 import { swordSeconds, weaponSeconds } from "./duration";
 import { emptyState } from "../store";
 
 const ids = (v: string, skills: string[] | null) => swordList(v, skills).map((d) => d.id);
 /** Verdichtete Fassungen aller Stufen vor deiner (Einnorden), wie sie swordList vor den Stufen-Inhalt stellt */
-const echo = (lv: number) => SWORD.levels.slice(0, lv).flatMap((l) => l.echo ?? []);
-const echoOf = (m: "longsword" | "stab", lv: number) => PATHS[m].levels.slice(0, lv).flatMap((l) => l.echo ?? []);
+const rawEcho = (lv: number) => SWORD.levels.slice(0, lv).flatMap((l) => l.echo ?? []);
+/** Seit 1.75.1 eine Zeile „Einnorden“ statt einer Karte je Basic */
+const echo = (lv: number) => (lv > 0 ? [{ id: "sword-einnorden" }] : []);
+const echoOf = (m: "longsword" | "stab", lv: number) => (lv > 0 ? [{ id: `${m}-einnorden` }] : []);
+const einn = (skills: string[]) => swordList("lernweg", skills).find((d) => d.id === "sword-einnorden");
 const allSwordSkills = SWORD.levels.flatMap((l) => (l.skill ? [l.skill] : []));
 
 describe("Schwert-Lernweg", () => {
@@ -23,13 +26,16 @@ describe("Schwert-Lernweg", () => {
   it("Lernweg: Inhalt der Stufe, danach freies Üben; feste Formate bleiben", () => {
     expect(ids("lernweg", ["schwert_hiebe"])).toEqual([...echo(1), ...DM_VARIANTS.stiche, ...DM_VARIANTS.lernweg].map((d) => d.id));
     expect(ids("bookend", ["schwert_hiebe"])).toEqual(DM_VARIANTS.bookend.map((d) => d.id));
-    expect(moduleDrills("einzelmesser", { ...emptyState().user, skills: ["schwert_hiebe"] }, 1).map((d) => d.id)).toEqual([...echo(1), ...DM_VARIANTS.stiche].map((d) => d.id));
+    // als Klammer oder halber Tag ohne die lange Bahn (1.75.1)
+    expect(moduleDrills("einzelmesser", { ...emptyState().user, skills: ["schwert_hiebe"] }, 1).map((d) => d.id)).toEqual([...echo(1), ...DM_VARIANTS.stiche.filter((d) => !d.id.endsWith("bahn"))].map((d) => d.id));
   });
   it("höhere Stufen schließen tiefere ein: Stich-Basics ab der Kombiformen-Stufe, mit weniger Volumen", () => {
     expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche"])).toEqual([...echo(2), ...DM_VARIANTS.kombiform, ...DM_VARIANTS.lernweg].map((d) => d.id));
-    expect(echo(2).map((d) => d.id)).toEqual(["md-b-zorn", "md-b-zwerch", "md-b-scheitel", "md-b-oberstich", "md-b-mittelstich", "md-b-unterstich", "md-b-ring-hochtief", "md-b-ring-tiefmittel"]);
-    expect(ids("lernweg", ["schwert_hiebe"])).not.toContain("md-b-oberstich"); // auf der Stufe selbst läuft der volle Stich, nicht das Echo
-    const b = echo(2).find((d) => d.id === "md-b-oberstich")!;
+    expect(rawEcho(2).map((d) => d.id)).toEqual(["md-b-zorn", "md-b-zwerch", "md-b-scheitel", "md-b-oberstich", "md-b-mittelstich", "md-b-unterstich", "md-b-ring-hochtief", "md-b-ring-tiefmittel"]);
+    expect(einn(["schwert_hiebe", "schwert_stiche"])?.desc).toMatch(/Oberstich.*Ringstich Tief und Mittel/);
+    expect(einn(["schwert_hiebe"])?.desc).not.toMatch(/Oberstich/); // auf der Stufe selbst läuft der volle Stich, nicht das Echo
+    expect(einn(["schwert_hiebe", "schwert_stiche"])!.value).toBeLessThanOrEqual(240);
+    const b = rawEcho(2).find((d) => d.id === "md-b-oberstich")!;
     const full = DM_VARIANTS.stiche.find((d) => d.id === "md-oberstich")!;
     expect(b.value).toBeLessThan(full.value);
     expect(b.sets ?? 1).toBeLessThan(full.sets ?? 1);
@@ -41,11 +47,11 @@ describe("Schwert-Lernweg", () => {
     expect(stiche).toContain("md-ring-tiefmittel");
     // Kombiformen-Stufe: die Ringstiche bleiben als Basics im Einnorden, die volle Fassung läuft nicht mehr
     const kombi = ids("einzelmesser", ["schwert_hiebe", "schwert_stiche"]);
-    expect(kombi).toContain("md-b-ring-hochtief");
-    expect(kombi).toContain("md-b-ring-tiefmittel");
+    expect(kombi).toContain("sword-einnorden");
     expect(kombi).not.toContain("md-ring-hochtief");
-    // und die Kombiform-Stufe hat ihr Dauerelement (Conditioning)
-    expect(kombi).toContain("md-kombibahn");
+    // die Kombiform-Stufe hat ihr Dauerelement (Conditioning) im Lernweg, nicht als halber Tag (1.75.1)
+    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche"])).toContain("md-kombibahn");
+    expect(kombi).not.toContain("md-kombibahn");
   });
   it("Stich-Check objektiviert: zählbare Ringstich-Serie statt Selbst-Rating", () => {
     const t = SKILLS.skills.find((s) => s.id === "schwert_stiche")!.test;
@@ -60,7 +66,7 @@ describe("Schwert-Lernweg", () => {
     const f = [...k, "schwert_meister"];
     expect(ids("lernweg", f)).toEqual([...echo(4), ...DM_VARIANTS.klinge_faust, ...DM_VARIANTS.lernweg].map((d) => d.id));
     expect(ids("lernweg", f)).toContain("md-doppelstoß");
-    expect(ids("lernweg", f)).toContain("ls-b-krumphau");
+    expect(einn(f)?.desc).toMatch(/Krumphau/);
     expect(ids("lernweg", [...f, "schwert_faust"])).toContain("ls-zorn-ort");
     expect(ids("lernweg", [...f, "schwert_faust"])).toContain("md-winden");
     // der Drehhau liegt hinter der Bindearbeit
@@ -133,8 +139,8 @@ describe("Stab-Lernweg", () => {
     expect(weaponSeconds("stab", "lernweg", undefined)).toBeGreaterThan(0);
     // atem: der Lernweg in Zeitlupe (ein Satz, Atem-Hinweis), dazu Haltung, Klingenkreise, freies Fließen
     const at = pathList("sword", "atem", ["schwert_hiebe"]);
-    expect(at.map((d) => d.id)).toEqual([...echo(1), ...DM_VARIANTS.stiche, ...DM_VARIANTS.atem].map((d) => d.id));
-    expect(at[0].note).toMatch(/Zeitlupe/);
+    expect(at.map((d) => d.id)).toEqual([...echo(1), ...DM_VARIANTS.stiche.filter((d) => !d.id.endsWith("bahn")), ...DM_VARIANTS.atem].map((d) => d.id));
+    expect(at[1].note).toMatch(/Zeitlupe/);
     expect(at.find((d) => d.id === "md-oberstich")?.sets).toBeUndefined();
   });
 });

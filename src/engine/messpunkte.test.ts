@@ -72,3 +72,17 @@ describe("Fünfter Tag ohne Grundlage-Schalter (1.64)", async () => {
     expect(pulseDue(emptyState(), { ...strap, has: { ...strap.has, rower: false } }, "2026-12-08")).toBeNull();
   });
 });
+
+describe("Messpunkt gehört seiner Einheit (1.75.1)", () => {
+  it("heute gemessen: in der eigenen Einheit sichtbar, in anderen Einheiten desselben Tages nicht", async () => {
+    const { messDue, MESSPUNKTE } = await import("./messpunkte");
+    const d = MESSPUNKTE.find((x) => x.id === "t-row2k")!;
+    const st = { tests: {}, checkpoints: { "t-row2k": [{ date: "2026-12-14", blockId: "b", value: 567, raw: "9:27", session: "b:1:mo" }] } };
+    expect(messDue(st, d, "2026-12-14", { sid: "b:1:mo" })).toBe(true);
+    expect(messDue(st, d, "2026-12-14", { sid: "b:1:di" })).toBe(false);
+    // alter Wert ohne Einheit: gehört der Einheit, die heute schon lief
+    const old = { tests: {}, checkpoints: { "t-row2k": [{ date: "2026-12-14", blockId: "b", value: 567, raw: "9:27" }] } };
+    expect(messDue(old, d, "2026-12-14", { sid: "b:1:di", elsewhere: true })).toBe(false);
+    expect(messDue(old, d, "2026-12-14", { sid: "b:1:mo" })).toBe(true);
+  });
+});

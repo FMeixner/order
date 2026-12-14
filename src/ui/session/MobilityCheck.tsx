@@ -7,7 +7,7 @@ import { MOB_TESTS, mobilityLine, mobilityState } from "../../engine/mobility";
 import { TEST_BY_ID } from "../../engine/messpunkte";
 import { Desc } from "../common";
 import type { AppState } from "../../types";
-import type { SessionCtx } from "./ctx";
+import { sessionId, type SessionCtx } from "./ctx";
 import { useTrash } from "./Trash";
 
 const num = (v: number) => `${v > 0 ? "+" : ""}${String(v).replace(".", ",")} cm`;
@@ -30,7 +30,7 @@ export function MobilityCheck({ ctx }: { ctx: SessionCtx }) {
   const save = () => ctx.update((st0) => {
     let st: AppState = st0;
     for (const id of Object.values(MOB_TESTS)) {
-      st = saveCheckpoint(st, id, ctx.block.id, parse(v[id])!, v[id], ctx.date);
+      st = saveCheckpoint(st, id, ctx.block.id, parse(v[id])!, v[id], ctx.date, sessionId(ctx.block.id, ctx.week, ctx.roleKey));
       const l = lim[id];
       if (l) st = { ...st, checkpoints: { ...st.checkpoints, [id]: st.checkpoints![id].map((r) => (r.date === ctx.date ? { ...r, variant: l } : r)) } };
     }

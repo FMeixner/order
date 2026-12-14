@@ -75,7 +75,6 @@ export default function App() {
   const [wizard, setWizard] = useState<number | null>(null);
   // Aus der Testwoche geöffnet: Assistent startet mit „Defizite zuerst“ und zeigt, was die Tests ergeben haben
   const [fromTest, setFromTest] = useState(false);
-  const planAtOpen = useRef<string>("");
   const today = isoDate(new Date());
   // Allrounder: Defizite der letzten Testwoche für Blockfolge und Schwerpunkt-Slot
   const src = state.user.focusMode === "special" ? null : deficitsBefore(state, addDays(today, 1));
@@ -102,7 +101,7 @@ export default function App() {
           </div>
         </header>
         <main className="main">
-          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { planAtOpen.current = JSON.stringify(state.plan); setFromTest(true); setWizard(0); }} deficitNames={deficitNames} />}
+          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { setFromTest(true); setWizard(0); }} deficitNames={deficitNames} />}
           {tab === "plan" && (
             <div className="stack">
               <div className="plan-head">
@@ -118,11 +117,12 @@ export default function App() {
           )}
           {wizard !== null && (
             <YearWizard state={state} update={update} today={today} aim={yearAimOf(state, deficits)} deficits={deficits} steer={steer} startAt={wizard} fromTest={fromTest ? deficitNames : undefined} onClose={() => {
-              // Hinweis „Nach Schwachstellen planen“ (1.71.4): nach einer Planänderung für diesen Orden erledigt
-              if (fromTest && planAtOpen.current && planAtOpen.current !== JSON.stringify(state.plan)) {
-                const cur = state.plan.find((b) => b.start <= today && b.end >= today);
-                if (cur) update((s) => ({ ...s, optimizedFor: [...new Set([...(s.optimizedFor ?? []), cur.id])] }));
-              }
+              // Hinweis „Nach Schwachstellen planen“: erledigt, sobald der Assistent von dort aus durchlaufen wurde (1.75.1).
+              // Vorher zählte nur eine Planänderung – und der Vergleich lief gegen den Stand vor dem Übernehmen, sodass der Hinweis blieb.
+              if (fromTest) update((s) => {
+                const cur = s.plan.find((b) => b.start <= today && b.end >= today);
+                return cur ? { ...s, optimizedFor: [...new Set([...(s.optimizedFor ?? []), cur.id])] } : s;
+              });
               setWizard(null); setFromTest(false);
             }} />
           )}

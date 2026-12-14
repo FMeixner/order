@@ -75,8 +75,9 @@ export function DrillSection({ kind, drills, ctx, session, mut, open, onToggle, 
 export const meters = (m: number) => (m >= 1000 ? `${String(Math.round(m / 100) / 10).replace(".", ",")} km` : `${m} m`);
 
 /** Kurzform der Dosis für die eingeklappte Zeile */
-export function drillDose(d: DrillView): string {
-  const one = (v: number) => (d.mode === "reps" ? `${v}×` : d.mode === "activity" ? meters(v) : fmt(v));
+/** `dist`: Strecke statt Zeit für activity (nur Läufe aus der Laufbibliothek); sonst ist activity eine Dauer (1.75.1, vorher „240 m“) */
+export function drillDose(d: DrillView, dist = false): string {
+  const one = (v: number) => (d.mode === "reps" ? `${v}×` : d.mode === "activity" && dist ? meters(v) : fmt(v));
   const sets = d.groups[0]?.sets ?? 1;
   const vals = [...new Set(d.groups.map((g) => g.value))];
   if (d.groups.length > 1 && vals.length > 1) return d.groups.map((g) => `${g.label.replace(" (enger)", "").replace(/ Hand unten$/, "").replace(/^(Links|Rechts|linke|rechte)$/i, (m) => m[0].toUpperCase())} ${one(g.value)}`).join(" · ");
@@ -96,7 +97,7 @@ export function DrillFold({ d, prefix, done, onToggle, onRemove, breath, extra }
     <button className={`ex-row${fin ? " done" : ""}`} onClick={() => setOpen(true)} aria-expanded={false}>
       <span className="ex-dot" aria-hidden>{fin ? "✓" : ""}</span>
       <span className="ex-name">{d.name}</span>
-      <span className="ex-dose">{drillDose(d)}</span>
+      <span className="ex-dose">{drillDose(d, prefix === "rn")}</span>
     </button>
   );
   return (
@@ -145,7 +146,7 @@ export function DrillList({ drills, done, prefix, onToggle, onRemove, breath }: 
                     const i = idx++;
                     const isDone = !!arr[i];
                     const timed = d.mode === "hold";
-                    const label = timed ? fmt(g.value) : d.mode === "activity" ? meters(g.value) : `${g.value}×`;
+                    const label = timed ? fmt(g.value) : d.mode === "activity" ? (prefix === "rn" ? meters(g.value) : fmt(g.value)) : `${g.value}×`;
                     return (
                       <button key={i} className={`set-btn ${isDone ? "done" : ""}`}
                         onClick={() => {

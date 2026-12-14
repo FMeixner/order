@@ -48,7 +48,9 @@ function sessionMess(ctx: SessionCtx) {
   // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
   const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
   // Pulstest (1.67): nie von selbst, nur als Tausch auf der Bestienkarte (mit Brustgurt)
-  const m = messFor(state, ctx.profile, at, { noEnd });
+  const sid = sessionId(block.id, week, roleKey);
+  const elsewhere = state.sessions.some((s) => s.id !== sid && s.date === at && (s.done || Object.keys(s.entries ?? {}).length > 0));
+  const m = messFor(state, ctx.profile, at, { noEnd, sid, elsewhere });
   // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
   for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
   return m;
@@ -610,7 +612,7 @@ export function SessionPreview(ctx: SessionCtx) {
             if (it.block.type === "module" && !isWeaponModule(it.block.module)) return (
               <div key={i} className="preview-group">
                 <div className="block-label amber">{it.fill ?? (it.block.module === "run" ? `Lauf · ${runFormat(it.block.variant, ctx.week)?.f.name ?? ""}` : it.block.module === "flow" ? FLOWS[it.block.variant]?.name : sharpenTitle(ctx, it.block.variant))}</div>
-                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d)}</span></div>)}
+                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d, it.block.type === "module" && it.block.module === "run")}</span></div>)}
               </div>
             );
             let w: (Extract<Block, { type: "module" }> & { module: WeaponModule }) | null = null;
@@ -619,7 +621,7 @@ export function SessionPreview(ctx: SessionCtx) {
             return (
               <div key={i} className="preview-group">
                 <div className="block-label amber">{w ? MODULE_LABEL[w.module] : ""}{lv ? ` · Stufe ${lv}` : ""}</div>
-                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d)}</span></div>)}
+                {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d, it.block.type === "module" && it.block.module === "run")}</span></div>)}
               </div>
             );
           }

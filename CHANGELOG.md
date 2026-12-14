@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.75.1] – 2026-12-14
+
+### Behoben
+- **„Nach Schwachstellen planen“** verschwindet jetzt, sobald du den Assistenten von dort aus durchlaufen hast. Vorher verglich die App den Plan mit dem Stand vor dem Übernehmen, sah keine Änderung und ließ den Hinweis stehen.
+- **Messpunkt gehört seiner Einheit:** Heute im Montag gemessen, taucht er nicht mehr abgehakt in den anderen Tagen der Woche auf.
+- **Dauer statt Strecke:** Zeitübungen in Kurzschwert, Warm-up und Cool-down zeigen wieder Minuten („4:00“), nicht „240 m“. Meter gibt es nur bei Läufen.
+
+### Geändert
+- **Kurzschwert kürzer:** Das Einnorden läuft als eine Zeile (je drei pro Seite, alle Basics deiner früheren Stufen, 1½–4 Minuten) statt einer Karte je Basic. Die langen Bahnen (3–5 Minuten frei am Stück) gibt es nur noch im Lernweg, nicht wenn das Kurzschwert Klammer oder halber Tag ist. Auf der Stufe Meisterhiebe etwa: 4 statt 12 Karten.
+
 ## [1.75.0] – 2026-12-14
 
 ### Geändert

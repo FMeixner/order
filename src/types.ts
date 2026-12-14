@@ -581,7 +581,7 @@ export interface AppState {
   };
 }
 
-export interface TestResult { date: string; blockId: string; value: number; raw: string; /** gewählte Variante, z. B. "squat" oder "legpress" */ variant?: string }
+export interface TestResult { date: string; blockId: string; value: number; raw: string; /** Messpunkt (1.75.1): in welcher Einheit gemessen; andere Einheiten desselben Tages zeigen ihn nicht mehr */ session?: string; /** gewählte Variante, z. B. "squat" oder "legpress" */ variant?: string }
 
 export interface TestDef {
   id: string; name: string; unit: string; attempts: number; better: "higher" | "lower"; desc?: string;

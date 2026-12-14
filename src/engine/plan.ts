@@ -1124,13 +1124,24 @@ export function pathList(m: WeaponModule, variant: string, skills: string[] | nu
   if (!p.leveled.includes(variant)) return p.variants[variant] ?? [];
   const own = p.levels.some((l) => l.variant === variant) ? [] : p.variants[variant] ?? [];
   const lv = pathLevel(m, skills);
-  const echo = p.levels.slice(0, lv).flatMap((l) => l.echo ?? []);
-  const base = [...echo, ...(p.variants[p.levels[lv].variant] ?? [])];
+  // 1.75.1 (Friedrich): Einnorden als eine Zeile statt einer Karte je Basic, und die langen Bahnen (4–5 Min frei am Stück)
+  // nur im Lernweg — als Klammer oder halber Tag war der Block sonst zu lang
+  const echo = einnorden(m, p.levels.slice(0, lv));
+  const content = (p.variants[p.levels[lv].variant] ?? []).filter((d) => variant === "lernweg" || !/bahn$/.test(d.id));
+  const base = [...echo, ...content];
   // atem (1.75, ehemals Stab): dein Lernweg in Zeitlupe, mit dem Atem getaktet — ein Satz, etwa halb so viele Wiederholungen
   if (m === "sword" && variant === "atem") return [...base.map(slowDrill), ...own];
   return [...base, ...own];
 }
 
+/** Einnorden (1.75.1): die Basics aller Stufen vor deiner als eine kurze Übung — je 3 pro Seite, eine Minute plus eine halbe je Stufe, höchstens 4 */
+function einnorden(m: WeaponModule, levels: { name: string; echo?: Drill[] }[]): Drill[] {
+  const list = levels.flatMap((l) => l.echo ?? []);
+  if (!list.length) return [];
+  const names = [...new Set(list.map((d) => d.name.replace(/^Basics: /, "")))];
+  return [{ id: `${m}-einnorden`, name: "Einnorden", mode: "activity", value: Math.min(240, 60 + 30 * levels.length), note: "je 3 pro Seite · ruhig, sauber",
+    desc: `Kurz und sauber, je drei pro Seite, ohne zu zählen: ${names.join(", ")}. Nur einnorden, dann kommt deine Stufe.` }];
+}
 /** Zeitlupen-Fassung einer Waffenübung (Variante atem): ein Satz, halbe Wiederholungen oder Zeit, Atem gibt das Tempo */
 function slowDrill(d: Drill): Drill {
   const half = (v: number) => Math.max(d.mode === "reps" ? 3 : 20, Math.round(v / 2));

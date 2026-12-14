@@ -32,22 +32,26 @@ export function valuesOf(state: Pick<AppState, "tests" | "checkpoints">, id: str
   return [...(state.checkpoints?.[id] ?? []), ...(state.tests[id] ?? [])].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** Fällig an diesem Tag? Ohne Wert sofort; sonst, wenn der letzte Wert `every` Tage zurückliegt. Heute schon gemessen zählt als fällig (Karte bleibt sichtbar). */
-export function messDue(state: Pick<AppState, "tests" | "checkpoints">, d: MessDef, date: string): boolean {
+/** Wem gehört ein Messwert von heute? `sid`: die Einheit, die fragt; `elsewhere`: Werte ohne Einheit (vor 1.75.1) gehören einer
+    anderen Einheit von heute, die schon läuft oder erledigt ist */
+export interface MessOwner { sid?: string; elsewhere?: boolean }
+/** Fällig an diesem Tag? Ohne Wert sofort; sonst, wenn der letzte Wert `every` Tage zurückliegt. Heute schon gemessen zählt als fällig
+    (Karte bleibt sichtbar) — aber nur in der Einheit, in der gemessen wurde (1.75.1); an den anderen Tagen der Woche verschwindet er. */
+export function messDue(state: Pick<AppState, "tests" | "checkpoints">, d: MessDef, date: string, own: MessOwner = {}): boolean {
   const vs = valuesOf(state, d.id).filter((r) => r.date <= date);
   const last = vs[vs.length - 1];
   if (!last) return true;
-  if (last.date === date) return (state.checkpoints?.[d.id] ?? []).some((r) => r.date === date);
+  if (last.date === date) return (state.checkpoints?.[d.id] ?? []).some((r) => r.date === date && (r.session ? !own.sid || r.session === own.sid : !own.elsewhere));
   return addDays(last.date, d.every) <= date;
 }
 
 /** Messpunkte einer Einheit: höchstens einer am Anfang und einer am Ende */
-export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[] } = {}): Partial<Record<MessPos, MessDef>> {
+export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[] } & MessOwner = {}): Partial<Record<MessPos, MessDef>> {
   const out: Partial<Record<MessPos, MessDef>> = {};
   for (const d of MESSPUNKTE) {
     if (d.id === PULSE || out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
     if ((d.pos === "end" || d.pos === "close") && opts.noEnd) continue;
-    if (d.ok(profile) && messDue(state, d, date)) out[d.pos] = d;
+    if (d.ok(profile) && messDue(state, d, date, opts)) out[d.pos] = d;
   }
   // Höchstens ein Test am Ende: Beweglichkeit wartet, wenn schon 2k, Puls oder Burpees anstehen
   if (out.end && out.close) delete out.close;

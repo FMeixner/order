@@ -9,7 +9,7 @@ import { bodyweightNow, TEST_BY_ID, valuesOf, vo2FromRow2k, type MessDef } from 
 import { TestTimer } from "../TestTimer";
 import { AxisIcon, axisOfTest } from "../Axes";
 import { Collapse } from "../common";
-import type { SessionCtx } from "./ctx";
+import { sessionId, type SessionCtx } from "./ctx";
 import { useTrash } from "./Trash";
 
 const num = (v: number) => String(v).replace(".", ",");
@@ -44,7 +44,7 @@ export function Messpunkt({ ctx, def, noTrash, follow }: { ctx: SessionCtx; def:
           {t.timer && <TestTimer spec={t.timer} onResult={() => undefined} />}
           <div className="row wrap">
             <input type="text" inputMode="decimal" className="test-in" placeholder={t.unit === "mmss" ? "m:ss,z" : "Wert"} value={val} onChange={(e) => setVal(e.target.value)} aria-label={`Messpunkt ${t.name}`} />
-            <button className="btn small" disabled={v == null || isNaN(v)} onClick={() => { ctx.update((st) => saveCheckpoint(st, t.id, ctx.block.id, v!, val, ctx.date)); setVal(""); }}>Speichern</button>
+            <button className="btn small" disabled={v == null || isNaN(v)} onClick={() => { ctx.update((st) => saveCheckpoint(st, t.id, ctx.block.id, v!, val, ctx.date, sessionId(ctx.block.id, ctx.week, ctx.roleKey))); setVal(""); }}>Speichern</button>
             {!noTrash && trash.btn}
           </div>
           {trash.dialog}
