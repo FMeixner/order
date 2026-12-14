@@ -17,6 +17,29 @@
   "successors": ["alchemist", "king"],
   "week_4": ["knie_huefte", "schulter_ellbogen", "schwert_sehnen", "ruecken"],
   "week_3": ["knie_huefte", "schwert_sehnen", "ruecken"],
+  "two_day": [
+    {"name": "Knie, Hüfte, Rücken", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "lower_prep", "hip9090"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "pal-k-1-z1", "name": "ATG Split Squat", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "pal-k-2-z1", "name": "Sissy Squat", "sets": 2, "reps": "8", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "pal-k-3-z1", "name": "Nordic Curl Negative", "sets": 3, "reps": "4", "prog": "reps", "rest": 150, "note": "So langsam wie möglich abfangen."}},
+        {"type": "single", "slot": {"id": "pal-k-4-z1", "name": "Tibialis Raise", "sets": 2, "reps": "20", "prog": "none", "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-w-1-z1", "name": "Wall Sit", "kind": "hold", "hold": 60, "sets": 3, "prog": "hold", "max": 120, "step": 10, "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-w-2-z1", "name": "Band Spanish Squat", "kind": "hold", "hold": 45, "sets": 3, "prog": "hold", "max": 90, "step": 5, "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-r-1-z1", "name": "KB Rumpfbeuge & Aufrichten", "sets": 3, "reps": "8", "prog": "weight", "rest": 90}},
+        {"type": "single", "slot": {"id": "pal-r-4-z1", "name": "KB Suitcase Carry", "sets": 2, "reps": "40 m", "prog": "weight", "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-r-5-z1", "name": "KB Windmill", "sets": 2, "reps": "6/Seite", "prog": "weight", "rest": 90}}
+    ]},
+    {"name": "Schulter, Ellbogen, Schwert", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_mdf"], "blocks": [
+        {"type": "module", "module": "sword", "variant": "einzelmesser", "fallbackFlow": "mobility"},
+        {"type": "single", "slot": {"id": "pal-s-1-z2", "name": "DB Pullover", "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "pal-s-2-z2", "name": "Push-Up (Deficit)", "sets": 3, "reps": "8", "prog": "reps"}, {"id": "pal-s-r-z2", "name": "Table Row", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}]},
+        {"type": "single", "slot": {"id": "pal-s-3-z2", "name": "Band Face Pull", "sets": 2, "reps": "15", "prog": "none", "rest": 60}},
+        {"type": "single", "slot": {"id": "pal-s-4-z2", "name": "Band External Rotation", "sets": 2, "reps": "15/Seite", "prog": "none", "rest": 45}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "pal-s-5a-z2", "name": "DB Reverse Curl", "sets": 2, "reps": "15", "prog": "none", "rest": 60}, {"id": "pal-s-5b-z2", "name": "DB Wrist Curl", "sets": 2, "reps": "15", "prog": "none", "rest": 60}]},
+        {"type": "single", "slot": {"name": "KB Neck Curl Complex (Light)", "sets": 2, "reps": "20", "prog": "none", "rest": 45, "note": "Je Satz 5 vorwärts, 5 links, 5 rückwärts, 5 rechts. Langsam, voller Bewegungsumfang, kein Ruck.", "id": "pal-schwer-neck-z2"}},
+        {"type": "beast", "id": "pal-w-beast", "classes": ["plage"]}
+    ]}
+  ],
   "roles": {
     "knie_huefte": {
       "name": "Knie und Hüfte", "location": "home", "minutes": 40,

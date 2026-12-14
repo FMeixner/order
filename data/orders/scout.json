@@ -17,6 +17,27 @@
   "sources": ["Seitz & Haff (2016)", "van Dyk et al. (2019)"],
   "week_4": ["reaktion", "seil", "schwert", "kraft"],
   "week_3": ["reaktion", "seil", "kraft"],
+  "two_day": [
+    {"name": "Kraft", "location": "gym", "minutes": 60, "cap": 75, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "sc-k-1-z1", "name": "BB Hang Power Clean", "reise": {"name": "KB Swing", "prog": "none"}, "sets": 4, "reps": "3", "prog": "none", "rest": 120, "cluster": {"size": 1, "rest": 20}}},
+        {"type": "single", "slot": {"id": "sc-k-2-z1", "core": true, "name": "BB Back Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "5", "prog": "double", "rest": 180}},
+        {"type": "single", "slot": {"id": "sc-k-3-z1", "name": "BB Romanian Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "superset", "rest": 120, "slots": [{"id": "sc-k-4-z1", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"]}, {"id": "sc-k-r1-z1", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 2, "reps": "8-12", "prog": "reps"}]},
+        {"type": "superset", "rest": 90, "slots": [{"id": "sc-k-5a-z1", "name": "Push-Up", "sets": 3, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"], "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}, {"id": "sc-k-5b-z1", "name": "Pull-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 3, "reps": "5-8", "prog": "reps"}]},
+        {"type": "beast", "id": "sc-k-b", "classes": ["plage"]}
+    ]},
+    {"name": "Reaktion und Seil", "location": "reise", "minutes": 60, "cap": 75, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "module", "module": "call", "variant": "schritte"},
+        {"type": "single", "slot": {"id": "sc-r-2-z2", "name": "Skater Jumps", "sets": 3, "reps": "6-8/Seite", "prog": "none", "rest": 90}},
+        {"type": "single", "slot": {"id": "sc-r-4-z2", "name": "5-10-5 Shuttle", "sets": 3, "reps": "1", "prog": "none", "rest": 120, "note": "Volle Geschwindigkeit, besserer Lauf zählt."}},
+        {"type": "single", "slot": {"id": "sc-r-3-z2", "name": "Medicine Ball Chest Pass", "sets": 3, "reps": "3", "prog": "none", "rest": 90, "note": "An die Wand, aus dem Ansage-Takt des Partners — wirf, wenn er ruft."}},
+        {"type": "single", "slot": {"id": "sc-s-2-z2", "name": "Pogo Hops", "sets": 3, "reps": "20", "prog": "none", "rest": 60}},
+        {"type": "single", "slot": {"id": "sc-s-1-z2", "name": "Seilsprints", "kind": "interval", "interval": {"work": 20, "rest": 40, "rounds": 8}, "prog": "none"}},
+        {"type": "module", "module": "call", "variant": "klinge"},
+        {"type": "single", "slot": {"id": "sc-w-2-z2", "name": "Landmine Rotational Press", "home": "KB Press (Half-Kneeling)", "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 2, "reps": "6/Seite", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "sc-s-3-z2", "name": "Tibialis Raise", "sets": 2, "reps": "15-25", "prog": "reps", "rest": 45}}
+    ]}
+  ],
   "roles": {
     "reaktion": {
       "name": "Reaktion", "location": "reise", "minutes": 35, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],

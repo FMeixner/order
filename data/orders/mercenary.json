@@ -18,6 +18,34 @@
   "sources": ["Nunes et al. (2021)"],
   "week_4": ["druck_beine", "zug_hinge", "power_skill", "volumen"],
   "week_3": ["druck_beine", "zug_hinge", "power_skill"],
+  "two_day": [
+    {"name": "Ganzkörper A", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "jump_prep", "shoulder_prep"], "cooldown": ["cd_general"], "blocks": [
+        {"type": "single", "slot": {"id": "me-c-2-z1", "core": true, "name": "Pistol Squat (Box)", "sets": 4, "reps": "3-6/Seite", "prog": "ladder", "ladder": ["Pistol Squat (Box)", "Pistol Squat (Counterweight)", "Pistol Squat"], "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-c-1b-z1", "name": "Superman", "sets": 2, "reps": "10", "prog": "reps", "note": "am Boden, oben kurz halten"}},
+        {"type": "single", "slot": {"id": "me-a-1-z1", "core": true, "name": "DB Bench Press", "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "me-b-1-z1", "core": true, "name": "Pull-Up", "sets": 4, "reps": "4-8", "prog": "ladder", "ladder": ["Pull-Up", "Archer Pull-Up"], "rest": 150, "note": "Skill: ab acht sauberen Wiederholungen als Archer Pull-Up, je Seite."}},
+        {"type": "single", "slot": {"id": "me-b-2-z1", "core": true, "name": "DB Romanian Deadlift (Staggered Stance)", "sets": 2, "reps": "6-8/Seite", "prog": "double", "rest": 120, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-a-0-z1", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt die Schulter vor, ohne die Brust für das Drücken zu ermüden.", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "me-b-r1-z1", "name": "Ab Wheel Rollout (Kneeling)", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 2, "reps": "8-12", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "me-c-3-z1", "core": true, "name": "DB Shoulder Press (Seated)", "sets": 3, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "me-a-3-z1", "name": "Archer Push-Up", "sets": 3, "reps": "4-8/Seite", "prog": "reps", "rest": 90, "note": "Skill: der gestreckte Arm hilft nur so viel wie nötig."}},
+        {"type": "single", "slot": {"id": "me-d-4a-z1", "name": "DB Hammer Curl", "sets": 2, "reps": "10-12", "prog": "double"}},
+        {"type": "single", "slot": {"id": "me-d-sh-z1", "name": "Schwert-Hebeln", "sets": 2, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Unterarme: erst nach vorn, dann nach hinten, je Hand; mit Handgelenkgewicht schwerer"}}
+    ]},
+    {"name": "Ganzkörper B", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "jump_prep", "shoulder_prep"], "cooldown": ["cd_general"], "blocks": [
+        {"type": "single", "slot": {"id": "me-c-1a-z2", "name": "DB Snatch", "sets": 4, "reps": "4/Seite", "prog": "weight", "note": "explosiv, Seiten im Wechsel"}},
+        {"type": "single", "slot": {"id": "me-a-2-z2", "core": true, "name": "DB Goblet Reverse Lunge", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-d-2-z2", "core": true, "name": "DB Bench Press (Incline)", "sets": 4, "reps": "6-8", "prog": "double"}},
+        {"type": "single", "slot": {"id": "me-b-3-z2", "name": "DB Row (Two-Arm)", "sets": 2, "reps": "8-10", "prog": "double"}},
+        {"type": "single", "slot": {"id": "me-d-0-z2", "name": "Leg Curl (Lying)", "home": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: Kniebeuger warm, der vordere Oberschenkel bleibt frisch."}},
+        {"type": "single", "slot": {"id": "me-b-0-z2", "name": "DB Rear Delt Fly", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: hintere Schulter warm, Griff und Rücken bleiben frisch.", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "me-d-r1-z2", "name": "Russian Twist", "sets": 2, "reps": "10/Seite", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "me-d-1-z2", "core": true, "name": "DB Bulgarian Split Squat", "sets": 4, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
+        {"type": "single", "slot": {"id": "me-c-4-z2", "name": "Chin-Up", "sets": 3, "reps": "5-8", "prog": "reps", "rest": 120}},
+        {"type": "single", "slot": {"id": "me-d-4b-z2", "name": "DB Overhead Triceps Extension", "sets": 2, "reps": "10-12", "prog": "double"}},
+        {"type": "beast", "id": "me-c-bst", "classes": ["plage"]}
+    ]}
+  ],
   "roles": {
     "druck_beine": {
       "name": "Drücken und Beine", "location": "home", "minutes": 35,

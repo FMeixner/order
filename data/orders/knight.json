@@ -18,6 +18,34 @@
   "sources": ["Schoenfeld, Ogborn & Krieger (2016)", "Ramos-Campo et al. (2024)", "Currier et al. (2026)"],
   "week_4": ["push", "pull", "legs", "pump"],
   "week_3": ["push", "pull", "legs"],
+  "two_day": [
+    {"name": "Ganzkörper A", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "cl-la-1-z1", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "6-8", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "cl-lb-2-z1", "name": "BB Hip Thrust", "home": "DB Hip Thrust", "reise": {"name": "Single-Leg Glute Bridge", "prog": "reps"}, "sets": 2, "reps": "8-12", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ub-1-z1", "core": true, "name": "BB Bench Press", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "6-8", "prog": "double", "rest": 150}},
+        {"type": "single", "slot": {"id": "cl-ua-2-z1", "core": true, "name": "Cable Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-la-3-z1", "name": "Leg Curl (Seated)", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "reise": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "cl-ua-5a-z1", "name": "Cable Overhead Triceps Extension", "home": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-lb-5-z1", "name": "Hanging Leg Raise", "reise": {"name": "Reverse Crunch", "prog": "reps"}, "sets": 2, "reps": "10-15", "prog": "reps", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-ub-3-z1", "core": true, "name": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ua-5b-z1", "name": "DB Biceps Curl (Incline)", "reise": {"name": "Band Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-lb-3-z1", "name": "Leg Extension", "home": {"name": "Sissy Squat", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 90, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "kn-l-chin-z1", "name": "Chin-Up", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "AMRAP-2", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "kn-o-dip-z1", "name": "Ring Dip", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "6-12", "prog": "double", "rest": 120}}
+    ]},
+    {"name": "Ganzkörper B", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "cl-la-2-z2", "core": true, "name": "BB Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120, "note": "Einzige Hüftbeuge der Woche."}},
+        {"type": "single", "slot": {"id": "cl-lb-1-z2", "name": "Leg Press", "home": "KB Goblet Squat", "reise": {"name": "Bodyweight Squat", "reps": "15-20", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double", "rest": 120, "note": "tief, voller Bewegungsumfang"}},
+        {"type": "single", "slot": {"id": "cl-ua-1-z2", "core": true, "name": "DB Bench Press (Incline)", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ub-2-z2", "core": true, "name": "DB Row (Chest-Supported)", "home": "DB Row (Two-Arm)", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "cl-ua-4-z2", "name": "Cable Lateral Raise", "home": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "cl-la-4-z2", "name": "Calf Raise (Standing)", "home": {"name": "Single-Leg Calf Raise", "reps": "12-20/Seite", "prog": "reps"}, "sets": 2, "reps": "10-15", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "cl-ub-5a-z2", "name": "Reverse Pec Deck", "home": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
+        {"type": "single", "slot": {"id": "kn-p-bss-z2", "name": "DB Bulgarian Split Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12/Seite", "prog": "double", "rest": 90, "note": "Bewusst am Pull-Tag: so liegt zwischen Split Squats und der schweren Kniebeuge ein Tag mehr."}},
+        {"type": "single", "slot": {"id": "cl-ub-kl-z2", "name": "Klingen-Seitheben", "sets": 3, "reps": "12-15", "prog": "reps", "rest": 45, "note": "Langer Stock oder Schwert, mit Handgelenkgewicht schwerer; ohne Klinge im Profil: Seitheben mit Kurzhantel."}},
+        {"type": "beast", "id": "cl-bst", "classes": ["plage"]}
+    ]}
+  ],
   "roles": {
     "push": {
       "name": "Push", "location": "gym", "minutes": 50, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],

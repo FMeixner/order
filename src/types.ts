@@ -129,7 +129,7 @@ export interface Role {
   /** Eigene Änderungen an Warm-up und Cool-down (aus AppState.drillEdits, nicht in den Orden-Dateien) */
   drillEdit?: DrillEdits;
   /** Fällt aus (Woche verdichten): was wohin gewandert ist */
-  skipped?: { moved: string[]; dropped: string[]; unresolved: string[] };
+  skipped?: { moved: string[]; dropped: string[]; unresolved: string[]; /** Zwei-Tage-Woche: Hinweis und die Rolle, an der sie eingestellt ist */ note?: string; by?: string };
   /** Skill-Orden (1.68): Stern-Dimensionen dieses Tages für die Skill-Karte (höchstens zwei); fehlt: die schwächste */
   skillDims?: ("push" | "pull" | "legs" | "control")[];
 }
@@ -179,6 +179,8 @@ export interface Focus {
   sources?: string[];
   week_4: string[];
   week_3: string[];
+  /** „Diese Woche nur zwei Tage“ (1.73): eigene Zwei-Tage-Form des Ordens, Tag 1 und Tag 2. Nur halten, nicht aufbauen. */
+  two_day?: Role[];
   /** Harlequin: je Woche ein anderer Orden, in dieser Reihenfolge */
   medley?: string[];
   roles: Record<string, Role>;
@@ -528,8 +530,9 @@ export interface AppState {
   /** Bewusst ausgelassene Tests (ohne Material), Schlüssel `${blockId}:${testId}` */
   testSkips?: Record<string, true>;
   /** Tagesanpassung je Einheit (Session-Id): eigene Wahl für Kurz, Leicht, Leise; fehlt sie, gilt das Gemerkte */
+  /** two (1.73): „Diese Woche nur zwei Tage“ – die Woche läuft in der Zwei-Tage-Form des Ordens (two_day) auf zwei offenen Tagen */
   /** three (1.72): „Diese Woche nur drei Tage“ – der Tag fällt aus, seine Inhalte werden wie in der Drei-Tage-Form eingearbeitet */
-  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean; three?: boolean }>;
+  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean; three?: boolean; two?: boolean }>;
   /** Phasen, für die der Hinweis „Nach Schwachstellen planen“ erledigt ist (1.71.4) */
   optimizedFor?: string[];
   /** Je Wochentag gemerkt, gilt in allen Phasen: Kurz (höchstens ein Tag) und Leise */

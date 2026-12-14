@@ -16,6 +16,26 @@
   "successors": ["acrobat", "monk", "alchemist"],
   "week_4": ["huefte", "schulter_bws", "schwert_flow", "beine_dehnung"],
   "week_3": ["huefte", "schwert_flow", "beine_dehnung"],
+  "two_day": [
+    {"name": "Hüfte und Beine", "location": "home", "minutes": 60, "cap": 75, "warmup": ["hip9090", "gentle"], "cooldown": ["cd_general"], "blocks": [
+        {"type": "superset", "rest": 90, "slots": [{"id": "dc-h-1-z1", "name": "KB Cossack Squat", "sets": 3, "reps": "8/Seite", "prog": "reps"}, {"id": "dc-h-r1-z1", "name": "Copenhagen Plank", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "note": "pro Seite"}]},
+        {"type": "single", "slot": {"id": "dc-b-1-z1", "name": "ATG Split Squat", "sets": 3, "reps": "10/Seite", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "dc-h-2-z1", "name": "KB Pancake", "kind": "hold", "hold": 30, "sets": 3, "prog": "hold", "max": 60, "step": 5, "rest": 60}},
+        {"type": "single", "slot": {"id": "dc-h-3-z1", "name": "Jefferson Curl (Unloaded)", "sets": 2, "reps": "8", "prog": "ladder", "ladder": ["Jefferson Curl (Unloaded)", "KB Jefferson Curl"], "rest": 90}},
+        {"type": "single", "slot": {"id": "dc-b-2-z1", "name": "Sissy Squat", "sets": 2, "reps": "8", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "dc-b-4-z1", "name": "Nordic Curl Negative", "sets": 3, "reps": "4", "prog": "reps", "rest": 150}},
+        {"type": "single", "slot": {"id": "dc-h-5-z1", "name": "Spagat-Übergang", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes", "note": "Spannweite explorieren, nie verrenken."}}
+    ]},
+    {"name": "Schulter und Stab", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_calm"], "blocks": [
+        {"type": "module", "module": "stab", "variant": "lernweg", "fallbackFlow": "taichi"},
+        {"type": "single", "slot": {"id": "dc-s-1-z2", "name": "DB Pullover", "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
+        {"type": "single", "slot": {"id": "dc-s-2-z2", "name": "Push-Up (Deficit)", "sets": 3, "reps": "8", "prog": "reps", "rest": 90}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "dc-s-c-z2", "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 3, "reps": "5-8", "prog": "reps", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}, {"id": "dc-s-r1-z2", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}]},
+        {"type": "single", "slot": {"id": "dc-s-3-z2", "name": "Brücken-Leiter", "kind": "hold", "hold": 20, "sets": 3, "prog": "hold", "max": 45, "step": 5, "rest": 60}},
+        {"type": "single", "slot": {"id": "dc-s-4-z2", "name": "German Hang", "kind": "hold", "hold": 20, "sets": 3, "prog": "hold", "max": 45, "step": 5, "rest": 60, "note": "An den Ringen, Last langsam erhöhen."}},
+        {"type": "single", "slot": {"id": "dc-s-5-z2", "name": "KB Windmill", "sets": 2, "reps": "6/Seite", "prog": "weight", "rest": 90}}
+    ]}
+  ],
   "roles": {
     "huefte": {
       "name": "Hüfte", "location": "home", "minutes": 35,

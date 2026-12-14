@@ -17,6 +17,23 @@
   "successors": ["olympian", "acrobat", "pugilist"],
   "week_4": ["parkour", "bestie_rotation", "kraft_sprung", "parkour_frei"],
   "week_3": ["parkour", "bestie_rotation", "kraft_sprung"],
+  "two_day": [
+    {"name": "Parkour", "location": "reise", "minutes": 60, "cap": 75, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"], "skillDims": ["legs", "control"], "blocks": [
+        {"type": "single", "slot": {"id": "hu-p-1-z1", "name": "Landungen: Drop aus 30 cm, Rolle", "kind": "timer", "minutes": 10, "prog": "ladder", "ladder": ["Landungen: Drop aus 30 cm, Rolle", "Landungen: Drop aus 60 cm, Rolle", "Landungen: Drop aus 90 cm, Rolle"]}},
+        {"type": "single", "slot": {"id": "hu-p-2-z1", "name": "Quadrupedal Movement auf Linien und Geländern", "kind": "timer", "minutes": 5, "prog": "none"}},
+        {"type": "single", "slot": {"id": "hu-p-3-z1", "name": "Precision Jumps", "sets": 5, "reps": "5", "prog": "none", "rest": 60, "gate_week": 3}},
+        {"type": "single", "slot": {"id": "hu-p-4-z1", "name": "Safety Vault, Step Vault, Lazy Vault", "kind": "timer", "minutes": 10, "prog": "none", "gate_week": 3}},
+        {"type": "single", "slot": {"id": "hu-f-1-z1", "name": "Freie Linie durchs Gelände, eigene Route", "kind": "timer", "minutes": 25, "prog": "none"}}
+    ]},
+    {"name": "Kraft und Sprung", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "jump_prep", "shoulder_prep"], "cooldown": ["cd_general"], "skillDims": ["pull", "push"], "blocks": [
+        {"type": "single", "slot": {"id": "hu-k-0-z2", "name": "Box Jump", "sets": 3, "reps": "3", "prog": "none", "rest": 60, "note": "Landung halten, zurück auf den Boden steigen."}},
+        {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "hu-k-1-z2", "core": true, "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "8/Seite", "prog": "double"}, "explosive": {"id": "hu-k-1x-z2", "name": "Broad Jump", "sets": 3, "reps": "3", "prog": "none"}},
+        {"type": "single", "slot": {"id": "hu-k-2-z2", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "3-8", "prog": "ladder", "ladder": ["Pull-Up", "Chest-to-Bar Pull-Up", "Muscle-Up-Übergang (Band)"], "rest": 120}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "hu-k-3-z2", "core": true, "name": "Push-Up", "sets": 3, "reps": "8", "prog": "ladder", "ladder": ["Push-Up", "Clap Push-Up"]}, {"id": "hu-k-r1-z2", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 2, "reps": "8-12", "prog": "reps"}]},
+        {"type": "single", "slot": {"id": "hu-k-4-z2", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
+        {"type": "beast", "id": "hu-b-1", "classes": ["bestie"]}
+    ]}
+  ],
   "roles": {
     "parkour": {
       "name": "Parkour", "location": "reise", "minutes": 45, "skillDims": ["legs", "control"],

@@ -18,6 +18,25 @@
   "sources": ["Seitz & Haff (2016)", "van Dyk et al. (2019)"],
   "week_4": ["power_unten", "kraft_oben", "sprint", "power_hinge"],
   "week_3": ["power_unten", "kraft_oben", "sprint"],
+  "two_day": [
+    {"name": "Kraft und Power", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "at-u-2-z1", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 4, "reps": "4-5", "prog": "double"}, "explosive": {"id": "at-u-2x-z1", "name": "Squat Jump", "reise": "Split Jump", "sets": 4, "reps": "5", "prog": "none"}},
+        {"type": "single", "slot": {"id": "at-h-2-z1", "core": true, "name": "Trap Bar Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "4-6", "prog": "double", "rest": 180}},
+        {"type": "single", "slot": {"id": "at-o-1-z1", "core": true, "name": "Medicine Ball Chest Pass", "reise": "Clap Push-Up", "sets": 3, "reps": "3", "prog": "none", "rest": 90}},
+        {"type": "superset", "rest": 150, "slots": [{"id": "at-o-2a-z1", "core": true, "name": "BB Bench Press", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"}, {"id": "at-o-2b-z1", "core": true, "name": "Pull-Up", "load": "plate", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"}]},
+        {"type": "single", "slot": {"id": "at-u-5-z1", "core": true, "name": "BB Hip Thrust", "home": "DB Hip Thrust", "sets": 2, "reps": "6-8", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "at-h-4-z1", "name": "Nordic Curl Negative", "sets": 2, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}}
+    ]},
+    {"name": "Sprint und Sprung", "location": "reise", "minutes": 55, "cap": 75, "warmup": ["run_prep", "jump_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "at-s-1-z2", "name": "Beschleunigung 10 m", "sets": 5, "reps": "10 m", "prog": "none", "rest": 90}},
+        {"type": "single", "slot": {"id": "at-s-2-z2", "name": "Fliegende 20 m", "sets": 3, "reps": "20 m", "prog": "none", "rest": 180}},
+        {"type": "single", "slot": {"id": "at-s-3-z2", "name": "5-10-5 Shuttle", "sets": 3, "reps": "1", "prog": "none", "rest": 120}},
+        {"type": "single", "slot": {"id": "at-h-1-z2", "core": true, "name": "Broad Jump", "sets": 4, "reps": "3", "prog": "none", "rest": 90}},
+        {"type": "single", "slot": {"id": "at-h-3-z2", "core": true, "name": "KB Swing", "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
+        {"type": "module", "module": "longsword", "variant": "bookend"},
+        {"type": "beast", "id": "at-bst", "classes": ["plage"]}
+    ]}
+  ],
   "roles": {
     "power_unten": {
       "name": "Power Beine", "location": "gym", "minutes": 40,

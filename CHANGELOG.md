@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.73.0] – 2026-12-14
+
+### Neu
+- **„Diese Woche nur zwei Tage“:** Unter „Mehr“ › „Fällt aus“ › Ausgleich wählbar, solange in der Woche noch nichts erledigt ist. Die Woche läuft dann in der Zwei-Tage-Form des Ordens, nur halten, nicht aufbauen, je Tag bis etwa 70 Minuten. Sie liegt auf den zwei offenen Tagen mit dem größten Abstand, die übrigen Tage fallen aus und zeigen, wann trainiert wird („Wieder die normale Woche“ hebt es auf).
+- **Zwei-Tage-Form für alle Orden** (Entwurf 3): Kein Tag wird gestrichen, alle vier sind verdichtet. Die Form folgt den Zielen des Ordens: Ganzkörper A/B bei Muskel oder Kraft vorne; Kraft und Intervalllauf (Troubadour), Kraft und langer ruhiger Lauf (Pilgrim), Ganzkörper und Stationen (Outrider), Skill und Kraft (Acrobat, Huntsman, Pugilist), unten und oben mit Stab, Flow oder Schwert (Dancer, Magician, Paladin), Kraft und Yoga (Monk), Kraft und Kondition (King, Conqueror, Gladiator), Kraft und Sprint oder Sprung (Olympian, Scout, Skirmisher). Kein Orden teilt in der Zwei-Tage-Form mehr als 40 % seiner Inhalte mit einem anderen (höchster Wert 35 %).
+- In der Zwei-Tage-Woche ruht der Schwerpunkt: Es geht ums Halten, nicht ums Aufbauen einer Schwachstelle.
+
 ## [1.72.0] – 2026-12-14
 
 ### Neu

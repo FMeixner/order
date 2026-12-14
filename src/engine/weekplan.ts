@@ -12,7 +12,7 @@ import { doseMode, wavePos } from "./dose";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
-import { addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, setWeekFocus, trainingDays } from "./plan";
+import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, setWeekFocus, trainingDays } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { inReentry } from "./reentry";
 import { dayMods, remembered } from "./dayadj";
@@ -39,7 +39,7 @@ function compress(f: Focus): Focus {
     Module wechseln sich mit gleichen Modulen ab, dann Supersets und kürzere Pausen, bis es in die Zeit passt
     (Obergrenze `cap` Minuten, höchstens `extra` Minuten länger als der Tag vorher). Für die feste Drei-Tage-Form und
     für „Diese Woche nur drei Tage“. */
-export function mergeRoles(f: Focus, dropped: string[], kept: string[], opt: { cap: number; extra: number; label: string }): Record<string, Role> {
+export function mergeRoles(f: Focus, dropped: string[], kept: string[], opt: { cap: number; extra: number; label: string; /** nur Kern- und schwere Übungen (Erhalt, Zwei-Tage-Woche) */ coreOnly?: boolean }): Record<string, Role> {
   const roles: Record<string, Role> = JSON.parse(JSON.stringify(f.roles));
   const covered: Record<string, number> = {};
   for (const k of kept) for (const b of roles[k].blocks) for (const s of slotsOf(b)) covered[groupOf(s.name)] = (covered[groupOf(s.name)] ?? 0) + 1;
@@ -92,6 +92,7 @@ export function mergeRoles(f: Focus, dropped: string[], kept: string[], opt: { c
       }
       for (const s of slotsOf(b)) {
         if (!isStrength(s) && s.kind !== "hold" && s.kind !== "interval") continue;
+        if (opt.coreOnly && !(s.core || isHeavy(s) || s.kind === "interval")) continue;
         const g = groupOf(s.name);
         if ((covered[g] ?? 0) >= 2 || names.has(s.name)) continue; // Redundanz: Muster schon zweimal oder Übung schon in der Woche
         covered[g] = (covered[g] ?? 0) + 1;
@@ -232,6 +233,59 @@ function reentryShape(state: AppState, b: PlanBlock, week: number, f: Focus): Fo
   if (!roles.length) return f;
   const half = deloadShape({ ...f, roles: Object.fromEntries(roles.map((rk) => [rk, f.roles[rk]])) });
   return { ...f, roles: { ...f.roles, ...half.roles } };
+}
+
+/** Ist in Woche `week` „Diese Woche nur zwei Tage“ eingestellt? Liefert die Rolle, an der es hängt. */
+export function twoDayBy(state: Pick<AppState, "dayAdj">, b: PlanBlock, week: number): string | null {
+  const pre = `${b.id}:${week}:`;
+  const hit = Object.entries(state.dayAdj ?? {}).find(([k, a]) => k.startsWith(pre) && a.skip && a.two);
+  return hit ? hit[0].slice(pre.length) : null;
+}
+
+/** Die zwei Tage der Zwei-Tage-Woche: unter den offenen Tagen (nicht erledigt, nicht abgesagt, nicht freiwillig, nicht im
+    Wiedereinstieg) das Paar mit dem größten Abstand, bei Gleichstand das frühere. Vergangene Tage nur, wenn sonst keine
+    zwei bleiben. */
+export function twoDayPick(state: AppState, b: PlanBlock, week: number, f: Focus, by: string, today = isoDate(new Date())): { role: string; day: Weekday }[] {
+  const days = dayRoleMap(state, b, f, week);
+  const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+  const open = days.filter((d) => d.role !== by && f.roles[d.role] && !f.roles[d.role].optional && !done.has(d.role)
+    && !(state.dayAdj?.[`${b.id}:${week}:${d.role}`]?.skip) && !inReentry(state, dayDate(b, week, d.day)));
+  const ahead = open.filter((d) => dayDate(b, week, d.day) >= today);
+  const pool = ahead.length >= 2 ? ahead : open;
+  let best: [number, number] | null = null;
+  for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+    const gap = WEEKDAYS.indexOf(pool[j].day) - WEEKDAYS.indexOf(pool[i].day);
+    if (!best || gap > WEEKDAYS.indexOf(pool[best[1]].day) - WEEKDAYS.indexOf(pool[best[0]].day)) best = [i, j];
+  }
+  return best ? [pool[best[0]], pool[best[1]]].map((d) => ({ role: d.role, day: d.day })) : [];
+}
+
+/** „Diese Woche nur zwei Tage“ (1.73, Friedrich): Die ganze Woche läuft in der Zwei-Tage-Form des Ordens — zwei Tage,
+    nur halten. Kein Tag wird gestrichen und der Rest verteilt: Die Form ist je Orden verdichtet (Ganzkörper A/B oder
+    eigene Tagestypen wie Kraft und Lauf). Nur solange in der Woche noch nichts erledigt ist. */
+function twoDayWeek(state: AppState, b: PlanBlock, week: number, f: Focus, two: Role[]): Focus | null {
+  const by = twoDayBy(state, b, week);
+  if (!by || two.length !== 2 || !f.roles[by]) return null;
+  if (state.sessions.some((x) => x.blockId === b.id && x.week === week && x.done)) return null;
+  const pick = twoDayPick(state, b, week, f, by);
+  if (pick.length !== 2) return null;
+  const days = dayRoleMap(state, b, f, week);
+  const order = days.map((d) => d.role);
+  const DAY_LONG: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
+  const note = `Diese Woche nur zwei Tage: ${DAY_LONG[pick[0].day]} (${two[0].name}) und ${DAY_LONG[pick[1].day]} (${two[1].name}). Nur halten, nicht aufbauen.`;
+  const roles = { ...f.roles };
+  pick.forEach((p, i) => {
+    const ab = rotationLetter(state, b, p.role, week, order);
+    const r = two[i];
+    roles[p.role] = { ...r, note: note, blocks: r.blocks.filter((x) => !x.rotation || x.rotation === ab).map((x) => { const { rotation: _r, ...rest } = x; return rest as Block; }) };
+  });
+  const keep = new Set(pick.map((p) => p.role));
+  for (const d of days) {
+    if (keep.has(d.role) || !roles[d.role]) continue;
+    if (state.sessions.some((x) => x.blockId === b.id && x.week === week && x.role === d.role && x.done)) continue;
+    roles[d.role] = { ...roles[d.role], blocks: [], skipped: { moved: [], dropped: [], unresolved: [], note, by } };
+  }
+  return { ...f, roles };
 }
 
 function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: number): Focus {
@@ -408,7 +462,8 @@ export function rotationLetter(state: AppState, b: PlanBlock, role: string, week
   const last = done.reduce((m, s) => Math.max(m, s.week), 0);
   const upto = Math.min(week, last);
   let n = done.filter((s) => s.role === role && s.week < upto).length;
-  const skipped = (v: number) => !!state.dayAdj?.[`${b.id}:${v}:${role}`]?.skip;
+  // Zwei-Tage-Woche (1.73): Es zählt nur, was erledigt ist — die übrigen Tage fallen aus
+  const skipped = (v: number) => !!state.dayAdj?.[`${b.id}:${v}:${role}`]?.skip || !!twoDayBy(state, b, v);
   for (let v = Math.max(upto, 1); v < week; v++) {
     if (v < last) continue;
     // Laufende Woche (die jüngste mit Einheiten, 1.71.2): Ein offener Tag gilt als ausgefallen, wenn er abgesagt ist
@@ -442,7 +497,14 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   if (!base) return null;
   const bw = blockInWeek(state, b, week);
   const med = base.medley?.length ? medleySequence(state, b) : null;
-  const f = highLoadFinish(highLoadShape(med?.length ? blockFocus(b, med[(week - 1) % med.length]) ?? base : base, bw, week), bw);
+  const raw = med?.length ? blockFocus(b, med[(week - 1) % med.length]) ?? base : base;
+  // Zwei-Tage-Form (1.73): läuft durch dieselbe Lastanpassung (hohe Last, Satzende) wie die Woche, steht dann aber
+  // außerhalb der Rollen — sonst hielte die Wochenplanung sie für einen Zusatztag
+  const twoKeys = (raw.two_day ?? []).map((_r, i) => `__two_${i}`);
+  const withTwo = twoKeys.length ? { ...raw, roles: { ...raw.roles, ...Object.fromEntries(twoKeys.map((k, i) => [k, raw.two_day![i]])) } } : raw;
+  const lf = highLoadFinish(highLoadShape(withTwo, bw, week), bw);
+  const twoRoles = twoKeys.map((k) => lf.roles[k]).filter(Boolean);
+  const f = twoKeys.length ? { ...lf, roles: Object.fromEntries(Object.entries(lf.roles).filter(([k]) => !twoKeys.includes(k))) } : lf;
   const n = trainingDays(state, b).length;
   let shaped = shapeFocus(f, n);
   // A/B nach Einheit (1.71): jeder Tag wechselt erst, wenn er erledigt ist
@@ -472,10 +534,13 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   if (isTaperWeek(state, b, week) && !isDeloaded(state, b, week)) shaped = taperShape(shaped);
   shaped = growIntervals(state, b, week, shaped);
   shaped = reentryShape(state, b, week, shaped);
-  shaped = applySkips(state, b, week, shaped, n);
+  const twoWeek = twoDayWeek(state, b, week, shaped, twoRoles);
+  shaped = twoWeek ?? applySkips(state, b, week, shaped, n);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
-  const slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));
+  let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));
+  // Zwei-Tage-Woche: nur halten — der Schwerpunkt (Schwachstelle aufbauen) ruht diese Woche
+  if (twoWeek) slotted = { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, { ...r, blocks: r.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")) }])) };
   const out = shortRoles.size ? { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, shortRoles.has(rk) ? { ...r, blocks: r.blocks.map((x) => (x.type === "module" && x.module === "sharpen" ? { ...x, short: true as const } : x)) } : r])) } : slotted;
   const edited = applyPairEdits(applyDrillEdits(out, state.drillEdits), state.pairEdits);
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für

@@ -18,6 +18,24 @@
   "sources": ["Noetel et al. (2024)"],
   "week_4": ["kraft_a", "yoga_flow", "kraft_b", "yoga_ruhe"],
   "week_3": ["kraft_a", "yoga_flow", "kraft_b"],
+  "two_day": [
+    {"name": "Kraft", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_calm"], "blocks": [
+        {"type": "single", "slot": {"id": "zw-a-1-z1", "core": true, "name": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-a-4-z1", "name": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
+        {"type": "superset", "rest": 90, "slots": [{"id": "zw-a-2-z1", "core": true, "name": "Push-Up", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Push-Up (Incline)", "Push-Up", "Push-Up (Deficit)"]}, {"id": "zw-a-r1-z1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 2, "prog": "hold"}]},
+        {"type": "single", "slot": {"id": "zw-a-3-z1", "core": true, "name": "Ring Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-b-2-z1", "core": true, "name": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
+        {"type": "single", "slot": {"id": "zw-b-3-z1", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 3, "reps": "3-8", "prog": "ladder", "ladder": ["Band Negative Chin-Up", "Negative Chin-Up", "Chin-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "zw-b-6-z1", "name": "Nordic Curl Negative", "sets": 2, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 90, "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}},
+        {"type": "single", "slot": {"id": "zw-a-5-z1", "name": "Atemfokus", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes"}}
+    ]},
+    {"name": "Yoga", "location": "reise", "minutes": 45, "cap": 75, "warmup": ["gentle"], "blocks": [
+        {"type": "module", "module": "flow", "variant": "sonnengruss", "rotation": "A"},
+        {"type": "module", "module": "flow", "variant": "yin", "rotation": "B"},
+        {"type": "single", "slot": {"id": "zw-f-2-z2", "name": "Atemmeditation", "kind": "timer", "minutes": 10, "max": 20, "step": 1, "prog": "minutes"}},
+        {"type": "single", "slot": {"id": "zw-r-2-z2", "name": "Body Scan", "kind": "timer", "minutes": 15, "prog": "none"}}
+    ]}
+  ],
   "roles": {
     "kraft_a": {
       "name": "Kraft A", "location": "home", "minutes": 45,
