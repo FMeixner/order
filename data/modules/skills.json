@@ -1,124 +1,545 @@
 {
   "_info": "Skillcheck: Was kannst du sauber? Übungen in \"exercises\" setzen den Skill voraus; ohne ihn nimmt die App die erste machbare Übung aus \"regress\" (sonst die nächste Alternative des Slots). Leitern (Stufe 1, 2, 3) sind Lernwege: Fehlt der Skill für die erste Stufe, stellt die App eine leichtere davor; mit dem Skill startet die Leiter auf der höchsten Stufe aus \"start\". \"hex\" ersetzt in einer Bestie die Übung durch eine leichtere (Suchmuster, Ersatz, optional Faktor für die Wiederholungen), wenn der Skill fehlt: daraus wird die verhexte Fassung. \"beast\" ist ein Suchmuster (regulärer Ausdruck) für Übungen im Bestiarium: Bestien mit solchen Übungen kommen ohne den Skill verhext.",
   "groups": [
-    { "id": "basis", "name": "Grundlagen" },
-    { "id": "fortgeschritten", "name": "Fortgeschritten" },
-    { "id": "meister", "name": "Meisterstücke" },
-    { "id": "schwert", "name": "Schwert" },
-    { "id": "langschwert", "name": "Langschwert" },
-    { "id": "stab", "name": "Stab" }
+    {
+      "id": "basis",
+      "name": "Grundlagen"
+    },
+    {
+      "id": "fortgeschritten",
+      "name": "Fortgeschritten"
+    },
+    {
+      "id": "meister",
+      "name": "Meisterstücke"
+    },
+    {
+      "id": "schwert",
+      "name": "Kurzschwert"
+    },
+    {
+      "id": "langschwert",
+      "name": "Langschwert"
+    },
+    {
+      "id": "stab",
+      "name": "Stab"
+    }
   ],
   "skills": [
-    { "id": "pullup", "group": "basis", "name": "Klimmzug", "test": "5 saubere Klimmzüge aus dem gestreckten Hang",
-      "start": ["Pull-Up", "Chin-Up", "Pull-Up (Close-Grip)"],
-      "exercises": ["Pull-Up", "Chin-Up", "Pull-Up (Close-Grip)", "Chest-to-Bar Pull-Up", "Push-Up und Pull-Up Leiter"],
+    {
+      "id": "pullup",
+      "group": "basis",
+      "name": "Klimmzug",
+      "test": "5 saubere Klimmzüge aus dem gestreckten Hang",
+      "start": [
+        "Pull-Up",
+        "Chin-Up",
+        "Pull-Up (Close-Grip)"
+      ],
+      "exercises": [
+        "Pull-Up",
+        "Chin-Up",
+        "Pull-Up (Close-Grip)",
+        "Chest-to-Bar Pull-Up",
+        "Push-Up und Pull-Up Leiter"
+      ],
       "regress": {
-        "Pull-Up": ["Band Pull-Up", "Cable Lat Pulldown", "Negative Chin-Up", "Ring Row"],
-        "Chin-Up": ["Band Chin-Up", "Cable Lat Pulldown (Underhand)", "Negative Chin-Up", "Ring Row"],
-        "Pull-Up (Close-Grip)": ["Band Pull-Up", "Cable Lat Pulldown (V-Grip)", "Negative Chin-Up", "Ring Row"],
-        "Chest-to-Bar Pull-Up": ["Band Pull-Up", "Cable Lat Pulldown", "Negative Chin-Up"]
+        "Pull-Up": [
+          "Band Pull-Up",
+          "Cable Lat Pulldown",
+          "Negative Chin-Up",
+          "Ring Row"
+        ],
+        "Chin-Up": [
+          "Band Chin-Up",
+          "Cable Lat Pulldown (Underhand)",
+          "Negative Chin-Up",
+          "Ring Row"
+        ],
+        "Pull-Up (Close-Grip)": [
+          "Band Pull-Up",
+          "Cable Lat Pulldown (V-Grip)",
+          "Negative Chin-Up",
+          "Ring Row"
+        ],
+        "Chest-to-Bar Pull-Up": [
+          "Band Pull-Up",
+          "Cable Lat Pulldown",
+          "Negative Chin-Up"
+        ]
       },
-      "hex": [["(strict |commando |c2b |chest-to-bar )?(pull-?ups?|chin-?ups?|chinups)", "Assisted Pullups (Band oder Kipping)"]],
-      "beast": "pull-?ups?|chin-?ups?|chinups|commando pull|c2b|chest-to-bar" },
-    { "id": "dip", "group": "basis", "name": "Dip am Barren", "test": "5 saubere Dips, Schultern unter die Ellbogen",
-      "exercises": ["Dip"],
-      "regress": { "Dip": ["Dip Machine (Seated)", "Chair Dip"] },
-      "hex": [["\\bdips\\b", "Bench Dips"]],
-      "beast": "\\bdips\\b" },
-    { "id": "toes_to_bar", "group": "fortgeschritten", "name": "Toes to Bar", "test": "5 Wiederholungen, Füße berühren die Stange",
-      "exercises": [], "regress": {},
-      "hex": [["(strict )?(toes-to-bar|ttb)", "Knees-to-Elbow"]],
-      "beast": "toes-to-bar|\\bttb\\b" },
-    { "id": "pistol", "group": "fortgeschritten", "name": "Pistol Squat", "test": "3 pro Seite, ohne Hilfe, bis ganz unten",
-      "start": ["Pistol Squat"],
-      "exercises": ["Pistol Squat"],
-      "regress": { "Pistol Squat": ["Pistol Squat (Counterweight)", "Pistol Squat (Box)", "DB Bulgarian Split Squat"] },
-      "hex": [["pistol squats?", "Squats", 2]],
-      "beast": "pistol" },
-    { "id": "ring_dip", "group": "fortgeschritten", "name": "Ring Dip", "test": "5 saubere Dips an den Ringen",
-      "start": ["Ring Dip"],
-      "exercises": ["Ring Dip", "RTO Ring Dip"],
-      "regress": { "Ring Dip": ["Dip", "Chair Dip"], "RTO Ring Dip": ["Dip", "Chair Dip"] },
-      "hex": [["ring dips", "Bench Dips"]],
-      "beast": "ring dips" },
-    { "id": "l_sit", "group": "fortgeschritten", "name": "L-Sit", "test": "15 s mit gestreckten Beinen",
-      "start": ["L-Sit (Single-Leg)", "L-Sit"],
-      "exercises": ["L-Sit", "L-Sit (Single-Leg)"],
-      "regress": { "L-Sit": ["L-Sit (Tuck)"], "L-Sit (Single-Leg)": ["L-Sit (Tuck)"] },
-      "hex": [["l-sit", "Tuck L-Sit"]],
-      "beast": "l-sit" },
-    { "id": "handstand_wall", "group": "fortgeschritten", "name": "Handstand an der Wand", "test": "30 s, Brust zur Wand",
-      "start": ["Wall Handstand (Chest to Wall)", "Wall Handstand (Toes Free)"],
-      "exercises": ["Wall Handstand (Chest to Wall)", "Wall Handstand (Toes Free)"],
-      "regress": { "Wall Handstand (Chest to Wall)": ["Pike Push-Up (Feet Elevated)"], "Wall Handstand (Toes Free)": ["Pike Push-Up (Feet Elevated)"] },
-      "hex": [["handstand practice", "Pike Hold Practice"]],
-      "beast": "handstand practice" },
-    { "id": "nordic", "group": "fortgeschritten", "name": "Nordic Curl", "test": "3 volle Wiederholungen, auch hoch aus eigener Kraft",
-      "start": ["Nordic Curl"],
-      "exercises": ["Nordic Curl"],
-      "regress": { "Nordic Curl": ["Nordic Curl Negative", "Leg Curl (Lying)", "Slider Leg Curl"] },
-      "hex": [["nordic curls?", "Nordic Negatives"]],
-      "beast": "nordic curls?" },
-    { "id": "muscle_up", "group": "meister", "name": "Muscle-Up", "test": "1 sauberer Muscle-Up an Stange oder Ringen",
-      "start": ["Muscle-Up-Übergang (Band)"],
-      "exercises": [], "regress": {},
-      "hex": [["clapping pull-?ups", "Pullups", 2], ["(burpee )?muscle-?ups?", "$1Assisted Muscle-Ups (Band oder Kipping)"]],
-      "beast": "muscle-?ups?|clapping pull" },
-    { "id": "hspu", "group": "meister", "name": "Handstand-Liegestütz", "test": "3 an der Wand, Kopf berührt den Boden",
-      "start": ["Wall Handstand Push-Up (Partial)"],
-      "exercises": ["Wall Handstand Push-Up (Partial)"],
-      "regress": { "Wall Handstand Push-Up (Partial)": ["Pike Push-Up (Feet Elevated)", "Pike Push-Up"] },
-      "hex": [["handstand push-?ups", "Pike Push-Ups"]],
-      "beast": "handstand push" },
-    { "id": "handstand_free", "group": "meister", "name": "Freier Handstand", "test": "10 s frei stehend",
-      "start": ["Freier Handstand (Versuche)"],
-      "exercises": ["Freier Handstand (Versuche)"],
-      "regress": { "Freier Handstand (Versuche)": ["Wall Handstand (Chest to Wall)"] },
-      "beast": "" },
-    { "id": "dragon_flag", "group": "meister", "name": "Dragon Flag", "test": "3 langsame Negative mit gestrecktem Körper",
-      "exercises": [], "regress": {},
-      "hex": [["dragon flags?", "Leg Raises", 3]],
-      "beast": "dragon flag" },
-    { "id": "front_lever", "group": "meister", "name": "Front Lever", "test": "5 s mit einem gestreckten Bein",
-      "start": ["Front Lever (Single-Leg)"],
-      "exercises": ["Front Lever (Single-Leg)", "Front Lever (Straddle)"],
-      "regress": { "Front Lever (Single-Leg)": ["Front Lever (Advanced Tuck)", "Front Lever (Tuck)"], "Front Lever (Straddle)": ["Front Lever (Advanced Tuck)", "Front Lever (Tuck)"] },
-      "beast": "" },
-    { "id": "one_arm", "group": "meister", "name": "Einarmiger Klimmzug", "test": "1 Wiederholung pro Seite",
-      "exercises": [], "regress": {},
-      "hex": [["alt oa hanging", "Passive Hang", 2], ["(alt )?oa (chin-?ups?|chinup)", "Chinups", 2]],
-      "beast": "\\boa (chin|hang)|one.arm|alt oa" },
-    { "id": "planche", "group": "meister", "name": "Planche-Liegestütz", "test": "3 mit weit vorgelehnten Schultern",
-      "exercises": [], "regress": {},
-      "hex": [["planche push-?ups", "Pseudo-Planche Push-Ups"]],
-      "beast": "planche" },
-    { "id": "schwert_hiebe", "group": "schwert", "name": "Hiebe", "test": "Zornhau, Zwerchhau und Scheitelhau je 15 pro Seite langsam: stabile Bahn, Rumpf dreht mit, sauber abgebremst",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_stiche", "group": "schwert", "name": "Stiche", "test": "Ringstich-Serie: 15 gültige Stiche am Stück durch die Ringöffnung, Ring unberührt und still — der erste ungültige Stich (Ring berührt oder Ring pendelt beim Einstechen) beendet den Versuch. Zwei Versuche, der bessere zählt",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_kombi", "group": "schwert", "name": "Kombiformen", "test": "5 Kombiformen pro Seite (beide Reihenfolgen) ohne Stocken, Klinge eng am Körper",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_faust", "group": "schwert", "name": "Klinge & Faust", "test": "Wechselhau-Kombination (Steigen → Kopfwechsel → Zornhau) 5-mal je Seite am Stück ohne Stocken; Doppelstoß und Hieb mit Fauststoß je 8-mal je Seite sauber im Takt",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_wechsel", "group": "schwert", "name": "Drehhau", "test": "10 Drehhau pro Seite in normalem Tempo, saubere Unterarmdrehung, Handgelenk gerade",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_tanz", "group": "schwert", "name": "Klingentanz", "test": "Wendehieb in beide Richtungen 5-mal stabil gelandet und 1 Minute Form am Stück ohne Stocken",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "schwert_flechte", "group": "schwert", "name": "Grundflechte", "test": "1 Minute Grundflechte mit zwei Klingen ohne Taktfehler",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "langschwert_hiebe", "group": "langschwert", "name": "Grundhiebe", "test": "Zornhau, Zwerchhau und Scheitelhau beidhändig je 12 pro Führungsseite langsam: stabile Bahn, beide Hände arbeiten, sauber abgebremst",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "langschwert_meister", "group": "langschwert", "name": "Meisterhiebe", "test": "Krumphau und Schielhau je 12 pro Führungsseite langsam: gebogene Handgelenklinie im Krumphau, im Schielhau die Spitze auf die Mitte gerichtet",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "langschwert_ort", "group": "langschwert", "name": "Zorn-Ort", "test": "10-mal Zorn-Ort je Führungsseite: der Hieb geht in den Langort-Stich über, Spitze still und gerade, Abzug betont",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "langschwert_tanz", "group": "langschwert", "name": "Langer Tanz", "test": "1 Minute Form am Stück ohne Stocken: Schritte, Wende und Hiebe im Fluss, jeder Hieb abgebremst",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "stab_haltung", "group": "stab", "name": "Haltung & Atem", "test": "Zepterhaltung 2 × 45 Sekunden still, Atem ruhig; Stabkreise je 8 pro Seite langsam, das Gewicht wandert mit",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "stab_zeitlupe", "group": "stab", "name": "Hiebe in Zeitlupe", "test": "Zornhau, Zwerchhau und Scheitelhau am Stab je 6 pro Seite im Atemtakt, ohne Ruck, die Bahn bleibt gleichmäßig",
-      "exercises": [], "regress": {}, "beast": "" },
-    { "id": "stab_form", "group": "stab", "name": "Zeptertanz", "test": "1 Minute Form am Stück fließend, Stab und Atem bleiben im Takt",
-      "exercises": [], "regress": {}, "beast": "" }
+      "hex": [
+        [
+          "(strict |commando |c2b |chest-to-bar )?(pull-?ups?|chin-?ups?|chinups)",
+          "Assisted Pullups (Band oder Kipping)"
+        ]
+      ],
+      "beast": "pull-?ups?|chin-?ups?|chinups|commando pull|c2b|chest-to-bar"
+    },
+    {
+      "id": "dip",
+      "group": "basis",
+      "name": "Dip am Barren",
+      "test": "5 saubere Dips, Schultern unter die Ellbogen",
+      "exercises": [
+        "Dip"
+      ],
+      "regress": {
+        "Dip": [
+          "Dip Machine (Seated)",
+          "Chair Dip"
+        ]
+      },
+      "hex": [
+        [
+          "\\bdips\\b",
+          "Bench Dips"
+        ]
+      ],
+      "beast": "\\bdips\\b"
+    },
+    {
+      "id": "toes_to_bar",
+      "group": "fortgeschritten",
+      "name": "Toes to Bar",
+      "test": "5 Wiederholungen, Füße berühren die Stange",
+      "exercises": [],
+      "regress": {},
+      "hex": [
+        [
+          "(strict )?(toes-to-bar|ttb)",
+          "Knees-to-Elbow"
+        ]
+      ],
+      "beast": "toes-to-bar|\\bttb\\b"
+    },
+    {
+      "id": "pistol",
+      "group": "fortgeschritten",
+      "name": "Pistol Squat",
+      "test": "3 pro Seite, ohne Hilfe, bis ganz unten",
+      "start": [
+        "Pistol Squat"
+      ],
+      "exercises": [
+        "Pistol Squat"
+      ],
+      "regress": {
+        "Pistol Squat": [
+          "Pistol Squat (Counterweight)",
+          "Pistol Squat (Box)",
+          "DB Bulgarian Split Squat"
+        ]
+      },
+      "hex": [
+        [
+          "pistol squats?",
+          "Squats",
+          2
+        ]
+      ],
+      "beast": "pistol"
+    },
+    {
+      "id": "ring_dip",
+      "group": "fortgeschritten",
+      "name": "Ring Dip",
+      "test": "5 saubere Dips an den Ringen",
+      "start": [
+        "Ring Dip"
+      ],
+      "exercises": [
+        "Ring Dip",
+        "RTO Ring Dip"
+      ],
+      "regress": {
+        "Ring Dip": [
+          "Dip",
+          "Chair Dip"
+        ],
+        "RTO Ring Dip": [
+          "Dip",
+          "Chair Dip"
+        ]
+      },
+      "hex": [
+        [
+          "ring dips",
+          "Bench Dips"
+        ]
+      ],
+      "beast": "ring dips"
+    },
+    {
+      "id": "l_sit",
+      "group": "fortgeschritten",
+      "name": "L-Sit",
+      "test": "15 s mit gestreckten Beinen",
+      "start": [
+        "L-Sit (Single-Leg)",
+        "L-Sit"
+      ],
+      "exercises": [
+        "L-Sit",
+        "L-Sit (Single-Leg)"
+      ],
+      "regress": {
+        "L-Sit": [
+          "L-Sit (Tuck)"
+        ],
+        "L-Sit (Single-Leg)": [
+          "L-Sit (Tuck)"
+        ]
+      },
+      "hex": [
+        [
+          "l-sit",
+          "Tuck L-Sit"
+        ]
+      ],
+      "beast": "l-sit"
+    },
+    {
+      "id": "handstand_wall",
+      "group": "fortgeschritten",
+      "name": "Handstand an der Wand",
+      "test": "30 s, Brust zur Wand",
+      "start": [
+        "Wall Handstand (Chest to Wall)",
+        "Wall Handstand (Toes Free)"
+      ],
+      "exercises": [
+        "Wall Handstand (Chest to Wall)",
+        "Wall Handstand (Toes Free)"
+      ],
+      "regress": {
+        "Wall Handstand (Chest to Wall)": [
+          "Pike Push-Up (Feet Elevated)"
+        ],
+        "Wall Handstand (Toes Free)": [
+          "Pike Push-Up (Feet Elevated)"
+        ]
+      },
+      "hex": [
+        [
+          "handstand practice",
+          "Pike Hold Practice"
+        ]
+      ],
+      "beast": "handstand practice"
+    },
+    {
+      "id": "nordic",
+      "group": "fortgeschritten",
+      "name": "Nordic Curl",
+      "test": "3 volle Wiederholungen, auch hoch aus eigener Kraft",
+      "start": [
+        "Nordic Curl"
+      ],
+      "exercises": [
+        "Nordic Curl"
+      ],
+      "regress": {
+        "Nordic Curl": [
+          "Nordic Curl Negative",
+          "Leg Curl (Lying)",
+          "Slider Leg Curl"
+        ]
+      },
+      "hex": [
+        [
+          "nordic curls?",
+          "Nordic Negatives"
+        ]
+      ],
+      "beast": "nordic curls?"
+    },
+    {
+      "id": "muscle_up",
+      "group": "meister",
+      "name": "Muscle-Up",
+      "test": "1 sauberer Muscle-Up an Stange oder Ringen",
+      "start": [
+        "Muscle-Up-Übergang (Band)"
+      ],
+      "exercises": [],
+      "regress": {},
+      "hex": [
+        [
+          "clapping pull-?ups",
+          "Pullups",
+          2
+        ],
+        [
+          "(burpee )?muscle-?ups?",
+          "$1Assisted Muscle-Ups (Band oder Kipping)"
+        ]
+      ],
+      "beast": "muscle-?ups?|clapping pull"
+    },
+    {
+      "id": "hspu",
+      "group": "meister",
+      "name": "Handstand-Liegestütz",
+      "test": "3 an der Wand, Kopf berührt den Boden",
+      "start": [
+        "Wall Handstand Push-Up (Partial)"
+      ],
+      "exercises": [
+        "Wall Handstand Push-Up (Partial)"
+      ],
+      "regress": {
+        "Wall Handstand Push-Up (Partial)": [
+          "Pike Push-Up (Feet Elevated)",
+          "Pike Push-Up"
+        ]
+      },
+      "hex": [
+        [
+          "handstand push-?ups",
+          "Pike Push-Ups"
+        ]
+      ],
+      "beast": "handstand push"
+    },
+    {
+      "id": "handstand_free",
+      "group": "meister",
+      "name": "Freier Handstand",
+      "test": "10 s frei stehend",
+      "start": [
+        "Freier Handstand (Versuche)"
+      ],
+      "exercises": [
+        "Freier Handstand (Versuche)"
+      ],
+      "regress": {
+        "Freier Handstand (Versuche)": [
+          "Wall Handstand (Chest to Wall)"
+        ]
+      },
+      "beast": ""
+    },
+    {
+      "id": "dragon_flag",
+      "group": "meister",
+      "name": "Dragon Flag",
+      "test": "3 langsame Negative mit gestrecktem Körper",
+      "exercises": [],
+      "regress": {},
+      "hex": [
+        [
+          "dragon flags?",
+          "Leg Raises",
+          3
+        ]
+      ],
+      "beast": "dragon flag"
+    },
+    {
+      "id": "front_lever",
+      "group": "meister",
+      "name": "Front Lever",
+      "test": "5 s mit einem gestreckten Bein",
+      "start": [
+        "Front Lever (Single-Leg)"
+      ],
+      "exercises": [
+        "Front Lever (Single-Leg)",
+        "Front Lever (Straddle)"
+      ],
+      "regress": {
+        "Front Lever (Single-Leg)": [
+          "Front Lever (Advanced Tuck)",
+          "Front Lever (Tuck)"
+        ],
+        "Front Lever (Straddle)": [
+          "Front Lever (Advanced Tuck)",
+          "Front Lever (Tuck)"
+        ]
+      },
+      "beast": ""
+    },
+    {
+      "id": "one_arm",
+      "group": "meister",
+      "name": "Einarmiger Klimmzug",
+      "test": "1 Wiederholung pro Seite",
+      "exercises": [],
+      "regress": {},
+      "hex": [
+        [
+          "alt oa hanging",
+          "Passive Hang",
+          2
+        ],
+        [
+          "(alt )?oa (chin-?ups?|chinup)",
+          "Chinups",
+          2
+        ]
+      ],
+      "beast": "\\boa (chin|hang)|one.arm|alt oa"
+    },
+    {
+      "id": "planche",
+      "group": "meister",
+      "name": "Planche-Liegestütz",
+      "test": "3 mit weit vorgelehnten Schultern",
+      "exercises": [],
+      "regress": {},
+      "hex": [
+        [
+          "planche push-?ups",
+          "Pseudo-Planche Push-Ups"
+        ]
+      ],
+      "beast": "planche"
+    },
+    {
+      "id": "schwert_hiebe",
+      "group": "schwert",
+      "name": "Hiebe",
+      "test": "Zornhau, Zwerchhau und Scheitelhau je 15 pro Seite langsam: stabile Bahn, Rumpf dreht mit, sauber abgebremst",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_stiche",
+      "group": "schwert",
+      "name": "Stiche",
+      "test": "Ringstich-Serie: 15 gültige Stiche am Stück durch die Ringöffnung, Ring unberührt und still — der erste ungültige Stich (Ring berührt oder Ring pendelt beim Einstechen) beendet den Versuch. Zwei Versuche, der bessere zählt",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_kombi",
+      "group": "schwert",
+      "name": "Kombiformen",
+      "test": "5 Kombiformen pro Seite (beide Reihenfolgen) ohne Stocken, Klinge eng am Körper",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_meister",
+      "group": "schwert",
+      "name": "Meisterhiebe",
+      "test": "Krumphau und Schielhau je 12 pro Seite langsam: gebogene Handgelenklinie im Krumphau, im Schielhau die Spitze auf die Mitte gerichtet",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_faust",
+      "group": "schwert",
+      "name": "Klinge & Faust",
+      "test": "Wechselhau-Kombination (Steigen → Kopfwechsel → Zornhau) 5-mal je Seite am Stück ohne Stocken; Doppelstoß und Hieb mit Fauststoß je 8-mal je Seite sauber im Takt",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_bind",
+      "group": "schwert",
+      "name": "Bindearbeit",
+      "test": "10-mal Zorn-Ort je Seite: der Hieb geht in den Stich über, Spitze still und gerade, Abzug betont; dazu 6-mal Winden je Seite, die Spitze verlässt die Mitte nie",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_wechsel",
+      "group": "schwert",
+      "name": "Drehhau",
+      "test": "10 Drehhau pro Seite in normalem Tempo, saubere Unterarmdrehung, Handgelenk gerade",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_tanz",
+      "group": "schwert",
+      "name": "Klingentanz",
+      "test": "Wendehieb in beide Richtungen 5-mal stabil gelandet und 1 Minute Form am Stück ohne Stocken",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_flechte",
+      "group": "schwert",
+      "name": "Grundflechte",
+      "test": "1 Minute Grundflechte mit zwei Klingen ohne Taktfehler",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "langschwert_hiebe",
+      "group": "langschwert",
+      "name": "Grundhiebe",
+      "test": "Zornhau, Zwerchhau und Scheitelhau beidhändig je 12 pro Führungsseite langsam: stabile Bahn, beide Hände arbeiten, sauber abgebremst",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "langschwert_meister",
+      "group": "langschwert",
+      "name": "Meisterhiebe",
+      "test": "Krumphau und Schielhau je 12 pro Führungsseite langsam: gebogene Handgelenklinie im Krumphau, im Schielhau die Spitze auf die Mitte gerichtet",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "langschwert_ort",
+      "group": "langschwert",
+      "name": "Zorn-Ort",
+      "test": "10-mal Zorn-Ort je Führungsseite: der Hieb geht in den Langort-Stich über, Spitze still und gerade, Abzug betont",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "langschwert_tanz",
+      "group": "langschwert",
+      "name": "Langer Tanz",
+      "test": "1 Minute Form am Stück ohne Stocken: Schritte, Wende und Hiebe im Fluss, jeder Hieb abgebremst",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "stab_haltung",
+      "group": "stab",
+      "name": "Haltung & Atem",
+      "test": "Zepterhaltung 2 × 45 Sekunden still, Atem ruhig; Stabkreise je 8 pro Seite langsam, das Gewicht wandert mit",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "stab_zeitlupe",
+      "group": "stab",
+      "name": "Hiebe in Zeitlupe",
+      "test": "Zornhau, Zwerchhau und Scheitelhau am Stab je 6 pro Seite im Atemtakt, ohne Ruck, die Bahn bleibt gleichmäßig",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "stab_form",
+      "group": "stab",
+      "name": "Zeptertanz",
+      "test": "1 Minute Form am Stück fließend, Stab und Atem bleiben im Takt",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    }
   ]
 }

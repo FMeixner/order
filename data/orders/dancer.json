@@ -3,7 +3,7 @@
   "id": "dancer",
   "name": "Dancer", "name_w": "Tänzerin",
   "tagline": "Tief, stark, fließend.",
-  "description": "Beweglichkeit, die etwas aushält: Hüfte unter Last in der Dehnung, Schulter über Kopf mit Kontrolle, tiefe Beuge ohne Einbruch — die Grundlage für lange Ausfälle, weite Stiche und den Overhead im Tanz. Ein Teil der Woche gehört dem Stab im Fluss; der Zeptertanz ist der Tanz dieses Ordens. Fortschritt misst sich an Tiefe und Haltezeit.",
+  "description": "Beweglichkeit, die etwas aushält: Hüfte unter Last in der Dehnung, Schulter über Kopf mit Kontrolle, tiefe Beuge ohne Einbruch — die Grundlage für lange Ausfälle, weite Stiche und den Overhead im Tanz. Ein Teil der Woche gehört dem Kurzschwert im Fluss; der Zeptertanz ist der Tanz dieses Ordens. Fortschritt misst sich an Tiefe und Haltezeit.",
   "goals": {"primary": "mobility", "secondary": ["strength", "skill"]},
   "class": {"primary": "beweglichkeit", "secondary": "skill"},
   "nutrition": "maintenance",
@@ -26,8 +26,8 @@
         {"type": "single", "slot": {"id": "dc-b-4-z1", "name": "Nordic Curl Negative", "sets": 3, "reps": "4", "prog": "reps", "rest": 150}},
         {"type": "single", "slot": {"id": "dc-h-5-z1", "name": "Spagat-Übergang", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes", "note": "Spannweite explorieren, nie verrenken."}}
     ]},
-    {"name": "Schulter und Stab", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_calm"], "blocks": [
-        {"type": "module", "module": "stab", "variant": "lernweg", "fallbackFlow": "taichi"},
+    {"name": "Schulter und Klinge", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_calm"], "blocks": [
+        {"type": "module", "module": "sword", "variant": "atem", "fallbackFlow": "taichi"},
         {"type": "single", "slot": {"id": "dc-s-1-z2", "name": "DB Pullover", "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
         {"type": "single", "slot": {"id": "dc-s-2-z2", "name": "Push-Up (Deficit)", "sets": 3, "reps": "8", "prog": "reps", "rest": 90}},
         {"type": "superset", "rest": 90, "slots": [{"id": "dc-s-c-z2", "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 3, "reps": "5-8", "prog": "reps", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}, {"id": "dc-s-r1-z2", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}]},
@@ -68,11 +68,11 @@
       ]
     },
     "schwert_flow": {
-      "name": "Stab und Fluss", "location": "home", "minutes": 40, "cap": 55,
+      "name": "Klinge und Fluss", "location": "home", "minutes": 40, "cap": 55,
       "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_calm"],
       "blocks": [
-        {"type": "module", "module": "stab", "variant": "lernweg", "fallbackFlow": "taichi"},
-        {"type": "single", "slot": {"id": "dc-w-1", "name": "Mobility-Nachlauf", "kind": "timer", "minutes": 6, "max": 12, "step": 1, "prog": "minutes", "note": "Was der Stab geöffnet hat, halten: Hüftöffner und Schulter-Dislocates."}},
+        {"type": "module", "module": "sword", "variant": "atem", "fallbackFlow": "taichi"},
+        {"type": "single", "slot": {"id": "dc-w-1", "name": "Mobility-Nachlauf", "kind": "timer", "minutes": 6, "max": 12, "step": 1, "prog": "minutes", "note": "Was die Klinge geöffnet hat, halten: Hüftöffner und Schulter-Dislocates."}},
         {"type": "beast", "id": "dc-w-2", "classes": ["plage", "bestie"]}
       ]
     },

@@ -1,94 +1,749 @@
 {
-  "_info": "Schwert-Modul. Namen der Hiebe nach der deutschen Fechttradition; der Drehhau (Hieb mit Unterarmdrehung) ist eine eigene Form ohne historisches Vorbild, der historische Wechselhau (von unten steigend, dann von oben auf die andere Seite) steht im Klingentanz. Aktiv, wenn das Equipment-Profil des Tages ein Schwert hat (Übungsschwert, Holzschwert oder Stock). Sonst greift der fallback-Slot der Rolle. rotation A = ungerade Blockwoche, B = gerade. Lernweg: \"levels\" sind die Stufen, jede braucht den Skill aus skills.json (Gruppe schwert) der Stufe davor; die erste ist offen. Die Stufe Klinge & Faust arbeitet die Off-Hand (Kreuzblock, Doppelstoß, Fauststoß) nach Lecküchners Messerfechten, wo die linke Hand das Ringen vorbereitet. Jede Stufe kann in \"echo\" eine verdichtete Fassung ihrer Übungen mitgeben (kurz, zum Einnorden): Vor dem Inhalt deiner Stufe laufen die Echos aller Stufen davor — erst die Hiebe-Basics, ab der Kombiformen-Stufe die Stich-Basics dazu. Varianten in \"leveled\" zeigen den Inhalt deiner Stufe statt eines festen Inhalts (der Orden bestimmt nur das Format). Ist die Variante selbst keine Stufe (z. B. lernweg), kommt ihr eigener Inhalt danach.",
+  "_info": "Kurzschwert-Modul (seit 1.75 das einzige Waffen-Modul; Langschwert und Stab sind darin aufgegangen). Namen der Hiebe nach der deutschen Fechttradition; der Drehhau (Hieb mit Unterarmdrehung) ist eine eigene Form ohne historisches Vorbild, der historische Wechselhau (von unten steigend, dann von oben auf die andere Seite) steht im Klingentanz. Aktiv, wenn das Equipment-Profil des Tages ein Schwert hat (Übungsschwert, Holzschwert oder Stock). Sonst greift der fallback-Slot der Rolle. rotation A = ungerade Blockwoche, B = gerade. Lernweg: \"levels\" sind die Stufen, jede braucht den Skill aus skills.json (Gruppe schwert) der Stufe davor; die erste ist offen. Die Stufe Klinge & Faust arbeitet die Off-Hand (Kreuzblock, Doppelstoß, Fauststoß) nach Lecküchners Messerfechten, wo die linke Hand das Ringen vorbereitet. Jede Stufe kann in \"echo\" eine verdichtete Fassung ihrer Übungen mitgeben (kurz, zum Einnorden): Vor dem Inhalt deiner Stufe laufen die Echos aller Stufen davor — erst die Hiebe-Basics, ab der Kombiformen-Stufe die Stich-Basics dazu. Varianten in \"leveled\" zeigen den Inhalt deiner Stufe statt eines festen Inhalts (der Orden bestimmt nur das Format). Ist die Variante selbst keine Stufe (z. B. lernweg), kommt ihr eigener Inhalt danach. Seit 1.75: Meisterhiebe (Krumphau, Schielhau) und Bindearbeit (Zorn-Ort, Langort, Winden, Abzug) aus dem Langschwert sind eigene Stufen, einhändig mit dem Kurzschwert; der Gleitschritt gehört zu den Hieben. atem (ehemals Stab): der Inhalt deiner Stufe in Zeitlupe, mit dem Atem getaktet, dazu Haltung, Klingenkreise und freies Fließen. stufe: nur der Inhalt deiner Stufe, ohne freies Üben (Slayer).",
   "levels": [
-    {"name": "Hiebe", "variant": "einzelmesser", "echo": [
-      {"id": "md-b-zorn", "name": "Basics: Zornhau", "mode": "reps", "value": 10, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Mittelwache, Diagonale von der Schulter zur gegenüberliegenden Hüfte, abbremsen. Das Grundvokabular, das alles Weitere trägt."},
-      {"id": "md-b-zwerch", "name": "Basics: Zwerchhau", "mode": "reps", "value": 10, "sides": true, "note": "ruhig · einnorden", "desc": "Ellbogen auf Schulterhöhe, Klinge waagerecht auf Kopfhöhe von einer Seite zur anderen, abbremsen."},
-      {"id": "md-b-scheitel", "name": "Basics: Scheitelhau", "mode": "reps", "value": 10, "sides": true, "note": "ruhig · einnorden", "desc": "Klinge über der Schulter, senkrecht nach unten, am unteren Punkt abbremsen."}
-    ]},
-    {"name": "Stiche", "variant": "stiche", "skill": "schwert_hiebe", "echo": [
-      {"id": "md-b-oberstich", "name": "Basics: Oberstich", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Aus der Mittelwache Ausfallschritt, Spitze auf gerader Linie zur hohen Ziellinie, betont zurückgezogen."},
-      {"id": "md-b-mittelstich", "name": "Basics: Mittelstich", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Ausfallschritt, Spitze gerade zur Mitte, Stich aus der Hüfte, betont zurückgezogen."},
-      {"id": "md-b-unterstich", "name": "Basics: Unterstich", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Ausfallschritt, Spitze gerade zur tiefen Ziellinie, Hand über der Klinge, betont zurückgezogen."},
-      {"id": "md-b-ring-hochtief", "name": "Basics: Ringstich Hoch und Tief", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden · Turnringe", "desc": "Kurz und sauber: Spitze durch die Ringöffnung des hohen und des niedrigen Rings im Wechsel, Ring unberührt, zurück in die Wache. Wer berührt, pendelt."},
-      {"id": "md-b-ring-tiefmittel", "name": "Basics: Ringstich Tief und Mittel", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden · Turnringe", "desc": "Kurz und sauber: Spitze durch die Ringöffnung des niedrigen und des mittleren Rings im Wechsel, Ring unberührt, zurück in die Wache. Wer berührt, pendelt."}
-    ]},
-    {"name": "Kombiformen", "variant": "kombiform", "skill": "schwert_stiche"},
-    {"name": "Klinge & Faust", "variant": "klinge_faust", "skill": "schwert_kombi", "echo": [
-      {"id": "md-b-wechsel-st", "name": "Basics: Steigender Wechselhau", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Aus der tiefen Wache die Klinge mit der Handfläche oben diagonal am Körper entlang nach oben steigen lassen, oben abbremsen."},
-      {"id": "md-b-oberblock", "name": "Basics: Oberblock", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Klinge quer vor den Oberkörper, den Hieb von oben abfangen, kurz halten, zurück in die Wache."},
-      {"id": "md-b-doppelstoß", "name": "Basics: Doppelstoß", "mode": "reps", "value": 6, "sides": true, "note": "ruhig · einnorden", "desc": "Kurz und sauber: Klingenhand sticht, die Off-Hand schnellt mit den Fingerspitzen voraus gleichzeitig vor. Beide Endpunkte gleichzeitig, gleichzeitig zurück."}
-    ]},
-    {"name": "Drehhau", "variant": "drehhau", "skill": "schwert_faust"},
-    {"name": "Klingentanz", "variant": "klingentanz", "skill": "schwert_wechsel"},
-    {"name": "Doppelmesser", "variant": "doppelmesser", "skill": "schwert_tanz"},
-    {"name": "Wanderflechte", "variant": "wanderflechte", "skill": "schwert_flechte"}
+    {
+      "name": "Hiebe",
+      "variant": "einzelmesser",
+      "echo": [
+        {
+          "id": "md-b-zorn",
+          "name": "Basics: Zornhau",
+          "mode": "reps",
+          "value": 10,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Mittelwache, Diagonale von der Schulter zur gegenüberliegenden Hüfte, abbremsen. Das Grundvokabular, das alles Weitere trägt."
+        },
+        {
+          "id": "md-b-zwerch",
+          "name": "Basics: Zwerchhau",
+          "mode": "reps",
+          "value": 10,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Ellbogen auf Schulterhöhe, Klinge waagerecht auf Kopfhöhe von einer Seite zur anderen, abbremsen."
+        },
+        {
+          "id": "md-b-scheitel",
+          "name": "Basics: Scheitelhau",
+          "mode": "reps",
+          "value": 10,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Klinge über der Schulter, senkrecht nach unten, am unteren Punkt abbremsen."
+        }
+      ]
+    },
+    {
+      "name": "Stiche",
+      "variant": "stiche",
+      "skill": "schwert_hiebe",
+      "echo": [
+        {
+          "id": "md-b-oberstich",
+          "name": "Basics: Oberstich",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Aus der Mittelwache Ausfallschritt, Spitze auf gerader Linie zur hohen Ziellinie, betont zurückgezogen."
+        },
+        {
+          "id": "md-b-mittelstich",
+          "name": "Basics: Mittelstich",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Ausfallschritt, Spitze gerade zur Mitte, Stich aus der Hüfte, betont zurückgezogen."
+        },
+        {
+          "id": "md-b-unterstich",
+          "name": "Basics: Unterstich",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Ausfallschritt, Spitze gerade zur tiefen Ziellinie, Hand über der Klinge, betont zurückgezogen."
+        },
+        {
+          "id": "md-b-ring-hochtief",
+          "name": "Basics: Ringstich Hoch und Tief",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden · Turnringe",
+          "desc": "Kurz und sauber: Spitze durch die Ringöffnung des hohen und des niedrigen Rings im Wechsel, Ring unberührt, zurück in die Wache. Wer berührt, pendelt."
+        },
+        {
+          "id": "md-b-ring-tiefmittel",
+          "name": "Basics: Ringstich Tief und Mittel",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden · Turnringe",
+          "desc": "Kurz und sauber: Spitze durch die Ringöffnung des niedrigen und des mittleren Rings im Wechsel, Ring unberührt, zurück in die Wache. Wer berührt, pendelt."
+        }
+      ]
+    },
+    {
+      "name": "Kombiformen",
+      "variant": "kombiform",
+      "skill": "schwert_stiche"
+    },
+    {
+      "name": "Meisterhiebe",
+      "variant": "meisterhiebe",
+      "skill": "schwert_kombi",
+      "echo": [
+        {
+          "id": "ls-b-krumphau",
+          "name": "Basics: Krumphau",
+          "mode": "reps",
+          "value": 8,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Hieb mit gebogenem Handgelenk übers Kreuz, die Klinge schneidet schräg über die eigene Mitte."
+        },
+        {
+          "id": "ls-b-schielhau",
+          "name": "Basics: Schielhau",
+          "mode": "reps",
+          "value": 8,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Kurzer Schnitt aus dem Pflug über den eigenen Vorderarm, die Spitze bleibt auf die Mitte gerichtet."
+        }
+      ]
+    },
+    {
+      "name": "Klinge & Faust",
+      "variant": "klinge_faust",
+      "skill": "schwert_meister",
+      "echo": [
+        {
+          "id": "md-b-wechsel-st",
+          "name": "Basics: Steigender Wechselhau",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Aus der tiefen Wache die Klinge mit der Handfläche oben diagonal am Körper entlang nach oben steigen lassen, oben abbremsen."
+        },
+        {
+          "id": "md-b-oberblock",
+          "name": "Basics: Oberblock",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Klinge quer vor den Oberkörper, den Hieb von oben abfangen, kurz halten, zurück in die Wache."
+        },
+        {
+          "id": "md-b-doppelstoß",
+          "name": "Basics: Doppelstoß",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Klingenhand sticht, die Off-Hand schnellt mit den Fingerspitzen voraus gleichzeitig vor. Beide Endpunkte gleichzeitig, gleichzeitig zurück."
+        }
+      ]
+    },
+    {
+      "name": "Bindearbeit",
+      "variant": "bindung",
+      "skill": "schwert_faust",
+      "echo": [
+        {
+          "id": "ls-b-zorn-ort",
+          "name": "Basics: Zorn-Ort",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Zornhau, der oben in den Stich übergeht – Hieb und Stich eine Bewegung."
+        }
+      ]
+    },
+    {
+      "name": "Drehhau",
+      "variant": "drehhau",
+      "skill": "schwert_bind"
+    },
+    {
+      "name": "Klingentanz",
+      "variant": "klingentanz",
+      "skill": "schwert_wechsel"
+    },
+    {
+      "name": "Doppelmesser",
+      "variant": "doppelmesser",
+      "skill": "schwert_tanz"
+    },
+    {
+      "name": "Wanderflechte",
+      "variant": "wanderflechte",
+      "skill": "schwert_flechte"
+    }
   ],
-  "leveled": ["einzelmesser", "drehhau", "lernweg"],
+  "leveled": [
+    "einzelmesser",
+    "drehhau",
+    "lernweg",
+    "atem",
+    "stufe"
+  ],
   "variants": {
     "einzelmesser": [
-      {"id": "md-zornhau", "name": "Zornhau", "mode": "reps", "value": 15, "sets": 2, "sides": true, "note": "eine Hand · bewusst langsam", "desc": "Startposition Mittelwache. Diagonal von der Schulter schräg nach unten zur gegenüberliegenden Hüfte. Bewegung kommt aus einer kleinen Rumpfdrehung, nicht nur dem Arm. Kontrolliertes Abbremsen am Endpunkt."},
-      {"id": "md-zwerchhau", "name": "Zwerchhau", "mode": "reps", "value": 15, "sets": 2, "sides": true, "note": "eine Hand · bewusst langsam", "desc": "Ellbogen auf Schulterhöhe angehoben. Klinge horizontal auf Kopfhöhe von einer Seite zur anderen führen, zurück in die Ausgangsposition."},
-      {"id": "md-scheitelhau", "name": "Scheitelhau", "mode": "reps", "value": 15, "sets": 2, "sides": true, "note": "eine Hand · bewusst langsam", "desc": "Klinge über der Schulter, Spitze schräg nach hinten-oben. Senkrecht von oben nach unten vor dem Körper führen, am unteren Punkt abbremsen, nicht durchschlagen."}
+      {
+        "id": "md-zornhau",
+        "name": "Zornhau",
+        "mode": "reps",
+        "value": 15,
+        "sets": 2,
+        "sides": true,
+        "note": "eine Hand · bewusst langsam",
+        "desc": "Startposition Mittelwache. Diagonal von der Schulter schräg nach unten zur gegenüberliegenden Hüfte. Bewegung kommt aus einer kleinen Rumpfdrehung, nicht nur dem Arm. Kontrolliertes Abbremsen am Endpunkt."
+      },
+      {
+        "id": "md-zwerchhau",
+        "name": "Zwerchhau",
+        "mode": "reps",
+        "value": 15,
+        "sets": 2,
+        "sides": true,
+        "note": "eine Hand · bewusst langsam",
+        "desc": "Ellbogen auf Schulterhöhe angehoben. Klinge horizontal auf Kopfhöhe von einer Seite zur anderen führen, zurück in die Ausgangsposition."
+      },
+      {
+        "id": "md-scheitelhau",
+        "name": "Scheitelhau",
+        "mode": "reps",
+        "value": 15,
+        "sets": 2,
+        "sides": true,
+        "note": "eine Hand · bewusst langsam",
+        "desc": "Klinge über der Schulter, Spitze schräg nach hinten-oben. Senkrecht von oben nach unten vor dem Körper führen, am unteren Punkt abbremsen, nicht durchschlagen."
+      },
+      {
+        "id": "ls-schritt",
+        "name": "Zornhau mit Gleitschritt",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Zufechten · Schritt und Hieb zusammen",
+        "desc": "Der Zornhau mit dem Schritt: ein Gleitschritt vor (Zufechten), der Hieb beginnt mit dem Abdruck und endet mit dem Fuß. Schritt und Klinge treffen zusammen – erst langsam, bis Schritt und Hieb ein Ereignis sind."
+      }
     ],
     "stiche": [
-      {"id": "md-oberstich", "name": "Oberstich", "mode": "reps", "value": 12, "sets": 2, "sides": true, "note": "Ausfallschritt · betont zurückziehen", "desc": "Mittelwache, kleiner Ausfallschritt, Spitze auf einer geraden Linie zum oberen Ziel (Kinn bis Stirn). Arm streckt, Handgelenk gerade, die Spitze steht still statt zu zucken. Der Rückzug ist Teil der Übung: Klinge auf derselben Linie zurück in die Wache, so betont wie das Zustechen."},
-      {"id": "md-mittelstich", "name": "Mittelstich", "mode": "reps", "value": 12, "sets": 2, "sides": true, "note": "Ausfallschritt · betont zurückziehen", "desc": "Aus der Mittelwache Ausfallschritt, Spitze gerade zur Mitte des Rumpfs (Brustbein). Kein Schwingen aus dem Arm: Der Stich läuft aus der Hüfte und der Beinarbeit. Nach dem Vollkontakt zurückziehen in die Wache, Schritt zurück."},
-      {"id": "md-unterstich", "name": "Unterstich", "mode": "reps", "value": 12, "sets": 2, "sides": true, "note": "Ausfallschritt · betont zurückziehen", "desc": "Klinge etwas tiefer, Ausfallschritt, Spitze auf gerader Linie zum Unterbauch. Die Hand bleibt über der Klinge, damit die Spitze nicht einknickt. Zurück in die Wache, ziehen nicht vergessen: Wer die Klinge stehen lässt, verliert sie."},
-      {"id": "md-stichwechsel", "name": "Stichwechsel: Ober → Mittel → Unter", "mode": "reps", "value": 6, "sets": 3, "sides": true, "note": "fließende Übergänge", "desc": "Drei Stiche ohne Rückkehr in die Wache verbinden: aus dem Oberstich die Klinge auf dem Rückzug senken und direkt zum Mittelstich ansetzen, daraus abwärts in den Unterstich. Jede Linie gerade, jeder Übergang läuft über die betonte Rückziehung."},
-      {"id": "md-ring-hochtief", "name": "Ringstich: Hoch und Tief", "mode": "reps", "value": 10, "sets": 2, "sides": true, "note": "Turnringe · Spitze durch die Öffnung, Ring unberührt", "desc": "Zwei Turnringe aufhängen: einer hoch auf der Oberstich-Linie (Kopfhöhe), einer niedrig auf der Unterstich-Linie (Unterbauch). Im Wechsel durchstechen: Ausfallschritt, Spitze auf gerader Linie durch die Ringöffnung — der Ring bleibt unberührt und still hängen. Berührst du ihn, siehst du es sofort: Er pendelt. Betonter Rückzug auf derselben Linie in die Wache, dann der nächste Stich auf den anderen Ring. Erst weiterstechen, wenn der berührte Ring wieder still hängt. Später freie Kombis statt strengem Wechsel."},
-      {"id": "md-ring-tiefmittel", "name": "Ringstich: Tief und Mittel", "mode": "reps", "value": 10, "sets": 2, "sides": true, "note": "Turnringe · Spitze durch die Öffnung, Ring unberührt", "desc": "Feinere Wege: ein Turnring niedrig auf der Unterstich-Linie, einer mittig auf der Mittelstich-Linie (Brustbein). Die Linien liegen nah — der Unterschied kommt aus der Handarbeit über der Klinge, nicht aus dem Arm. Wieder im Wechsel durchstechen, Ring unberührt, Rückzug auf derselben Linie. Wer berührt, pendelt und wartet, bis der Ring still hängt."},
-      {"id": "md-stichbahn", "name": "Stiche: gerade Bahn", "mode": "activity", "value": 300, "note": "5 Min · ruhig weiterstechen", "desc": "Fünf Minuten Stiche in deinem Tempo: Ober-, Mittel- und Unterstich, Ausfallschritt und Rückzug im Wechsel. Nicht zählen — auf die gerade Linie und die stabile Spitze achten."}
+      {
+        "id": "md-oberstich",
+        "name": "Oberstich",
+        "mode": "reps",
+        "value": 12,
+        "sets": 2,
+        "sides": true,
+        "note": "Ausfallschritt · betont zurückziehen",
+        "desc": "Mittelwache, kleiner Ausfallschritt, Spitze auf einer geraden Linie zum oberen Ziel (Kinn bis Stirn). Arm streckt, Handgelenk gerade, die Spitze steht still statt zu zucken. Der Rückzug ist Teil der Übung: Klinge auf derselben Linie zurück in die Wache, so betont wie das Zustechen."
+      },
+      {
+        "id": "md-mittelstich",
+        "name": "Mittelstich",
+        "mode": "reps",
+        "value": 12,
+        "sets": 2,
+        "sides": true,
+        "note": "Ausfallschritt · betont zurückziehen",
+        "desc": "Aus der Mittelwache Ausfallschritt, Spitze gerade zur Mitte des Rumpfs (Brustbein). Kein Schwingen aus dem Arm: Der Stich läuft aus der Hüfte und der Beinarbeit. Nach dem Vollkontakt zurückziehen in die Wache, Schritt zurück."
+      },
+      {
+        "id": "md-unterstich",
+        "name": "Unterstich",
+        "mode": "reps",
+        "value": 12,
+        "sets": 2,
+        "sides": true,
+        "note": "Ausfallschritt · betont zurückziehen",
+        "desc": "Klinge etwas tiefer, Ausfallschritt, Spitze auf gerader Linie zum Unterbauch. Die Hand bleibt über der Klinge, damit die Spitze nicht einknickt. Zurück in die Wache, ziehen nicht vergessen: Wer die Klinge stehen lässt, verliert sie."
+      },
+      {
+        "id": "md-stichwechsel",
+        "name": "Stichwechsel: Ober → Mittel → Unter",
+        "mode": "reps",
+        "value": 6,
+        "sets": 3,
+        "sides": true,
+        "note": "fließende Übergänge",
+        "desc": "Drei Stiche ohne Rückkehr in die Wache verbinden: aus dem Oberstich die Klinge auf dem Rückzug senken und direkt zum Mittelstich ansetzen, daraus abwärts in den Unterstich. Jede Linie gerade, jeder Übergang läuft über die betonte Rückziehung."
+      },
+      {
+        "id": "md-ring-hochtief",
+        "name": "Ringstich: Hoch und Tief",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Turnringe · Spitze durch die Öffnung, Ring unberührt",
+        "desc": "Zwei Turnringe aufhängen: einer hoch auf der Oberstich-Linie (Kopfhöhe), einer niedrig auf der Unterstich-Linie (Unterbauch). Im Wechsel durchstechen: Ausfallschritt, Spitze auf gerader Linie durch die Ringöffnung — der Ring bleibt unberührt und still hängen. Berührst du ihn, siehst du es sofort: Er pendelt. Betonter Rückzug auf derselben Linie in die Wache, dann der nächste Stich auf den anderen Ring. Erst weiterstechen, wenn der berührte Ring wieder still hängt. Später freie Kombis statt strengem Wechsel."
+      },
+      {
+        "id": "md-ring-tiefmittel",
+        "name": "Ringstich: Tief und Mittel",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Turnringe · Spitze durch die Öffnung, Ring unberührt",
+        "desc": "Feinere Wege: ein Turnring niedrig auf der Unterstich-Linie, einer mittig auf der Mittelstich-Linie (Brustbein). Die Linien liegen nah — der Unterschied kommt aus der Handarbeit über der Klinge, nicht aus dem Arm. Wieder im Wechsel durchstechen, Ring unberührt, Rückzug auf derselben Linie. Wer berührt, pendelt und wartet, bis der Ring still hängt."
+      },
+      {
+        "id": "md-stichbahn",
+        "name": "Stiche: gerade Bahn",
+        "mode": "activity",
+        "value": 300,
+        "note": "5 Min · ruhig weiterstechen",
+        "desc": "Fünf Minuten Stiche in deinem Tempo: Ober-, Mittel- und Unterstich, Ausfallschritt und Rückzug im Wechsel. Nicht zählen — auf die gerade Linie und die stabile Spitze achten."
+      }
     ],
     "kombiform": [
-      {"id": "md-k-a", "name": "Kombiform: Zorn → Zwerch → Scheitel", "mode": "reps", "value": 5, "sets": 3, "sides": true, "note": "fließende Übergänge", "desc": "Die drei Hiebe ohne Rückkehr in die Wache verbinden: Zornhau endet unten-innen an der Hüfte, die Klinge steigt über die Gegenseite direkt in die Zwerchhau-Position, Zwerchhau auf Kopfhöhe, Klinge über die Schulter nach hinten-oben, Scheitelhau senkrecht, unten abbremsen, erst jetzt zurück in die Mittelwache."},
-      {"id": "md-k-b", "name": "Kombiform: Scheitel → Zorn → Zwerch", "mode": "reps", "value": 5, "sets": 3, "sides": true, "note": "andere Übergänge", "desc": "Scheitelhau senkrecht, unten abbremsen, Klinge steigt diagonal auf die Schulter der Hiebseite direkt in die Zornhau-Ausholbewegung, Zornhau endet an der gegenüberliegenden Hüfte, Ellbogen hebt sich auf Schulterhöhe, Zwerchhau auf Kopfhöhe, dann Mittelwache. Schwierigste Stelle: Übergang von unten nach oben, Klinge eng am Körper führen."},
-      {"id": "md-leiter", "name": "Zornhau-Leiter", "mode": "reps", "value": 90, "sides": true, "note": "10-20-30-20-10 · 20–30 s Pause zwischen den Stufen", "desc": "Zornhau in Stufen: 10, 20, 30, 20, 10 Wiederholungen, dazwischen 20–30 Sekunden Pause. Tempo zügig, aber jeder Hieb wird abgebremst. Wird die Bahn unsauber, Stufe kürzen."},
-      {"id": "md-kombibahn", "name": "Kombiformen: freie Bahn", "mode": "activity", "value": 180, "note": "3 Min · zügige Kombis am Stück", "desc": "Drei Minuten Kombiformen in deinem Tempo am Stück: Zorn → Zwerch → Scheitel und Scheitel → Zorn → Zwerch im Wechsel, dazu deine eigenen Kombis. Nicht zählen — jeder Übergang läuft sauber über die betonte Rückziehung, jeder Hieb bleibt abgebremst. Wird die Bahn unsauber, Tempo runter."}
+      {
+        "id": "md-k-a",
+        "name": "Kombiform: Zorn → Zwerch → Scheitel",
+        "mode": "reps",
+        "value": 5,
+        "sets": 3,
+        "sides": true,
+        "note": "fließende Übergänge",
+        "desc": "Die drei Hiebe ohne Rückkehr in die Wache verbinden: Zornhau endet unten-innen an der Hüfte, die Klinge steigt über die Gegenseite direkt in die Zwerchhau-Position, Zwerchhau auf Kopfhöhe, Klinge über die Schulter nach hinten-oben, Scheitelhau senkrecht, unten abbremsen, erst jetzt zurück in die Mittelwache."
+      },
+      {
+        "id": "md-k-b",
+        "name": "Kombiform: Scheitel → Zorn → Zwerch",
+        "mode": "reps",
+        "value": 5,
+        "sets": 3,
+        "sides": true,
+        "note": "andere Übergänge",
+        "desc": "Scheitelhau senkrecht, unten abbremsen, Klinge steigt diagonal auf die Schulter der Hiebseite direkt in die Zornhau-Ausholbewegung, Zornhau endet an der gegenüberliegenden Hüfte, Ellbogen hebt sich auf Schulterhöhe, Zwerchhau auf Kopfhöhe, dann Mittelwache. Schwierigste Stelle: Übergang von unten nach oben, Klinge eng am Körper führen."
+      },
+      {
+        "id": "md-leiter",
+        "name": "Zornhau-Leiter",
+        "mode": "reps",
+        "value": 90,
+        "sides": true,
+        "note": "10-20-30-20-10 · 20–30 s Pause zwischen den Stufen",
+        "desc": "Zornhau in Stufen: 10, 20, 30, 20, 10 Wiederholungen, dazwischen 20–30 Sekunden Pause. Tempo zügig, aber jeder Hieb wird abgebremst. Wird die Bahn unsauber, Stufe kürzen."
+      },
+      {
+        "id": "md-kombibahn",
+        "name": "Kombiformen: freie Bahn",
+        "mode": "activity",
+        "value": 180,
+        "note": "3 Min · zügige Kombis am Stück",
+        "desc": "Drei Minuten Kombiformen in deinem Tempo am Stück: Zorn → Zwerch → Scheitel und Scheitel → Zorn → Zwerch im Wechsel, dazu deine eigenen Kombis. Nicht zählen — jeder Übergang läuft sauber über die betonte Rückziehung, jeder Hieb bleibt abgebremst. Wird die Bahn unsauber, Tempo runter."
+      }
     ],
     "klinge_faust": [
-      {"id": "md-oberblock", "name": "Oberblock", "mode": "reps", "value": 10, "sets": 2, "sides": true, "note": "Abfangen · kurz halten", "desc": "Aus der Mittelwache die Klinge quer vor den Oberkörper heben: Die flache Seite fängt einen Hieb von oben ab, Handgelenk gerade, die Klinge zeigt schräg auf den Angreifer. Kurz im Abfangen halten — der Arm bleibt vor dem Körper, nicht neben dem Kopf —, dann zurück in die Mittelwache."},
-      {"id": "md-wechsel-st", "name": "Steigender Wechselhau", "mode": "reps", "value": 8, "sets": 2, "sides": true, "note": "Handfläche oben · Klinge am Körper entlang", "desc": "Aus der tiefen Wache: Handfläche zeigt nach oben, die Klinge steigt dicht am Körper diagonal nach oben (rechts: von rechts unten nach links oben), oben abbremsen. Der historische Wechselhau — hier noch ohne den Kopfwechsel, der kommt in der Kombination."},
-      {"id": "md-wechsel-kombi", "name": "Wechselhau-Kombination: Steigen → Kopfwechsel → Zornhau", "mode": "reps", "value": 5, "sets": 3, "sides": true, "note": "eine Kette · kein Anhalten", "desc": "Die Kombination aus der freien Form: Der Wechselhau steigt an der Seite entlang nach oben, oben schwingt die Klinge über den Kopf und fällt als Zornhau auf die andere Seite. Steigen, wechseln, fallen — die Bewegung hält nicht an. Nach dem Fallen kurz in der Wache stehen, dann die nächste Runde."},
-      {"id": "md-kreuzblock", "name": "Kreuzblock mit der Off-Hand", "mode": "reps", "value": 8, "sets": 2, "sides": true, "note": "Unterarm gegen Klinge", "desc": "Die freie Hand arbeitet: Unterarm kreuzt vor dem Körper, die Außenseite fängt den ankommenden Hieb ab (Richtung des Hiebs anpassen), die Klingenhand bleibt in der Wache. Nach dem Abfangen Arm zurück, Wache halten. Lecküchners linke Hand — die Off-Hand ist kein Passagier, sie bereitet das Ringen vor."},
-      {"id": "md-doppelstoß", "name": "Doppelstoß", "mode": "reps", "value": 8, "sets": 2, "sides": true, "note": "Klinge sticht · Faust schnellt nach", "desc": "Der Doppelstoß aus dem Messerfechten: Die Klingenhand sticht gerade zur Mitte, gleichzeitig schnellt die Off-Hand vor — Faustkante oder offene Hand mit den Fingerspitzen voraus auf die hohe Linie. Beide Endpunkte gleichzeitig, dann beide gleichzeitig zurück. Zwei Waffen, ein Takt."},
-      {"id": "md-hieb-faust", "name": "Hieb mit Fauststoß", "mode": "reps", "value": 6, "sets": 3, "sides": true, "note": "Klinge zuerst · Faust setzt nach", "desc": "Schattenboxen mit Klinge: Zorn- oder Zwerchhau, und aus der Aufholbewegung setzt die Off-Hand einen Fauststoß auf die Linie, die der Hieb gerade geöffnet hat. Ein Rhythmus, zwei Hände — die Kombination aus Schwertkampf und Schattenboxen."}
+      {
+        "id": "md-oberblock",
+        "name": "Oberblock",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Abfangen · kurz halten",
+        "desc": "Aus der Mittelwache die Klinge quer vor den Oberkörper heben: Die flache Seite fängt einen Hieb von oben ab, Handgelenk gerade, die Klinge zeigt schräg auf den Angreifer. Kurz im Abfangen halten — der Arm bleibt vor dem Körper, nicht neben dem Kopf —, dann zurück in die Mittelwache."
+      },
+      {
+        "id": "md-wechsel-st",
+        "name": "Steigender Wechselhau",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "Handfläche oben · Klinge am Körper entlang",
+        "desc": "Aus der tiefen Wache: Handfläche zeigt nach oben, die Klinge steigt dicht am Körper diagonal nach oben (rechts: von rechts unten nach links oben), oben abbremsen. Der historische Wechselhau — hier noch ohne den Kopfwechsel, der kommt in der Kombination."
+      },
+      {
+        "id": "md-wechsel-kombi",
+        "name": "Wechselhau-Kombination: Steigen → Kopfwechsel → Zornhau",
+        "mode": "reps",
+        "value": 5,
+        "sets": 3,
+        "sides": true,
+        "note": "eine Kette · kein Anhalten",
+        "desc": "Die Kombination aus der freien Form: Der Wechselhau steigt an der Seite entlang nach oben, oben schwingt die Klinge über den Kopf und fällt als Zornhau auf die andere Seite. Steigen, wechseln, fallen — die Bewegung hält nicht an. Nach dem Fallen kurz in der Wache stehen, dann die nächste Runde."
+      },
+      {
+        "id": "md-kreuzblock",
+        "name": "Kreuzblock mit der Off-Hand",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "Unterarm gegen Klinge",
+        "desc": "Die freie Hand arbeitet: Unterarm kreuzt vor dem Körper, die Außenseite fängt den ankommenden Hieb ab (Richtung des Hiebs anpassen), die Klingenhand bleibt in der Wache. Nach dem Abfangen Arm zurück, Wache halten. Lecküchners linke Hand — die Off-Hand ist kein Passagier, sie bereitet das Ringen vor."
+      },
+      {
+        "id": "md-doppelstoß",
+        "name": "Doppelstoß",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "Klinge sticht · Faust schnellt nach",
+        "desc": "Der Doppelstoß aus dem Messerfechten: Die Klingenhand sticht gerade zur Mitte, gleichzeitig schnellt die Off-Hand vor — Faustkante oder offene Hand mit den Fingerspitzen voraus auf die hohe Linie. Beide Endpunkte gleichzeitig, dann beide gleichzeitig zurück. Zwei Waffen, ein Takt."
+      },
+      {
+        "id": "md-hieb-faust",
+        "name": "Hieb mit Fauststoß",
+        "mode": "reps",
+        "value": 6,
+        "sets": 3,
+        "sides": true,
+        "note": "Klinge zuerst · Faust setzt nach",
+        "desc": "Schattenboxen mit Klinge: Zorn- oder Zwerchhau, und aus der Aufholbewegung setzt die Off-Hand einen Fauststoß auf die Linie, die der Hieb gerade geöffnet hat. Ein Rhythmus, zwei Hände — die Kombination aus Schwertkampf und Schattenboxen."
+      }
     ],
     "drehhau": [
-      {"id": "md-drehhau", "name": "Drehhau", "mode": "reps", "value": 10, "sets": 2, "sides": true, "note": "Technik · Zeitlupe zuerst", "desc": "Mittelwache. Diagonal wie beim Zornhau, aber in der Mitte der Bahn dreht der Unterarm einwärts: Du startest mit der Handfläche zu dir und endest mit dem Handrücken oben. Das Handgelenk bleibt gerade, die Drehung kommt aus dem Unterarm. Am Endpunkt abbremsen, Griff zurückdrehen, Mittelwache."},
-      {"id": "md-drehreihe", "name": "Drehreihe: Zorn → Dreh → Scheitel", "mode": "reps", "value": 5, "sets": 2, "sides": true, "note": "fließende Übergänge", "desc": "Zornhau, ohne Rückkehr in die Wache direkt in den Drehhau, dann Scheitelhau. Erst langsam, Tempo erst steigern, wenn die Unterarmdrehung sauber sitzt."},
-      {"id": "md-acht", "name": "Liegende Acht, einhändig", "mode": "reps", "value": 10, "sides": true, "note": "Vorbereitung aufs Flechtwerk", "desc": "Eine Klinge, eine große, langsame Acht vor dem Körper in die Luft zeichnen. Bewegung aus dem Handgelenk und einer kleinen Rumpfdrehung, Schultern tief. Erst rechts, dann links."}
+      {
+        "id": "md-drehhau",
+        "name": "Drehhau",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Technik · Zeitlupe zuerst",
+        "desc": "Mittelwache. Diagonal wie beim Zornhau, aber in der Mitte der Bahn dreht der Unterarm einwärts: Du startest mit der Handfläche zu dir und endest mit dem Handrücken oben. Das Handgelenk bleibt gerade, die Drehung kommt aus dem Unterarm. Am Endpunkt abbremsen, Griff zurückdrehen, Mittelwache."
+      },
+      {
+        "id": "md-drehreihe",
+        "name": "Drehreihe: Zorn → Dreh → Scheitel",
+        "mode": "reps",
+        "value": 5,
+        "sets": 2,
+        "sides": true,
+        "note": "fließende Übergänge",
+        "desc": "Zornhau, ohne Rückkehr in die Wache direkt in den Drehhau, dann Scheitelhau. Erst langsam, Tempo erst steigern, wenn die Unterarmdrehung sauber sitzt."
+      },
+      {
+        "id": "md-acht",
+        "name": "Liegende Acht, einhändig",
+        "mode": "reps",
+        "value": 10,
+        "sides": true,
+        "note": "Vorbereitung aufs Flechtwerk",
+        "desc": "Eine Klinge, eine große, langsame Acht vor dem Körper in die Luft zeichnen. Bewegung aus dem Handgelenk und einer kleinen Rumpfdrehung, Schultern tief. Erst rechts, dann links."
+      }
     ],
     "klingentanz": [
-      {"id": "md-wechselhau", "name": "Wechselhau", "mode": "reps", "value": 5, "sets": 2, "sides": true, "note": "von unten nach oben wechseln · ohne anzuhalten", "desc": "Aus einer tiefen Wache steigt die Klinge diagonal von unten nach oben (rechts: von rechts unten nach links oben). Oben wechselt sie über den Kopf und fällt mit einem Schritt nach außen von oben auf die andere Seite. Die Bewegung hält nicht an: steigen, wechseln, fallen. Nach dem historischen Wechselhau der deutschen Fechtbücher."},
-      {"id": "md-wendehieb", "name": "Wendehieb", "mode": "reps", "value": 5, "sets": 2, "sides": ["links herum", "rechts herum"], "note": "180° · Blick an einem Punkt", "desc": "Drehschritt um 180° auf dem Fußballen, Knie über dem Fuß. Der Blick bleibt so lange wie möglich an einem Punkt, der Kopf dreht zuletzt (Spotting). In der Landung sofort Zornhau, sauber abgebremst, dann Wache. Wackelt die Landung: langsamer drehen."},
-      {"id": "md-ausfallhieb", "name": "Ausfallhieb", "mode": "reps", "value": 6, "sets": 2, "sides": true, "rotation": "A", "note": "Woche A · großer Schritt", "desc": "Aus der Auslage ein großer Schritt nach vorn, das vordere Knie über dem Fuß, dabei Scheitel- oder Zornhau. Oberkörper aufrecht. Mit einem kräftigen Abdruck zurück in die Auslage."},
-      {"id": "md-unterhau", "name": "Unterhau", "mode": "reps", "value": 8, "sets": 2, "sides": true, "rotation": "B", "note": "Woche B · steigend", "desc": "Tiefe Wache, Klinge seitlich unten neben dem hinteren Bein. Diagonal nach oben schneiden bis Schulterhöhe der Gegenseite, dabei aus der Hüfte aufrichten. Oben abbremsen, nicht über den Kopf reißen."},
-      {"id": "md-zwerch-tief", "name": "Tiefer Zwerchhau", "mode": "reps", "value": 8, "sets": 2, "sides": true, "note": "halbe Kniebeuge", "desc": "Waagerechter Hieb auf Kniehöhe; dabei in eine halbe Kniebeuge sinken, Rücken gerade, Fersen am Boden. Am Endpunkt abbremsen und wieder aufrichten."},
-      {"id": "md-form", "name": "Form: Schritte, Drehung, Hiebe", "mode": "activity", "value": 60, "sets": 2, "weekly_step": 20, "max": 180, "note": "am Stück · +20 s pro Woche bis 3 Min", "desc": "Eine eigene Kette ohne Pause: zum Beispiel Gleitschritt vor, Zornhau, Wendehieb, Ausfallhieb, Wechselhau, Zufechtschritt zurück, tiefer Zwerchhau. Fließend wie ein Tanz, jeder Hieb abgebremst. Wird die Technik unsauber, Kette kürzer machen. Braucht etwa 2–3 m Platz in jede Richtung."}
+      {
+        "id": "md-wechselhau",
+        "name": "Wechselhau",
+        "mode": "reps",
+        "value": 5,
+        "sets": 2,
+        "sides": true,
+        "note": "von unten nach oben wechseln · ohne anzuhalten",
+        "desc": "Aus einer tiefen Wache steigt die Klinge diagonal von unten nach oben (rechts: von rechts unten nach links oben). Oben wechselt sie über den Kopf und fällt mit einem Schritt nach außen von oben auf die andere Seite. Die Bewegung hält nicht an: steigen, wechseln, fallen. Nach dem historischen Wechselhau der deutschen Fechtbücher."
+      },
+      {
+        "id": "md-wendehieb",
+        "name": "Wendehieb",
+        "mode": "reps",
+        "value": 5,
+        "sets": 2,
+        "sides": [
+          "links herum",
+          "rechts herum"
+        ],
+        "note": "180° · Blick an einem Punkt",
+        "desc": "Drehschritt um 180° auf dem Fußballen, Knie über dem Fuß. Der Blick bleibt so lange wie möglich an einem Punkt, der Kopf dreht zuletzt (Spotting). In der Landung sofort Zornhau, sauber abgebremst, dann Wache. Wackelt die Landung: langsamer drehen."
+      },
+      {
+        "id": "md-ausfallhieb",
+        "name": "Ausfallhieb",
+        "mode": "reps",
+        "value": 6,
+        "sets": 2,
+        "sides": true,
+        "rotation": "A",
+        "note": "Woche A · großer Schritt",
+        "desc": "Aus der Auslage ein großer Schritt nach vorn, das vordere Knie über dem Fuß, dabei Scheitel- oder Zornhau. Oberkörper aufrecht. Mit einem kräftigen Abdruck zurück in die Auslage."
+      },
+      {
+        "id": "md-unterhau",
+        "name": "Unterhau",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "rotation": "B",
+        "note": "Woche B · steigend",
+        "desc": "Tiefe Wache, Klinge seitlich unten neben dem hinteren Bein. Diagonal nach oben schneiden bis Schulterhöhe der Gegenseite, dabei aus der Hüfte aufrichten. Oben abbremsen, nicht über den Kopf reißen."
+      },
+      {
+        "id": "md-zwerch-tief",
+        "name": "Tiefer Zwerchhau",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "halbe Kniebeuge",
+        "desc": "Waagerechter Hieb auf Kniehöhe; dabei in eine halbe Kniebeuge sinken, Rücken gerade, Fersen am Boden. Am Endpunkt abbremsen und wieder aufrichten."
+      },
+      {
+        "id": "md-form",
+        "name": "Form: Schritte, Drehung, Hiebe",
+        "mode": "activity",
+        "value": 60,
+        "sets": 2,
+        "weekly_step": 20,
+        "max": 180,
+        "note": "am Stück · +20 s pro Woche bis 3 Min",
+        "desc": "Eine eigene Kette ohne Pause: zum Beispiel Gleitschritt vor, Zornhau, Wendehieb, Ausfallhieb, Wechselhau, Zufechtschritt zurück, tiefer Zwerchhau. Fließend wie ein Tanz, jeder Hieb abgebremst. Wird die Technik unsauber, Kette kürzer machen. Braucht etwa 2–3 m Platz in jede Richtung."
+      }
     ],
     "doppelmesser": [
-      {"id": "md-acht2", "name": "Liegende Acht, einhändig", "mode": "reps", "value": 10, "sides": true, "note": "Einstieg · zwei kurze Stöcke oder Rohre", "desc": "Erst eine Klinge, eine große, langsame Acht vor dem Körper, 10 pro Hand. Dann beide Klingen."},
-      {"id": "md-grundflechte", "name": "Grundflechte", "mode": "hold", "value": 30, "sets": 3, "note": "langsam, ohne Schritt", "desc": "Beide Klingen kreuzen abwechselnd vor dem Körper in der liegenden Acht, immer eine oben, eine unten, wie zwei Zahnräder. Ganz langsam, ohne Anspruch auf Tempo. Fliegt der Takt raus: anhalten, neu ansetzen."},
-      {"id": "md-nebenhand", "name": "Nebenhand-Kontrolle", "mode": "reps", "value": 8, "sets": 4, "note": "Wechsel", "desc": "Die Haupthand schneidet (Zorn- oder Zwerchhau), die Nebenhand bleibt eng am Körper auf Rippenhöhe in der Nebenhandwache. Nach jedem dritten Schnitt tauschen die Klingen die Rolle. Das geparkte Rohr bewusst stillhalten."}
+      {
+        "id": "md-acht2",
+        "name": "Liegende Acht, einhändig",
+        "mode": "reps",
+        "value": 10,
+        "sides": true,
+        "note": "Einstieg · zwei kurze Stöcke oder Rohre",
+        "desc": "Erst eine Klinge, eine große, langsame Acht vor dem Körper, 10 pro Hand. Dann beide Klingen."
+      },
+      {
+        "id": "md-grundflechte",
+        "name": "Grundflechte",
+        "mode": "hold",
+        "value": 30,
+        "sets": 3,
+        "note": "langsam, ohne Schritt",
+        "desc": "Beide Klingen kreuzen abwechselnd vor dem Körper in der liegenden Acht, immer eine oben, eine unten, wie zwei Zahnräder. Ganz langsam, ohne Anspruch auf Tempo. Fliegt der Takt raus: anhalten, neu ansetzen."
+      },
+      {
+        "id": "md-nebenhand",
+        "name": "Nebenhand-Kontrolle",
+        "mode": "reps",
+        "value": 8,
+        "sets": 4,
+        "note": "Wechsel",
+        "desc": "Die Haupthand schneidet (Zorn- oder Zwerchhau), die Nebenhand bleibt eng am Körper auf Rippenhöhe in der Nebenhandwache. Nach jedem dritten Schnitt tauschen die Klingen die Rolle. Das geparkte Rohr bewusst stillhalten."
+      }
     ],
     "wanderflechte": [
-      {"id": "md-grundflechte-s", "name": "Grundflechte mit Gleitschritt", "mode": "hold", "value": 30, "sets": 3, "note": "ein Schritt pro Kreuzung", "desc": "Grundflechte wie gewohnt, dazu Gleitschritte: ein Schritt pro vollständiger Kreuzung, vor und zurück. Oberkörper ruhig."},
-      {"id": "md-nebenhand", "name": "Nebenhand-Kontrolle", "mode": "reps", "value": 8, "sets": 4, "note": "Wechsel · zügig", "desc": "Die Haupthand schneidet (Zorn- oder Zwerchhau), die Nebenhand bleibt eng am Körper auf Rippenhöhe in der Nebenhandwache. Nach jedem dritten Schnitt tauschen die Klingen die Rolle. Das geparkte Rohr bewusst stillhalten."},
-      {"id": "md-wanderflechte", "name": "Wanderflechte", "mode": "activity", "value": 180, "note": "3 Minuten · 8–10 m Bahn", "desc": "Grundflechte mit Zufechtschritt: zwei bis drei Gleitschritte vor, zwei bis drei zurück, über eine Bahn von 8–10 m. Die schwierigste Übung im Lernweg: Takt der Klingen vor Tempo der Füße."},
-      {"id": "md-heaven6", "name": "Heaven Six", "mode": "reps", "value": 10, "sets": 3, "note": "6er-Takt · 10 Durchgänge", "desc": "Sinawali-Muster aus dem Kali mit sechs Schlägen pro Durchgang, alle auf Kopfhöhe. Start: rechte Klinge oben, linke unter der rechten Achsel. Die Hände schlagen abwechselnd und kreuzen dabei; während eine Hand schlägt, holt die andere an der gegenüberliegenden Schulter oder Achsel aus. Schlag 3 und 6 sind kurz: treffen und sofort zurückziehen. Erst in Zeitlupe laut zählen (1 bis 6), dann flüssig. Die Abfolge unterscheidet sich zwischen Schulen; wichtig ist ein gleichmäßiger Takt."}
+      {
+        "id": "md-grundflechte-s",
+        "name": "Grundflechte mit Gleitschritt",
+        "mode": "hold",
+        "value": 30,
+        "sets": 3,
+        "note": "ein Schritt pro Kreuzung",
+        "desc": "Grundflechte wie gewohnt, dazu Gleitschritte: ein Schritt pro vollständiger Kreuzung, vor und zurück. Oberkörper ruhig."
+      },
+      {
+        "id": "md-nebenhand",
+        "name": "Nebenhand-Kontrolle",
+        "mode": "reps",
+        "value": 8,
+        "sets": 4,
+        "note": "Wechsel · zügig",
+        "desc": "Die Haupthand schneidet (Zorn- oder Zwerchhau), die Nebenhand bleibt eng am Körper auf Rippenhöhe in der Nebenhandwache. Nach jedem dritten Schnitt tauschen die Klingen die Rolle. Das geparkte Rohr bewusst stillhalten."
+      },
+      {
+        "id": "md-wanderflechte",
+        "name": "Wanderflechte",
+        "mode": "activity",
+        "value": 180,
+        "note": "3 Minuten · 8–10 m Bahn",
+        "desc": "Grundflechte mit Zufechtschritt: zwei bis drei Gleitschritte vor, zwei bis drei zurück, über eine Bahn von 8–10 m. Die schwierigste Übung im Lernweg: Takt der Klingen vor Tempo der Füße."
+      },
+      {
+        "id": "md-heaven6",
+        "name": "Heaven Six",
+        "mode": "reps",
+        "value": 10,
+        "sets": 3,
+        "note": "6er-Takt · 10 Durchgänge",
+        "desc": "Sinawali-Muster aus dem Kali mit sechs Schlägen pro Durchgang, alle auf Kopfhöhe. Start: rechte Klinge oben, linke unter der rechten Achsel. Die Hände schlagen abwechselnd und kreuzen dabei; während eine Hand schlägt, holt die andere an der gegenüberliegenden Schulter oder Achsel aus. Schlag 3 und 6 sind kurz: treffen und sofort zurückziehen. Erst in Zeitlupe laut zählen (1 bis 6), dann flüssig. Die Abfolge unterscheidet sich zwischen Schulen; wichtig ist ein gleichmäßiger Takt."
+      }
     ],
     "lernweg": [
-      {"id": "md-frei", "name": "Freies Üben auf deiner Stufe", "mode": "activity", "value": 600, "note": "10 Minuten · ruhig, sauber", "desc": "Alles aus deiner Stufe frei verbinden, beide Seiten, mit Schritten. Ruhiges Tempo; wird die Technik unsauber, kurz Pause und neu ansetzen."}
+      {
+        "id": "md-frei",
+        "name": "Freies Üben auf deiner Stufe",
+        "mode": "activity",
+        "value": 600,
+        "note": "10 Minuten · ruhig, sauber",
+        "desc": "Alles aus deiner Stufe frei verbinden, beide Seiten, mit Schritten. Ruhiges Tempo; wird die Technik unsauber, kurz Pause und neu ansetzen."
+      }
     ],
     "bookend": [
-      {"id": "md-bookend", "name": "Schwert: Hiebe fließend", "mode": "activity", "value": 300, "note": "5 Minuten · locker, sauber", "desc": "Zornhau, Zwerchhau und Scheitelhau im Wechsel, beide Seiten, ruhiges Tempo. Als Einstieg und als Ausklang des Tages."}
+      {
+        "id": "md-bookend",
+        "name": "Kurzschwert: Hiebe fließend",
+        "mode": "activity",
+        "value": 300,
+        "note": "5 Minuten · locker, sauber",
+        "desc": "Zornhau, Zwerchhau und Scheitelhau im Wechsel, beide Seiten, ruhiges Tempo. Als Einstieg und als Ausklang des Tages."
+      }
     ],
     "intervalle": [
-      {"id": "md-intervals", "name": "Schwert-Intervalle: Drehhau-Serien", "mode": "activity", "value": 45, "sets": 8, "weekly_step": 5, "max": 60, "note": "8 × 45 s Arbeit, 45 s Pause · +5 s pro Woche bis 60 s", "desc": "Hiebserien mit Drehhau im zügigen Tempo, beide Seiten im Wechsel. Technik geht vor Tempo: Wenn die Hiebe unsauber werden, Serie beenden."}
+      {
+        "id": "md-intervals",
+        "name": "Schwert-Intervalle: Drehhau-Serien",
+        "mode": "activity",
+        "value": 45,
+        "sets": 8,
+        "weekly_step": 5,
+        "max": 60,
+        "note": "8 × 45 s Arbeit, 45 s Pause · +5 s pro Woche bis 60 s",
+        "desc": "Hiebserien mit Drehhau im zügigen Tempo, beide Seiten im Wechsel. Technik geht vor Tempo: Wenn die Hiebe unsauber werden, Serie beenden."
+      }
     ],
     "technik20": [
-      {"id": "md-tech20", "name": "Schwert: Hiebe und Kombiformen", "mode": "activity", "value": 1200, "note": "20 Minuten", "desc": "Hiebe einzeln, dann die Kombiformen der Woche. Ruhiges Tempo, saubere Übergänge."}
-    ]
+      {
+        "id": "md-tech20",
+        "name": "Schwert: Hiebe und Kombiformen",
+        "mode": "activity",
+        "value": 1200,
+        "note": "20 Minuten",
+        "desc": "Hiebe einzeln, dann die Kombiformen der Woche. Ruhiges Tempo, saubere Übergänge."
+      }
+    ],
+    "meisterhiebe": [
+      {
+        "id": "ls-krumphau",
+        "name": "Krumphau",
+        "mode": "reps",
+        "value": 12,
+        "sets": 2,
+        "sides": true,
+        "note": "gekrümmt · übers Kreuz · einhändig",
+        "desc": "Der versetzende Hieb des Langschwerts, mit dem Kurzschwert: Aus der hohen Wache das Handgelenk zur anderen Seite beugen, die Klinge schneidet schräg übers Kreuz von oben auf die andere Seite. Kurz und knapp, die Spitze zeigt während der ganzen Bahn auf die Mitte. Der Unterarm kreuzt vor dem Körper, die Nebenhand bleibt an der Brust."
+      },
+      {
+        "id": "ls-schielhau",
+        "name": "Schielhau",
+        "mode": "reps",
+        "value": 12,
+        "sets": 2,
+        "sides": true,
+        "note": "geschaut · aus dem Pflug · einhändig",
+        "desc": "Der schneidende Stich: Aus dem Pflug (Griff an der Hüfte, Spitze auf die Mitte) die Klinge über den eigenen Vorderarm nach vorn schieben, Handrücken oben. Die Schneide schneidet schräg abwärts, die Spitze bleibt auf die Mitte gerichtet. Ruckfrei – der Schnitt schneidet, er hackt nicht."
+      },
+      {
+        "id": "ls-kombi-meister",
+        "name": "Kombiform: Zorn → Krumphau → Schielhau",
+        "mode": "reps",
+        "value": 5,
+        "sets": 3,
+        "sides": true,
+        "note": "fließende Übergänge",
+        "desc": "Die drei Bahnen ohne Rückkehr in die Wache verbinden: Der Zornhau endet unten innen, die Klinge steigt übers Kreuz direkt in die Krumphau-Ausholung, der Krumphau endet im Pflug, daraus der Schielhau. Erst dann zurück in die Mittelwache."
+      },
+      {
+        "id": "ls-bahn",
+        "name": "Meisterhieb-Bahn",
+        "mode": "activity",
+        "value": 240,
+        "note": "4 Min · ruhig wechseln",
+        "desc": "Vier Minuten alle Hiebe in deinem Tempo: Zorn, Zwerch, Scheitel frei wechseln, Krumphau und Schielhau dazwischen, beide Hände abwechselnd. Nicht zählen – jeder Hieb sauber abgebremst, jeder Übergang über eine klare Wache. Wird die Bahn unsauber, Tempo runter."
+      }
+    ],
+    "bindung": [
+      {
+        "id": "ls-zorn-ort",
+        "name": "Zorn-Ort: Hieb in den Stich",
+        "mode": "reps",
+        "value": 10,
+        "sets": 2,
+        "sides": true,
+        "note": "Hieb und Stich eine Bewegung",
+        "desc": "Das Herz des Zornhau, mit dem Kurzschwert: Der Hieb versetzt, der Ort bleibt dran. Zornhau – und statt abzubremsen schiebt sich die Klinge in derselben Bewegung in den Stich nach vorn (Langort), Spitze auf die Mitte. Wer den Zornhau versetzt, bleibt mit dem Ort daran. Zurück in die Mittelwache, Schritt zurück."
+      },
+      {
+        "id": "ls-langort",
+        "name": "Langort: spitze Wache halten",
+        "mode": "hold",
+        "value": 25,
+        "sets": 3,
+        "note": "still stehen · Spitze ruhig · je Hand",
+        "desc": "Die Wache, in die jeder Hieb mündet: Arm lang, die Spitze auf Augenhöhe des Gegners, Ellbogen locker, Schulter tief, die Nebenhand an der Brust. Ohne Zucken halten – die Spitze darf nicht pendeln. Einhändig ist das Kraftausdauer für Schulter und Unterarm und Genauigkeit zugleich.",
+        "sides": true
+      },
+      {
+        "id": "md-winden",
+        "name": "Winden aus der Bindung",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "Klinge bleibt an der Bindung · Spitze auf die Mitte",
+        "desc": "Stell dir die Bindung vor: Deine Klinge liegt an der gegnerischen, die Spitze auf der Mitte. Ohne die Klinge zu lösen, den Griff nach oben drehen (Daumen nach unten, Handrücken zu dir), sodass die Spitze von oben in den Stich kommt – die Klinge windet sich über die Bindung. Zurück in den Langort, dann zur anderen Seite. Langsam; die Spitze verlässt die Mitte nie."
+      },
+      {
+        "id": "ls-abzug",
+        "name": "Zorn-Ort mit Abzug",
+        "mode": "reps",
+        "value": 6,
+        "sets": 3,
+        "sides": true,
+        "note": "treffen · ziehen · zurück",
+        "desc": "Die vollständige Figur: Gleitschritt, Zornhau in den Stich, und aus dem Treffer sofort der Abzug – ein bis zwei Schritte zurück, die Spitze bleibt im Langort auf der Mitte. Ansetzen, treffen, verschwinden. Der Abzug ist Teil der Übung, nicht das Ende."
+      },
+      {
+        "id": "ls-stichbahn",
+        "name": "Hieb-Stich-Bahn",
+        "mode": "activity",
+        "value": 240,
+        "note": "4 Min · Hiebe und Stiche im Wechsel",
+        "desc": "Vier Minuten Zornhau und Zorn-Ort im Wechsel am Stück: ein Hieb frei, ein Hieb in den Stich, dazwischen Schritte vor und zurück, die Hände wechseln. Nicht zählen – die Übergänge laufen sauber über den Langort, die Spitze pendelt nie."
+      }
+    ],
+    "atem": [
+      {
+        "id": "sb-langort",
+        "name": "Haltung: Langort mit dem Atem",
+        "mode": "hold",
+        "value": 30,
+        "sets": 3,
+        "note": "Atem zählt den Takt · Spitze still",
+        "desc": "Die Königshaltung mit dem Kurzschwert: Klinge senkrecht vor dem Herzen, beide Hände am Griff, oder eine Klinge in jeder Hand, Spitzen nach oben. Die Spitze bewegt sich nicht; der Atem geht durch den ganzen Körper bis in die Fingerspitzen. Wer zittert: Griff lockerer, Ellbogen tiefer."
+      },
+      {
+        "id": "sb-führen",
+        "name": "Klingenkreise vor dem Körper",
+        "mode": "reps",
+        "value": 8,
+        "sets": 2,
+        "sides": true,
+        "note": "langsam · das Gewicht wandert mit",
+        "desc": "Die Klinge zeichnet langsame, große Kreise vor dem Körper, wie im Tai Chi das Halten der Kugel – mit einer Klinge oder mit zweien gegengleich. Der Kreis führt die Hände, nicht umgekehrt. Das Gewicht wandert von einem Bein ins andere, die Knie bleiben weich, die Schultern unten. Der Atem gibt das Tempo."
+      },
+      {
+        "id": "sb-schwingen",
+        "name": "Klinge heben und senken mit dem Atem",
+        "mode": "reps",
+        "value": 6,
+        "sets": 2,
+        "note": "Einatmen hebt · Ausatmen senkt",
+        "desc": "Das Kurzschwert liegt waagerecht in beiden Händen vor der Hüfte, eine Hand am Griff, eine an der Spitze. Mit dem Einatmen steigt es langsam über den Kopf, mit dem Ausatmen sinkt es. Der Atem führt vollständig – die Bewegung endet mit dem Atem, nie davor. Rücken lang, Kinn leicht eingezogen."
+      },
+      {
+        "id": "sb-meditation",
+        "name": "Meditation: freies Fließen",
+        "mode": "activity",
+        "value": 300,
+        "note": "5 Min · mit dem Atem",
+        "desc": "Fünf Minuten freies Fließen mit dem Kurzschwert: alles aus deiner Stufe, ohne Plan, ohne Zählen – der Atem führt, die Klinge folgt. Wer den Takt verliert, steht still und atmet, bis die Klinge von selbst weitergeht."
+      }
+    ],
+    "stufe": []
   }
 }

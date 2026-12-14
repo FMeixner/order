@@ -49,7 +49,7 @@ export function emptyState(): AppState {
     version: 1, onboarded: false,
     user: { name: "", birthYear: null, sex: null, skills: null },
     equipment: [], schedule: {}, roleOrder: {}, plan: [], slots: {}, sessions: [], beastTimes: {},
-    tests: {}, who5: [], feeling: [], swaps: {},
+    tests: {}, who5: [], feeling: [], swaps: {}, weaponMerge: true,
   };
 }
 
@@ -86,6 +86,7 @@ export function migrate(raw: unknown): AppState {
   quietDays(s);
   s.equipment = s.equipment.map((e) => ({ ...e, has: { ...base_has(), ...(e.has ?? {}) } }));
   renameExercises(s);
+  if (!(raw as Partial<AppState>).weaponMerge) mergeWeapons(s);
   // 1.70.2: gelernte Gewichtsstufen (1.70) wieder entfernt
   delete (s as { loadSteps?: unknown }).loadSteps; delete (s as { loadStepsV?: unknown }).loadStepsV;
   // 0.75: Umbenennung Witcher → Slayer. 0.91: Soldier und Gladiator ziehen ein, ihre Phasen laufen auf dem Erben weiter
@@ -248,4 +249,22 @@ export function exportState(s: AppState): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+/** 1.75 (4.8, Friedrich): Langschwert und Stab gehen im Kurzschwert auf. Einmalig: Lernstände übertragen, nichts fängt bei null an.
+    - Wer im Kurzschwert-Lernweg schon weiter war, bleibt auf seiner Stufe: Die neuen Stufen (Meisterhiebe nach den Kombiformen,
+      Bindearbeit nach Klinge & Faust) gelten als geschafft, wenn die Stufe danach schon erreicht war; sie laufen als Echo mit.
+    - Langschwert: Grundhiebe → Hiebe, Meisterhiebe → Meisterhiebe, Zorn-Ort → Bindearbeit. Stab: Hiebe in Zeitlupe → Hiebe.
+    Technik-Bewertungen hängen an den Übungs-Ids und bleiben (die Langschwert- und Stab-Übungen behalten ihre Ids). */
+export function mergeWeapons(s: AppState): void {
+  s.weaponMerge = true;
+  if (!s.user.skills) return;
+  const have = new Set(s.user.skills);
+  const add = (k: string) => have.add(k);
+  if (have.has("schwert_kombi")) add("schwert_meister");
+  if (have.has("schwert_faust")) add("schwert_bind");
+  if (have.has("langschwert_hiebe") || have.has("stab_zeitlupe")) add("schwert_hiebe");
+  if (have.has("langschwert_meister")) add("schwert_meister");
+  if (have.has("langschwert_ort")) add("schwert_bind");
+  s.user = { ...s.user, skills: [...have] };
 }

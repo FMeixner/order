@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.75.0] – 2026-12-14
+
+### Geändert
+- **Ein Waffen-Modul: Kurzschwert.** Langschwert und Stab gehen im Kurzschwert auf (eine Klinge oder zwei, Rohr oder Stock reicht).
+  - **Lernweg mit zehn Stufen:** Hiebe (jetzt mit Gleitschritt), Stiche, Kombiformen, **Meisterhiebe** (Krumphau, Schielhau – aus dem Langschwert, einhändig), Klinge & Faust, **Bindearbeit** (Zorn-Ort, Langort, Winden aus der Bindung, Abzug), Drehhau, Klingentanz, Doppelmesser, Wanderflechte.
+  - **„Mit dem Atem“** ersetzt den Stab-Lernweg (King, Dancer, Magician): dein Lernweg in Zeitlupe, ein Satz, mit dem Atem getaktet, dazu Haltung, Klingenkreise, Heben und Senken mit dem Atem und freies Fließen.
+  - Slayer übt nur seine Stufe, Conqueror und Olympian nehmen das Kurzschwert als Klammer.
+  - Geführte Meditation und Zeptertanz (Magician), Warm-up und Cool-down mit dem Kurzschwert statt mit dem Stab.
+- **Übergang:** Lernstände gehen über, nichts fängt bei null an, und niemand wird zurückgestuft: Wer schon weiter war, hat die neuen Stufen geschafft und übt sie im Einnorden mit. Grundhiebe, Meisterhiebe und Zorn-Ort aus dem Langschwert zählen für Hiebe, Meisterhiebe und Bindearbeit, Hiebe in Zeitlupe (Stab) für die Hiebe. Technik-Bewertungen bleiben an ihren Übungen. Laufende Phasen behalten Langschwert und Stab, bis du die neue Fassung übernimmst.
+- Werkzeugregel: Jeder Orden arbeitet mindestens einmal pro Woche mit dem Kurzschwert.
+
 ## [1.74.0] – 2026-12-14
 
 ### Geändert

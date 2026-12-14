@@ -25,7 +25,7 @@ const est = (r: Role) => planMinutes(r) - 2;
 const groupOf = (name: string) => Object.entries(SWAP_GROUPS).find(([, m]) => m.includes(name))?.[0] ?? name;
 const slotsOf = (b: Block): Slot[] => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : b.type === "contrast" ? [b.heavy] : []);
 const TIER_RANK = { gym: 2, home: 1, reise: 0 } as const;
-const MODULE_NAME: Record<string, string> = { run: "Lauf", flow: "Flow", stab: "Stab", sword: "Schwert", longsword: "Langschwert", call: "Ansage" };
+const MODULE_NAME: Record<string, string> = { run: "Lauf", flow: "Flow", stab: "Stab", sword: "Kurzschwert", longsword: "Langschwert", call: "Ansage" };
 
 /** Drei-Tage-Woche: Rollen aus week_3, angereichert mit dem Wichtigsten aus dem gestrichenen Tag */
 function compress(f: Focus): Focus {

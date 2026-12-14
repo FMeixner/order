@@ -33,7 +33,7 @@
         {"type": "single", "slot": {"id": "at-s-3-z2", "name": "5-10-5 Shuttle", "sets": 3, "reps": "1", "prog": "none", "rest": 120}},
         {"type": "single", "slot": {"id": "at-h-1-z2", "core": true, "name": "Broad Jump", "sets": 4, "reps": "3", "prog": "none", "rest": 90}},
         {"type": "single", "slot": {"id": "at-h-3-z2", "core": true, "name": "KB Swing", "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
-        {"type": "module", "module": "longsword", "variant": "bookend"},
+        {"type": "module", "module": "sword", "variant": "bookend"},
         {"type": "beast", "id": "at-bst", "classes": ["plage"]}
     ]}
   ],
@@ -72,7 +72,7 @@
         {"type": "single", "slot": {"id": "at-s-1", "name": "Beschleunigung 10 m", "sets": 6, "reps": "10 m", "prog": "none", "rest": 90}},
         {"type": "single", "slot": {"id": "at-s-2", "name": "Fliegende 20 m", "sets": 4, "reps": "20 m", "prog": "none", "rest": 180}},
         {"type": "single", "slot": {"id": "at-s-3", "name": "5-10-5 Shuttle", "sets": 4, "reps": "1", "prog": "none", "rest": 120}},
-        {"type": "module", "module": "longsword", "variant": "bookend"}
+        {"type": "module", "module": "sword", "variant": "bookend"}
       ]
     },
     "power_hinge": {

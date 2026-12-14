@@ -29,7 +29,7 @@
     ]},
     {"name": "Kondition", "location": "reise", "minutes": 65, "cap": 75, "warmup": ["run_prep"], "cooldown": ["cd_lower"], "blocks": [
         {"type": "single", "slot": {"id": "c-e-A-z2", "name": "Intervalle 4 × 4 Min", "kind": "interval", "interval": {"work": 240, "rest": 180, "rounds": 4}, "prog": "none", "note": "85–95 % der maximalen Herzfrequenz, dazwischen locker. Lauf, Rad oder Rudern."}},
-        {"type": "module", "module": "longsword", "variant": "bookend"},
+        {"type": "module", "module": "sword", "variant": "bookend"},
         {"type": "beast", "id": "c-w-1", "classes": ["ungeheuer"], "benchmark_every": 3}
     ]}
   ],
@@ -74,7 +74,7 @@
       "name": "Belastbarkeit", "location": "reise", "minutes": 35,
       "warmup": ["short_base", "jump_prep", "full_prep"], "cooldown": ["cd_general"],
       "blocks": [
-        {"type": "module", "module": "longsword", "variant": "bookend"},
+        {"type": "module", "module": "sword", "variant": "bookend"},
         {"type": "beast", "id": "c-w-1", "classes": ["ungeheuer"], "benchmark_every": 3}
       ]
     },

@@ -52,22 +52,29 @@ describe("Schwert-Lernweg", () => {
     expect(t).toContain("15 gültige");
     expect(t).toContain("beendet den Versuch");
   });
-  it("Klinge & Faust nach den Kombiformen: die Off-Hand öffnet den Drehhau", () => {
-    expect(swordNext(["schwert_hiebe", "schwert_stiche"])?.level).toBe("Klinge & Faust");
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi"])).toEqual([...echo(3), ...DM_VARIANTS.klinge_faust, ...DM_VARIANTS.lernweg].map((d) => d.id));
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi"])).toContain("md-doppelstoß");
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi"])).toContain("md-wechsel-kombi");
-    // der Drehhau liegt hinter dem Off-Hand-Gate
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_faust"])).toContain("md-drehhau");
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi"])).not.toContain("md-drehhau");
+  it("Meisterhiebe nach den Kombiformen, dann Klinge & Faust, Bindearbeit, Drehhau (1.75)", () => {
+    expect(swordNext(["schwert_hiebe", "schwert_stiche"])?.level).toBe("Meisterhiebe");
+    const k = ["schwert_hiebe", "schwert_stiche", "schwert_kombi"];
+    expect(ids("lernweg", k)).toEqual([...echo(3), ...DM_VARIANTS.meisterhiebe, ...DM_VARIANTS.lernweg].map((d) => d.id));
+    expect(ids("lernweg", k)).toContain("ls-krumphau");
+    const f = [...k, "schwert_meister"];
+    expect(ids("lernweg", f)).toEqual([...echo(4), ...DM_VARIANTS.klinge_faust, ...DM_VARIANTS.lernweg].map((d) => d.id));
+    expect(ids("lernweg", f)).toContain("md-doppelstoß");
+    expect(ids("lernweg", f)).toContain("ls-b-krumphau");
+    expect(ids("lernweg", [...f, "schwert_faust"])).toContain("ls-zorn-ort");
+    expect(ids("lernweg", [...f, "schwert_faust"])).toContain("md-winden");
+    // der Drehhau liegt hinter der Bindearbeit
+    expect(ids("lernweg", [...f, "schwert_faust", "schwert_bind"])).toContain("md-drehhau");
+    expect(ids("lernweg", [...f, "schwert_faust"])).not.toContain("md-drehhau");
   });
   it("Klingentanz nach dem Drehhau, Heaven Six auf der letzten Stufe", () => {
-    expect(ids("lernweg", ["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_faust", "schwert_wechsel"])).toEqual([...echo(5), ...DM_VARIANTS.klingentanz, ...DM_VARIANTS.lernweg].map((d) => d.id));
-    expect(swordNext(["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_faust", "schwert_wechsel"])?.level).toBe("Doppelmesser");
+    const t = ["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_meister", "schwert_faust", "schwert_bind", "schwert_wechsel"];
+    expect(ids("lernweg", t)).toEqual([...echo(7), ...DM_VARIANTS.klingentanz, ...DM_VARIANTS.lernweg].map((d) => d.id));
+    expect(swordNext(t)?.level).toBe("Doppelmesser");
     expect(ids("lernweg", allSwordSkills)).toContain("md-heaven6");
   });
   it("Stufe 1 nur Einzelhiebe, ohne Kombiform und ohne doppelte Basics", () => {
-    expect(ids("einzelmesser", null)).toEqual(["md-zornhau", "md-zwerchhau", "md-scheitelhau"]);
+    expect(ids("einzelmesser", null)).toEqual(["md-zornhau", "md-zwerchhau", "md-scheitelhau", "ls-schritt"]);
   });
   it("höhere Stufe: Tag wird länger, Bestie behält ihr Budget", () => {
     const base = swordSeconds("einzelmesser", undefined);
@@ -96,10 +103,10 @@ describe("Langschwert-Lernweg", () => {
     expect(pathNext("longsword", ["langschwert_hiebe", "langschwert_meister", "langschwert_ort"])).toBeNull();
     expect(ls("lernweg", ["langschwert_hiebe", "langschwert_meister", "langschwert_ort"])).toContain("ls-wechselhau");
   });
-  it("Slayer und Conqueror fechten mit dem Langschwert", () => {
+  it("bleibt für laufende Phasen mit alter Fassung; Slayer und Conqueror fechten seit 1.75 mit dem Kurzschwert", () => {
     const s = FOCUS_BY_ID.slayer;
-    expect(s.roles.home_hypertrophie.blocks[0]).toMatchObject({ type: "module", module: "longsword", variant: "stufe" });
-    expect(FOCUS_BY_ID.conqueror.roles.work_capacity.blocks.some((b) => b.type === "module" && b.module === "longsword" && b.variant === "bookend")).toBe(true);
+    expect(s.roles.home_hypertrophie.blocks[0]).toMatchObject({ type: "module", module: "sword", variant: "stufe" });
+    expect(FOCUS_BY_ID.conqueror.roles.work_capacity.blocks.some((b) => b.type === "module" && b.module === "sword" && b.variant === "bookend")).toBe(true);
     expect(weaponSeconds("longsword", "lernweg", undefined)).toBeGreaterThan(0);
     // Slayer (1.45): nur die Stufe, ohne die 10 Minuten freies Üben
     expect(weaponSeconds("longsword", "lernweg", undefined) - weaponSeconds("longsword", "stufe", undefined)).toBe(600);
@@ -116,25 +123,28 @@ describe("Stab-Lernweg", () => {
     expect(sb("lernweg", ["stab_haltung"])).toEqual([...echoOf("stab", 1).map((d) => d.id), ...SB_VARIANTS.zeitlupe.map((d) => d.id), "sb-frei"]);
     expect(sb("lernweg", ["stab_haltung", "stab_zeitlupe"])).toContain("sb-form"); // Zeptertanz offen
   });
-  it("Magician und King arbeiten mit dem Stab-Modul, Ersatz ohne Stock", () => {
+  it("seit 1.75: Magician und King arbeiten mit dem Kurzschwert „mit dem Atem“, Ersatz ohne Kurzschwert", () => {
     const a = FOCUS_BY_ID.alchemist;
-    const stabBlock = a.roles.stab_tanz.blocks.find((b) => b.type === "module" && b.module === "stab");
-    expect(stabBlock).toMatchObject({ variant: "lernweg", fallbackFlow: "taichi" });
-    // die geführte Stabmeditation bleibt im Atem-Tag
-    expect(a.roles.stab_atem.blocks.some((b) => b.type === "module" && b.module === "flow" && b.variant === "stab")).toBe(true);
+    const b = a.roles.stab_tanz.blocks.find((x) => x.type === "module" && x.module === "sword");
+    expect(b).toMatchObject({ variant: "atem", fallbackFlow: "taichi" });
+    expect(a.roles.stab_atem.blocks.some((x) => x.type === "module" && x.module === "flow" && x.variant === "stab")).toBe(true);
     const k = FOCUS_BY_ID.king;
-    expect(k.roles.redner.blocks.some((b) => b.type === "module" && b.module === "stab")).toBe(true);
-    expect(weaponTag(k.roles.redner.blocks)).toBe("Stab");
+    expect(weaponTag(k.roles.redner.blocks)).toBe("Kurzschwert");
     expect(weaponSeconds("stab", "lernweg", undefined)).toBeGreaterThan(0);
+    // atem: der Lernweg in Zeitlupe (ein Satz, Atem-Hinweis), dazu Haltung, Klingenkreise, freies Fließen
+    const at = pathList("sword", "atem", ["schwert_hiebe"]);
+    expect(at.map((d) => d.id)).toEqual([...echo(1), ...DM_VARIANTS.stiche, ...DM_VARIANTS.atem].map((d) => d.id));
+    expect(at[0].note).toMatch(/Zeitlupe/);
+    expect(at.find((d) => d.id === "md-oberstich")?.sets).toBeUndefined();
   });
 });
 
 describe("Slayer", () => {
   const w = FOCUS_BY_ID.slayer;
   const names = (role: string) => JSON.stringify(w.roles[role].blocks);
-  it("Donnerstag: Langschwert-Lernweg zuerst, keine Beinübungen (Freitag braucht frische Beine)", () => {
+  it("Donnerstag: Kurzschwert-Stufe zuerst, keine Beinübungen (Freitag braucht frische Beine)", () => {
     const b = w.roles.home_hypertrophie.blocks;
-    expect(b[0]).toMatchObject({ type: "module", module: "longsword", variant: "stufe" });
+    expect(b[0]).toMatchObject({ type: "module", module: "sword", variant: "stufe" });
     expect(names("home_hypertrophie")).not.toMatch(/Squat|Lunge|Swing|Deadlift|Jump/);
   });
   it("Blueprint-Pilot (1.50): Montag ohne Kniebeuge und ohne Bestie; die einzige Bestie der Woche steht am Donnerstag und füllt auf", () => {

@@ -9,7 +9,7 @@ import { EquipmentEditor } from "./EquipmentEditor";
 import { PacketEditor } from "./PacketEditor";
 import { RatioList } from "./RatioList";
 import { WeekCard } from "./WeekCard";
-import { isoDate } from "../engine/plan";
+import { blockFocus, isoDate } from "../engine/plan";
 import { critKey, critMet, critText, loggedMet, pathOf, STAR_DIMS, STARS, starLevels, starLine, starLog } from "../engine/stars";
 
 type Update = (fn: (s: AppState) => AppState) => void;
@@ -26,7 +26,7 @@ export function SkillEditor({ user, onChange }: { user: UserProfile; onChange: (
       <p className="muted small">Hake ab, was du heute sauber schaffst. Übungen mit fehlendem Skill ersetzt die App durch leichtere Varianten. Bestien kommen dann mutiert: nur die betroffene Übung wird getauscht. Übungsleitern, etwa zum Pistol Squat, bleiben als Lernweg drin und starten mit abgehaktem Skill weiter oben. Jederzeit änderbar.</p>
       {SKILLS.groups.map((g) => (
         <div key={g.id} className="stack skill-group">
-          <div className="block-label teal">{g.name}</div>
+          <div className="block-label teal">{g.name}{g.id !== "schwert" ? " (alte Fassung, bis „Übernehmen“)" : ""}</div>
           {SKILLS.skills.filter((x) => x.group === g.id).map((x) => (
             <label key={x.id} className="check skill-row">
               <input type="checkbox" checked={have.has(x.id)} onChange={(e) => toggle(x.id, e.target.checked)} />
@@ -44,7 +44,9 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
   const lv = starLevels(state);
   const log = starLog(state);
   const ticks = new Set(state.user.skills ?? []);
-  const weapons = SKILLS.groups.filter((g) => ["schwert", "langschwert", "stab"].includes(g.id));
+  // 1.75: nur noch das Kurzschwert. Langschwert und Stab erscheinen nur, solange eine Phase noch die alte Fassung ihres Ordens trägt
+  const legacy = (m: string) => state.plan.some((b) => JSON.stringify(blockFocus(b)?.roles ?? {}).includes(`"module":"${m}"`));
+  const weapons = SKILLS.groups.filter((g) => g.id === "schwert" || (g.id === "langschwert" && legacy("longsword")) || (g.id === "stab" && legacy("stab")));
   const have = new Set(state.user.skills ?? []);
   const toggle = (id: string, on: boolean) => update((st) => { const next = new Set(st.user.skills ?? []); if (on) next.add(id); else next.delete(id); return { ...st, user: { ...st.user, skills: [...next] } }; });
   return (
@@ -78,7 +80,7 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
       ))}
       {weapons.map((g) => (
         <div key={g.id} className="stack skill-group">
-          <div className="block-label teal">{g.name}</div>
+          <div className="block-label teal">{g.name}{g.id !== "schwert" ? " (alte Fassung, bis „Übernehmen“)" : ""}</div>
           {SKILLS.skills.filter((x) => x.group === g.id).map((x) => (
             <label key={x.id} className="check skill-row">
               <input type="checkbox" checked={have.has(x.id)} onChange={(e) => toggle(x.id, e.target.checked)} />

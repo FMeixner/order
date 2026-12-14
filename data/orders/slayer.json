@@ -37,7 +37,7 @@
         {"type": "single", "slot": {"id": "w-di-cc-z2", "name": "Cable Crunch (Seated)", "reise": {"name": "Reverse Crunch", "reps": "12-15", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double"}},
         {"type": "single", "slot": {"id": "w-mo-2-z2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 3, "reps": "8-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "w-fr-5-z2", "core": true, "name": "Smith Machine Shoulder Press", "home": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "module", "module": "longsword", "variant": "stufe", "fallbackFlow": "mobility"}
+        {"type": "module", "module": "sword", "variant": "stufe", "fallbackFlow": "mobility"}
     ]}
   ],
   "roles": {
@@ -78,7 +78,7 @@
       "name": "Schwert, Muskel, Bestie", "location": "home", "minutes": 45,
       "warmup": ["auto"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "module", "module": "longsword", "variant": "stufe", "fallbackFlow": "mobility"},
+        {"type": "module", "module": "sword", "variant": "stufe", "fallbackFlow": "mobility"},
         {"type": "superset", "rest": 90, "slots": [
           {"id": "w-do-2", "core": true, "name": "Push-Up (Deficit)", "sets": 3, "reps": "AMRAP", "prog": "reps", "calibrate": true},
           {"id": "w-do-3", "core": true, "name": "Ring Row", "home": "Ring Row", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)", "Archer Ring Row"]}

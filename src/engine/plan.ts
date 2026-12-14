@@ -1092,7 +1092,7 @@ const PATHS: Record<WeaponModule, Lernweg> = {
 };
 export { PATHS };
 /** Anzeigename der Waffen-Module (Titel der Karte, Ordens-Listen) */
-export const MODULE_LABEL: Record<WeaponModule, string> = { sword: "Schwert", longsword: "Langschwert", stab: "Stab" };
+export const MODULE_LABEL: Record<WeaponModule, string> = { sword: "Kurzschwert", longsword: "Langschwert", stab: "Stab" };
 /** Die drei Waffen-Module laufen wie das Schwert: mit Equipment (Stock reicht), sonst greift der Ersatz der Rolle */
 export const isWeaponModule = (m: string): m is WeaponModule => m === "sword" || m === "longsword" || m === "stab";
 /** Erstes Waffen-Modul einer Rolle für kompakte Anzeigen („· Stab"); null, wenn keins dabei ist */
@@ -1125,9 +1125,18 @@ export function pathList(m: WeaponModule, variant: string, skills: string[] | nu
   const own = p.levels.some((l) => l.variant === variant) ? [] : p.variants[variant] ?? [];
   const lv = pathLevel(m, skills);
   const echo = p.levels.slice(0, lv).flatMap((l) => l.echo ?? []);
-  return [...echo, ...(p.variants[p.levels[lv].variant] ?? []), ...own];
+  const base = [...echo, ...(p.variants[p.levels[lv].variant] ?? [])];
+  // atem (1.75, ehemals Stab): dein Lernweg in Zeitlupe, mit dem Atem getaktet — ein Satz, etwa halb so viele Wiederholungen
+  if (m === "sword" && variant === "atem") return [...base.map(slowDrill), ...own];
+  return [...base, ...own];
 }
 
+/** Zeitlupen-Fassung einer Waffenübung (Variante atem): ein Satz, halbe Wiederholungen oder Zeit, Atem gibt das Tempo */
+function slowDrill(d: Drill): Drill {
+  const half = (v: number) => Math.max(d.mode === "reps" ? 3 : 20, Math.round(v / 2));
+  const { weekly_step: _w, max: _m, sets: _s, ...rest } = d;
+  return { ...rest, value: d.mode === "hold" ? d.value : half(d.value), note: ["Zeitlupe · Atem gibt das Tempo", d.note].filter(Boolean).join(" · ") };
+}
 /** Stufe im Schwert-Lernweg (0 = erste): so weit, wie die Skills der Reihe nach abgehakt sind */
 export const swordLevel = (skills: string[] | null | undefined): number => pathLevel("sword", skills);
 /** Nächster Schritt im Schwert-Lernweg: Skill mit Test, der die nächste Stufe öffnet */

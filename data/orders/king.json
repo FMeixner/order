@@ -4,7 +4,7 @@
   "name": "King",
   "name_w": "Queen",
   "tagline": "Harte, wechselnde Bestien, Kraft dazwischen.",
-  "description": "Für alle, die vor Leuten stehen und unter Druck klar bleiben wollen: harte, wechselnde Bestien im Stil des Chaos-Trainings, dazwischen Kraft und ein Tag für Haltung mit Stab, Pullover und Nacken. Ausdauer und Kraft werden beide besser, behutsam, Woche für Woche. Wer trainiert ist, reagiert im Rede-Stresstest mit weniger Cortisol, Puls und Angst. Stimme und Ansage übt Anima.",
+  "description": "Für alle, die vor Leuten stehen und unter Druck klar bleiben wollen: harte, wechselnde Bestien im Stil des Chaos-Trainings, dazwischen Kraft und ein Tag für Haltung mit dem Kurzschwert, Pullover und Nacken. Ausdauer und Kraft werden beide besser, behutsam, Woche für Woche. Wer trainiert ist, reagiert im Rede-Stresstest mit weniger Cortisol, Puls und Angst. Stimme und Ansage übt Anima.",
   "goals": {"primary": "conditioning", "secondary": ["strength"]},
   "class": {"primary": "kondition", "secondary": "kraft"},
   "dose": {"muscle": "progress", "cardio": "soft"},
@@ -29,7 +29,7 @@
         {"type": "single", "slot": {"id": "ki-r-2-z1", "name": "Resonanzatmung (6 pro Minute)", "kind": "timer", "minutes": 3, "max": 5, "step": 1, "prog": "minutes", "note": "Ausklang: sechs Atemzüge pro Minute, länger aus als ein."}}
     ]},
     {"name": "Haltung und Kraft", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"], "blocks": [
-        {"type": "module", "module": "stab", "variant": "lernweg", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Stab und Zepter"}},
+        {"type": "module", "module": "sword", "variant": "atem", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Kurzschwert"}},
         {"type": "single", "slot": {"id": "ki-c-atg-z2", "core": true, "name": "ATG Split Squat", "sets": 3, "reps": "6-10/Seite", "prog": "reps", "rest": 60, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "ki-c-row-z2", "core": true, "name": "Table Row", "sets": 3, "reps": "10-20", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 60}},
         {"type": "superset", "rest": 90, "slots": [{"id": "ki-c-pp-a-z2", "core": true, "name": "DB Pullover", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"}, {"id": "ki-c-pp-b-z2", "core": true, "name": "Push-Up (Deficit)", "sets": 3, "reps": "6-12", "prog": "reps"}]},
@@ -52,7 +52,7 @@
     "redner": {
       "name": "Haltung und Kraft", "location": "home", "minutes": 35, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"],
       "blocks": [
-        {"type": "module", "module": "stab", "variant": "lernweg", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Stab und Zepter"}},
+        {"type": "module", "module": "sword", "variant": "atem", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Kurzschwert"}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "ki-c-pp-a", "core": true, "name": "DB Pullover", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
           {"id": "ki-c-pp-b", "core": true, "name": "Push-Up (Deficit)", "sets": 3, "reps": "6-12", "prog": "reps"}
