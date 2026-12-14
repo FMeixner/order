@@ -477,3 +477,27 @@ export function whyCut(k: KlammerView, sections: Section[]): string {
   const n = k.parts.length;
   return `${end} ${n} ${n === 1 ? "Orden" : "Orden"}, weil ${train} Trainingswochen (bis 8 einer, bis 12 zwei, darüber drei).`;
 }
+
+/* ---------- Fokus für Phasen ohne Fokus (1.71.4) ---------- */
+const AXIS_KLAMMER: Record<string, KlammerId> = { muskel: "muskel", kraft: "kraft", schnellkraft: "athletik", skill: "skill", kondition: "gpp", ausdauer: "gpp", beweglichkeit: "regeneration" };
+/** Fokus aus der Hauptachse des Ordens (gemessener Inhalt, nicht das Etikett) */
+export function leadKlammer(focusId: string): KlammerId | undefined {
+  const f = FOCUS_BY_ID[focusId];
+  if (!f || f.medley) return undefined;
+  const p = orderProfile(f);
+  const lead = AXIS_ORDER.reduce((a, b) => (p[b] > p[a] ? b : a), AXIS_ORDER[0]);
+  return AXIS_KLAMMER[lead];
+}
+/** Phasen ohne Fokus (etwa aus der Zeit vor den Fokussen) bekommen ihn aus der Hauptachse ihres Ordens.
+    Gibt null zurück, wenn nichts zu tun ist. Testwochen und Harlequin bleiben ohne. */
+export function fillKlammern(plan: PlanBlock[]): PlanBlock[] | null {
+  let changed = false;
+  const next = plan.map((b) => {
+    if (b.klammer || isTestBlock(b)) return b;
+    const k = leadKlammer(b.focusId);
+    if (!k) return b;
+    changed = true;
+    return { ...b, klammer: k, meso: b.meso ?? `auto-${b.id}` };
+  });
+  return changed ? next : null;
+}

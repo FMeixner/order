@@ -528,7 +528,10 @@ export interface AppState {
   /** Bewusst ausgelassene Tests (ohne Material), Schlüssel `${blockId}:${testId}` */
   testSkips?: Record<string, true>;
   /** Tagesanpassung je Einheit (Session-Id): eigene Wahl für Kurz, Leicht, Leise; fehlt sie, gilt das Gemerkte */
-  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean }>;
+  /** three (1.72): „Diese Woche nur drei Tage“ – der Tag fällt aus, seine Inhalte werden wie in der Drei-Tage-Form eingearbeitet */
+  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean; three?: boolean }>;
+  /** Phasen, für die der Hinweis „Nach Schwachstellen planen“ erledigt ist (1.71.4) */
+  optimizedFor?: string[];
   /** Je Wochentag gemerkt, gilt in allen Phasen: Kurz (höchstens ein Tag) und Leise */
   dayFlags?: Partial<Record<Weekday, { short?: boolean; quiet?: boolean; tight?: boolean }>>;
   /** Lebensabschnitte des Jahres (Name frei, Zeitraum, Alltagslast): Grundlage für den Vorschlag der Phasen. Fehlt: aus den Phasen abgeleitet. */

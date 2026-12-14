@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.72.0] – 2026-12-14
+
+### Neu
+- **„Diese Woche nur drei Tage“:** Beim ausfallenden Tag unter „Mehr“ › „Fällt aus“ › Ausgleich wählbar. Die App arbeitet den Tag dann wie in der Drei-Tage-Form des Ordens auf alle offenen Tage der Woche ein – statt nur das Nötigste auf die Tage danach zu verteilen.
+
+### Geändert
+- **Drei-Tage-Form:** Läufe, Flows, Stab- und Ansage-Module des wegfallenden Tages verschwinden nicht mehr, sondern wechseln sich mit dem gleichen Modul eines anderen Tages ab (Troubadour behält den harten Lauf, Monk Yin, Alchemist Stabtanz, Scout und Pugilist die Ansage) oder kommen auf den leichtesten Tag; Intervalle wandern mit. Bis zu einer Stunde darf ein Tag dafür wachsen, darüber höchstens eine Viertelstunde länger als in der Vier-Tage-Woche.
+- **Fällt aus:** Läufe und Module, die einen Tag tragen (Lauf-, Flow-, Yoga-Tage), werden nie mehr für wandernde Kraftübungen verdrängt. Passt eine Übung nirgends, kommt sie zuerst mit zwei Sätzen, bevor sie entfällt. Fällt der letzte Tag der Woche aus, sagt die Karte das ehrlich („danach kommt kein Trainingstag mehr“) statt „passt nicht in die Zeit“.
+- **Phasen ohne Fokus** bekommen ihn aus der Hauptachse ihres Ordens (Assassin: Muskelaufbau). „ohne Fokus“ verschwindet aus der Jahresbilanz.
+
+### Behoben
+- **„Nach Schwachstellen planen“** verschwindet für den laufenden Orden, sobald du darüber den Plan geändert hast.
+
 ## [1.71.3] – 2026-12-13
 
 ### Geändert

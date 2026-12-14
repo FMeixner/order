@@ -141,7 +141,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const mem = sel ? remembered(state, block, sel.role, sel.day) : { short: false, quiet: false, tight: false };
   const skipped = role0?.skipped;
   const lastOpen = sel ? days.slice(days.findIndex((d) => d.day === sel.day) + 1).filter((d) => !doneRoles.has(d.role) && !focus.roles[d.role]?.skipped).length : 0;
-  const skip = (on: boolean, grow = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow), weekMatch));
+  const skip = (on: boolean, grow = false, three = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow, three), weekMatch));
   const modsLabel = chips.filter((c) => c.on).map((c) => c.label).join(" · ");
   // 1.54: die Tages-Chips stehen offen unter der Überschrift (wie im Mockup); Ort, Laufen, Fällt aus u. a. unter „Mehr“
   const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub].filter(Boolean).length : 0;
@@ -173,7 +173,17 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
       {canAdjust && (
         <div className="stack">
           {!doneRoles.has(sel.role) && <div className="day-mods" role="group" aria-label="Ausfall"><button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button></div>}
-          {mods?.skip && lastOpen > 0 && (
+          {mods?.skip && days.length === 4 && (
+            <div className="stack">
+              <span className="field-label">Ausgleich</span>
+              <Seg value={mods.three ? "three" : "dense"} options={[{ value: "dense", label: "Wichtigstes verteilen" }, { value: "three", label: "Diese Woche nur drei Tage" }]}
+                onChange={(v) => skip(true, false, v === "three")} />
+              <span className="muted small">{mods.three
+                ? "Wie die Drei-Tage-Form des Ordens: Die Inhalte dieses Tages werden auf die offenen Tage der Woche eingearbeitet, mit Supersets und kürzeren Pausen; bis eine Stunde je Tag, darüber höchstens eine Viertelstunde länger."
+                : "Notfall: Kernübungen wandern auf die Tage danach, jeder Muskel bleibt über der Erhaltung, der Rest entfällt."}</span>
+            </div>
+          )}
+          {mods?.skip && !mods.three && lastOpen > 0 && (
             <label className="check small">
               <input type="checkbox" checked={!!mods.grow} onChange={(e) => skip(true, e.target.checked)} />
               <span>Andere Tage bis +15 Min</span>
@@ -298,7 +308,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
       ))}
       {/* 1.57: In der letzten Woche eines Ordens genau ein Vorschlag — den nächsten Orden nach Schwachstellen
           planen (der Assistent führt die Defizite mit). Nie automatisch, immer nur dieser Tipp. */}
-      {isCur && !test && !extTest && curWeek === total && onOptimize && (
+      {isCur && !test && !extTest && curWeek === total && onOptimize && !state.optimizedFor?.includes(block.id) && (
         <div className="note small row between wrap">
           <span>Nächster Orden: nach Schwachstellen planen{deficitNames && deficitNames.length > 0 ? ` — aktuell ${deficitNames.slice(0, 3).join(", ")}` : ""}?</span>
           <button className="btn small primary" onClick={onOptimize}>Nach Schwachstellen planen</button>

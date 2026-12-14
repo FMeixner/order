@@ -1,6 +1,6 @@
 import { skillsToAdd } from "./engine/stars";
 import { pinAutoSlots, unpinAutoSlots } from "./engine/sharpen";
-import { gymDaysOf } from "./engine/klammer";
+import { fillKlammern, gymDaysOf } from "./engine/klammer";
 import { useEffect, useRef, useState } from "react";
 import { autoBackup } from "./backup";
 import { isoDate } from "./engine/plan";
@@ -45,6 +45,8 @@ export default function App() {
   useEffect(() => { if (!state.autoSlots) update((s) => unpinAutoSlots(s)); }, [state.autoSlots]); // eslint-disable-line react-hooks/exhaustive-deps
   // Laufende Phase: automatische Schwerpunkt-Wahl festhalten (1.47), damit sie nicht mitten in der Phase springt
   useEffect(() => { const next = pinAutoSlots(state); if (next) update((s) => pinAutoSlots(s) ?? s); }, [state.plan, state.checkpoints]);
+  // Phasen ohne Fokus bekommen ihn aus der Hauptachse ihres Ordens (1.71.4)
+  useEffect(() => { if (fillKlammern(state.plan)) update((s) => { const p = fillKlammern(s.plan); return p ? { ...s, plan: p } : s; }); }, [state.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   // Skill-Sterne (1.51): Was das Log neu verdient, setzt die passenden Können-Häkchen (nie entfernt)
   useEffect(() => { if (skillsToAdd(state)) update((s) => { const add = skillsToAdd(s); return add ? { ...s, user: { ...s.user, skills: [...(s.user.skills ?? []), ...add] } } : s; }); }, [state.sessions]); // eslint-disable-line react-hooks/exhaustive-deps
   // Browser bitten, die Daten nicht von sich aus zu löschen (schützt nicht vor manuellem Löschen)
@@ -73,6 +75,7 @@ export default function App() {
   const [wizard, setWizard] = useState<number | null>(null);
   // Aus der Testwoche geöffnet: Assistent startet mit „Defizite zuerst“ und zeigt, was die Tests ergeben haben
   const [fromTest, setFromTest] = useState(false);
+  const planAtOpen = useRef<string>("");
   const today = isoDate(new Date());
   // Allrounder: Defizite der letzten Testwoche für Blockfolge und Schwerpunkt-Slot
   const src = state.user.focusMode === "special" ? null : deficitsBefore(state, addDays(today, 1));
@@ -99,7 +102,7 @@ export default function App() {
           </div>
         </header>
         <main className="main">
-          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { setFromTest(true); setWizard(0); }} deficitNames={deficitNames} />}
+          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { planAtOpen.current = JSON.stringify(state.plan); setFromTest(true); setWizard(0); }} deficitNames={deficitNames} />}
           {tab === "plan" && (
             <div className="stack">
               <div className="plan-head">
@@ -114,7 +117,14 @@ export default function App() {
             </div>
           )}
           {wizard !== null && (
-            <YearWizard state={state} update={update} today={today} aim={yearAimOf(state, deficits)} deficits={deficits} steer={steer} startAt={wizard} fromTest={fromTest ? deficitNames : undefined} onClose={() => { setWizard(null); setFromTest(false); }} />
+            <YearWizard state={state} update={update} today={today} aim={yearAimOf(state, deficits)} deficits={deficits} steer={steer} startAt={wizard} fromTest={fromTest ? deficitNames : undefined} onClose={() => {
+              // Hinweis „Nach Schwachstellen planen“ (1.71.4): nach einer Planänderung für diesen Orden erledigt
+              if (fromTest && planAtOpen.current && planAtOpen.current !== JSON.stringify(state.plan)) {
+                const cur = state.plan.find((b) => b.start <= today && b.end >= today);
+                if (cur) update((s) => ({ ...s, optimizedFor: [...new Set([...(s.optimizedFor ?? []), cur.id])] }));
+              }
+              setWizard(null); setFromTest(false);
+            }} />
           )}
           {tab === "stand" && <Dashboard state={state} update={update} today={today} clocks={clocks} />}
           {tab === "almanach" && <Almanac state={state} update={update} today={today} />}

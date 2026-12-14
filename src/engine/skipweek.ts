@@ -66,6 +66,11 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
   const unresolved: string[] = [];
   const placed = new Set<string>();
   const label = (k: string) => roles[k].name;
+  // Kein Trainingstag mehr danach (1.72): ehrlich sagen statt „passt nirgends in die Zeit“
+  if (!others.length) {
+    const dropped = [...flat.map((x) => x.name), ...gone.blocks.filter((b) => b.type === "beast").map(() => "Bestie"), ...gone.blocks.filter((b) => b.type === "module").map((b) => (b.type === "module" ? MODULE[b.module] ?? b.module : ""))].filter(Boolean);
+    return { ...f, roles: { ...f.roles, [inp.role]: { ...gone, blocks: [], skipped: { moved: [], dropped, unresolved: ["Danach kommt diese Woche kein Trainingstag mehr. Für eine geplante kürzere Woche: „Diese Woche nur drei Tage“."] } } } };
+  }
 
   // Bleibt nur eine Einheit: Ganzkörper aus den Kernübungen beider Tage, je zwei Sätze
   if (wholeBody) {
@@ -121,7 +126,10 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
         for (const x of slotsOf(blk)) if ((x.sets ?? 3) > 2) x.sets = (x.sets ?? 3) - 1;
         notes.push(`${label(k)}: −1 Satz ${acc.name}`); continue;
       }
-      const mi = r.blocks.findIndex((b) => b.type === "module");
+      // Module, die den Tag tragen (1.72): Läufe nie, und kein Modul eines Tages, der kaum eigene Kraftübungen hat
+      // (Lauf-, Flow-, Yoga-Tage) – sonst flog etwa beim Troubadour das Laufintervall für Kraftübungen raus
+      const carrier = (f.roles[k]?.blocks ?? []).flatMap(slotsOf).filter((x) => isStrength(x)).length <= 1;
+      const mi = r.blocks.findIndex((b) => b.type === "module" && b.module !== "run" && !carrier);
       if (mi >= 0) { const m = r.blocks[mi]; r.blocks.splice(mi, 1); notes.push(`${label(k)}: ${m.type === "module" ? MODULE[m.module] ?? m.module : "Modul"} entfällt`); continue; }
       return false;
     }
@@ -165,8 +173,12 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
     return false;
   };
 
+  // Kürzere Fassung (1.72): passt eine Übung nirgends, dann mit zwei Sätzen, bevor sie ganz entfällt
+  const short = (x: Slot): Slot => ({ ...x, sets: Math.min(x.sets ?? 3, 2), why: [...(x.why ?? []), "Kürzere Fassung: zwei Sätze halten die Übung, bis der Tag wieder stattfindet."] });
+  const placeOrShort = (x: Slot): boolean => place(x) || ((x.sets ?? 3) > 2 && place(short(x)));
+
   // 1. Kernübungen
-  for (const s of core) if (!place(s)) unresolved.push(`${s.name} passt an keinem anderen Tag in die Zeit`);
+  for (const s of core) if (!placeOrShort(s)) unresolved.push(`${s.name} passt an keinem anderen Tag in die Zeit`);
 
   // 2. Erhaltung je Muskel
   const slotIn = (k: string, id: string) => roles[k].blocks.flatMap((b) => (b.type === "single" || b.type === "superset" ? slotsOf(b) : [])).find((x) => x.id === id);
@@ -186,7 +198,7 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
       }
       if (done) continue;
       const mv = flat.filter((s) => !placed.has(s.id) && (musclesOf(s.name)[m] ?? 0) >= 0.5).sort((a, c) => (musclesOf(c.name)[m] ?? 0) - (musclesOf(a.name)[m] ?? 0))[0];
-      if (mv && place(mv)) continue;
+      if (mv && placeOrShort(mv)) continue;
       break;
     }
     const v = cur()[m] ?? 0;

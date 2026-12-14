@@ -25,12 +25,21 @@ const est = (r: Role) => planMinutes(r) - 2;
 const groupOf = (name: string) => Object.entries(SWAP_GROUPS).find(([, m]) => m.includes(name))?.[0] ?? name;
 const slotsOf = (b: Block): Slot[] => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : b.type === "contrast" ? [b.heavy] : []);
 const TIER_RANK = { gym: 2, home: 1, reise: 0 } as const;
+const MODULE_NAME: Record<string, string> = { run: "Lauf", flow: "Flow", stab: "Stab", sword: "Schwert", longsword: "Langschwert", call: "Ansage" };
 
 /** Drei-Tage-Woche: Rollen aus week_3, angereichert mit dem Wichtigsten aus dem gestrichenen Tag */
 function compress(f: Focus): Focus {
   const kept = f.week_3.slice(0, 3);
   const dropped = f.week_4.filter((k) => !kept.includes(k));
   if (!dropped.length) return f;
+  return { ...f, roles: mergeRoles(f, dropped, kept, { cap: 60, extra: 15, label: "Drei-Tage-Woche" }), week_3: kept };
+}
+
+/** Tage einarbeiten (1.72): Inhalte von `dropped` wandern auf `kept` – Muster, die schon zweimal vorkommen, fallen weg,
+    Module wechseln sich mit gleichen Modulen ab, dann Supersets und kürzere Pausen, bis es in die Zeit passt
+    (Obergrenze `cap` Minuten, höchstens `extra` Minuten länger als der Tag vorher). Für die feste Drei-Tage-Form und
+    für „Diese Woche nur drei Tage“. */
+export function mergeRoles(f: Focus, dropped: string[], kept: string[], opt: { cap: number; extra: number; label: string }): Record<string, Role> {
   const roles: Record<string, Role> = JSON.parse(JSON.stringify(f.roles));
   const covered: Record<string, number> = {};
   for (const k of kept) for (const b of roles[k].blocks) for (const s of slotsOf(b)) covered[groupOf(s.name)] = (covered[groupOf(s.name)] ?? 0) + 1;
@@ -64,9 +73,25 @@ function compress(f: Focus): Focus {
         }
         continue;
       }
-      if (b.type === "module") continue;
+      if (b.type === "module") {
+        // Module (1.72): Lauf, Flow, Stab, Ansage … gehören oft zum Ziel des Ordens. Gibt es auf einem verbleibenden
+        // Tag dasselbe Modul, wechseln sich beide dort ab (A/B nach Einheit); sonst kommt es auf den leichtesten Tag.
+        const same = kept.map((k) => ({ k, i: roles[k].blocks.findIndex((x) => x.type === "module" && x.module === b.module && !x.rotation) })).find((x) => x.i >= 0);
+        if (same && (roles[same.k].blocks[same.i] as Extract<Block, { type: "module" }>).variant !== b.variant) {
+          const r = roles[same.k];
+          r.blocks[same.i] = { ...r.blocks[same.i], rotation: "A" } as Block;
+          r.blocks.splice(same.i + 1, 0, { ...b, rotation: "B" } as Block);
+          r.note = `${r.note ? r.note + " " : ""}${opt.label}: ${MODULE_NAME[b.module] ?? "Modul"} im Wechsel mit dem vom ausfallenden Tag.`;
+          continue;
+        }
+        if (same) continue;
+        const k = lightest(src.location);
+        roles[k].blocks.push({ ...b });
+        touched.add(k);
+        continue;
+      }
       for (const s of slotsOf(b)) {
-        if (!isStrength(s) && s.kind !== "hold") continue;
+        if (!isStrength(s) && s.kind !== "hold" && s.kind !== "interval") continue;
         const g = groupOf(s.name);
         if ((covered[g] ?? 0) >= 2 || names.has(s.name)) continue; // Redundanz: Muster schon zweimal oder Übung schon in der Woche
         covered[g] = (covered[g] ?? 0) + 1;
@@ -81,7 +106,8 @@ function compress(f: Focus): Focus {
 
   for (const k of touched) {
     const r = roles[k];
-    const budget = Math.max(r.minutes, 60) + 2;
+    // Bis zur Obergrenze (eine Stunde) immer; darüber höchstens `extra` Minuten länger als der Tag vorher
+    const budget = Math.min(Math.max(r.minutes, opt.cap) + 2, Math.max(est(f.roles[k]) + opt.extra, opt.cap));
     // Pausen: −15 s bei allem, was nicht schwer ist
     r.blocks = r.blocks.map((b, i) => (b.type === "single" && i > 0 && isStrength(b.slot) && !isHeavy(b.slot) ? { ...b, slot: { ...b.slot, rest: Math.max(45, (b.slot.rest ?? 90) - 15) } } : b));
     // Supersets bilden, bis es in die Zeit passt
@@ -109,10 +135,10 @@ function compress(f: Focus): Focus {
         return [b];
       });
     }
-    r.note = `${r.note ? r.note + " " : ""}Drei-Tage-Woche: Das Wichtigste aus dem vierten Tag ist eingearbeitet, dichter mit Supersets und 15 s kürzeren Pausen.`;
+    r.note = `${r.note ? r.note + " " : ""}${opt.label}: Das Wichtigste aus dem ausfallenden Tag ist eingearbeitet, dichter mit Supersets und 15 s kürzeren Pausen.`;
     r.minutes = Math.round(est(r) / 5) * 5;
   }
-  return { ...f, roles, week_3: kept };
+  return roles;
 }
 
 const cache = new WeakMap<Focus, Focus>();
@@ -223,6 +249,21 @@ function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: nu
       const r = f.roles[d.role];
       const dropped = r.blocks.flatMap((x) => (x.type === "beast" ? ["Bestie"] : slotsOf(x).map((s) => s.name)));
       f = { ...f, roles: { ...f.roles, [d.role]: { ...r, blocks: [], skipped: { moved: [], dropped, unresolved: [] } } } };
+      continue;
+    }
+    // „Diese Woche nur drei Tage“ (1.72): wie die feste Drei-Tage-Form einarbeiten, auf alle offenen Tage der Woche
+    if (d.mods.three) {
+      const kept = days.filter((x) => x.role !== d.role && !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !re(x.day)).map((x) => x.role);
+      const r = f.roles[d.role];
+      const before = new Set(kept.flatMap((k) => f.roles[k].blocks.flatMap((x) => (x.type === "beast" ? ["Bestie"] : x.type === "module" ? [`${x.module}:${x.variant}`] : slotsOf(x).map((s) => s.name)))));
+      const roles = kept.length ? mergeRoles(f, [d.role], kept, { cap: 60, extra: 15, label: "Diese Woche drei Tage" }) : f.roles;
+      const label = (x: Block) => (x.type === "beast" ? ["Bestie"] : x.type === "module" ? [`${x.module}:${x.variant}`] : slotsOf(x).map((s) => s.name));
+      const after = new Set(kept.flatMap((k) => roles[k].blocks.flatMap(label)));
+      const own = r.blocks.flatMap(label);
+      const nice = (n: string) => (n.includes(":") ? MODULE_NAME[n.split(":")[0]] ?? n : n);
+      const moved = own.filter((n) => after.has(n) && !before.has(n)).map(nice);
+      const dropped = own.filter((n) => !after.has(n)).map(nice);
+      f = { ...f, roles: { ...roles, [d.role]: { ...r, blocks: [], skipped: { moved, dropped, unresolved: [] } } } };
       continue;
     }
     // Freiwillige Tage (etwa Slayer am Samstag) übernehmen nichts: Sie können selbst ausfallen (1.51.5)
