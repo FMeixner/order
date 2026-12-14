@@ -548,7 +548,7 @@ function FocusLine({ role, ctx, items }: { role: { name: string }; ctx: SessionC
   // 1.54: eine Zeile wie im Mockup — Ort · Dauer · Übungen; Ausrüstung im Tooltip
   return (
     <div className="session-focus">
-      <div className="row between"><strong className="session-name">{role.name}</strong><AxisChips axes={roleMainAxes(ctx.focus.roles[ctx.roleKey] ?? (role as Role))} /></div>
+      <div className="row between"><strong className="session-name">{role.name}</strong><span className="row session-title-end"><AxisChips axes={roleMainAxes(ctx.focus.roles[ctx.roleKey] ?? (role as Role))} />{ctx.titleAction}</span></div>
       <span className="muted small" title={gear.length ? `Ausrüstung: ${gear.join(", ")}` : "nur Körpergewicht"}>{ctx.profile.name} · etwa {minutesFor(ctx)} Min · {n} {n === 1 ? "Übung" : "Übungen"}{ctx.modsLabel ? ` · ${ctx.modsLabel}` : ""}</span>
     </div>
   );

@@ -53,7 +53,7 @@ test("Kurz: spontan für heute, als Wochentag merken, kurze Einheit", async ({ p
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
   const before = await page.locator(".ex-row").count();
-  await page.getByRole("button", { name: "Anpassen für heute" }).click();
+  await page.getByRole("button", { name: "Tag bearbeiten" }).click();
   await page.getByRole("button", { name: "Kurz", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kurz", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/etwa \d+ Min · \d+ Übung(en)? · Kurz/)).toBeVisible();
@@ -68,7 +68,7 @@ test("Fällt aus: Woche verdichten, Bericht, doch trainieren", async ({ page }) 
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").first().click();
-  await page.getByRole("button", { name: "Anpassen für heute" }).click();
+  await page.getByRole("button", { name: "Tag bearbeiten" }).click();
   await page.getByRole("button", { name: "Fällt aus", exact: true }).click();
   await expect(page.getByRole("heading", { name: /fällt aus$/ })).toBeVisible();
   await expect(page.locator(".day-btn").first()).toContainText("fällt aus");
@@ -275,7 +275,7 @@ test("Intensiv: Schalter im Anpassen-Menü, löst Leise, Hinweis in der Einheit"
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Schwert und Bestie" }).click();
-  await page.getByRole("button", { name: "Anpassen für heute" }).click();
+  await page.getByRole("button", { name: "Tag bearbeiten" }).click();
   await page.getByRole("button", { name: "Leise", exact: true }).click();
   await page.getByRole("button", { name: "Intensiv", exact: true }).click();
   await expect(page.getByRole("button", { name: "Leise", exact: true })).toHaveAttribute("aria-pressed", "false");
@@ -361,7 +361,7 @@ test("Laufen ersetzen: Auslaufen wird Rudergerät, gleiche Zeit", async ({ page 
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Chaos A" }).click();
   await expect(page.getByText("Lockeres Auslaufen")).toBeVisible();
-  await page.getByRole("button", { name: "Anpassen für heute" }).click();
+  await page.getByRole("button", { name: "Tag bearbeiten" }).click();
   await page.getByRole("radio", { name: "Rudergerät" }).click();
   // 1.54: noch eingeklappt – die Zeile zeigt schon den Ersatz
   await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Rudergerät" })).toBeVisible();
@@ -538,7 +538,7 @@ test("Hilfe: Abschnitte zu, Suche öffnet Treffer und blendet den Rest aus", asy
   await expect(dlg.locator("details.help-sec[hidden]")).toHaveCount(0);
 });
 
-test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, „Mehr“ holt ihn zurück (1.67)", async ({ page }) => {
+test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, der Stift holt ihn zurück (1.67)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   // Seit 1.71.3 sieht die Schwerpunkt-Karte aus wie ein Messpunkt (kurzer Name, Klasse focus-mod)
@@ -557,7 +557,7 @@ test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, „Meh
   const st = await stored(page);
   expect(st.plan.some((b: { sharpen?: string }) => b.sharpen === "off")).toBe(false);
   expect(Object.values(st.dropToday ?? {}).flat()).toContain("slot");
-  // Grüner Punkt am Mehr-Knopf, dort wiederherstellen
+  // Grüner Punkt am Stift (1.74), dort wiederherstellen
   await expect(page.locator(".adjust-btn .dot-changed")).toBeVisible();
   await page.locator(".adjust-btn").click();
   await page.getByRole("button", { name: /Heutigen Trainingstag wiederherstellen/ }).click();

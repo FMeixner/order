@@ -1124,3 +1124,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 
 /* Schwerpunkt-Karte wie ein Messpunkt (1.71.3), aber ohne roten Rand */
 :root[data-season] .messpunkt.focus-mod, .messpunkt.focus-mod { border-color: var(--border); }
+
+/* 4.7 (1.74): Tag bearbeiten — Stift neben dem Titel, Blatt mit Heute / Woche / Zurücksetzen */
+.session-title-end { gap: 8px; align-items: center; flex-wrap: nowrap; }
+.edit-day-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--border-lit); background: var(--surface2); color: var(--muted); cursor: pointer; flex: none; }
+.edit-day-btn.on, .edit-day-btn[aria-expanded="true"] { color: var(--text); border-color: var(--teal); }
+.edit-day-btn .dot-changed { position: absolute; top: 2px; right: 2px; margin: 0; }
+.adjust-panel .day-mods { grid-template-columns: repeat(2, 1fr); }
+.adjust-panel .day-mods .mod-chip, .adjust-panel .day-mods .mod-chip:nth-child(n+4) { grid-column: span 1; }
+.adjust-sec + .adjust-sec { border-top: 1px solid var(--border); padding-top: 12px; }
+.field-label.sub { font-size: 12px; opacity: .8; }
+:root[data-season] .edit-day-btn { border-radius: 4px; }

@@ -144,9 +144,9 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const skip = (on: boolean, grow = false, three = false, two = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow, three, two), weekMatch));
   // Zwei-Tage-Woche (1.73): nur, solange in der Woche nichts erledigt ist und es noch zwei andere Tage gibt
   const canTwo = !!sel && focus.two_day?.length === 2 && doneRoles.size === 0 && days.filter((d) => d.role !== sel.role && focus.roles[d.role] && !focus.roles[d.role].optional).length >= 2;
-  const modsLabel = chips.filter((c) => c.on).map((c) => c.label).join(" · ");
-  // 1.54: die Tages-Chips stehen offen unter der Überschrift (wie im Mockup); Ort, Laufen, Fällt aus u. a. unter „Mehr“
-  const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub].filter(Boolean).length : 0;
+  // 4.7 (1.74): aktive Anpassungen klein unter dem Titel, z. B. „Kurz · Rudergerät statt Laufen“
+  const modsLabel = [...chips.filter((c) => c.on).map((c) => c.label), ...((hasRun || hasBeast) && runSub ? [`${SUB_LABEL[runSub]} statt Laufen`] : [])].join(" · ");
+  const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub, ...chips.map((c) => c.on)].filter(Boolean).length : 0;
   // Heute gelöscht (1.67): Schwerpunkt per Mülleimer, Messpunkte per Mülleimer, Bestie gegen Pulstest getauscht
   const selDate = sel ? dateFor(sel.day) : "";
   const changedToday = !!sel && ((state.dropToday?.[sid]?.length ?? 0) > 0 || Object.values(state.messLater ?? {}).includes(selDate) || Object.keys(state.beastMess ?? {}).some((k) => k.startsWith(`${sid}|`)));
@@ -156,24 +156,59 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
     const bm = Object.fromEntries(Object.entries(st.beastMess ?? {}).filter(([k]) => !k.startsWith(`${sid}|`)));
     return { ...st, dropToday: dt, messLater: ml, beastMess: bm };
   });
+  // 4.7 (1.74, Friedrich): ein Stift neben dem Tagestitel statt offener Chips und „Mehr“; Punkt, wenn etwas angepasst ist
   const adjustButton = (
-    <button className={`btn ghost small adjust-btn ${moreActive ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust} aria-label={changedToday ? "Anpassen für heute (heute geändert)" : "Anpassen für heute"}>
-      <span aria-hidden>⋯</span> Mehr{moreActive ? ` · ${moreActive}` : ""}{changedToday && <span className="dot-changed" aria-hidden />}
+    <button className={`adjust-btn edit-day-btn ${moreActive || changedToday ? "on" : ""}`} onClick={() => setAdjust((o) => !o)} aria-expanded={adjust}
+      aria-label={moreActive || changedToday ? "Tag bearbeiten (angepasst)" : "Tag bearbeiten"} title="Tag bearbeiten">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+      {(moreActive > 0 || changedToday) && <span className="dot-changed" aria-hidden />}
     </button>
   );
   const quickChips = canAdjust && sel ? (
-    <div className="day-mods quick" role="group" aria-label="Heute">
+    <div className="day-mods" role="group" aria-label="Heute">
       {chips.map((c) => (
         <button key={c.k} className={`mod-chip ${c.on ? "on" : ""}`} aria-pressed={c.on} disabled={c.disabled} title={c.info} onClick={() => flip(c.k)}>{c.label}</button>
       ))}
-      {adjustButton}
     </div>
   ) : null;
+  // 4.7 (1.74): alles für den Tag in einem Blatt — Heute, Woche, Zurücksetzen
+  const heute = canAdjust || state.equipment.length > 1 || hasRun || hasBeast;
+  const woche = canAdjust && !doneRoles.has(sel?.role ?? "");
   const adjustPanel = adjust && sel ? (
-    <div className="card stack adjust-panel">
-      {changedToday && <button className="btn small restore-btn" onClick={restoreToday}><span className="dot-changed" aria-hidden /> Heutigen Trainingstag wiederherstellen</button>}
-      {canAdjust && (
+    <div className="card stack adjust-panel" role="region" aria-label="Tag bearbeiten">
+      {heute && (
+        <section className="stack adjust-sec">
+          <span className="field-label">Heute</span>
+          {quickChips}
+          {canAdjust && (["short", "quiet", "tight"] as const).filter((k) => mods?.[k] || mem[k]).map((k) => (
+            <label key={k} className="check small">
+              <input type="checkbox" checked={mem[k]} onChange={(e) => remember(k, e.target.checked)} />
+              <span>{FIX_LABEL[k]}: jeden {DAY_NAME[sel.day]}</span>
+            </label>
+          ))}
+          {state.equipment.length > 1 && (
         <div className="stack">
+          <span className="field-label sub">Ort</span>
+          <Seg value={profile0?.id ?? sel.profileId} options={state.equipment.map((e) => ({ value: e.id, label: e.name }))} onChange={setPlace} />
+        </div>
+      )}
+          {(hasRun || hasBeast) && (
+        <div className="stack">
+          <span className="field-label sub">Laufen ersetzen</span>
+          <Seg value={runSub ?? ""} options={[{ value: "", label: "Laufen" }, ...(["row", "bike", "rope", "stair"] as const).filter((k) => k !== "rope" || profile0?.has.rope !== false).map((k) => ({ value: k, label: SUB_LABEL[k] })), ...(hasRun ? [{ value: "beast", label: "Bestie" }] : [])]}
+            onChange={(v) => update((st) => {
+              const rs = { ...(st.runSub ?? {}) };
+              if (v) rs[sid] = v as NonNullable<typeof runSub>; else delete rs[sid];
+              const nr = { ...(st.noRun ?? {}) }; delete nr[sid];
+              return unpinBeasts({ ...st, runSub: rs, noRun: nr }, (s) => s.id === sid);
+            })} />
+        </div>
+      )}
+        </section>
+      )}
+      {woche && (
+        <section className="stack adjust-sec">
+          <span className="field-label">Woche</span>
           {!doneRoles.has(sel.role) && <div className="day-mods" role="group" aria-label="Ausfall"><button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button></div>}
           {mods?.skip && (days.length === 4 || mods.two || canTwo) && (
             <div className="stack">
@@ -197,31 +232,13 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
               <span>Andere Tage bis +15 Min</span>
             </label>
           )}
-          {(["short", "quiet", "tight"] as const).filter((k) => mods?.[k] || mem[k]).map((k) => (
-            <label key={k} className="check small">
-              <input type="checkbox" checked={mem[k]} onChange={(e) => remember(k, e.target.checked)} />
-              <span>{FIX_LABEL[k]}: jeden {DAY_NAME[sel.day]}</span>
-            </label>
-          ))}
-        </div>
+        </section>
       )}
-      {state.equipment.length > 1 && (
-        <div className="stack">
-          <span className="field-label">Ort für diese Einheit</span>
-          <Seg value={profile0?.id ?? sel.profileId} options={state.equipment.map((e) => ({ value: e.id, label: e.name }))} onChange={setPlace} />
-        </div>
-      )}
-      {(hasRun || hasBeast) && (
-        <div className="stack">
-          <span className="field-label">Laufen ersetzen</span>
-          <Seg value={runSub ?? ""} options={[{ value: "", label: "Laufen" }, ...(["row", "bike", "rope", "stair"] as const).filter((k) => k !== "rope" || profile0?.has.rope !== false).map((k) => ({ value: k, label: SUB_LABEL[k] })), ...(hasRun ? [{ value: "beast", label: "Bestie" }] : [])]}
-            onChange={(v) => update((st) => {
-              const rs = { ...(st.runSub ?? {}) };
-              if (v) rs[sid] = v as NonNullable<typeof runSub>; else delete rs[sid];
-              const nr = { ...(st.noRun ?? {}) }; delete nr[sid];
-              return unpinBeasts({ ...st, runSub: rs, noRun: nr }, (s) => s.id === sid);
-            })} />
-        </div>
+      {changedToday && (
+        <section className="stack adjust-sec">
+          <span className="field-label">Zurücksetzen</span>
+          <button className="btn small restore-btn" onClick={restoreToday}><span className="dot-changed" aria-hidden /> Heutigen Trainingstag wiederherstellen</button>
+        </section>
       )}
     </div>
   ) : null;
@@ -391,9 +408,9 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
               </div>
             </div>
           ) : sel && profile && future ? (
-            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} dayDate={addDays(weekStart, WEEKDAYS.indexOf(sel.day))} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
+            <SessionPreview state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} dayDate={addDays(weekStart, WEEKDAYS.indexOf(sel.day))} reduced={reduced} modsLabel={modsLabel} titleAction={adjustButton} headPanel={adjustPanel} />
           ) : sel && profile ? (
-            <SessionView key={sessionId(block.id, week, sel.role) + profile.id} state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} headAction={quickChips ? null : adjustButton} headPanel={<>{quickChips}{adjustPanel}</>} />
+            <SessionView key={sessionId(block.id, week, sel.role) + profile.id} state={state} update={update} block={block} focus={focus} week={week} roleKey={sel.role} profile={profile} date={dateFor(sel.day)} reduced={reduced} modsLabel={modsLabel} titleAction={adjustButton} headPanel={adjustPanel} />
           ) : (
             <div className="card muted">Kein Trainingstag eingerichtet oder Equipment-Profil fehlt. Unter Setup den Wochenplan prüfen.</div>
           )}

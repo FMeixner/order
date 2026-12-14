@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.74.0] – 2026-12-14
+
+### Geändert
+- **Tag bearbeiten:** Ein Stift neben dem Tagestitel ersetzt die offenen Chips und „Mehr“. Dahinter liegt alles für den Tag in einem Blatt: **Heute** (Kurz, Intensiv, Leise, Kein Platz, Ort, Laufen ersetzen), **Woche** (Fällt aus mit Ausgleich: Wichtigstes verteilen, nur drei Tage, nur zwei Tage) und **Zurücksetzen** (heutigen Trainingstag wiederherstellen). Ein Punkt am Stift zeigt, dass etwas angepasst ist; aktive Anpassungen stehen klein unter dem Titel (etwa „Kurz · Rudergerät statt Laufen“).
+
 ## [1.73.0] – 2026-12-14
 
 ### Neu

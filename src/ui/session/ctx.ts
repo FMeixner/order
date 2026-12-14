@@ -21,6 +21,8 @@ export interface SessionCtx {
   modsLabel?: string;
   /** Knopf neben der Überschrift (⚙ Anpassen) und die aufgeklappte Karte darunter */
   headAction?: ReactNode;
+  /** 4.7 (1.74): Knopf neben dem Tagestitel (Tag bearbeiten) */
+  titleAction?: ReactNode;
   headPanel?: ReactNode;
 }
 
