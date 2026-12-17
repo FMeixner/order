@@ -645,37 +645,37 @@
           }
         },
         {
-          "type": "superset",
-          "rest": 75,
-          "slots": [
-            {
-              "id": "cl-ua-5a",
-              "name": "Cable Overhead Triceps Extension",
-              "home": "DB Overhead Triceps Extension",
-              "reise": {
-                "name": "Band Overhead Triceps Extension",
-                "prog": "reps"
-              },
-              "sets": 3,
-              "reps": "10-12",
-              "prog": "double",
-              "rest": 60,
-              "note": "Trizeps am Rückseitentag: frisch und direkt, gedrückt wird an den Vorderseitentagen."
+          "type": "single",
+          "slot": {
+            "id": "cl-ua-5a",
+            "name": "Cable Overhead Triceps Extension",
+            "home": "DB Overhead Triceps Extension",
+            "reise": {
+              "name": "Band Overhead Triceps Extension",
+              "prog": "reps"
             },
-            {
-              "id": "cl-la-4",
-              "name": "Calf Raise (Standing)",
-              "home": {
-                "name": "Single-Leg Calf Raise",
-                "reps": "12-20/Seite",
-                "prog": "reps"
-              },
-              "sets": 3,
-              "reps": "10-15",
-              "prog": "double",
-              "rest": 60
-            }
-          ]
+            "sets": 3,
+            "reps": "10-12",
+            "prog": "double",
+            "rest": 60,
+            "note": "Trizeps am Rückseitentag: frisch und direkt, gedrückt wird an den Vorderseitentagen."
+          }
+        },
+        {
+          "type": "single",
+          "slot": {
+            "id": "cl-la-4",
+            "name": "Calf Raise (Standing)",
+            "home": {
+              "name": "Single-Leg Calf Raise",
+              "reps": "12-20/Seite",
+              "prog": "reps"
+            },
+            "sets": 3,
+            "reps": "10-15",
+            "prog": "double",
+            "rest": 60
+          }
         }
       ]
     },
