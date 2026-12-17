@@ -21,7 +21,7 @@
   "week_4": ["stab_atem", "haltung_kraft", "weite", "stab_tanz"],
   "week_3": ["stab_atem", "haltung_kraft", "weite"],
   "two_day": [
-    {"name": "Klinge und Kraft", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "shake_out"], "cooldown": ["cd_speaker"], "blocks": [
+    {"name": "Klinge und Kraft", "location": "home", "minutes": 55, "cap": 75, "warmup": ["short_base", "shake_out"], "cooldown": ["cd_speaker"], "blocks": [
         {"type": "module", "module": "flow", "variant": "stab"},
         {"type": "superset", "rest": 90, "slots": [{"id": "mg-e-1-z1", "core": true, "name": "KB Goblet Squat", "sets": 3, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}, {"id": "mg-e-2-z1", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 3, "reps": "5-8", "prog": "reps"}]},
         {"type": "single", "slot": {"id": "mg-e-3-z1", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "prog": "reps", "reps": "10-15/Seite"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 90, "note": "Kraft-Erhalt für die hintere Kette, ruhig und tief."}},
@@ -29,7 +29,7 @@
         {"type": "superset", "rest": 90, "slots": [{"id": "mg-h-1a-z1", "core": true, "name": "Band Face Pull", "sets": 2, "reps": "15", "prog": "reps"}, {"id": "mg-h-1b-z1", "name": "Y-T-W (Prone)", "sets": 2, "reps": "6", "prog": "reps", "note": "je Buchstabe"}]},
         {"type": "single", "slot": {"id": "mg-a-3-z1", "name": "Resonanzatmung (6 pro Minute)", "kind": "timer", "minutes": 6, "max": 12, "step": 1, "prog": "minutes"}}
     ]},
-    {"name": "Weite und Zeptertanz", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "shake_out"], "cooldown": ["cd_calm"], "blocks": [
+    {"name": "Weite und Zeptertanz", "location": "home", "minutes": 75, "cap": 75, "warmup": ["short_base", "shake_out"], "cooldown": ["cd_calm"], "blocks": [
         {"type": "module", "module": "flow", "variant": "stabtanz"},
         {"type": "module", "module": "sword", "variant": "atem", "fallbackFlow": "taichi"},
         {"type": "single", "slot": {"id": "al-w-1-z2", "name": "KB Jefferson Curl", "sets": 3, "reps": "8", "prog": "weight", "rest": 60, "note": "Langsam Wirbel für Wirbel, leichtes Gewicht."}},
@@ -48,7 +48,7 @@
         {"type": "single", "slot": {"id": "mg-a-2", "name": "Einbeinstand, Augen zu", "kind": "hold", "hold": 30, "sets": 2, "prog": "hold", "rest": 30, "max": 60, "step": 5, "note": "pro Seite"}},
         {"type": "single", "slot": {"id": "mg-a-4", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "mg-e-1", "core": true, "name": "KB Goblet Squat", "sets": 3, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
+          {"id": "mg-e-1", "core": true, "name": "KB Goblet Squat", "sets": 4, "reps": "6-10", "prog": "double", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."},
           {"id": "mg-e-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "5-8", "prog": "reps"}
         ]},
         {"type": "single", "slot": {"id": "mg-e-3", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "prog": "reps", "reps": "10-15/Seite"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 90, "note": "Kraft-Erhalt für die hintere Kette, ruhig und tief."}},

@@ -218,6 +218,8 @@ for (const [f, d] of allFoci) {
           for (const c of b.finisher?.classes || []) if (!CLASSES.has(c)) err(f, `${ctx}: Klasse ${c} unbekannt`);
           // Im Studio nie zwei feste Geräte im Wechsel
           if (r.location === "gym" && !b.sameStation && b.slots.filter((s) => ["machine", "cable"].includes(exercises[s.name]?.equip)).length > 1) err(f, `${ctx}: Superset aus zwei Maschinen/Kabeln (${b.slots.map((s) => s.name).join(" + ")})`);
+          // Gleiche Satzzahl in allen Teilen (1.78): Kürzungen und Ausgleich behandeln Supersets nur im Ganzen
+          if (new Set(b.slots.map((s) => s.sets ?? 3)).size > 1) err(f, `${ctx}: Superset mit ungleicher Satzzahl (${b.slots.map((s) => `${s.name} ${s.sets ?? 3}`).join(" + ")})`);
           break;
         case "contrast": checkSlot(b.heavy, ctx); checkSlot(b.explosive, ctx); break;
         case "module":

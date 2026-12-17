@@ -67,7 +67,7 @@
         {"type": "single", "slot": {"id": "kas-icc", "core": true, "name": "Cable Curl (Incline)", "home": "DB Biceps Curl (Incline)", "reise": {"name": "Band Curl", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "note": "Zum Einstieg: wärmt das Gelenk vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen."}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "kb-3", "core": true, "name": "Chest Press Machine", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double"},
-          {"id": "kas-r1", "name": "Ab Wheel Rollout", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
+          {"id": "kas-r1", "name": "Ab Wheel Rollout", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 4, "reps": "8-12", "prog": "reps"}
         ]},
         {"type": "single", "slot": {"id": "kas-csr", "core": true, "name": "Row Machine (Chest-Supported)", "home": "DB Row (Chest-Supported)", "reise": {"name": "Band Row", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ka-3", "name": "Cable Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 90, "finish": {"kind": "drop"}}}
@@ -89,7 +89,7 @@
         {"type": "single", "slot": {"id": "kb-1", "core": true, "name": "KB Swing", "home": "KB Swing", "reise": {"name": "Band Pull-Through", "reps": "15-20", "prog": "reps"}, "sets": 4, "reps": "15", "prog": "double", "rest": 60, "note": "zuerst, solange die Technik frisch ist"}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "kas-7", "core": true, "name": "Dip", "load": "plate", "home": {"name": "Ring Dip", "reps": "6-10"}, "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP"}, "sets": 4, "reps": "6-8", "prog": "double", "note": "tief bis die Brust dehnt"},
-          {"id": "kb-r1", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps"}
+          {"id": "kb-r1", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 4, "reps": "8-12", "prog": "reps"}
         ]},
         {"type": "single", "slot": {"id": "kb-4", "core": true, "name": "Cable Lat Pulldown (V-Grip)", "home": {"name": "Pull-Up (Close-Grip)", "reps": "AMRAP", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ka-5", "name": "Cable Chest Fly", "home": "DB Fly", "reise": {"name": "Band Fly", "reps": "12-15", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 60, "finish": {"kind": "drop"}}},

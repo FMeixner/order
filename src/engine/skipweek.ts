@@ -41,6 +41,8 @@ export interface SkipInput {
   weekCount?: number;
   /** A- oder B-Woche: Blöcke der anderen Rotation zählen nicht als „steht schon da“ */
   ab?: "A" | "B";
+  /** Diese Woche bewusst gekürzte Tage (Kurz): ihr engeres Zeitlimit bleibt — der Ausgleich füllt sie nicht wieder auf volle Länge (1.78) */
+  shorted?: Set<string>;
 }
 
 export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
@@ -82,7 +84,7 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
     const why = "Woche verdichtet: Ganzkörper aus den Kernübungen, je zwei Sätze.";
     const two = (s: Slot): Slot => ({ ...s, sets: Math.min(2, s.sets ?? 3), why: [...(s.why ?? []), why] });
     const blocks: Block[] = [...ownCore.map((s) => ({ type: "single" as const, slot: two(s) })), ...core.filter((s) => !names.has(s.name)).map((s) => ({ type: "single" as const, slot: two(s) }))];
-    const limit = limitOf(f.roles[k], f, inp.grow);
+    const limit = limitOf(f.roles[k], f, inp.grow, inp.shorted?.has(k));
     r.blocks = blocks;
     r.name = `${r.name} (Ganzkörper)`;
     if (est(r) > limit + 0.5 && !pairToFit(r, limit)) unresolved.push(`${label(k)} liegt bei ${Math.round(est(r))} statt ${Math.round(limit)} Minuten`);
@@ -92,7 +94,7 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
     return { ...f, roles };
   }
 
-  const limit = (k: string) => limitOf(f.roles[k], f, inp.grow);
+  const limit = (k: string) => limitOf(f.roles[k], f, inp.grow, inp.shorted?.has(k));
   const adds: Record<string, number> = {};
   const isLeg = (k: string) => legDay(roles[k]);
   /** Unterkörper auf einen Oberkörpertag direkt neben einem Beintag? Dann nicht. */
@@ -121,9 +123,12 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
         .filter((x) => !slotsOf(r.blocks.find((b) => slotsOf(b).includes(x))!).some((y) => Object.entries(musclesOf(y.name)).some(([m, v]) => v >= 0.5 && (cur()[m] ?? 0) - v < need(m) - 0.25)))
         .sort((a, c) => (halfOf(a.name) ? 1 : 0) - (halfOf(c.name) ? 1 : 0) || (c.sets ?? 3) - (a.sets ?? 3))[0];
       if (acc) {
-        // Supersets: beide Teile behalten dieselbe Satzanzahl
+        // Supersets: beide Teile behalten dieselbe Satzanzahl; die Kürzung steht danach in den Details der Übung (1.78)
         const blk = r.blocks.find((b) => slotsOf(b).includes(acc))!;
-        for (const x of slotsOf(blk)) if ((x.sets ?? 3) > 2) x.sets = (x.sets ?? 3) - 1;
+        for (const x of slotsOf(blk)) if ((x.sets ?? 3) > 2) {
+          x.sets = (x.sets ?? 3) - 1;
+          if (!(x.why ?? []).includes("Weniger Sätze, damit der Ausgleich in die Zeit des Tages passt.")) x.why = [...(x.why ?? []), "Weniger Sätze, damit der Ausgleich in die Zeit des Tages passt."];
+        }
         notes.push(`${label(k)}: −1 Satz ${acc.name}`); continue;
       }
       // Module, die den Tag tragen (1.72): Läufe nie, und kein Modul eines Tages, der kaum eigene Kraftübungen hat
@@ -216,8 +221,9 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
 }
 
 /** Zeitlimit: normale Obergrenze des Tages; mit „länger erlaubt“ bis zu 15 Minuten über seiner Dauer */
-function limitOf(r: Role, f: Focus, grow?: boolean): number {
-  const base = Math.max(r.cap ?? Math.max(r.minutes, f.session_min), est(r));
+function limitOf(r: Role, f: Focus, grow?: boolean, short = false): number {
+  // Kurztag (1.78): das enge Zeitlimit der gekürzten Fassung gilt weiter, ohne cap und session_min wieder aufzufüllen
+  const base = short ? Math.max(r.minutes, est(r)) : Math.max(r.cap ?? Math.max(r.minutes, f.session_min), est(r));
   return grow ? Math.max(base, est(r) + 15) : base;
 }
 

@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.78.0] – 2026-12-17
+
+### Behoben
+- **Superset-Erklärung nach Tauschen:** Hat die Verdichtung des Kurztags zwei Übungen zum Superset gepaart und laufen beide später an festen Geräten (Maschine oder Kabel, etwa nach einem Tausch), zeigt die Einheit sie nacheinander an. Die Erklärung „als Superset verdichtet“ verschwindet jetzt mit dem Paar, statt an den Einzelkarten etwas zu versprechen, was so nicht mehr stattfindet.
+- **Ausgleich füllt keinen Kurzag wieder auf:** Fällt ein Tag aus und ist ein anderer kurz, behält der kurze Tag sein enges Zeitlimit. Vorher durfte der Ausgleich ihn bis zur normalen Ordensdauer füllen: Der Tag zeigte dann „+1 Satz als Ausgleich“, obwohl er eigene Sätze verloren hatte und trotzdem länger wurde. Was nicht ins enge Limit passt, steht jetzt offen im Bericht des ausgefallenen Tags.
+- **Jede Kürzung hat einen Grund:** Schneidet der Ausgleich für einen ausgefallenen Tag Sätze ab, damit der Tag in seiner Zeit bleibt, steht das in den Details der betroffenen Übung („Weniger Sätze, damit der Ausgleich in die Zeit des Tages passt“). Vorher war diese Kürzung nur an der Satzzahl sichtbar.
+- **Dauer der Zwei-Tage-Formen:** Der Dauer-Test prüft jetzt auch die Zwei-Tage-Formen. 17 Formen hielten deutlich kürzer als angegeben (etwa Troubadour „Kraft“: 43 statt 70 Minuten, Gladiator „Eisen und Lasten“: 46 statt 65; Mönch „Yoga“ und Magician „Weite und Zeptertanz“ liefen länger). Die Minuten stehen jetzt bei den Inhalten, je Form 45 bis 75 Minuten.
+
+### Geändert
+- **Supersets immer gleiche Satzzahl:** Neue Prüfregel im Build. 15 Supersets standen ungleich in den Ordensdateien (etwa Dip 4 + Beinheben 3); der kleinere Partner ist auf die Satzzahl des größeren gehoben worden, das Volumen bleibt.
+
 ## [1.77.0] – 2026-12-17
 
 ### Neu

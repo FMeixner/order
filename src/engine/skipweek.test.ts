@@ -7,7 +7,7 @@ import { defaultRoles } from "./plan";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { musclesOf } from "./volume";
 import { halfOf } from "./warmup";
-import { MAINTAIN, MUSCLES, weekVolume } from "./shortday";
+import { MAINTAIN, MUSCLES, weekVolume, shortDay } from "./shortday";
 import { skipDay } from "./skipweek";
 
 const user = emptyState().user;
@@ -79,5 +79,40 @@ describe("Woche verdichten (Fällt aus)", () => {
       b += skipDay(f, user, { role: wr[0], weekRoles: wr, targets, dayOf, grow: true }).roles[wr[0]].skipped!.unresolved.length;
     }
     expect(b).toBeLessThanOrEqual(a);
+  });
+
+  it("Fällt aus × Kurz (1.78): der Ausgleich füllt einen bewusst kurzen Tag nicht wieder auf", () => {
+    const f = FOCUS_BY_ID.assassin;
+    const wr = defaultRoles(f, 4);
+    const kurz = shortDay(f, "kraft_b", user, wr).focus;
+    const kb = kurz.roles.kraft_b;
+    expect(kb.minutes).toBeLessThan(f.roles.kraft_b.minutes);
+    const budget = Math.max(kb.minutes, planMinutes(kb));
+    const dayOf = Object.fromEntries(wr.map((k, i) => [k, DAYS[i]]));
+    const targets = wr.slice(1).map((k) => ({ role: k, day: dayOf[k] }));
+    const out = skipDay(kurz, user, { role: "kraft_a", weekRoles: wr, targets, dayOf, shorted: new Set(["kraft_b"]) });
+    expect(out.roles.kraft_a.blocks).toEqual([]);
+    expect(planMinutes(out.roles.kraft_b)).toBeLessThanOrEqual(budget + 0.6);
+    // Was nicht ins enge Zeitlimit passt, steht offen im Bericht, statt den Kurzag heimlich zu verlängern
+    const moved = out.roles.kraft_a.skipped!.moved.join(" ");
+    expect(moved).not.toContain("Leg Press");
+  });
+
+  it("Jede Kürzung eines Ausgleichstags steht in den Details der Übung (1.78)", () => {
+    for (const f of Object.values(FOCUS_BY_ID)) {
+      if (f.medley?.length) continue;
+      const wr = defaultRoles(f, 4);
+      const dayOf = Object.fromEntries(wr.map((k, i) => [k, DAYS[i]]));
+      const targets = wr.slice(1).map((k) => ({ role: k, day: dayOf[k] }));
+      const out = skipDay(f, user, { role: wr[0], weekRoles: wr, targets, dayOf });
+      for (const t of targets) {
+        const o = f.roles[t.role], n = out.roles[t.role];
+        const before = new Map(o.blocks.flatMap(slotsOf).map((s) => [s.id, s] as const));
+        for (const s of n.blocks.flatMap(slotsOf)) {
+          const b = before.get(s.id);
+          if (b && isStrength(s) && (s.sets ?? 3) < (b.sets ?? 3)) expect(s.why?.length, `${f.id}.${t.role}: ${s.name} ohne Grund`).toBeTruthy();
+        }
+      }
+    }
   });
 });

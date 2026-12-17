@@ -288,7 +288,7 @@ function twoDayWeek(state: AppState, b: PlanBlock, week: number, f: Focus, two: 
   return { ...f, roles };
 }
 
-function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: number): Focus {
+function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: number, shorted?: Set<string>): Focus {
   const days = dayRoleMap(state, b, f, week);
   // Wiedereinstieg (1.51.8): Fällt dort eine Einheit aus, wird nichts verschoben; seine Tage nehmen auch nichts auf
   const re = (day: Weekday) => inReentry(state, dayDate(b, week, day));
@@ -323,7 +323,7 @@ function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: nu
     // Freiwillige Tage (etwa Slayer am Samstag) übernehmen nichts: Sie können selbst ausfallen (1.51.5)
     const targets = days.slice(d.i + 1).filter((x) => !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !re(x.day)).map((x) => ({ role: x.role, day: WEEKDAYS.indexOf(x.day) }));
     const weekCount = days.filter((x) => !skipped.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional).length;
-    f = skipDay(f, state.user, { role: d.role, weekRoles, targets, dayOf, grow: d.mods.grow, weekCount, ab: isAWeek(week) ? "A" : "B" });
+    f = skipDay(f, state.user, { role: d.role, weekRoles, targets, dayOf, grow: d.mods.grow, weekCount, ab: isAWeek(week) ? "A" : "B", shorted });
   }
   return f;
 }
@@ -535,7 +535,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   shaped = growIntervals(state, b, week, shaped);
   shaped = reentryShape(state, b, week, shaped);
   const twoWeek = twoDayWeek(state, b, week, shaped, twoRoles);
-  shaped = twoWeek ?? applySkips(state, b, week, shaped, n);
+  shaped = twoWeek ?? applySkips(state, b, week, shaped, n, shortRoles);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
   let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));

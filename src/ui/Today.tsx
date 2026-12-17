@@ -220,7 +220,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
               ]}
                 onChange={(v) => skip(true, false, v === "three", v === "two")} />
               <span className="muted small">{mods.two
-                ? "Die Zwei-Tage-Form des Ordens: Alle vier Tage sind zu zwei verdichtet, nur halten, nicht aufbauen. Sie liegt auf den zwei offenen Tagen mit dem größten Abstand, je Tag bis etwa 70 Minuten. Die übrigen Tage fallen aus."
+                ? "Die Zwei-Tage-Form des Ordens: Alle vier Tage sind zu zwei verdichtet, nur halten, nicht aufbauen. Sie liegt auf den zwei offenen Tagen mit dem größten Abstand, je Tag 45 bis 75 Minuten. Die übrigen Tage fallen aus."
                 : mods.three
                 ? "Wie die Drei-Tage-Form des Ordens: Die Inhalte dieses Tages werden auf die offenen Tage der Woche eingearbeitet, mit Supersets und kürzeren Pausen; bis eine Stunde je Tag, darüber höchstens eine Viertelstunde länger."
                 : "Notfall: Kernübungen wandern auf die Tage danach, jeder Muskel bleibt über der Erhaltung, der Rest entfällt."}</span>

@@ -21,14 +21,14 @@
   "week_4": ["chaos_a", "redner", "chaos_b", "chaos_c"],
   "week_3": ["chaos_a", "redner", "chaos_b"],
   "two_day": [
-    {"name": "Chaos", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "jump_prep", "full_prep"], "cooldown": ["cd_calm"], "blocks": [
+    {"name": "Chaos", "location": "home", "minutes": 50, "cap": 75, "warmup": ["short_base", "jump_prep", "full_prep"], "cooldown": ["cd_calm"], "blocks": [
         {"type": "beast", "id": "ki-a-1", "classes": ["ungeheuer"]},
         {"type": "superset", "rest": 90, "slots": [{"id": "ki-b-2a-z1", "name": "KB Swing", "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 3, "reps": "15", "prog": "weight"}, {"id": "ki-b-2b-z1", "name": "Push-Up", "sets": 3, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]}]},
         {"type": "single", "slot": {"id": "ki-a-4-z1", "name": "KB Turkish Get-Up", "reise": {"name": "Turkish Get-Up (Unloaded)", "prog": "reps"}, "sets": 3, "reps": "2/Seite", "prog": "weight", "rest": 60}},
         {"type": "single", "slot": {"id": "ki-b-3-z1", "name": "KB Halo", "reise": {"name": "Stock-Ausschultern", "reps": "10", "prog": "reps"}, "sets": 2, "reps": "8/Richtung", "prog": "weight", "rest": 45}},
         {"type": "single", "slot": {"id": "ki-r-2-z1", "name": "Resonanzatmung (6 pro Minute)", "kind": "timer", "minutes": 3, "max": 5, "step": 1, "prog": "minutes", "note": "Ausklang: sechs Atemzüge pro Minute, länger aus als ein."}}
     ]},
-    {"name": "Haltung und Kraft", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"], "blocks": [
+    {"name": "Haltung und Kraft", "location": "home", "minutes": 45, "cap": 75, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_speaker"], "blocks": [
         {"type": "module", "module": "sword", "variant": "atem", "fallback": {"id": "ki-e-1", "name": "Meditation, offenes Gewahrsein", "kind": "timer", "minutes": 8, "max": 15, "step": 1, "prog": "minutes", "note": "ohne Kurzschwert"}},
         {"type": "single", "slot": {"id": "ki-c-atg-z2", "core": true, "name": "ATG Split Squat", "sets": 3, "reps": "6-10/Seite", "prog": "reps", "rest": 60, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "ki-c-row-z2", "core": true, "name": "Table Row", "sets": 3, "reps": "10-20", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 60}},

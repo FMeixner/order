@@ -227,7 +227,12 @@ export function collectItems(ctx: SessionCtx): Item[] {
     const vestSplit = b.type === "superset" && !b.own && vest > 0 && vest < it.resolved.length;
     if (!vestSplit && (b.type !== "superset" || (b.sameStation && it.resolved.every((r) => r.equip === "cable")) || it.resolved.filter(station).length < 2)) return [it];
     if (b.type !== "superset") return [it];
-    return it.resolved.map((r, i) => ({ block: { type: "single", slot: { ...(b.slots.find((x) => x.id === r.slotId) ?? b.slots[i]), rest: b.rest ?? 60 } }, resolved: [r] }));
+    // Nacheinander statt Superset (1.78): Die Superset-Erklärung der Verdichtung passte zum Paar, nicht zur Einzelliste — sie fällt weg
+    return it.resolved.map((r, i) => {
+      const s = b.slots.find((x) => x.id === r.slotId) ?? b.slots[i];
+      const why = s.why?.filter((w) => !w.startsWith("Verdichtet: als Superset") && w !== "Als Superset gepaart, damit der Tag in seine Zeit passt.");
+      return { block: { type: "single", slot: { ...s, ...(s.why ? { why } : {}), rest: b.rest ?? 60 } }, resolved: [r] };
+    });
   });
   if (ctx.block.unilateral) unilateralize(split, ctx);
   const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.dropped?.length);

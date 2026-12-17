@@ -24,7 +24,7 @@
         {"type": "superset", "rest": 90, "slots": [{"id": "fi-r-4-z1", "core": true, "name": "Table Row", "sets": 3, "reps": "10-20", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"]}, {"id": "fi-r-5-z1", "name": "Single-Leg Romanian Deadlift", "sets": 3, "reps": "8-12/Seite", "prog": "reps", "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}]},
         {"type": "superset", "rest": 90, "slots": [{"id": "fi-n-2a-z1", "name": "Dead Bug", "sets": 2, "reps": "8/Seite", "prog": "reps"}, {"id": "fi-n-2b-z1", "name": "Band Pallof Press", "sets": 2, "reps": "12/Seite", "prog": "reps"}]}
     ]},
-    {"name": "Runden", "location": "reise", "minutes": 65, "cap": 75, "warmup": ["base"], "cooldown": ["cd_general"], "blocks": [
+    {"name": "Runden", "location": "reise", "minutes": 50, "cap": 75, "warmup": ["base"], "cooldown": ["cd_general"], "blocks": [
         {"type": "module", "module": "sword", "variant": "einzelmesser", "fallback": {"id": "fi-t-1", "name": "Schattenboxen: Technikrunden", "kind": "interval", "interval": {"work": 180, "rest": 60, "rounds": 4}, "prog": "none"}},
         {"type": "single", "slot": {"id": "fi-t-2-z2", "name": "Beinarbeit-Drill (Linien)", "kind": "interval", "interval": {"work": 60, "rest": 30, "rounds": 3}, "prog": "none"}},
         {"type": "module", "module": "call", "variant": "schatten", "rotation": "A"},

@@ -20,5 +20,13 @@ describe("Dauer der Einheiten", () => {
     // Angabe liegt im Bereich A-/B-Woche, mit Toleranz
     it(`${f.id}.${k}: ${r.minutes} Min`, () => { expect(r.minutes).toBeGreaterThanOrEqual(lo - TOLERANCE); expect(r.minutes).toBeLessThanOrEqual(hi + TOLERANCE); });
   }
+  // Zwei-Tage-Formen (1.78): dieselbe Rechnung wie die Rollen, sonst versprechen die Minuten mehr, als die Inhalte hergeben
+  for (const f of FOCI) for (const r of f.two_day ?? []) {
+    const a = estimateRole(r, P[r.location], undefined, 1).total, b = estimateRole(r, P[r.location], undefined, 2).total;
+    const lo = Math.min(a, b), hi = Math.max(a, b);
+    rows.push(`${`${f.id}.two_day ${r.name}`.padEnd(32)} ${String(r.minutes).padStart(3)} Min angegeben, ${lo.toFixed(0)}–${hi.toFixed(0)} geschätzt (A/B)`);
+    if (OPEN[`${f.id}.two_day ${r.name}`]) continue;
+    it(`${f.id}.two_day ${r.name}: ${r.minutes} Min`, () => { expect(r.minutes).toBeGreaterThanOrEqual(lo - TOLERANCE); expect(r.minutes).toBeLessThanOrEqual(hi + TOLERANCE); });
+  }
   if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.REPORT) it("Tabelle", () => console.log(rows.join("\n")));
 });

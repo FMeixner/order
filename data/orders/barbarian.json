@@ -84,7 +84,7 @@
         {"type": "single", "slot": {"id": "ba-ob-1", "core": true, "name": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "prog": "reps", "reps": "6-12"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 120}},
         {"type": "superset", "rest": 120, "slots": [
           {"id": "ba-ob-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "6-10", "prog": "reps"},
-          {"id": "ba-ob-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}
+          {"id": "ba-ob-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 4, "prog": "hold"}
         ]},
         {"type": "single", "slot": {"id": "ba-ob-3", "core": true, "name": "Archer Push-Up", "sets": 3, "reps": "5-10/Seite", "prog": "reps", "rest": 90, "finish": {"kind": "mech", "chain": ["Archer Push-Up", "Push-Up", "Push-Up (Kneeling)"]}}},
         {"type": "single", "slot": {"id": "ba-ob-4", "name": "DB Pullover", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "15-20"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 75, "note": "tief über den Kopf in die Dehnung", "finish": {"kind": "myo"}}},
