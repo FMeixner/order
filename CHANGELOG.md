@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.77.0] – 2026-12-17
+
+### Neu
+- **Jahresziel Elan:** Im Assistenten unter der Form des Jahres zuschaltbar. Orden mit gemischten Trainingsarten, neuen Bewegungen zum Lernen und Ausdauer rücken vor (so viel wie ein Nebenziel), harte Einheiten wie Bestie und Intervalle zählen mit. Vorn liegen Harlequin, Acrobat, Pugilist, King, Huntsman; reine Muskelorden hinten. Grundlage: Noetel et al. (2024) – Tanz, Laufen, gemischtes Ausdauertraining, Kraft und Yoga wirken, stärker mit mehr Intensität.
+- **Niedriger WHO-5** (unter 52) schlägt jetzt Orden mit Elan vor statt Orden „für Erholung“. Der Hinweis auf das Gespräch mit Hausärztin oder Hausarzt bleibt.
+
 ## [1.76.0] – 2026-12-17
 
 ### Geändert

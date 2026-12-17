@@ -40,6 +40,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   const aim: Aim = aims.find((a) => a.prio === 1)?.aim ?? mode;
   // Wunschform (1.63): ersetzt die Zielauswahl; Ziele entstehen aus der Form, erst wenn du sie änderst
   const [shape, setShape] = useState<WishShape>(() => shapeOf(state.yearShape, state.yearAims));
+  const [elan, setElan] = useState(!!state.yearElan);
   // 1.65: Eine neue Form plant die Zukunft neu — sonst hielten alte Pins (Fokus-Art und Orden, etwa aus „Jahr gestalten“)
   // Schritt 2 fest, und die Form änderte nichts. Laufendes bleibt, alles ab morgen wird nach der Form gesetzt.
   const [reshaped, setReshaped] = useState(false);
@@ -68,7 +69,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   const unpinned = (p: PlanBlock[]) => p.map((b) => (b.start > today && b.pin ? { ...b, pin: b.pin.focus ? { focus: true } : undefined } : b));
 
   const build = (plan: PlanBlock[], secs: Section[], k: typeof kinds, o: typeof orders, kc: typeof kcals) => {
-    let p = planYear(plan, secs, today, () => uid("b"), { aim, aims, deficits, steer, testPolicy: policy, pool, kinds: k, gymDays: gymDaysOf(state), shape });
+    let p = planYear(plan, secs, today, () => uid("b"), { aim, aims, deficits, steer, testPolicy: policy, pool, kinds: k, gymDays: gymDaysOf(state), shape, elan: elan ? 1 : 0 });
     p = p.map((b) => {
       if (b.start <= today || isTestBlock(b)) return b;
       let x = b;
@@ -84,7 +85,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   };
   // Entwurf: ein Generator, danach die Handänderungen dieses Assistenten (nach Startdatum, damit sie Neuberechnungen überleben)
   const draft = useMemo(() => build(basePlan, mapped, kinds, orders, kcals), // eslint-disable-line react-hooks/exhaustive-deps
-    [basePlan, mapped, today, aim, aims, deficits, steer, policy, pool, kinds, orders, kcals, shape, slotPick]);
+    [basePlan, mapped, today, aim, aims, deficits, steer, policy, pool, kinds, orders, kcals, shape, slotPick, elan]);
   const remap = () => { setMapped(sections); setBasePlan(unpinned(state.plan)); setKinds({}); setOrders({}); setKcals({}); };
   const go = (n: number) => { if (dirty) remap(); setStep(n); };
   const future = klammernOf(draft).filter((k) => k.parts[0].start > today);
@@ -95,7 +96,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
 
   const apply = () => {
     const plan = dirty ? build(unpinned(state.plan), sections, {}, {}, {}) : draft;
-    update((st) => unpinBeasts({ ...st, plan, sections, sectionsChanged: false, yearAim: aim, yearAims: aims, yearShape: shape, testPolicy: policy, user: { ...st.user, pool } }, (s) => s.date > today));
+    update((st) => unpinBeasts({ ...st, plan, sections, sectionsChanged: false, yearAim: aim, yearAims: aims, yearShape: shape, yearElan: elan, testPolicy: policy, user: { ...st.user, pool } }, (s) => s.date > today));
     onClose();
   };
 
@@ -123,6 +124,10 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
               <button className="btn ghost small" onClick={() => { setFromShape(flatShape()); setMode("allround"); }}>Gleichmäßig</button>
               {deficits.length > 0 && <button className={`btn ${!aims.length && mode === "deficits" ? "" : "ghost "}small`} onClick={() => { setFromShape(flatShape()); setMode("deficits"); }}>Defizite zuerst</button>}
             </div>
+            <label className="row" style={{ gap: 8, alignItems: "flex-start" }}>
+              <input type="checkbox" checked={elan} onChange={(e) => { setElan(e.target.checked); setFromShape(shape); }} />
+              <span><strong>Elan</strong> <span className="muted small">— Orden mit gemischten Trainingsarten, neuen Bewegungen zum Lernen und Ausdauer rücken vor, harte Einheiten zählen mit. Gut für Kopf und Stimmung.</span></span>
+            </label>
             <div className="row between"><div className="field-label">Hausorden {pool.length ? `· ${pool.length}` : "· alle"}</div>{pool.length > 0 && <button className="btn ghost small" onClick={() => setPool([])}>Alle</button>}</div>
             <div className="pool-grid" role="group" aria-label="Hausorden">
               {FOCI.map((f) => {
@@ -179,7 +184,7 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
                   {KCAL_OPTS.map((m) => <button key={m} role="radio" aria-checked={k.kcal === m} className={`kl-${k.kind} ${k.kcal === m ? "on" : ""}`} onClick={() => setKcals((x) => ({ ...x, [k.start]: m }))}><Sign kind={m} /></button>)}
                   {k.parts[0].pin?.kcal && <Sign kind="pin" />}
                 </div>
-                {k.parts.map((p) => <PartRow key={p.id} slot={slots.get(p.id)} plan={draft} p={p} pool={pool} steer={steer} aims={aimsOf(aim, aims)} dev={shapeDev(shape)} gymDays={gymDaysOf(state)} open={open === p.start} onToggle={() => setOpen((o) => (o === p.start ? null : p.start))} onPick={(id) => { setOrders((x) => ({ ...x, [p.start]: id })); setOpen(null); }}
+                {k.parts.map((p) => <PartRow key={p.id} slot={slots.get(p.id)} plan={draft} p={p} pool={pool} steer={steer} aims={aimsOf(aim, aims)} dev={shapeDev(shape)} elan={elan ? 1 : 0} gymDays={gymDaysOf(state)} open={open === p.start} onToggle={() => setOpen((o) => (o === p.start ? null : p.start))} onPick={(id) => { setOrders((x) => ({ ...x, [p.start]: id })); setOpen(null); }}
                   onSlot={(which, v) => setSlotPick((x) => ({ ...x, [p.start]: { ...x[p.start], [which]: v } }))} />)}
               </div>
             ))}
@@ -195,10 +200,10 @@ export function YearWizard({ state, update, today, aim: aim0, deficits, steer, o
   );
 }
 
-function PartRow({ plan, p, pool, steer, aims, dev, gymDays, open, onToggle, onPick, onSlot, slot }: { plan: PlanBlock[]; p: PlanBlock; pool: string[]; steer: DeficitWeights; aims: AimPrio[]; dev?: ShapeDev; gymDays: number; open: boolean; onToggle: () => void; onPick: (id: string) => void; onSlot: (which: "s1" | "s2", v: string | undefined) => void; slot?: YearSlot }) {
+function PartRow({ plan, p, pool, steer, aims, dev, elan, gymDays, open, onToggle, onPick, onSlot, slot }: { plan: PlanBlock[]; p: PlanBlock; pool: string[]; steer: DeficitWeights; aims: AimPrio[]; dev?: ShapeDev; elan: number; gymDays: number; open: boolean; onToggle: () => void; onPick: (id: string) => void; onSlot: (which: "s1" | "s2", v: string | undefined) => void; slot?: YearSlot }) {
   const f = FOCUS_BY_ID[p.focusId];
   const k = KLAMMER_BY_ID[p.klammer!];
-  const alts = open ? rankInKlammer(plan, p.id, pool, steer, aims, gymDays, dev).filter((r) => r.f.id !== p.focusId).slice(0, 4) : [];
+  const alts = open ? rankInKlammer(plan, p.id, pool, steer, aims, gymDays, dev, elan).filter((r) => r.f.id !== p.focusId).slice(0, 4) : [];
   return (
     <>
       <button className="kl-part btn ghost small" onClick={onToggle} aria-expanded={open}>

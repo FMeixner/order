@@ -549,6 +549,8 @@ export interface AppState {
   yearAims?: { aim: AxisId; prio: 1 | 2 | 3 }[];
   /** Wunschform des Jahres (1.63): Radius je Achse 0..1, wie im Assistenten gezogen; daraus werden `yearAims` */
   yearShape?: Partial<Record<AxisId, number>>;
+  /** Jahresziel Elan (1.77): Orden mit Mischung, neuen Bewegungen und Ausdauer rücken vor */
+  yearElan?: boolean;
   /** Testwochen beim Vorschlag der Phasen: nach jeder Klammer, zweimal im Jahr oder keine. Fehlt: DEFAULT_TEST_POLICY. */
   testPolicy?: "each" | "twice" | "none";
   /** Intensiv (Session-Id → true): Bestien eine Klasse länger, Schwertübungen +1 Satz */

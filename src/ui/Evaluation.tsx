@@ -65,7 +65,7 @@ export function Evaluation({ state, blockId, defaultOpen }: { state: AppState; b
         {ev.who5 != null && (
           <div className="eval-domain">
             <div className="row between"><strong>Wohlbefinden (WHO-5)</strong><span className={`score ${ev.who5 < 52 ? "low" : ""}`}>{ev.who5}</span></div>
-            {ev.who5 < 52 && <div className="muted small">Unter 52: Wohlbefinden eingeschränkt. Der Vorschlag unten setzt deshalb auf Erholung. Wenn das länger so bleibt, lohnt sich ein Gespräch mit der Hausärztin oder dem Hausarzt.</div>}
+            {ev.who5 < 52 && <div className="muted small">Unter 52: Wohlbefinden eingeschränkt. Der Vorschlag unten setzt deshalb auf Elan: gemischtes Training, neue Bewegungen, Ausdauer. Wenn das länger so bleibt, lohnt sich ein Gespräch mit der Hausärztin oder dem Hausarzt.</div>}
           </div>
         )}
         {defs.length === 0 && ev.suggestions.length > 0 && (
@@ -91,7 +91,7 @@ export function Evaluation({ state, blockId, defaultOpen }: { state: AppState; b
                 const names = [...seen];
                 return <li>{names.join(" und ")} {names.length > 1 ? "passen" : "passt"} {slotsParts.length ? "in keinen Orden des Fokus" : `nicht in ${focusName(nextB!.focusId)}`}. Das übernimmt die Wahl der Fokusse: Plan › Jahr planen, Richtung „Defizite zuerst“.</li>;
               })()}
-              {ev.suggestions.length > 0 && <li>{ev.who5 != null && ev.who5 < 52 ? "Wohlbefinden ist eingeschränkt, Orden für Erholung" : `Orden, die ${ev.weakest?.name ?? defs[0].name} direkt trainieren`}: {ev.suggestions.map((f) => focusName(f.id)).join(", ")}.</li>}
+              {ev.suggestions.length > 0 && <li>{ev.who5 != null && ev.who5 < 52 ? "Wohlbefinden ist eingeschränkt, Orden mit Elan" : `Orden, die ${ev.weakest?.name ?? defs[0].name} direkt trainieren`}: {ev.suggestions.map((f) => focusName(f.id)).join(", ")}.</li>}
             </ul>
             {(() => {
               // Lenkung für den nächsten Fokus: rote Uhren und Bilanz-Lücken laufen ab hier

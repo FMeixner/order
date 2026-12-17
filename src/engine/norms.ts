@@ -1,4 +1,5 @@
 /* Auswertung der Testwoche gegen Normen. Die Normen selbst stehen in data/modules/norms.json. */
+import { elanScore } from "./elan";
 import { who5For } from "./who5";
 import { DOMAINS, FOCI, NORMS, TESTWEEK } from "../data";
 import type { AppState, Focus, TestDef, TestResult } from "../types";
@@ -95,7 +96,10 @@ export function evaluateBlock(state: AppState, blockId: string): Evaluation {
 
   // Vorschlag: niedriges Wohlbefinden zuerst, sonst die schwächste Domäne
   const goal = who5 != null && who5 < 52 ? "wellbeing" : weakest ? DOMAINS.find((d) => d.id === weakest.id)!.goal : null;
-  const suggestions = goal
+  // 1.77: Niedriges Wohlbefinden schlägt Elan-Orden vor (Mischung, neue Bewegungen, Ausdauer) statt Orden „für Erholung“
+  const suggestions = goal === "wellbeing"
+    ? FOCI.filter((f) => f.goals.primary !== "test" && f.session_min >= 35 && f.week_4.length).sort((a, b) => elanScore(b) - elanScore(a)).slice(0, 3)
+    : goal
     ? FOCI.filter((f) => f.goals.primary !== "test")
         .map((f) => ({ f, pts: (f.goals.primary === goal ? 2 : 0) + (f.goals.secondary.includes(goal) ? 1 : 0) }))
         .filter((x) => x.pts > 0)

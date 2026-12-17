@@ -9,6 +9,7 @@
      Überschuss, Sommer Defizit) → Reise (Erhaltung, kohlenhydratbetont) → Grundmodus der Klammer.
    - Pins: Was der Nutzer von Hand setzt (Orden, Kalorien, Klammer-Art), bleibt beim Neuplanen stehen.
    Technisch ist eine Klammer eine Gruppe von Phasen mit gemeinsamer `meso`-Id und `klammer`-Art. */
+import { ELAN_K, elanScore } from "./elan";
 import { FOCI, FOCUS_BY_ID, KLAMMERN, KLAMMER_BY_ID } from "../data";
 import type { AppState, AxisId, Focus, Kcal, KlammerDef, KlammerId, Load, PlanBlock, Section } from "../types";
 import { DEFAULT_TEST_POLICY } from "../types";
@@ -189,7 +190,7 @@ export const aimsOf = (aim: Aim, aims?: AimPrio[]): AimPrio[] => aims?.length ? 
 export const posOf = (i: number, n: number): "early" | "mid" | "late" | "single" => (n === 1 ? "single" : i === 0 ? "early" : i === n - 1 ? "late" : "mid");
 
 /** Punkte eines Ordens für einen Teil der Klammer */
-export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnType<typeof posOf>, prev: Focus | undefined, usedInK: string[], usedBefore: string[], steer: DeficitWeights, aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev): number {
+export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnType<typeof posOf>, prev: Focus | undefined, usedInK: string[], usedBefore: string[], steer: DeficitWeights, aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev, elan = 0): number {
   const bind = bindOf(f, k);
   let s = bind === "lead" ? 3 : bind === "accept" ? 1.2 : 0;
   if ((pos === "early" || pos === "single") && k.early.includes(f.id)) s += 1.5;
@@ -217,6 +218,8 @@ export function orderScore(f: Focus, k: KlammerDef, b: PlanBlock, pos: ReturnTyp
     if (w > 0 && f.session_min >= 35 && (k.early.includes(f.id) || k.late.includes(f.id))) s += Math.min(3, SHAPE_K * w);
     s += SHAPE_K * 0.5 * shapeFit(f, dev);
   } else if (aimHit && f.session_min >= 35 && (k.early.includes(f.id) || k.late.includes(f.id))) s += aimHit.prio === 1 ? 1.5 : 4 - aimHit.prio;
+  // Elan (1.77): Mischung, Neues lernen, Ausdauer — wie ein Nebenziel
+  if (elan > 0) s += ELAN_K * elan * elanScore(f);
   // Zeit-Orden (Herald, unter 35 Minuten): wählbar, aber nie Vorschlag — für Wochen mit wenig Zeit wählt man ihn bewusst
   if (f.session_min < 35) s -= 3;
   // Ortsregel (1.13): Studio-Orden (Smith, Knight, Olympian …) brauchen mindestens die Hälfte ihrer Studio-Tage im Studio.
@@ -252,7 +255,7 @@ export function orderFits(f: Focus, b: PlanBlock, weeks: number): boolean {
 }
 
 /** Kandidaten für einen Teil, beste zuerst (für Assistent und Phasenblatt) */
-export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], steer: DeficitWeights = [], aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev): { f: Focus; score: number; bind: Bind }[] {
+export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], steer: DeficitWeights = [], aims: AimPrio[] = [], gymDays?: number, dev?: ShapeDev, elan = 0): { f: Focus; score: number; bind: Bind }[] {
   const b = plan.find((x) => x.id === id);
   if (!b?.klammer || !b.meso) return [];
   const k = KLAMMER_BY_ID[b.klammer];
@@ -268,7 +271,7 @@ export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], st
   const weeks = weeksLeft(b.start, b.end);
   return candidates(pool)
     .filter((f) => orderFits(f, b, weeks) || f.id === b.focusId)
-    .map((f) => ({ f, bind: bindOf(f, k), score: orderScore(f, k, b, posOf(i, parts.length), prev, usedInK, usedBefore, steer, aims, gymDays, dev) }))
+    .map((f) => ({ f, bind: bindOf(f, k), score: orderScore(f, k, b, posOf(i, parts.length), prev, usedInK, usedBefore, steer, aims, gymDays, dev, elan) }))
     .sort((x, y) => y.score - x.score);
 }
 
@@ -305,6 +308,8 @@ export interface PlanYearOpts {
   gymDays?: number;
   /** Form des Jahres (1.68): Radius je Achse wie gezeichnet; gesetzt, ersetzt sie `aims` beim Bewerten */
   shape?: Partial<Record<AxisId, number>>;
+  /** Elan (1.77): Jahresziel neben den Achsen, 1 = an */
+  elan?: number;
   /** Klammer-Art je Fenster (Index), von Hand gewählt im Assistenten */
   kinds?: Partial<Record<number, KlammerId>>;
 }
@@ -368,7 +373,7 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
         const fits = candidates(pool).filter((f) => orderFits(f, b, weeks));
         const bound = fits.filter((f) => bindOf(f, k) !== "none");
         const best = (bound.length ? bound : fits)
-          .map((f) => ({ f, s: orderScore(f, k, b, posOf(i, n), prevF, usedInK, usedBefore, steer, aimList, opts.gymDays, dev) }))
+          .map((f) => ({ f, s: orderScore(f, k, b, posOf(i, n), prevF, usedInK, usedBefore, steer, aimList, opts.gymDays, dev, opts.elan ?? 0) }))
           .sort((x, y) => y.s - x.s)[0];
         if (best) b.focusId = best.f.id;
       }
