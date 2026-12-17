@@ -22,7 +22,7 @@ describe("Ernährungstipps (1.52)", () => {
     expect(dayKind(null)).toBe("ruhe");
     expect(waterLiters(60)).toBe(3);
     for (const k of ["kraft", "kondition", "leicht", "ruhe"] as const) for (const m of ["surplus", "maintenance", "deficit"] as const)
-      expect(dayTips(k, m, 80, 60).lines.length).toBeLessThanOrEqual(8);
+      expect(dayTips(k, m, 80, 60).lines.length).toBeLessThanOrEqual(9); // 8 + Sauna (1.76)
   });
   it("alle Orden und Modi haben Text", () => {
     for (const f of Object.values(FOCUS_BY_ID)) for (const m of ["surplus", "maintenance", "deficit"] as const) expect(orderTips(f, m, 80).lines.length).toBeGreaterThan(3);
@@ -36,5 +36,12 @@ describe("Salz nur bei langen Einheiten (1.52.1)", () => {
     expect(short).not.toMatch(/salzige Mahlzeit/);
     expect(long).toMatch(/salzige Mahlzeit/);
     expect(dayTips("kondition", "deficit", 85, 90).lines.length).toBeLessThanOrEqual(8);
+  });
+});
+
+describe("Sauna (1.76)", () => {
+  it("am Krafttag: lauwarm statt kalt; an Ausdauertagen ist kalt kein Problem", () => {
+    expect(dayTips("kraft", "surplus", 80, 60).lines.at(-1)).toMatch(/nicht kalt/);
+    expect(dayTips("kondition", "maintenance", 80, 60).lines.at(-1)).toMatch(/kein Problem/);
   });
 });

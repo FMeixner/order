@@ -158,12 +158,6 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
         <Seg value={state.theme ?? "auto"} options={[{ value: "auto", label: "automatisch" }, { value: "light", label: "hell" }, { value: "dark", label: "dunkel" }]} onChange={(theme) => update((st) => ({ ...st, theme }))} />
         <p className="muted small">Hell ist draußen in der Sonne besser lesbar. Automatisch folgt der Einstellung des Handys.</p>
       </Collapse>
-      <Collapse title="Allrounder oder Spezialist" meta={state.user.focusMode === "special" ? "Spezialist" : "Allrounder"}>
-        <Seg value={state.user.focusMode ?? "allround"} options={[{ value: "allround", label: "Allrounder" }, { value: "special", label: "Spezialist" }]} onChange={(focusMode) => update((st) => ({ ...st, user: { ...st.user, focusMode } }))} />
-        <p className="muted small">{state.user.focusMode === "special"
-          ? "Spezialist: Der Schwerpunkt-Slot legt beim Ordensziel nach (Double down), wo immer der Orden ein Modul dafür hat; Testdefizite gehen trotzdem vor."
-          : "Allrounder: Der Schwerpunkt-Slot hält über das Jahr, was sonst verfällt (Erhalt), und legt nur im Fokus deines wichtigsten Ziels nach. Testdefizite gehen immer vor."}</p>
-      </Collapse>
       <NarrativeSettings state={state} update={update} />
       <Collapse title="Können" meta={state.user.skills == null ? "kein Skillcheck" : (() => { const lv = starLevels(state); return `${STAR_DIMS.reduce((x, d) => x + lv[d], 0)} Sterne`; })()}>
         {state.user.skills == null

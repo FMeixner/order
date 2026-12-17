@@ -179,8 +179,8 @@ export function yearSlots(state: AppState, today: string = isoDate(new Date())):
       if (def && !own.has(d)) { sc = def.kind === "norm" ? 5 : def.kind === "estimate" ? 3 : 4; purpose = "defizit"; reason = `Testdefizit: ${def.kind === "norm" ? `${def.score} Punkte` : def.kind === "estimate" ? `geschätzt ${def.score} Punkte` : "schlechter als beim letzten Test"}.`; }
       // Erhalt: länger vernachlässigt zählt mehr — absolut, sonst gewinnt das kürzeste Haltefenster immer
       else if (c && !touches.has(d) && ago >= 0.7 * budgetOf(c)) { sc = 3 + Math.min(0.5, Math.max(0, ago - budgetOf(c)) / 60); purpose = "erhalt";  reason = `Erhalt: ohne Slot läge der letzte Reiz zur Phasenmitte ${ago === Infinity ? "nie" : `${ago} Tage`} zurück (hält etwa ${budgetOf(c)}).`; }
-      // Hauptziel des Jahres (oder Spezialist): Double down vor Erhalt
-      if (own.has(d)) { const x = (aim1 && DOMAIN_AXIS[d] === aim1) || state.user.focusMode === "special" ? 3.6 : 2.2; if (x > sc) { sc = x; purpose = "double"; reason = `Double down: ${focusName(f.id)} trainiert ${domainName(d)} selbst, der Slot legt nach.`; } }
+      // Hauptziel des Jahres: Double down vor Erhalt (Spezialist entfällt seit 1.76)
+      if (own.has(d)) { const x = aim1 && DOMAIN_AXIS[d] === aim1 ? 3.6 : 2.2; if (x > sc) { sc = x; purpose = "double"; reason = `Double down: ${focusName(f.id)} trainiert ${domainName(d)} selbst, der Slot legt nach.`; } }
       // Hirsch: Der Slot hält dein wichtigstes Jahresziel warm, damit die Atempause nichts kostet
       if (b.klammer === "regeneration" && aim1 && DOMAIN_AXIS[d] === aim1 && !own.has(d) && 4.5 > sc) { sc = 4.5; purpose = "erhalt"; reason = `Erhalt in der Erneuerung: ${domainName(d)} ist dein wichtigstes Ziel und bleibt in der Atempause warm.`; }
       if (sec.has(d) && !own.has(d) && 1.8 > sc) { sc = 1.8; purpose = "sekundaer"; reason = `Sekundärziel: ${domainName(d)} vertieft das Nebenziel von ${focusName(f.id)}.`; }

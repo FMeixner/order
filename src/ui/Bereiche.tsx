@@ -1,12 +1,10 @@
 /* Bereiche (1.3): eine Liste statt Uhren, Domänen-Bilanz und Jahresbalance. Je Bereich zwei Punkte:
    Frische (wie lange der letzte Reiz her ist, Rückblick aus dem Log) und Im Plan (wie viele Wochen das
    nächste halbe Jahr den Bereich trägt). Darunter: was du für fällige Bereiche tun kannst, eine Zeile zur
-   Abwechslung und die Waage Spezialist ↔ Allrounder. Die Zählregeln stehen in der Anleitung. */
+   Abwechslung (die Waage Spezialist ↔ Allrounder entfällt seit 1.76). Die Zählregeln stehen in der Anleitung. */
 import { useMemo } from "react";
-import { balanceOf } from "../engine/balance";
 import { bereiche, type BereichRow, type Fresh, type Watch } from "../engine/bereiche";
 import { mesoBalance } from "../engine/bilanz";
-import { addDays } from "../engine/plan";
 import type { ResidualClock } from "../engine/residual";
 import { opportunities } from "../engine/steer";
 import type { AppState, PlanBlock } from "../types";
@@ -28,7 +26,6 @@ export function Bereiche({ state, plan, today, clocks }: { state: AppState; plan
   const rows = useMemo(() => bereiche(state, today, plan, clocks), [state, today, plan, clocks]);
   const tips = opportunities(clocks);
   const streaks = mesoBalance(plan).streaks;
-  const bal = balanceOf(plan, today, addDays(today, 26 * 7 - 1));
   return (
     <div className="stack bereiche">
       <div className="ber-grid" role="table" aria-label="Bereiche">
@@ -45,12 +42,6 @@ export function Bereiche({ state, plan, today, clocks }: { state: AppState; plan
         </ul>
       )}
       {streaks.length > 0 && <div className="note warn small">{streaks.map((s) => `${GOAL_LABEL[s.goal]} ${s.labels.length}-mal in Folge`).join("; ")} — Abwechslung fehlt.</div>}
-      {bal.score != null && (
-        <div className="balance-scale" role="img" aria-label={`Nächstes halbes Jahr: ${bal.label}`}>
-          <div className="balance-track"><div className="balance-marker" style={{ left: `${bal.score * 100}%` }} /></div>
-          <div className="row between small muted"><span>Spezialist</span><span>{bal.label}</span><span>Allrounder</span></div>
-        </div>
-      )}
     </div>
   );
 }

@@ -11,6 +11,8 @@ const N = nutritionJson as unknown as {
   days: Record<DayKind, Lines>; dayMode: Record<Kcal, { train: string; rest: string }>; note: string; salt: string;
   /** Per-Orden-Kuration (1.58): überschreibt goal und Zeilen der Klasse; ohne Eintrag gilt die Klasse */
   orders?: Record<string, { goal?: string; lines: string[] }>;
+  /** Sauna (1.76, Friedrich): allgemeiner Tipp je Tagesart, nichts zum Abhaken */
+  sauna: Record<DayKind, string>; sauna_note: string;
 };
 export type DayKind = "kraft" | "kondition" | "leicht" | "ruhe";
 
@@ -67,5 +69,6 @@ export function dayTips(kind: DayKind, mode: Kcal, kg: number | null, minutes: n
   // Salz nur bei langen Einheiten (> 60 min); sonst steht es bedingt in der Trinkzeile (1.52.1)
   if (kind !== "ruhe" && kind !== "leicht" && minutes > 60) lines.push(N.salt);
   if (mode !== "maintenance" && kind !== "leicht") lines.push(N.note);
-  return { title: d.title, lines: lines.slice(0, 8) };
+  // Sauna (1.76): immer als letzte Zeile, nach der Kürzung (Kälte nach Krafttraining bremst den Muskelaufbau; Piñero et al., 2024)
+  return { title: d.title, lines: [...lines.slice(0, 8), `${N.sauna[kind]} ${N.sauna_note}`] };
 }

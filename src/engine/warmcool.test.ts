@@ -31,10 +31,10 @@ describe("Warm-up und Cool-down (1.5)", () => {
 });
 
 describe("Isolation zum Einstieg", () => {
-  it("Knight Push beginnt mit Cable Lateral Raise, dann Bench Press", () => {
+  it("Knight Vorderseite A beginnt mit Cable Lateral Raise, dann Schulterdrücken", () => {
     const bl = FOCUS_BY_ID.knight.roles.push.blocks;
     expect(bl[0].type === "single" && bl[0].slot.name).toBe("Cable Lateral Raise");
-    expect(bl[1].type === "single" && bl[1].slot.name).toBe("BB Bench Press");
+    expect(bl[1].type === "single" && bl[1].slot.name).toBe("Smith Machine Shoulder Press");
   });
   it("höchstens zwei Isolationsübungen vor der ersten Grundübung", () => {
     for (const f of Object.values(FOCUS_BY_ID)) for (const [k, r] of Object.entries(f.roles)) {

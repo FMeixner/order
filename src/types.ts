@@ -391,7 +391,7 @@ export interface UserProfile {
   /** Skills trainieren: Bestien mit fehlenden Skills kommen als hexed-Variante */
   /** @deprecated entfernt in 0.23, nur noch für alte Sicherungen */
   skillTraining?: boolean;
-  /** Allrounder: Schwerpunkt-Slot und Blockfolge folgen den Defiziten. Spezialist: kein Slot, Blockfolge wie geplant. */
+  /** Entfällt seit 1.76 (gespeicherte Werte werden ignoriert); nachgelegt wird nur beim Jahresziel. */
   focusMode?: "allround" | "special";
   /** Hausorden: aus diesen Orden schlägt der Coach vor (leer oder fehlend: alle) */
   pool?: string[];

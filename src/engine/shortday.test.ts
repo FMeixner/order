@@ -61,9 +61,9 @@ describe("Kurztag", () => {
   it("leidet das Ziel nicht, bleiben die anderen Tage unverändert", () => {
     const f = FOCUS_BY_ID.knight;
     const wr = defaultRoles(f, 4);
-    const { focus, report } = shortDay(f, "legs", user, wr);
+    const { focus, report } = shortDay(f, "push", user, wr);
     expect(report.changes).toEqual([]);
-    for (const k of wr.filter((x) => x !== "legs")) expect(focus.roles[k]).toEqual(f.roles[k]);
+    for (const k of wr.filter((x) => x !== "push")) expect(focus.roles[k]).toEqual(f.roles[k]);
   });
   it("Assassin: Kurztag am Dienstag behält alle vier Kernübungen, höchstens 30 Minuten", () => {
     const f = FOCUS_BY_ID.assassin;

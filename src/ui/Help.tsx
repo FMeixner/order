@@ -413,7 +413,7 @@ export function Help() {
         <li>Dahinter stehen zwei Messungen (im Klapp-Detail der Achse): wie lange der letzte Reiz her ist (Schnellkraft hält etwa eine Woche, Kraftausdauer und Intervalle zwei, Grundausdauer, Beweglichkeit und Sehnen drei, Kraft und Muskel einen Monat) und wie viele Wochen das nächste halbe Jahr den Bereich trägt (Hauptziel voll, Nebenziel halb, Schwerpunkt-Slot halb; Richtwert vier).</li>
         <li>„fehlt“: keine Woche im Plan. „bald“: fällig, noch nie trainiert, knapp im Plan oder bald fällig. Muskel und Sehnen haben keinen Richtwert.</li>
         <li>Was „bald“ oder „fehlt“ ist, ziehen die Vorschläge: Fokus, Orden und der Schwerpunkt-Slot (Erhalt) bevorzugen, was es hält. Darunter steht, womit du einen Bereich ohne Umplanen bedienst.</li>
-        <li>Abwechslung: Kein Hauptziel mehr als zweimal in Folge (ein Fokus zählt als einer) — Harlequin unterbricht die Reihe. Die Waage zeigt, ob das nächste halbe Jahr eher Spezialist oder Allrounder ist. Alles bleibt Hinweis, nichts wird gesperrt.</li>
+        <li>Abwechslung: Kein Hauptziel mehr als zweimal in Folge (ein Fokus zählt als einer) — Harlequin unterbricht die Reihe. Alles bleibt Hinweis, nichts wird gesperrt.</li>
       </ul>
 
       </Sec>

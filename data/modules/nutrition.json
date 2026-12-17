@@ -334,5 +334,12 @@
         "Eiweiß als Reiseproviant — auch unterwegs bekommt jede Mahlzeit ihre Portion."
       ]
     }
-  }
+  },
+  "sauna": {
+    "kraft": "Sauna passt (2–3 Gänge). Danach lauwarm abduschen, nicht kalt: Kälte direkt nach dem Krafttraining bremst den Muskelaufbau. Vor einem schweren Tag oder Messpunkt lieber kurz.",
+    "kondition": "Sauna gern (2–3 Gänge); kalt abduschen ist nach Ausdauer und Kondition kein Problem.",
+    "leicht": "Sauna als Erholung, gern; danach so warm oder kalt, wie es dir guttut.",
+    "ruhe": "Sauna als Erholung, gern; danach so warm oder kalt, wie es dir guttut."
+  },
+  "sauna_note": "Bei Sauna: extra trinken; nicht bei Infekt oder Fieber."
 }

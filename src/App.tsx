@@ -77,7 +77,7 @@ export default function App() {
   const [fromTest, setFromTest] = useState(false);
   const today = isoDate(new Date());
   // Allrounder: Defizite der letzten Testwoche für Blockfolge und Schwerpunkt-Slot
-  const src = state.user.focusMode === "special" ? null : deficitsBefore(state, addDays(today, 1));
+  const src = deficitsBefore(state, addDays(today, 1)); // 1.76: Allrounder/Spezialist entfällt, Testdefizite zählen immer
   const deficits = src ? deficitWeights(src.list) : [];
   const deficitNames = src?.list.map((d) => d.name) ?? [];
   // Residual-Uhren: Tage seit dem letzten wirksamen Reiz je Bereich, für Karte und Plan-Stapel

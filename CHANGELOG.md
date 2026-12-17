@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.76.0] – 2026-12-17
+
+### Geändert
+- **Knight: Vorderseite und Rückseite im Wechsel** statt Push, Pull, Legs + Pump. Mo Rückseite A (Studio, schwer: Rumänisches Kreuzheben, Latzug, Rudern, Beinbeuger, Trizeps, Waden), Di Vorderseite A (Studio, kurz, der Tag, auf den man Lust hat: Schulterdrücken, Chest Press, Leg Extensions bis die Beine brennen, Bizeps), Do Vorderseite B (zuhause, schwere Kurzhanteln: Bulgarian Split Squat, Goblet Squat, Bankdrücken, Dips, Hammer Curl, Beinheben), Fr Rückseite B + Bestie (Hip Thrust, Beinbeuger, Chin-Up, Rudern, hintere Schulter, Trizeps, Waden). Jeder Muskel zweimal pro Woche (10–13 Sätze je großem Muskel), kein Muskel an zwei Tagen hintereinander; Bizeps frisch an den Vorderseitentagen, Trizeps an den Rückseitentagen. Laufende Phasen ändern sich erst nach „Übernehmen“.
+- **Sauna-Tipp in den Ernährungstipps des Tages:** am Krafttag lauwarm statt kalt abduschen (Kälte bremst den Muskelaufbau), an Ausdauertagen ist kalt kein Problem, sonst Sauna als Erholung; dazu trinken, nicht bei Infekt.
+- **Allrounder/Spezialist entfällt:** Schalter im Setup und Waage unter Bereiche sind weg. Testdefizite zählen immer, nachgelegt wird nur beim Jahresziel.
+
 ## [1.75.1] – 2026-12-14
 
 ### Behoben
