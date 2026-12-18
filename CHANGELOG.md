@@ -11,7 +11,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 - **Dauer der Zwei-Tage-Formen:** Der Dauer-Test prüft jetzt auch die Zwei-Tage-Formen. 17 Formen hielten deutlich kürzer als angegeben (etwa Troubadour „Kraft“: 43 statt 70 Minuten, Gladiator „Eisen und Lasten“: 46 statt 65; Mönch „Yoga“ und Magician „Weite und Zeptertanz“ liefen länger). Die Minuten stehen jetzt bei den Inhalten, je Form 45 bis 75 Minuten.
 
 ### Geändert
-- **Supersets immer gleiche Satzzahl:** Neue Prüfregel im Build. 15 Supersets standen ungleich in den Ordensdateien (etwa Dip 4 + Beinheben 3); der kleinere Partner ist auf die Satzzahl des größeren gehoben worden, das Volumen bleibt.
+- **Supersets immer gleiche Satzzahl:** Neue Prüfregel im Build. 15 Supersets standen ungleich in den Ordensdateien (etwa Dip 4 + Beinheben 3); der kleinere Partner ist auf die Satzzahl des größeren gehoben worden, das Volumen bleibt. Zwei Orden brauchten danach Ausgleich, damit ihr Reinheits-Gate hält (Hauptachse ≥ 40 %): Pilgrim (Intervalle) kehrt auf die niedrigere Zahl zurück, und Huntsman bekommt an beiden Parkour-Tagen einen Satz Sprunggenauigkeit mehr.
 
 ## [1.77.0] – 2026-12-17
 

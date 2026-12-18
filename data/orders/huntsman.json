@@ -41,7 +41,7 @@
       "blocks": [
         {"type": "single", "slot": {"id": "hu-p-1", "name": "Landungen: Drop aus 30 cm, Rolle", "kind": "timer", "minutes": 10, "prog": "ladder", "ladder": ["Landungen: Drop aus 30 cm, Rolle", "Landungen: Drop aus 60 cm, Rolle", "Landungen: Drop aus 90 cm, Rolle"]}},
         {"type": "single", "slot": {"id": "hu-p-2", "name": "Quadrupedal Movement auf Linien und Geländern", "kind": "timer", "minutes": 5, "prog": "none"}},
-        {"type": "single", "slot": {"id": "hu-p-3", "name": "Precision Jumps", "sets": 5, "reps": "5", "prog": "none", "rest": 60, "gate_week": 3}},
+        {"type": "single", "slot": {"id": "hu-p-3", "name": "Precision Jumps", "sets": 6, "reps": "5", "prog": "none", "rest": 60, "gate_week": 3}},
         {"type": "single", "slot": {"id": "hu-p-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}},
         {"type": "single", "slot": {"id": "hu-p-4", "name": "Safety Vault, Step Vault, Lazy Vault", "kind": "timer", "minutes": 10, "prog": "none", "gate_week": 3}}
       ]
@@ -74,7 +74,7 @@
       "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower", "cd_stab"],
       "blocks": [
         {"type": "single", "slot": {"id": "hu-f-1", "name": "Freie Linie durchs Gelände, eigene Route", "kind": "timer", "minutes": 25, "prog": "none"}},
-        {"type": "single", "slot": {"id": "hu-f-2", "name": "Precision Jumps", "sets": 5, "reps": "5", "prog": "none", "rest": 60}},
+        {"type": "single", "slot": {"id": "hu-f-2", "name": "Precision Jumps", "sets": 6, "reps": "5", "prog": "none", "rest": 60}},
         {"type": "single", "slot": {"id": "hu-f-2x", "name": "Skater Jumps", "sets": 3, "reps": "6/Seite", "prog": "none", "rest": 60}},
         {"type": "single", "slot": {"id": "hu-f-r1", "name": "Windshield Wipers (Lying)", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}}
       ]

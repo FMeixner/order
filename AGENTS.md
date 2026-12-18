@@ -92,6 +92,7 @@ Seit 1.69 zwei Themen (`data-season` winter/sommer aus `engine/season.ts`, Block
 - Kein Leaderboard.
 - Laufende Phasen sind eingefroren (`PlanBlock.frozen`): Änderungen an Orden-Dateien gelten dort erst nach „Übernehmen“ im Plan.
 - Im Studio nie zwei Maschinen oder Kabel als Superset (prüft `validate.mjs`).
+- Superset-Teile haben gleiche Satzzahlen (prüft `validate.mjs`); Angleichen nach oben. Hält das Reinheits-Gate (axes.test) danach nicht, kehrt der Orden auf die niedrigere Zahl zurück (Pilgrim Intervalle) oder gleicht an anderer Stelle aus (Huntsman: Sprunggenauigkeit an beiden Parkour-Tagen).
 - Explosives vor Ausdauer (1.32, `scripts/explosive.mjs`, prüft `validate.mjs`): in keiner Rolle ein Lauf-, Intervall- oder Bestienblock vor Sprung, Wurf oder Sprint. Bekannte Fälle in `KNOWN` warten auf den Nutzer — Orden nicht still umstellen.
 - Typprüfung mit `npx tsc -b`; `tsc --noEmit -p .` prüft hier nichts.
 - Bestien einer Einheit werden beim ersten Eintrag festgehalten (`beastRuns`); nur bewusste Anpassungen geben sie frei.

@@ -113,7 +113,7 @@
       "name": "Laufintervall", "location": "reise", "minutes": 55, "warmup": ["short_base", "run_prep", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "module", "module": "run", "variant": "hart"},
-        {"type": "superset", "rest": 60, "slots": [{"id": "rh-i-2a", "name": "Bodyweight Squat", "sets": 3, "reps": "15-30", "prog": "ladder", "ladder": ["Bodyweight Squat", "Squat Jump"]}, {"id": "rh-i-2b", "name": "Push-Up", "sets": 3, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]}, {"id": "rh-i-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold"}]}
+        {"type": "superset", "rest": 60, "slots": [{"id": "rh-i-2a", "name": "Bodyweight Squat", "sets": 2, "reps": "15-30", "prog": "ladder", "ladder": ["Bodyweight Squat", "Squat Jump"]}, {"id": "rh-i-2b", "name": "Push-Up", "sets": 2, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]}, {"id": "rh-i-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 2, "prog": "hold"}]}
       ]
     }
   }
