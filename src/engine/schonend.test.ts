@@ -45,4 +45,15 @@ describe("Schonend-Tag (1.79)", () => {
     expect(r.name).toContain("(Schonend)");
     expect(r.name).not.toContain("(Kurztag)");
   });
+  it("Zeitfahrten entfallen: Burpees auf Zeit ist am Schonend-Tag raus (1.79.1)", () => {
+    const s0 = st();
+    const f0 = focusFor(s0, s0.plan[0], 2)!;
+    const ds = dayRoleMap(s0, s0.plan[0], f0, 2);
+    const z = ds.find((x) => x.role === "ziehen")!;
+    const s = toggleMod(s0, s0.plan[0], 2, "ziehen", z.day, "gentle");
+    const r = focusFor(s, s0.plan[0], 2)!.roles["ziehen"];
+    expect(r.blocks.some((b) => slots(b).some((sl) => sl.name === "Burpees auf Zeit"))).toBe(false);
+    expect(r.blocks.some((b) => b.type === "beast")).toBe(false);
+    expect(r.blocks.some((b) => slots(b).some((sl) => sl.name === "Lockeres Gehen oder Radeln"))).toBe(true);
+  });
 });

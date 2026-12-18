@@ -3,7 +3,8 @@
    Der Orden bleibt erkennbar: Warm-up und Cool-down laufen wie immer, die Kraftübungen bleiben drin, aber
    leicht — höchstens zwei Sätze je Übung mit ein bis zwei Wiederholungen Reserve.
    Bestien, Finisher-Supersets und der explosive Teil der Kontrastpaare entfallen, ebenso Satzende
-   (Myo-Reps, Drop-Sätze) und Cluster-Sätze. Der Schärfungsschwerpunkt läuft in der kurzen Form.
+   (Myo-Reps, Drop-Sätze), Cluster-Sätze und Zeitfahrten gegen die Bestzeit (Kraft mit prog "none", 1.79.1).
+   Der Schärfungsschwerpunkt läuft in der kurzen Form.
    Zum Schluss zehn Minuten lockeres Gehen oder Radeln im Gesprächstempo, Puls niedrig.
    Kein Ausgleich an anderen Tagen, der Tag zählt als gemacht. Schonend schließt Intensiv aus
    (beidseitig), gewinnt gegen Kurz und verträgt sich mit Leise und Kein Platz. */
@@ -33,7 +34,13 @@ export function schonendShape(f: Focus, roleKey: string): Focus {
       continue;
     }
     if (b.type === "superset") { out.push({ ...b, slots: b.slots.map(lightSlot) }); continue; }
-    if (b.type === "single") { out.push({ ...b, slot: lightSlot(b.slot) }); continue; }
+    if (b.type === "single") {
+      // Zeitfahrten und feste Tests (prog "none", etwa „Burpees auf Zeit“ gegen die Bestzeit, 1.79.1):
+      // Alles-an-die-Wand-Arbeit ist der Gegensatz zum grauen Bereich, sie entfällt ganz.
+      if ((b.slot.prog ?? "none") === "none" && (b.slot.kind ?? "strength") === "strength") continue;
+      out.push({ ...b, slot: lightSlot(b.slot) });
+      continue;
+    }
     out.push({ ...b, short: true }); // Module (Schwert, Flow, Schärfung): kurze Form
   }
   // Auslauf: zehn Minuten locker, Gesprächstempo, Puls niedrig
