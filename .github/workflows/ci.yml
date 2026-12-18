@@ -16,10 +16,13 @@ jobs:
       - run: npm run validate
       - run: npm test
       - run: npm run build
-      # Der Runner hat Google Chrome vorinstalliert: kein apt-Download (Ubuntu-Spiegel fallen gelegentlich aus).
-      # Nur wenn Chrome fehlt, Playwrights Chromium nachinstallieren.
+      # Playwright-eigenes Chromium zuerst: es passt garantiert zur gepinnten @playwright/test-Version.
+      # System-Chrome updatet sich auf den Runnern von selbst und kann den Playwright-Treiber brechen
+      # (18.12.2026: drei rote Läufe ohne Code-Änderung). Fallback auf System-Chrome nur, wenn der Download scheitert.
       - name: Browser
         run: |
-          if [ -x /usr/bin/google-chrome ]; then echo "PW_CHROMIUM=/usr/bin/google-chrome" >> "$GITHUB_ENV"
-          else npx playwright install --with-deps chromium; fi
+          if ! npx playwright install chromium; then
+            if [ -x /usr/bin/google-chrome ]; then echo "PW_CHROMIUM=/usr/bin/google-chrome" >> "$GITHUB_ENV"
+            else npx playwright install --with-deps chromium; fi
+          fi
       - run: npm run e2e
