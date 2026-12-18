@@ -80,6 +80,7 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 3. `npm run build` (Datenprüfung, `tsc -b`, Vite).
 4. `npx vitest run` und `npm run e2e` (Playwright). Für einen eigenen Chromium-Pfad: `PW_CHROMIUM=<pfad>`.
 5. Commit, Push, CI und Pages prüfen. Scheitert nur das Pages-Deployment: neuen Lauf per `workflow_dispatch` starten, den fehlgeschlagenen Job nicht wiederholen (sonst „Multiple artifacts“).
+6. Push bytengenau verifizieren: Remote-Blob-SHA (`blob <bytes>\0<Inhalt>` per `printf "blob %d\0" $(wc -c < datei) | cat - datei | sha1sum`) gegen die lokale Datei. Große Dateien (CHANGELOG, über 62 KB) beim Einlesen chunk-weise (offset/next_offset), sonst landet still eine gekürzte Fassung im Commit (18.12.: 1.79.1 lief so rot).
 
 ## Umbauplan
 Die nächsten Pakete (Zeitstrahl, Befinden, Volumen Soll-Ist, Hopping-Schutz …) stehen als Vorgabe in `docs/UMBAU-1.21.md`: ein Paket je Release, in der dortigen Reihenfolge. Erledigte Pakete dort mit Version und Datum abhaken.
