@@ -534,11 +534,11 @@ export interface AppState {
   /** Tagesanpassung je Einheit (Session-Id): eigene Wahl für Kurz, Leicht, Leise; fehlt sie, gilt das Gemerkte */
   /** two (1.73): „Diese Woche nur zwei Tage“ – die Woche läuft in der Zwei-Tage-Form des Ordens (two_day) auf zwei offenen Tagen */
   /** three (1.72): „Diese Woche nur drei Tage“ – der Tag fällt aus, seine Inhalte werden wie in der Drei-Tage-Form eingearbeitet */
-  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; skip?: boolean; grow?: boolean; three?: boolean; two?: boolean }>;
+  dayAdj?: Record<string, { short?: boolean; quiet?: boolean; tight?: boolean; gentle?: boolean; skip?: boolean; grow?: boolean; three?: boolean; two?: boolean }>;
   /** Phasen, für die der Hinweis „Nach Schwachstellen planen“ erledigt ist (1.71.4) */
   optimizedFor?: string[];
   /** Je Wochentag gemerkt, gilt in allen Phasen: Kurz (höchstens ein Tag) und Leise */
-  dayFlags?: Partial<Record<Weekday, { short?: boolean; quiet?: boolean; tight?: boolean }>>;
+  dayFlags?: Partial<Record<Weekday, { short?: boolean; quiet?: boolean; tight?: boolean; gentle?: boolean }>>;
   /** Lebensabschnitte des Jahres (Name frei, Zeitraum, Alltagslast): Grundlage für den Vorschlag der Phasen. Fehlt: aus den Phasen abgeleitet. */
   sections?: Section[];
   /** Abschnitte seit dem letzten Vorschlag der Phasen geändert */

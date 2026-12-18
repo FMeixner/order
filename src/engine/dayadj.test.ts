@@ -25,7 +25,7 @@ describe("Tagesanpassung", () => {
     s = toggleMod(s, s.plan[0], 2, d.role, d.day, "quiet");
     expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toMatchObject({ short: true, quiet: true, intense: false });
     s = toggleMod(s, s.plan[0], 2, d.role, d.day, "intense");
-    expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toEqual({ short: false, quiet: false, tight: false, intense: true, skip: false, grow: false });
+    expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toEqual({ short: false, quiet: false, tight: false, gentle: false, intense: true, skip: false, grow: false });
   });
   it("Spontan Kurz am letzten Tag: kein Ausgleich; am ersten Tag gleichen nur die Tage danach aus", () => {
     const s0 = st();
@@ -157,5 +157,31 @@ describe("Festgehaltene Bestie und Equipment", () => {
     expect(beastFamily(show(pinned(), studio).id)).not.toContain("ng-foresti");
     const withRings = { ...studio, has: { ...studio.has, rings: true } };
     expect(show(pinned(), withRings).id).toBe("ng-foresti~r4");
+  });
+});
+\n
+describe("Schonend (1.79)", () => {
+  it("schließt Intensiv aus (beidseitig) und lässt sich mit Leise kombinieren", () => {
+    const s0 = st();
+    const [d] = days(s0);
+    let s = toggleMod(s0, s0.plan[0], 2, d.role, d.day, "gentle");
+    s = toggleMod(s, s.plan[0], 2, d.role, d.day, "quiet");
+    expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toMatchObject({ gentle: true, quiet: true, intense: false });
+    // Intensiv schaltet Schonend aus
+    s = toggleMod(s, s.plan[0], 2, d.role, d.day, "intense");
+    expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toMatchObject({ gentle: false, intense: true });
+    // Schonend schaltet Intensiv aus
+    s = toggleMod(s, s.plan[0], 2, d.role, d.day, "gentle");
+    expect(dayMods(s, s.plan[0], 2, d.role, d.day)).toMatchObject({ gentle: true, intense: false });
+  });
+  it("Schonend-Tag: keine Bestie, Auslauf am Ende, Tag zählt ohne Ausgleich", () => {
+    const s0 = st();
+    const [d] = days(s0);
+    const s = toggleMod(s0, s0.plan[0], 2, d.role, d.day, "gentle");
+    const r = focusFor(s, s.plan[0], 2)!.roles[d.role];
+    expect(r.name).toContain("(Schonend)");
+    expect(r.blocks.some((b) => b.type === "beast")).toBe(false);
+    expect(r.blocks.some((b) => b.type === "superset" && b.finisher)).toBe(false);
+    expect(r.blocks.some((b) => slots(b).some((x) => x.name === "Lockeres Gehen oder Radeln"))).toBe(true);
   });
 });

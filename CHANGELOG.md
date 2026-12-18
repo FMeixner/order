@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.79.0] – 2026-12-18
+
+### Neu
+- **Schonend:** Neue Tagesanpassung für den grauen Bereich — ein Infekt klingt an oder der Körper ist schwer, aber Bewegung fühlt sich okay an. Die Einheit bleibt erkennbar: Warm-up und Cool-down wie immer, Kraftübungen leicht mit höchstens zwei Sätzen und ein bis zwei Wiederholungen Reserve. Bestie, Finisher-Superset und der explosive Teil der Kontrastpaare entfallen, der Schärfungsschwerpunkt läuft kürzer. Zum Schluss zehn Minuten lockeres Gehen oder Radeln im Gesprächstempo bei niedrigem Puls. Der Tag zählt als gemacht und gleicht nichts aus. Schonend schließt Intensiv aus, gewinnt gegen Kurz und verträgt sich mit Leise und Kein Platz. Bei Fieber oder wenn es bergab geht: Fällt aus und pausieren.
+- **Wiederholungen eintragen (Körpergewicht):** Bei Körpergewichtsübungen mit fester Vorgabe und Wiederholungs-Steigerung zeigt jede Satzkarte jetzt ein Eingabefeld für die tatsächlich geschafften Wiederholungen — wie das Kilogramm-Feld bei Gewichtsübungen. Kein Umweg mehr über „Sehr leicht“, das die Sätze verschiebt; eingegebene Zahlen bleiben bei Rückmeldungen stehen. Im Superset bleibt die kompakte Ansicht.
+- **Katalog aufgestockt (+9):** Glute Kickback Machine, Hip Abduction Machine, Pec Deck, Preacher Curl Machine, Rear Delt Fly Machine, Seated Leg Press, Seated Triceps Extension Machine, Standing Calf Raise (Machine) — geführte Befüllübungen mit Fokus auf Dehnung und sauberer Endposition, alle nur mit Maschinen im Profil — dazu „Burpees auf Zeit“ als Schnelligkeits-Element.
+
+### Geändert
+- **Kensei lernt Schnelligkeit:** Schnelligkeit verfällt nach drei bis sieben Tagen — der Orden pilotiert deshalb zwei Kontrastpaare pro Woche: Drücken läuft als Ring Dip schwer plus Clap Push-Up explosiv, Beine als Kniebeuge schwer plus Box Jump (zuhause und unterwegs Squat Jump). Dazu „Burpees auf Zeit“ (25, gegen die Bestzeit) vor der Bestie am Ziehtag; der Ziehtag wächst dafür auf 50 Minuten.
+- **Kensei: Rumpf, Handgelenke, Ellenbogen:** Calisthenics-Skills brauchen mehr als Üben am Skill: Dead Bug nach dem Schulterdrücken, Hanging Leg Raise am Ziehtag (zuhause Hollow Hold), in den Zwei-Tage-Formen Beinheben bzw. Hollow Hold ergänzt. Für die robusten Handgelenke läuft „Wrist Prep“ ins Schwert-Warm-up (auch als Reise-Variante der DB Wrist Curls), DB Wrist Curls kommen an den Ziehtag; „Ellbogen-Prep“ ergänzt das Schulter-Warm-up.
+
 ## [1.78.0] – 2026-12-17
 
 ### Behoben

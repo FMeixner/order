@@ -16,7 +16,7 @@ import { reentryWindow } from "../engine/reentry";
 import { dayMods, missedSessions, rememberMod, remembered, setShortWeek, setSkip, toggleMod, withDay, type DayKey, type FixKey } from "../engine/dayadj";
 import { deloadAdvice, isDeloaded, setDeload } from "../engine/deload";
 
-const FIX_LABEL: Record<FixKey, string> = { short: "Kurz", quiet: "Leise", tight: "Kein Platz" };
+const FIX_LABEL: Record<FixKey, string> = { short: "Kurz", quiet: "Leise", tight: "Kein Platz", gentle: "Schonend" };
 
 const DAY_NAME: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 import { exportState } from "../store";
@@ -133,12 +133,13 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
     { k: "intense", label: "Intensiv", on: mods.intense, disabled: !canBoost, info: "Kraftübungen ein Schritt mehr (Gewicht oder Wdh), Bestien eine Klasse länger, Schwertübungen +1 Satz." },
     { k: "quiet", label: "Leise", on: mods.quiet, info: "Leise Bestie und leise Übungen: keine Sprünge, Burpees, Sprints, keine Langhantel vom Boden. Kein Laufen, keine Intervalle, kurzes Warm-up." },
     { k: "tight", label: "Kein Platz", on: mods.tight, info: "Alles auf der Stelle: kein Lunge Walk, Crawl, Carry oder Weitsprung; Bestien ohne Strecke." },
+    { k: "gentle", label: "Schonend", on: mods.gentle, disabled: !role0, info: "Leichter Tag: zwei leichte Sätze je Übung, keine Bestie, stattdessen zehn Minuten locker bei niedrigem Puls. Gut, wenn ein Infekt anklingt." },
   ] : [];
   const weekMatch = (s: { blockId: string; week: number }) => s.blockId === block.id && s.week === week;
   // Kurz verändert die ganze Woche (Ausgleich), der Rest nur diesen Tag
   const flip = (k: DayKey | "intense") => sel && update((st) => unpinBeasts(toggleMod(st, block, week, sel.role, sel.day, k), k === "short" || k === "quiet" || k === "tight" ? weekMatch : (s) => s.id === sid));
   const remember = (k: FixKey, on: boolean) => sel && update((st) => unpinBeasts(rememberMod(st, block, week, sel.role, sel.day, k, on), weekMatch));
-  const mem = sel ? remembered(state, block, sel.role, sel.day) : { short: false, quiet: false, tight: false };
+  const mem = sel ? remembered(state, block, sel.role, sel.day) : { short: false, quiet: false, tight: false, gentle: false };
   const skipped = role0?.skipped;
   const lastOpen = sel ? days.slice(days.findIndex((d) => d.day === sel.day) + 1).filter((d) => !doneRoles.has(d.role) && !focus.roles[d.role]?.skipped).length : 0;
   const skip = (on: boolean, grow = false, three = false, two = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow, three, two), weekMatch));

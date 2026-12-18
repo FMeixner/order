@@ -14,6 +14,7 @@ import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
 import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, setWeekFocus, trainingDays } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
+import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
 import { dayMods, remembered } from "./dayadj";
 import { applySlots } from "./sharpen";
@@ -517,7 +518,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const weekRoles = defaultRoles(shaped, n);
     const days = dayRoleMap(state, b, shaped, week);
     const shorts = days.map((d, i) => ({ ...d, i, mods: dayMods(state, b, week, d.role, d.day) }))
-      .filter((d) => d.mods.short && shaped.roles[d.role])
+      .filter((d) => d.mods.short && !d.mods.gentle && shaped.roles[d.role])
       .map((d) => ({ ...d, planned: remembered(state, b, d.role, d.day).short && state.dayAdj?.[`${b.id}:${week}:${d.role}`]?.short === undefined }))
       .sort((x, y) => Number(y.planned) - Number(x.planned) || x.i - y.i);
     const shortened = shortRoles;
@@ -536,6 +537,10 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   shaped = reentryShape(state, b, week, shaped);
   const twoWeek = twoDayWeek(state, b, week, shaped, twoRoles);
   shaped = twoWeek ?? applySkips(state, b, week, shaped, n, shortRoles);
+  // Schonend (1.79): leichter Tag ohne Ausgleich — Bestien und Finisher raus, Kraft leicht, Auslauf bei niedrigem Puls.
+  // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
+  for (const d of dayRoleMap(state, b, shaped, week))
+    if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
   let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));

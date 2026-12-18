@@ -144,6 +144,9 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   const rp0 = parseReps(r.reps ?? "");
   const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false, lo: sug.targetReps, hi: sug.targetReps } : rp0;
   const amrap = rp.amrap;
+  // Eigene Wiederholungen (1.79, Friedrich): Körpergewicht mit fester Vorgabe — die tatsächlich geschafften je Satz eintragen,
+  // ohne den Umweg über „Sehr leicht“ (der die Sätze verschiebt). Nicht im Superset (dort bleibt die kompakte Ansicht).
+  const repsEdit = r.kind === "strength" && !amrap && !r.loadable && r.prog === "reps" && !r.inSuperset;
   const [more, setMore] = useState(false);
   /** Ein Gewicht pro Übung: das eingetragene, sonst der Vorschlag. Beim Top-Satz gilt es für Satz 1, die Back-off-Sätze rechnet die App. */
   const enteredW = entry.sets[0]?.weight ?? null;
@@ -218,7 +221,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
     let arr = e.sets;
     if (askable) {
       const reps = next === "sehrleicht" ? target! + 2 : target!;
-      arr = e.sets.map((x) => (x.done ? { ...x, reps } : x));
+      arr = e.sets.map((x) => (x.done && x.reps == null ? { ...x, reps } : x));
     }
     return { ...s, entries: { ...s.entries, [r.key]: { ...e, feedback: next, sets: arr } } };
   });
@@ -362,7 +365,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
             {warmSets.map((_w, i) => (
               <button key={`w${i}`} className={`set-btn warm0 ${warmDone[i] ? "done" : ""}`} onClick={() => markWarm(i)} aria-label={`Aufwärmsatz ${i + 1}`}>{warmDone[i] ? "✓" : "0"}</button>
             ))}
-            {sets.map((s, i) => (amrap ? (
+            {sets.map((s, i) => (amrap || repsEdit ? (
               <div key={i} className={`set-pill ${s.done ? "done" : ""}`}>
                 <button className={`set-btn ${s.done ? "done" : ""}`} onClick={() => markDone(i)} aria-label={`Satz ${i + 1}`}>{s.done ? "✓" : i + 1}</button>
                 <input id={`reps-${r.key}-${i}`} type="number" inputMode="numeric" className="reps-in" placeholder="Wdh"

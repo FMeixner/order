@@ -1,4 +1,4 @@
-/* Tagesanpassung: Kurz · Intensiv · Leise · Kein Platz.
+/* Tagesanpassung: Kurz · Intensiv · Leise · Kein Platz · Schonend.
    - Kurz, Leise und Kein Platz lassen sich kombinieren; Intensiv steht allein (mehr Zeit und Last widerspricht Kurz).
    - Kurz, Leise und Kein Platz lassen sich je Wochentag merken (gilt in allen Phasen). Ein gemerkter Kurztag gleicht über die ganze
      Woche aus; ein spontaner nur in den Tagen danach. Ist danach nichts mehr, entfällt der Ausgleich.
@@ -7,16 +7,16 @@
    Je Einheit überschreibt eine Wahl (true/false) das Gemerkte; ohne Wahl gilt das Gemerkte. */
 import type { AppState, EquipmentProfile, PlanBlock, Weekday } from "../types";
 
-export type DayKey = "short" | "quiet" | "tight";
-export type FixKey = "short" | "quiet" | "tight";
-export interface DayMods { short: boolean; quiet: boolean; tight: boolean; intense: boolean; skip: boolean; grow: boolean; three?: boolean; two?: boolean }
+export type DayKey = "short" | "quiet" | "tight" | "gentle";
+export type FixKey = "short" | "quiet" | "tight" | "gentle";
+export interface DayMods { short: boolean; quiet: boolean; tight: boolean; gentle: boolean; intense: boolean; skip: boolean; grow: boolean; three?: boolean; two?: boolean }
 
 const sid = (b: PlanBlock, week: number, role: string) => `${b.id}:${week}:${role}`;
 
 /** Gemerkt für diesen Wochentag. Der alte Kurztag der Phase (shortRole) wirkt nicht mehr: jeder Tag ist normal lang, gekürzt wird über Anpassen. */
 export function remembered(state: AppState, _b: PlanBlock, _role: string, day: Weekday | undefined): Record<FixKey, boolean> {
   const f = day ? state.dayFlags?.[day] : undefined;
-  return { short: !!f?.short, quiet: !!f?.quiet, tight: !!f?.tight };
+  return { short: !!f?.short, quiet: !!f?.quiet, tight: !!f?.tight, gentle: !!f?.gentle };
 }
 
 /** Wirksame Anpassung einer Einheit. `day`: Wochentag der Einheit in dieser Woche. */
@@ -26,12 +26,13 @@ export function dayMods(state: AppState, b: PlanBlock, week: number, role: strin
   const mem = remembered(state, b, role, day);
   const intense = !!state.energy?.[id];
   // Fällt aus: steht allein, die Einheit gibt ihr Wichtigstes an die Tage danach ab
-  if (own.skip) return { short: false, quiet: false, tight: false, intense: false, skip: true, grow: !!own.grow, three: !!own.three, two: !!own.two };
-  if (intense) return { short: false, quiet: false, tight: false, intense, skip: false, grow: false };
+  if (own.skip) return { short: false, quiet: false, tight: false, gentle: false, intense: false, skip: true, grow: !!own.grow, three: !!own.three, two: !!own.two };
+  if (intense) return { short: false, quiet: false, tight: false, gentle: false, intense, skip: false, grow: false };
   return {
     short: own.short ?? mem.short,
     quiet: own.quiet ?? mem.quiet,
     tight: own.tight ?? mem.tight,
+    gentle: own.gentle ?? mem.gentle,
     intense,
     skip: false,
     grow: false,
@@ -54,7 +55,7 @@ export function toggleMod(state: AppState, b: PlanBlock, week: number, role: str
       energy[id] = true;
       // Gemerktes für heute ausschalten, eigene Wahl verwerfen
       const mem = remembered(state, b, role, day);
-      adj[id] = { ...(mem.short ? { short: false } : {}), ...(mem.quiet ? { quiet: false } : {}), ...(mem.tight ? { tight: false } : {}) };
+      adj[id] = { ...(mem.short ? { short: false } : {}), ...(mem.quiet ? { quiet: false } : {}), ...(mem.tight ? { tight: false } : {}), ...(mem.gentle ? { gentle: false } : {}) };
       if (!Object.keys(adj[id]).length) delete adj[id];
     }
     return { ...state, dayAdj: adj, energy };
@@ -74,7 +75,7 @@ export function rememberMod(state: AppState, b: PlanBlock, week: number, role: s
   const flags = { ...(state.dayFlags ?? {}) };
   if (key === "short" && on) for (const d of Object.keys(flags) as Weekday[]) if (flags[d]?.short) flags[d] = { ...flags[d], short: undefined };
   flags[day] = { ...(flags[day] ?? {}), [key]: on || undefined };
-  for (const d of Object.keys(flags) as Weekday[]) if (!flags[d]?.short && !flags[d]?.quiet && !flags[d]?.tight) delete flags[d];
+  for (const d of Object.keys(flags) as Weekday[]) if (!flags[d]?.short && !flags[d]?.quiet && !flags[d]?.tight && !flags[d]?.gentle) delete flags[d];
   // Alter Kurztag der Phasen: wird durch den Wochentag ersetzt
   const plan = key === "short" ? state.plan.map((p) => (p.shortRole ? { ...p, shortRole: undefined } : p)) : state.plan;
   // Die eigene Wahl für heute fällt weg, das Gemerkte gilt

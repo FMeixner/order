@@ -83,7 +83,11 @@
     "Y-T-W (Prone)": {"Schultern": 0.5, "Rücken": 0.5},
     "KB Halo": {"Schultern": 0.5, "Rumpf": 0.5},
     "DB Pullover": {"Rücken": 0.5, "Brust": 0.5},
-    "ATG Split Squat": {"Quadrizeps": 1, "Gesäß": 0.5}
+    "ATG Split Squat": {"Quadrizeps": 1, "Gesäß": 0.5},
+    "Hip Abduction Machine": {"Gesäß": 1},
+    "Pec Deck": {"Brust": 1},
+    "Rear Delt Fly Machine": {"Schultern": 1},
+    "Seated Leg Press": {"Quadrizeps": 1, "Gesäß": 0.5}
   },
   "patterns": [
     ["neck|nacken", {"Nacken": 1}],

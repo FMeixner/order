@@ -635,14 +635,35 @@
   "DB Kickback": {
     "equip": "dumbbell"
   },
+  "Glute Kickback Machine": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Hüftstreck-Maschine: Schienbein nach hinten drücken, Hüfte bleibt stabil, in der Endposition das Gesäß fest zusammendrücken."
+  },
   "DB Lateral Raise": {
     "equip": "dumbbell"
   },
   "DB Overhead Triceps Extension": {
     "equip": "dumbbell"
   },
+  "Seated Triceps Extension Machine": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Trizepsstrecken sitzend an der Maschine, Oberarme fixiert. In die vollständige Streckung über Kopf für den langen Trizepskopf."
+  },
   "DB Rear Delt Fly": {
     "equip": "dumbbell"
+  },
+  "Rear Delt Fly Machine": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Rear-Delt-Maschine oder umgekehrtes Pec Deck: Arme weit nach hinten öffnen, Schulterblätter ziehen mit, hintere Schulter bis zur Dehnung."
   },
   "DB Reverse Curl": {
     "equip": "dumbbell",
@@ -829,6 +850,13 @@
   "DB Hammer Curl": {
     "equip": "dumbbell"
   },
+  "Preacher Curl Machine": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Bizepscurl an der Scottbank-Maschine, Unterarme schräg abgestützt. Ganz unten in die Streckung, oben sauber abdrehen."
+  },
   "BB Hang Power Clean": {
     "equip": "barbell",
     "desc": "Hantel in der Hüftkehle, Hüfte explosiv strecken, Ellbogen schnell unter die Stange, sanft auf die Schultern fangen. Kein Beinbeugen unterm Gewicht — die Stange fängt die Hüfte."
@@ -850,6 +878,13 @@
   "Hip Thrust Machine": {
     "equip": "machine",
     "desc": "Rücken an das Polster, Becken gegen den Gurt nach oben strecken, oben kurz halten."
+  },
+  "Hip Abduction Machine": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Sitzend die Beine gegen die Polster nach außen drücken, langsam zurückführen. Gesäß außen und Hüftstabilisatoren."
   },
   "High Knees auf der Stelle": {
     "equip": "bodyweight",
@@ -941,6 +976,11 @@
   "Intervalle: Burpees": {
     "equip": "bodyweight",
     "loud": true
+  },
+  "Burpees auf Zeit": {
+    "equip": "bodyweight",
+    "loud": true,
+    "desc": "Burpees am Stück, so schnell es geht. Zeit in die Notiz an der Übung und gegen die Bestzeit steigern."
   },
   "KB Jefferson Curl": {
     "equip": "kettlebell",
@@ -1357,6 +1397,13 @@
   "DB Reverse Lunge": {
     "equip": "dumbbell"
   },
+  "Pec Deck": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Brustfly an der Maschine: Arme weit öffnen bis zur Dehnung in der Brust, vor dem Körper wieder zusammenführen."
+  },
   "Reverse Pec Deck": {
     "equip": "machine",
     "desc": "Brust an die Polsterung, Arme gestreckt nach hinten öffnen. Hintere Schulter, nicht Trapez."
@@ -1652,6 +1699,13 @@
     "equip": "machine",
     "desc": "Beinpresse mit einem Bein, Fuß mittig auf der Platte, tief und kontrolliert."
   },
+  "Seated Leg Press": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Horizontale Beinpresse sitzend: tief in die Kniebeuge mit Dehnung in Oberschenkel und Gesäß, dann unter Kontrolle pressen."
+  },
   "Single-Leg Romanian Deadlift": {
     "equip": "bodyweight",
     "weighted": true
@@ -1724,6 +1778,13 @@
   },
   "Calf Raise (Standing)": {
     "equip": "machine"
+  },
+  "Standing Calf Raise (Machine)": {
+    "equip": "machine",
+    "needs": [
+      "machines"
+    ],
+    "desc": "Wadenheben stehend an der Maschine: unten tief in die Dehnung, oben die Wade kurz zusammendrücken."
   },
   "Stock-Ausschultern": {
     "equip": "bodyweight"
