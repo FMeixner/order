@@ -221,7 +221,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
     let arr = e.sets;
     if (askable) {
       const reps = next === "sehrleicht" ? target! + 2 : target!;
-      arr = e.sets.map((x) => (x.done && x.reps == null ? { ...x, reps } : x));
+      arr = e.sets.map((x) => (x.done ? { ...x, reps } : x));
     }
     return { ...s, entries: { ...s.entries, [r.key]: { ...e, feedback: next, sets: arr } } };
   });

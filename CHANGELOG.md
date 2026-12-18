@@ -4,6 +4,9 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 
 ## [1.79.1] – 2026-12-18
 
+### Behoben
+- **Rückmeldungen setzen die Wiederholungen wieder für alle abgehakten Sätze:** 1.79.0 ließ einmal eingegebene Zahlen bei „Zu schwer“ oder „Sehr leicht“ stehen; das wider sprach dem dokumentierten Verhalten („Sehr leicht“ hebt jeden abgehakten Satz auf Ziel plus zwei) und einem Durchklick-Test. Das Eingabefeld an der Übung bleibt davon unberührt: Eintragen ersetzt den Umweg über die Rückmeldung.
+
 ### Geändert
 - **Burpees auf Zeit entfällt am Schonend-Tag:** Zeitfahrten gegen die Bestzeit sind das Gegenteil vom grauen Bereich. Der Schonend-Tag schneidet sie jetzt zusammen mit Bestie und Finisher heraus; betroffen sind Kraftübungen mit fester Vorgabe ohne Progression (in den Orden bisher nur „Burpees auf Zeit“).
 
@@ -11,7 +14,7 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 
 ### Neu
 - **Schonend:** Neue Tagesanpassung für den grauen Bereich — ein Infekt klingt an oder der Körper ist schwer, aber Bewegung fühlt sich okay an. Die Einheit bleibt erkennbar: Warm-up und Cool-down wie immer, Kraftübungen leicht mit höchstens zwei Sätzen und ein bis zwei Wiederholungen Reserve. Bestie, Finisher-Superset und der explosive Teil der Kontrastpaare entfallen, der Schärfungsschwerpunkt läuft kürzer. Zum Schluss zehn Minuten lockeres Gehen oder Radeln im Gesprächstempo bei niedrigem Puls. Der Tag zählt als gemacht und gleicht nichts aus. Schonend schließt Intensiv aus, gewinnt gegen Kurz und verträgt sich mit Leise und Kein Platz. Bei Fieber oder wenn es bergab geht: Fällt aus und pausieren.
-- **Wiederholungen eintragen (Körpergewicht):** Bei Körpergewichtsübungen mit fester Vorgabe und Wiederholungs-Steigerung zeigt jede Satzkarte jetzt ein Eingabefeld für die tatsächlich geschafften Wiederholungen — wie das Kilogramm-Feld bei Gewichtsübungen. Kein Umweg mehr über „Sehr leicht“, das die Sätze verschiebt; eingegebene Zahlen bleiben bei Rückmeldungen stehen. Im Superset bleibt die kompakte Ansicht.
+- **Wiederholungen eintragen (Körpergewicht):** Bei Körpergewichtsübungen mit fester Vorgabe und Wiederholungs-Steigerung zeigt jede Satzkarte jetzt ein Eingabefeld für die tatsächlich geschafften Wiederholungen — wie das Kilogramm-Feld bei Gewichtsübungen. Kein Umweg mehr über „Sehr leicht“, das die Sätze verschiebt. Im Superset bleibt die kompakte Ansicht.
 - **Katalog aufgestockt (+9):** Glute Kickback Machine, Hip Abduction Machine, Pec Deck, Preacher Curl Machine, Rear Delt Fly Machine, Seated Leg Press, Seated Triceps Extension Machine, Standing Calf Raise (Machine) — geführte Befüllübungen mit Fokus auf Dehnung und sauberer Endposition, alle nur mit Maschinen im Profil — dazu „Burpees auf Zeit“ als Schnelligkeits-Element.
 
 ### Geändert
