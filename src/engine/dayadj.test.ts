@@ -159,7 +159,6 @@ describe("Festgehaltene Bestie und Equipment", () => {
     expect(show(pinned(), withRings).id).toBe("ng-foresti~r4");
   });
 });
-\n
 describe("Schonend (1.79)", () => {
   it("schließt Intensiv aus (beidseitig) und lässt sich mit Leise kombinieren", () => {
     const s0 = st();
