@@ -4,7 +4,7 @@ import { compassOf } from "../engine/compass";
 import { klammerName } from "../engine/klammer";
 import { KCAL_LABEL } from "../engine/kcal";
 import { KlammerIcon, Sign } from "./Signs";
-import { addDays, blockFocus, roleAt, blockAt, daysBetween, focusName, followedByTest, weaponTag, isTestBlock, blockWeeks, dayRoleMap, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
+import { addDays, blockFocus, roleAt, blockAt, daysBetween, focusName, followedByTest, weaponTag, blockWeeks, dayRoleMap, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
 import type { AppState, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
 import { SessionPreview, SessionView } from "./SessionView";
