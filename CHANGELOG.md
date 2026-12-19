@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.80.0] – 2026-12-19
+
+### Neu
+- **Ordenswechsel mit ausdrücklicher Entscheidung:** Beginnt ein neuer Orden und sind in der letzten Woche des vorherigen noch Einheiten weder erledigt noch bewusst ausgefallen, fragt die App nach. Du entscheidest zwischen planmäßigem Start und einer Verlängerung um genau eine Woche; alle folgenden Phasen rücken dabei mit. Schließen ohne Entscheidung speichert nichts und lässt auf Heute eine kompakte Übergangskarte stehen. Vorhandene Logs und Frühbuchungen bleiben unverändert.
+- **Nächsten Orden in Setup › Deine Woche vorplanen:** Kurz vor der Grenze oder bei bereits vorgezogenem Heute-Anker wechselst du zwischen aktueller und unmittelbar nächster Phase. Der erste Eingriff kopiert den derzeit wirksamen Wochenplan als Momentaufnahme in die neue Phase. „Wie allgemeiner Wochenplan“ hebt diese Überschreibung wieder auf. Schwerpunkt-Tage und Tages-Flags bleiben global.
+
+### Behoben
+- **Phaseneigene Wochenpläne schreiben nicht mehr in den globalen Plan:** Die Anzeige in Setup nutzt jetzt denselben wirksamen Wochenplan wie die Einheit und denselben Heute-Anker wie Heute.
+
 ## [1.79.1] – 2026-12-18
 
 ### Behoben

@@ -1135,3 +1135,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .adjust-sec + .adjust-sec { border-top: 1px solid var(--border); padding-top: 12px; }
 .field-label.sub { font-size: 12px; opacity: .8; }
 :root[data-season] .edit-day-btn { border-radius: 4px; }
+
+/* 1.80: Ordensvorplanung und Übergangsdialog */
+.week-card > .seg button { flex: 1 1 150px; line-height: 1.3; }
+.transition-choice { gap: 6px; }
+.transition-choice .btn { width: 100%; }
+.transition-notice .btn { align-self: flex-start; }

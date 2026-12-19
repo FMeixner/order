@@ -17,10 +17,11 @@ export function canShrink(b: PlanBlock, today: string): boolean {
   return addDays(b.end, -7) >= (b.start <= today ? weekEnd(today) : b.start);
 }
 
-/** Um n Wochen verlängern (n < 0: kürzen). Alles, was danach beginnt, rückt mit; eine Testwoche direkt dahinter auch. */
-export function resizeBlock(plan: PlanBlock[], id: string, n: number, today: string): PlanBlock[] {
+/** Um n Wochen verlängern (n < 0: kürzen). Alles, was danach beginnt, rückt mit; eine Testwoche direkt dahinter auch.
+    allowPast nur für die ausdrücklich bestätigte Verlängerung an einer Ordensgrenze, nie für die allgemeine Planbearbeitung. */
+export function resizeBlock(plan: PlanBlock[], id: string, n: number, today: string, allowPast = false): PlanBlock[] {
   const b = plan.find((x) => x.id === id);
-  if (!b || n === 0 || isPast(b, today)) return plan;
+  if (!b || n === 0 || (!allowPast && isPast(b, today))) return plan;
   if (n < 0 && !canShrink(b, today)) return plan;
   const d = 7 * n;
   return plan.map((x) => (x.id === id ? { ...x, end: addDays(x.end, d) } : x.start > b.end ? { ...x, start: addDays(x.start, d), end: addDays(x.end, d) } : x));

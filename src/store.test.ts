@@ -62,6 +62,13 @@ describe("Alte Datenstände laden", () => {
     const st = { ...s, plan: freezePlan(s.plan, "2026-10-07") ?? s.plan };
     expect(migrate(JSON.parse(JSON.stringify(st)))).toEqual(st);
   });
+  it("1.80: Ordenswechsel-Entscheidungen überleben den Import, alte Sicherungen bekommen eine leere Map", () => {
+    const old = migrate(JSON.parse(JSON.stringify(v030)));
+    expect(old.transitionDecisions).toEqual({});
+    const key = "previous:2026-12-20:next:2026-12-21";
+    const saved = { ...old, transitionDecisions: { [key]: "extend" as const } };
+    expect(migrate(JSON.parse(JSON.stringify(saved))).transitionDecisions).toEqual({ [key]: "extend" });
+  });
   it("kaputte Datei: leerer Stand statt Absturz", () => {
     expect(migrate(null).sessions).toEqual([]);
     expect(migrate("quatsch").onboarded).toBe(false);

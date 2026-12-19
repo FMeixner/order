@@ -7,6 +7,7 @@ import { isoDate } from "./engine/plan";
 import { seasonOf } from "./engine/season";
 import { useAppState } from "./store";
 import { dropFutureTests } from "./engine/stack";
+import { applyTransitionDecision, pendingTransition } from "./engine/transition";
 import { Almanac } from "./ui/Almanac";
 import { Onboarding } from "./ui/Onboarding";
 import { PlanList } from "./ui/PlanEditor";
@@ -25,6 +26,7 @@ import { Dashboard } from "./ui/Dashboard";
 import { YearNetCard } from "./ui/YearNet";
 import { TabIcon } from "./ui/Signs";
 import { Modal } from "./ui/common";
+import { TransitionDialog } from "./ui/TransitionDialog";
 
 type Tab = "heute" | "plan" | "stand" | "almanach" | "setup";
 const TABS: { k: Tab; l: string }[] = [
@@ -76,6 +78,8 @@ export default function App() {
   // Aus der Testwoche geöffnet: Assistent startet mit „Defizite zuerst“ und zeigt, was die Tests ergeben haben
   const [fromTest, setFromTest] = useState(false);
   const today = isoDate(new Date());
+  const transition = pendingTransition(state, today);
+  const [transitionDismissed, setTransitionDismissed] = useState<string | null>(null);
   // Allrounder: Defizite der letzten Testwoche für Blockfolge und Schwerpunkt-Slot
   const src = deficitsBefore(state, addDays(today, 1)); // 1.76: Allrounder/Spezialist entfällt, Testdefizite zählen immer
   const deficits = src ? deficitWeights(src.list) : [];
@@ -101,7 +105,7 @@ export default function App() {
           </div>
         </header>
         <main className="main">
-          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { setFromTest(true); setWizard(0); }} deficitNames={deficitNames} />}
+          {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { setFromTest(true); setWizard(0); }} deficitNames={deficitNames} transition={transition} onTransition={() => setTransitionDismissed(null)} />}
           {tab === "plan" && (
             <div className="stack">
               <div className="plan-head">
@@ -131,6 +135,15 @@ export default function App() {
           {tab === "setup" && <Setup state={state} update={update} replace={replace} restartOnboarding={() => update((s) => ({ ...s, onboarded: false }))} />}
         </main>
         <TimerBar />
+        {transition && transitionDismissed !== transition.key && (
+          <TransitionDialog info={transition} onClose={() => setTransitionDismissed(transition.key)} onDecision={(decision) => {
+            update((st) => {
+              const current = pendingTransition(st, today);
+              return current?.key === transition.key ? applyTransitionDecision(st, current, decision, today) : st;
+            });
+            setTransitionDismissed(transition.key);
+          }} />
+        )}
         {help && <Modal title="How-to & FAQ" onClose={() => setHelp(false)} wide><Help /></Modal>}
         <nav className="tabbar">
           {TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} aria-current={tab === t.k ? "page" : undefined} onClick={() => setTab(t.k)}><TabIcon k={t.k} /><span>{t.l}</span></button>)}

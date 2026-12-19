@@ -1,4 +1,4 @@
-import { weekDone } from "../engine/who5";
+import { todayAnchor, type TransitionInfo } from "../engine/transition";
 import { useState } from "react";
 import { compassOf } from "../engine/compass";
 import { klammerName } from "../engine/klammer";
@@ -21,6 +21,7 @@ const FIX_LABEL: Record<FixKey, string> = { short: "Kurz", quiet: "Leise", tight
 const DAY_NAME: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 import { exportState } from "../store";
 import { Seg } from "./common";
+import { TransitionNotice } from "./TransitionDialog";
 import { Interview } from "./Interview";
 import { NutritionList } from "./Nutrition";
 import { orderTips } from "../engine/nutrition";
@@ -31,19 +32,9 @@ import { RavenBadge, ravenOn } from "./Raven";
 type Update = (fn: (s: AppState) => AppState) => void;
 
 
-export function Today({ state, update, today, goPlan, onOptimize, deficitNames }: { state: AppState; update: Update; today: string; goPlan: () => void; onOptimize?: () => void; deficitNames?: string[] }) {
-  // Woche(n) geschafft: Jede voll erledigte Woche vor der heutigen zählt als vorbei — auch mehrere hintereinander
-  // (schnelles Nachtragen oder Durchklicken) und über eine Phasengrenze hinweg. Die Ansicht springt in die
-  // erste Woche, die noch nicht komplett ist.
-  let anchor = today;
-  for (let guard = 0; guard < 60; guard++) {
-    const ab = blockAt(state.plan, anchor);
-    if (!ab || isTestBlock(ab)) break;
-    if (!weekDone(state, ab, weekInBlock(ab, anchor))) break;
-    const nm = addDays(mondayOf(anchor), 7);
-    if (!blockAt(state.plan, nm)) break;
-    anchor = nm;
-  }
+export function Today({ state, update, today, goPlan, onOptimize, deficitNames, transition, onTransition }: { state: AppState; update: Update; today: string; goPlan: () => void; onOptimize?: () => void; deficitNames?: string[]; transition?: TransitionInfo | null; onTransition?: () => void }) {
+  // Gemeinsamer Anker mit Setup: voll erledigte oder ausgefallene Wochen bleiben hinter der ersten offenen Woche.
+  const anchor = todayAnchor(state, today);
   const ahead = anchor !== today;
   const here = blockAt(state.plan, anchor);
   const [nutri, setNutri] = useState(false);
@@ -51,6 +42,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames }
   const [pick, setPick] = useState<Weekday | null>(null);
   const [view, setView] = useState<{ id: string; w: number } | null>(null);
   const [adjust, setAdjust] = useState(false);
+  if (transition) return <TransitionNotice info={transition} onOpen={() => onTransition?.()} />;
   if (!block) {
     const nb = nextBlock(state.plan, today);
     return (

@@ -489,6 +489,8 @@ export interface AppState {
   schedule: Partial<Record<Weekday, string | null>>; // Wochentag → Equipment-Profil-ID
   roleOrder: Record<string, string[]>; // blockId → Rollen in Reihenfolge der Trainingstage
   plan: PlanBlock[];
+  /** Ordensgrenze → Entscheidung. Der Schlüssel enthält beide Phasen-Ids und ihre konkrete Datumsgrenze (1.80). */
+  transitionDecisions?: Record<string, "start" | "extend">;
   slots: Record<string, SlotState>;
   /** 1.44: Wochentage, an denen Schwerpunkt und „Mehr vom Ordensziel“ landen dürfen; fehlt: alle Trainingstage */
   sharpenDays?: Weekday[];

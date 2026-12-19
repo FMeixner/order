@@ -77,6 +77,8 @@ export function migrate(raw: unknown): AppState {
     ...(se.beastRuns ? { beastRuns: Object.fromEntries(Object.entries(se.beastRuns).map(([k, r]) => [k, { ...(r.beast ? { beast: { ...r.beast, id: hx(r.beast.id) } } : {}), ...(r.parts ? { parts: r.parts.map((pt) => ({ ...pt, id: hx(pt.id) })) } : {}) }])) } : {}),
   }));
   s.equipment = s.equipment ?? [];
+  // 1.80: alte Sicherungen bekommen leere Ordenswechsel-Entscheidungen, vorhandene bleiben unverändert
+  s.transitionDecisions = { ...(s.transitionDecisions ?? {}) };
   // 0.1 → 0.2: Schalter „Doppelmesser“ wird zum Equipment „Schwert“ an den Heim-Profilen
   if (s.user.doppelmesser && !s.equipment.some((e) => e.has?.sword)) {
     s.equipment = s.equipment.map((e) => (e.tier === "home" ? { ...e, has: { ...e.has, sword: true } } : e));
