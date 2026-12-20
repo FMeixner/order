@@ -281,6 +281,23 @@
         "desc": "Im Vierfüßlerstand die Handflächen auf den Boden, Gewicht langsam vor und zurück über die Hände rollen; dann die Handgelenke kreisen. Robuste Handgelenke für Klingenarbeit und Ringe."
       }
     ],
+    "kensei_prep": [
+      "dm-wrist",
+      "wu-elbow",
+      {
+        "id": "wu-ring-pushup",
+        "name": "Ring Push-Up",
+        "mode": "reps",
+        "value": 5,
+        "exerciseRef": "Ring Push-Up"
+      }
+    ],
+    "kensei_sword": [
+      "dm-glide",
+      "dm-still",
+      "wu-dislocate",
+      "dm-wrist"
+    ],
     "roller": [
       {
         "id": "wu-roll-calf",

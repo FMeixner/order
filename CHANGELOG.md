@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.81.0] – 2026-12-20
+
+### Neu
+- **Kensei Prep für Drücken und Ziehen:** Normale Einheiten beginnen mit Wrist Prep, Ellbogen-Prep und, wenn Ringe oder TRX verfügbar sind, fünf lockeren Ring Push-Ups aus dem vorhandenen Übungskatalog. Fehlt die Schlinge, füllt die normale Tagesauswahl den Platz auf, ohne Liegestütze als Ersatz einzusetzen. Drücken ohne Schwert behält den klassischen Kern und bekommt genau einen Gleitschritt, aber keine Skill-Mitte. Andere Kensei-Rollen, die Zwei-Tage-Form und andere Orden bleiben unverändert.
+- **Sword-Prep am Drückentag:** Mit Schwert oder Stock folgen Gleitschritt und Stillschritt, eine Skill-Mitte ausschließlich aus deinem Kurzschwert-Lernweg, Stock-Ausschultern und zuletzt Wrist Prep, insgesamt höchstens 420 Sekunden. Stufe 0 übt langsam; ab Stufe 1 behält die Mitte ihre Originaldosis mit einem Satz je Gruppe und ohne Wochenprogression. Der Sword-Prep läuft höchstens einmal pro Woche am ersten geeigneten markierten Tag. Wird derselbe Rollenschlüssel doppelt eingeplant, entfällt er für beide Termine, statt doppelt ausgegeben zu werden; der klassische Kern bleibt.
+
+### Geändert
+- **Prep folgt den Tagesanpassungen:** Kurz, Leise, Schonend und „Fällt aus“ bekommen keinen automatischen Kensei-Prep; Intensiv und Kein Platz behalten ihn. Manuelle Warm-up-Änderungen und eingefrorene Phasen bleiben maßgeblich. Hauptteil und Zielzeiten der Einheiten sind unverändert.
+
 ## [1.80.0] – 2026-12-19
 
 ### Neu

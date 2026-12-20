@@ -16,6 +16,18 @@ const warn = (f, m) => warns.push(`${f}: ${m}`);
 const exercises = read("exercises.json");
 const beasts = read("beasts.json");
 const correctives = read("modules/correctives.json").lists;
+// String-Einträge referenzieren einen vorhandenen Drill; exerciseRef verweist auf den Exercise-Katalog.
+// So fällt in src/data.ts keine Referenz still heraus und Name/Techniktext bleiben eindeutig.
+{
+  const drillIds = new Set(Object.values(correctives).flat().filter((d) => d && typeof d === "object" && d.id).map((d) => d.id));
+  for (const [list, entries] of Object.entries(correctives)) for (const d of entries) {
+    const where = `modules/correctives.json ${list}`;
+    if (typeof d === "string") {
+      if (!drillIds.has(d)) err(where, `Drill-Referenz "${d}" fehlt`);
+    } else if (!d || typeof d !== "object") err(where, `Ungültiger Listeneintrag ${JSON.stringify(d)}`);
+    else if (d.exerciseRef && !exercises[d.exerciseRef]) err(where, `${d.id || "Drill"}: exerciseRef "${d.exerciseRef}" fehlt in exercises.json`);
+  }
+}
 const dm = read("modules/sword.json").variants;
 const lsv = read("modules/longsword.json").variants;
 const sbv = read("modules/staff.json").variants;

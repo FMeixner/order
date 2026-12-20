@@ -24,6 +24,7 @@ export function schonendShape(f: Focus, roleKey: string): Focus {
   const roles: Record<string, Role> = JSON.parse(JSON.stringify(f.roles));
   const role = roles[roleKey];
   if (!role) return f;
+  if (role.warmup) role.warmup = role.warmup.filter((l) => !l.startsWith("kensei_"));
   const out: Block[] = [];
   for (const b of role.blocks) {
     if (b.type === "beast") continue; // Bestie entfällt

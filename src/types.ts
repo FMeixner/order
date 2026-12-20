@@ -255,6 +255,8 @@ export interface Drill {
   max?: number;
   /** Sekunden pro Wiederholung, nur für die Zeitschätzung (Flows) */
   rep_s?: number;
+  /** Vorhandene Übung aus dem Exercise-Katalog: Name und Techniktext kommen von dort, die Verfügbarkeit wird vor der Auswahl geprüft. */
+  exerciseRef?: string;
   /** Ausrüstung für Warm-up/Cool-down (roll: Black Roll, ball: Black-Roll-Ball); fehlt sie, gilt instead oder die Übung fällt weg */
   needs?: ("roll" | "ball" | "sprint")[];
   instead?: Drill;

@@ -3,7 +3,8 @@ import { beastDose, DOSE_GROUPS, doseWeek, groupShare, isAdvancedBeast, type Dos
 import { beastLocSub, hasLocText, mixesStations } from "./cardio";
 import { dayMods, withDay } from "./dayadj";
 import { allRuns } from "./runs";
-import { blockSeconds, boostClass, estimateRole, roleSlots, weaponSeconds } from "./duration";
+import { blockSeconds, boostClass, drillSeconds, estimateRole, roleSlots, weaponSeconds } from "./duration";
+import { available } from "./resolve";
 import { musclesOf } from "./volume";
 import { BEAST_BY_ID, BEASTS, DM_VARIANTS, DRILL_LISTS, EXERCISES, FLOWS, FOCUS_BY_ID, LS_VARIANTS, RUNS, SB_VARIANTS, SHARPEN, SKILLS, STAB, SWORD, LONGSWORD, type RunFormat } from "../data";
 import type { AppState, Beast, BeastClass, Block, Drill, EquipmentProfile, Focus, Goal, Load, PlanBlock, Role, UserProfile, Weekday, WeaponModule } from "../types";
@@ -1036,10 +1037,16 @@ export function dayDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | u
   return out;
 }
 
+/** UserProfile speichert Skills als Array, die Resolve-Engine erwartet ein Set. */
+function availableForUser(name: string, p: EquipmentProfile, user: UserProfile): boolean {
+  return available(name, p, user.skills ? new Set(user.skills) : null);
+}
+
 export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] {
   const ed = role.drillEdit?.[kind];
   // Ausrüstung: fehlt Black Roll oder Ball am Ort (ausdrücklich abgewählt), gilt der Ersatz oder die Übung fällt weg
-  const missing = (d: Drill) => (d.needs ?? []).some((n) => p?.has[n] === false);
+  const missing = (d: Drill) => (d.needs ?? []).some((n) => p?.has[n] === false)
+    || (!!d.exerciseRef && (!p || !availableForUser(d.exerciseRef, p, user)));
   const fit = (v: DrillView): DrillView[] => {
     const d = DRILL_BY_ID.get(v.id);
     if (!d || !missing(d)) return [v];
@@ -1048,9 +1055,10 @@ export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | 
   // Tagbezogen (1.60): Ruhe- und Lauftage behalten ihre eigenen Listen, alle anderen bekommen das schlanke Tages-Warm-up
   const own = kind === "wu" ? (role.warmup ?? []).some((l) => l === "gentle" || l === "run_prep") && !(role.warmup ?? []).includes("auto")
     : (role.cooldown ?? []).some((l) => l === "cd_calm") || (!!role.cooldown && !role.cooldown.length);
-  const base = own || !hasTraining(role)
-    ? expandDrills(kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : (role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), user, week).flatMap(fit)
-    : dayDrills(role, kind, p, week, mob).flatMap(fit);
+  const prep = kind === "wu" && !own && hasTraining(role) ? kenseiPrepDrills(role, p, user, week, mob) : null;
+  const base = (prep ?? (own || !hasTraining(role)
+    ? expandDrills(kind === "wu" ? warmLists(role, week).filter((l) => !l.startsWith("sword") || !!p?.has.sword) : (role.cooldown ?? ["cd_general"]).filter((l) => l !== "cd_trap"), user, week)
+    : dayDrills(role, kind, p, week, mob))).flatMap(fit);
   if (!ed) return base;
   const off = new Set(ed.off);
   const have = new Set(base.map((d) => d.id));
@@ -1061,6 +1069,27 @@ export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | 
     return drillView(id === "cd-belly" ? { ...d, value: (user.breathMin ?? 3) * 60 } : d, week);
   });
   return [...base, ...extra].filter((d) => !off.has(d.id));
+}
+
+/** Sword-Prep höchstens einmal pro Woche: die erste geeignete Rolle behält den Marker, spätere Duplikate fallen auf den klassischen Kern zurück.
+    Derselbe Role-Key kann in der gespeicherten Fokus-Struktur keine zwei verschiedenen Warm-ups tragen. Bei einem doppelten
+    Schlüssel entfällt der Sword-Prep daher für beide Termine, statt unbemerkt zweimal ausgegeben zu werden; der klassische Kern bleibt. */
+export function limitKenseiSwordPrep(f: Focus, days: { role: string; eligible: boolean }[]): Focus {
+  const roles = { ...f.roles };
+  const seen = new Set<string>();
+  const occurrences = new Map<string, number>();
+  for (const d of days) occurrences.set(d.role, (occurrences.get(d.role) ?? 0) + 1);
+  let kept = false, changed = false;
+  for (const d of days) {
+    if (seen.has(d.role)) continue;
+    seen.add(d.role);
+    const role = roles[d.role];
+    if (!role?.warmup?.includes("kensei_sword")) continue;
+    if ((occurrences.get(d.role) ?? 0) === 1 && !kept && d.eligible) { kept = true; continue; }
+    roles[d.role] = { ...role, warmup: role.warmup.filter((l) => l !== "kensei_sword") };
+    changed = true;
+  }
+  return changed ? { ...f, roles } : f;
 }
 
 /** Eigene Warm-up-/Cool-down-Änderungen in die Rollen eines Ordens legen */
@@ -1148,6 +1177,63 @@ function slowDrill(d: Drill): Drill {
   const { weekly_step: _w, max: _m, sets: _s, ...rest } = d;
   return { ...rest, value: d.mode === "hold" ? d.value : half(d.value), note: ["Zeitlupe · Atem gibt das Tempo", d.note].filter(Boolean).join(" · ") };
 }
+/** Prep-Fassung einer aktuellen Stufenübung: Originaldosis, aber nur ein Satz und keine Wochenprogression. */
+function prepOneSet(d: Drill): Drill {
+  const { weekly_step: _w, max: _m, sets: _s, ...rest } = d;
+  void _w; void _m; void _s;
+  return rest;
+}
+
+export const KENSEI_SWORD_CAP = 420;
+
+/** Kensei-Prep in der vorhandenen Warm-up-Auswahl. Leise und eigene Listen bleiben unangetastet. */
+function kenseiPrepDrills(role: Role, p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] | null {
+  const lists = role.warmup ?? [];
+  const classic = lists.includes("kensei_prep"), sword = lists.includes("kensei_sword");
+  if ((!classic && !sword) || p?.quiet) return null;
+
+  if (sword && p?.has.sword) {
+    // Datenreihenfolge: zwei Schritt-Drills, dann Ausschultern und Wrist Prep als fester Abschluss.
+    const frame = DRILL_LISTS.kensei_sword ?? [];
+    const opening = frame.slice(0, 2).map((d) => drillView(d, week));
+    const closing = frame.slice(2).map((d) => drillView(d, week));
+    const level = pathLevel("sword", user.skills);
+    const echo = einnorden("sword", PATHS.sword.levels.slice(0, level)).map(slowDrill);
+    const ab = isAWeek(week) ? "A" : "B";
+    const content = (PATHS.sword.variants[PATHS.sword.levels[level].variant] ?? [])
+      .filter((d) => !/bahn$/.test(d.id) && (!d.rotation || d.rotation === ab));
+    const middle = [...echo, ...content.map((d) => level === 0 ? slowDrill(d) : prepOneSet(d))];
+    let total = [...opening, ...closing].reduce((sum, d) => sum + drillSeconds(d, d.groups), 0);
+    const chosen: DrillView[] = [];
+    for (const d of middle) {
+      const view = drillView(d, week);
+      const seconds = drillSeconds(view, view.groups);
+      if (total + seconds > KENSEI_SWORD_CAP) break;
+      total += seconds;
+      chosen.push(view);
+    }
+    return [...opening, ...chosen, ...closing];
+  }
+
+  if (!classic) return null;
+  const core = (DRILL_LISTS.kensei_prep ?? []).map((d) => drillView(d, week)).filter((v) => {
+    const raw = DRILL_BY_ID.get(v.id) ?? v;
+    return !raw.exerciseRef || (!!p && availableForUser(raw.exerciseRef, p, user));
+  });
+  const out = core.slice(0, 4);
+  const used = new Set(out.map((d) => d.id));
+  for (const d of dayDrills(role, "wu", p, week, mob)) {
+    if (out.length >= 4) break;
+    if (!used.has(d.id)) { out.push(d); used.add(d.id); }
+  }
+  // Ohne Schwert bleibt der klassische Drück-Kern erhalten und bekommt genau einen Gleitschritt dazu.
+  if (sword && !p?.has.sword) {
+    const glide = DRILL_BY_ID.get("dm-glide");
+    if (glide) out.push(drillView(glide, week));
+  }
+  return out;
+}
+
 /** Stufe im Schwert-Lernweg (0 = erste): so weit, wie die Skills der Reihe nach abgehakt sind */
 export const swordLevel = (skills: string[] | null | undefined): number => pathLevel("sword", skills);
 /** Nächster Schritt im Schwert-Lernweg: Skill mit Test, der die nächste Stufe öffnet */
@@ -1181,12 +1267,14 @@ export function shortSwordDrills<T extends { sets?: number; groups?: { sets: num
 }
 
 function drillView(d: Drill, week: number): DrillView {
-  let value = d.value;
-  if (d.weekly_step) value = Math.min(d.max ?? 9999, value + d.weekly_step * (week - 1));
-  const sets = d.sets ?? 1;
-  if (d.sides === true) return { ...d, value, groups: [{ label: "Links", value, sets }, { label: "Rechts", value, sets }] };
-  if (Array.isArray(d.sides)) return { ...d, value, groups: d.sides.map((label) => ({ label, value, sets })) };
-  return { ...d, value, groups: [{ label: "", value, sets }] };
+  const ref = d.exerciseRef ? EXERCISES[d.exerciseRef] : undefined;
+  const source: Drill = d.exerciseRef ? { ...d, name: d.exerciseRef, desc: ref?.desc ?? d.desc } : d;
+  let value = source.value;
+  if (source.weekly_step) value = Math.min(source.max ?? 9999, value + source.weekly_step * (week - 1));
+  const sets = source.sets ?? 1;
+  if (source.sides === true) return { ...source, value, groups: [{ label: "Links", value, sets }, { label: "Rechts", value, sets }] };
+  if (Array.isArray(source.sides)) return { ...source, value, groups: source.sides.map((label) => ({ label, value, sets })) };
+  return { ...source, value, groups: [{ label: "", value, sets }] };
 }
 
 /* ---------- Affektregel (King) ---------- */

@@ -12,7 +12,7 @@ import { doseMode, wavePos } from "./dose";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
-import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, setWeekFocus, trainingDays } from "./plan";
+import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, limitKenseiSwordPrep, setWeekFocus, trainingDays } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
@@ -541,6 +541,12 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
+  // Kensei Sword-Prep nur am ersten geeigneten Drückentag; Intensiv und Kein Platz bleiben ausdrücklich eligible.
+  const prepDays = dayRoleMap(state, b, shaped, week).map((d) => {
+    const m = dayMods(state, b, week, d.role, d.day);
+    return { role: d.role, eligible: !m.short && !m.quiet && !m.gentle && !m.skip };
+  });
+  shaped = limitKenseiSwordPrep(shaped, prepDays);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
   let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));

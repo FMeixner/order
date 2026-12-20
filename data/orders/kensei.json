@@ -46,7 +46,7 @@
   "roles": {
     "druecken": {
       "name": "Drücken", "location": "home", "minutes": 45, "skillDims": ["push", "control"],
-      "warmup": ["short_base", "sword_prep", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "warmup": ["short_base", "sword_prep", "shoulder_prep", "kensei_sword", "kensei_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "contrast", "transfer": 20, "rest": 120, "heavy": {"id": "ke-d-1", "core": true, "name": "Ring Dip", "sets": 3, "reps": "6-10", "prog": "double"}, "explosive": {"id": "ke-d-1x", "name": "Clap Push-Up", "sets": 3, "reps": "5", "prog": "none"}},
@@ -72,7 +72,7 @@
     },
     "ziehen": {
       "name": "Ziehen", "location": "home", "minutes": 50, "skillDims": ["pull"],
-      "warmup": ["short_base", "sword_prep", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "warmup": ["short_base", "sword_prep", "shoulder_prep", "kensei_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "single", "slot": {"id": "ke-z-1", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},

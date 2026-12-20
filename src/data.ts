@@ -35,7 +35,16 @@ export const FOCUS_BY_ID: Record<string, Focus> = Object.fromEntries(FOCI.map((f
 export const EXERCISES = exercisesJson as Record<string, Exercise>;
 export const BEASTS = beastsJson as Beast[];
 export const BEAST_BY_ID: Record<string, Beast> = Object.fromEntries(BEASTS.map((b) => [b.id, b]));
-export const DRILL_LISTS = (correctivesJson as unknown as { lists: Record<string, Drill[]> }).lists;
+const CORRECTIVE_LISTS = (correctivesJson as unknown as { lists: Record<string, (Drill | string)[]> }).lists;
+const CORRECTIVE_BY_ID = new Map<string, Drill>();
+for (const list of Object.values(CORRECTIVE_LISTS)) for (const d of list) {
+  if (typeof d !== "string" && !CORRECTIVE_BY_ID.has(d.id)) CORRECTIVE_BY_ID.set(d.id, d);
+}
+/** Correctives-Listen dürfen vorhandene Drills per Id referenzieren, statt Text und Dosis zu duplizieren. */
+export const DRILL_LISTS: Record<string, Drill[]> = Object.fromEntries(Object.entries(CORRECTIVE_LISTS).map(([name, list]) => [
+  name,
+  list.map((d) => typeof d === "string" ? CORRECTIVE_BY_ID.get(d) : d).filter((d): d is Drill => !!d),
+]));
 export const DM_VARIANTS = (swordJson as unknown as { variants: Record<string, Drill[]> }).variants;
 /** Schwert-Lernweg: Stufen (je mit dem Skill der Stufe davor und optionaler verdichteter Fassung „echo“ für spätere Stufen) und Varianten, die den Inhalt der Stufe zeigen */
 export const SWORD = swordJson as unknown as { levels: { name: string; variant: string; skill?: string; echo?: Drill[] }[]; leveled: string[] };
