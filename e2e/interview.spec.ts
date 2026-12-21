@@ -8,7 +8,11 @@ test("Ordensstart: Schwerpunkt bestätigen, Seiten ausgleichen, Samstag Beine un
   await seed(page, st);
   await page.goto("./");
   await expect(page.getByText("Ordensstart · 1 von 2")).toBeVisible();
-  await expect(page.getByText(/trainiert der Orden schon/).first()).toBeVisible();
+  const covered = page.getByRole("radio", { name: /vorhandenen Reiz vertiefen/ }).first();
+  await expect(covered).toBeVisible();
+  await expect(covered).toBeEnabled();
+  await covered.check();
+  await expect(covered).toBeChecked();
   await page.screenshot({ path: "test-results/interview-1.png", fullPage: true });
   await page.getByRole("button", { name: "Weiter" }).click();
   await page.getByRole("radio", { name: "Ja, Seiten ausgleichen" }).click();

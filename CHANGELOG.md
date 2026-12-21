@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.82.1] – 2026-12-21
+
+### Behoben
+- **Korrektur der Schwerpunkt-Prüfung:** Der automatisierte Ordensstart-Test erwartet jetzt die Option „vorhandenen Reiz vertiefen“ und kontrolliert, dass sie sichtbar, aktiviert und auswählbar ist. Die alte Erwartung „trainiert der Orden schon“ ist entfernt. Die Trainingslogik aus 1.82.0 bleibt unverändert.
+
 ## [1.82.0] – 2026-12-21
 
 ### Neu

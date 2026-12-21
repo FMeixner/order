@@ -1,6 +1,6 @@
 /* Ordensstart-Interview (1.51, Friedrich): einmal je Phase, bevor es losgeht.
-   1. Was soll in diesem Orden mitwachsen? Schwerpunkt wählen, die Empfehlung (Defizit aus der Testwoche) ist vorgewählt,
-      was der Orden schon trainiert oder was seinem Ziel widerspricht, ist ausgegraut.
+   1. Was soll in diesem Orden mitwachsen? Schwerpunkt wählen, die Empfehlung (Defizit aus der Testwoche) ist vorgewählt.
+      Vorhandene Reize dürfen ausdrücklich vertieft werden; nur ein Widerspruch zum Ordensziel ist ausgegraut.
    2. Seiten ausgleichen: je Einheit und Körperhälfte eine Nebenübung einseitig (Hauptübungen bleiben beidseitig). */
 import { useState } from "react";
 import { FOCUS_BY_ID, SHARPEN } from "../data";
