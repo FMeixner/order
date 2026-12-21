@@ -6,6 +6,24 @@ Ziel: Orden beschreiben künftig **Bewegungsaufgaben**, nicht Übungen. Ein Slot
 
 Ein Paket je Release, in dieser Reihenfolge. Erledigte Pakete hier mit Version und Datum abhaken.
 
+## Bestehende Regeln und wo sie im Pool-System wirken
+Keine neuen Regeln: Das Pool-System macht die vorhandenen Vorgaben (AGENTS.md, „Gestaltung von Orden“) maschinenlesbar.
+
+| Regel (Quelle) | wirkt über |
+|---|---|
+| Tiefe Dehnung, voller Bewegungsumfang (16.10.2026) | Grundrang im Pool, Tag `stretch` |
+| Beidseitig vor einseitig, außer das Ziel verlangt es (16.10.2026) | Grundrang, Tag `bilateral`; Ausnahme „Seiten ausgleichen“ bleibt in `unilateral.ts` |
+| Favoriten nur zwischen Gleichwertigen | Gleichstand im Score löst `favorites.json` |
+| Gerätecharakter des Ordens (21.12.2026) | `style` im Orden |
+| Lieber 4 Sätze einer Übung als 2 + 2 | Rollenaufbau, nicht Pool: ein Slot je Muster und Tag |
+| Einseitig: Kraft/Hypertrophie Seite für Seite, Power/Kondition im Wechsel | Dosisform am Pool-Mitglied |
+| Reihenfolge (Isolation vor Grundübung, Synergist, kein Griff-Ermüden …) | Rollenaufbau; Prüfung auf der Befüllung (Paket 5) |
+| ~10 harte Sätze je Muskel und Woche | Rollenaufbau; Prüfung über `muscles` der Pools |
+| Keine zwei Maschinen/Kabel im Superset, gleiche Satzzahl, Explosives vor Ausdauer | `validate.mjs` auf der Befüllung (Paket 5) |
+| Reinheits-Gate (Haupt-/Nebenachse) | `axes.test.ts` auf der Befüllung (Paket 5) |
+| Ortsregel Studio-Tage | unverändert in `klammer.ts` |
+| Ersatzleiter Freigewicht (1.84) | nach dem Pool, wenn kein Mitglied am Ort geht |
+
 ## Leitlinien (gelten unverändert weiter)
 - Vorrang für tiefe Dehnung und vollen Bewegungsumfang; beidseitig vor einseitig; lieber 4 Sätze einer Übung als 2 + 2.
 - Favoriten (`favorites.json`) entscheiden nur zwischen Gleichwertigen.
@@ -55,10 +73,11 @@ Gespeichert wird die **ganze Rangliste**, nicht nur der Sieger: An jedem Ort gil
 
 **Score je Mitglied:**
 ```
-score = Grundrang + Ordensgewicht − Variabilitätsmalus
+score = Grundrang + Gerätecharakter + Ordensgewicht − Variabilitätsmalus
 ```
 - Grundrang: aus der Reihenfolge, linear (erstes Mitglied = n, letztes = 1).
-- Ordensgewicht: `prefer` +2, `avoid` −3.
+- **Gerätecharakter des Ordens** (Feld `style` im Orden, Friedrich 21.12.2026): Gewicht je Gerätegruppe des Mitglieds, z. B. Kensei `{"bodyweight": 3, "sling": 2}`, Mercenary `{"dumbbell": 3}`, Smith `{"barbell": 3}`. So bleibt jeder Orden erkennbar, und die Abwechslung findet **innerhalb** seines Charakters statt: Mercenary wechselt zwischen Kurzhantel-Varianten, nicht zur Langhantel. Der Charakter ist so stark, dass der Variabilitätsmalus allein ihn nicht kippt; nur fehlendes Gerät am Ort tut das (Ersatzleiter). Ohne `style` gilt der reine Grundrang.
+- Ordensgewicht je Slot: `prefer` +2, `avoid` −3.
 - Variabilitätsmalus: siehe unten.
 - Nebenbedingungen bei der Befüllung der ganzen Woche: dieselbe Übung nicht in zwei Slots eines Tages; keine zwei Maschinen/Kabel als Superset; Superset-Teile gleiche Satzzahl; Explosives vor Ausdauer.
 
@@ -100,7 +119,7 @@ Kalibrierungsziele (Tests):
 | `docs/ORDER-FORMAT.md` | Slot-Format `pool`, `prefer`, `avoid`, `fixed`. |
 
 ## Pakete
-1. [ ] **Pools anlegen:** `pools.json` aus `swaps.json` und `muscles.json`, Tags `stretch`/`bilateral`, Validierung. Keine Verhaltensänderung.
+1. [ ] **Pools anlegen:** `pools.json` aus `swaps.json` und `muscles.json`, Tags `stretch`/`bilateral`, Gerätegruppe je Mitglied; `style` für alle Orden aus ihrem heutigen Inhalt ableiten und von Friedrich bestätigen lassen. Validierung. Keine Verhaltensänderung.
 2. [ ] **Pool-Slots auflösen:** `pool` im Slot-Format, Auflösung ohne Variabilität, Tauschliste aus dem Pool. Tests mit einem synthetischen Orden.
 3. [ ] **Befüllung und Einfrieren:** `PlanBlock.fill` beim Phasenstart, Details-Zeile „Gewählt aus …“. Migration: alte Phasen bleiben ohne `fill`.
 4. [ ] **Variabilitätsgewicht:** `engine/pools.ts` (Exposure, Malus), Kalibrierungstests (Szenario Slayer → Knight → Slayer).
@@ -119,6 +138,7 @@ Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tag
 
 ## Entscheidungen (Friedrich, 21.12.2026)
 - Pilot: Smith.
+- Gerätecharakter je Orden (`style`) gehört in den Score; Abwechslung innerhalb des Charakters.
 - Ergänzungen: Halbwertszeit 10 Wochen, Malus k = 0,5, `prefer` +2.
 - Hauptlifts in Kraft-Orden: Viertel-Abzug, Halbwertszeit 26 Wochen, `prefer` +1.
 - Alle Werte sind Startwerte; Nachjustieren im Rückblick (Paket 7).
