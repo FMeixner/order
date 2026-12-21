@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.83.2] (2026-12-21)
+
+### Behoben
+- **Keine Kurzhantel-Übungen mehr mit nur einer Kettlebell:** Hatte ein Ort Kettlebells, aber keine Kurzhanteln, erschienen Übungen wie „DB Romanian Deadlift“ trotzdem, mit dem Gewicht der Kettlebell. Kurzhantel-Übungen brauchen jetzt Kurzhanteln; sonst kommt der Ersatz, bevorzugt dieselbe Übung mit der Kettlebell („KB Romanian Deadlift“). Umgekehrt dürfen Kurzhanteln weiter für Kettlebell-Übungen einspringen.
+
 ## [1.83.1] (2026-12-21)
 
 ### Behoben

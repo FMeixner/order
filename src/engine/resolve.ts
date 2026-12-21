@@ -113,6 +113,10 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
   const e = ex.equip;
   if (e === "band" && !hasBands(p)) return false;
   if (isLoadable(e) && e !== "vest" && !loadScale(p, e)) return false;
+  // Kurzhantel-Übungen brauchen Kurzhanteln (1.83.2): Eine Kettlebell ersetzt kein Kurzhantelpaar
+  // (kein „DB Romanian Deadlift · 16 kg“ mit einer einzelnen 16er-Kettlebell). Umgekehrt bleibt eine
+  // Kurzhantel als Kettlebell-Ersatz erlaubt (Swing, Goblet, Halo gehen mit einer Kurzhantel).
+  if (e === "dumbbell" && !p.dumbbells.length) return false;
   for (const n of ex.needs ?? []) {
     if (n === "bar" && !p.has.bar) return false;
     if (n === "rings" && !p.has.rings) return false;
@@ -149,6 +153,12 @@ function loadOk(c: Choice, p: EquipmentProfile): boolean {
   return c.load !== "plate" || !!p.barbell || !!p.plates?.length || p.vest.length > 0;
 }
 
+/** Gleiche Übung mit dem anderen Freigewicht: „KB Goblet Squat“ ↔ „DB Goblet Squat“ (nur, wenn im Katalog) */
+export function twinOf(name: string): string | null {
+  const t = name.startsWith("KB ") ? `DB ${name.slice(3)}` : name.startsWith("DB ") ? `KB ${name.slice(3)}` : null;
+  return t && EXERCISES[t] ? t : null;
+}
+
 /** Ersatz einer Übung, die am Ort nicht geht (Feld „instead“ in exercises.json).
     Erst alle direkt verfügbaren Einträge in Kurationsreihenfolge, danach die rekursiven Ketten.
     So bleibt eine verfügbare Bandvariante vor der Bodyweight-Notfalllösung; Zyklen brechen sicher ab. */
@@ -156,6 +166,9 @@ export function insteadOf(name: string, p: EquipmentProfile, skills?: SkillSet, 
   if (available(name, p, skills) || seen.has(name)) return null;
   const path = new Set(seen);
   path.add(name);
+  // Zwilling zuerst (1.83.2): „KB X“ ↔ „DB X“, wenn es die Übung im Katalog gibt und sie am Ort geht.
+  const twin = twinOf(name);
+  if (twin && !path.has(twin) && available(twin, p, skills)) return { name: twin };
   const alts = EXERCISES[name]?.instead ?? [];
   const ordered = [...alts.filter((x) => !x.emergency), ...alts.filter((x) => x.emergency)];
   // Direkte Ersatzübungen haben Vorrang vor rekursiven Umwegen; innerhalb dieser Ebene kommt der Notfall zuletzt.

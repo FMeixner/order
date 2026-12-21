@@ -200,3 +200,27 @@ describe("Verfügbarkeit und manuelle Swaps (1.82)", () => {
     expect(names).not.toContain("Wrist Prep");
   });
 });
+
+describe("Kurzhantel und Kettlebell (1.83.2)", () => {
+  const kbOnly: EquipmentProfile = { ...bands, id: "kb", kettlebells: [16] };
+  const dbOnly: EquipmentProfile = { ...bands, id: "db", dumbbells: [8, 12, 16] };
+
+  it("Eine einzelne Kettlebell macht keine Kurzhantel-Übung verfügbar", () => {
+    expect(available("DB Romanian Deadlift", kbOnly)).toBe(false);
+    const r = resolved("ke-g-4", kbOnly);
+    expect(r.name).toBe("KB Romanian Deadlift");
+    expect(r.equip).toBe("kettlebell");
+  });
+
+  it("Ganz ohne Freigewichte bleibt der Ganzkörper-Tag frei von DB- und KB-Karten", () => {
+    for (const id of ["ke-g-4", "ke-g-5"]) {
+      const r = resolved(id, bands);
+      expect(["dumbbell", "kettlebell"]).not.toContain(r.equip);
+    }
+  });
+
+  it("Kurzhanteln dürfen weiter für Kettlebell-Übungen einspringen", () => {
+    expect(available("KB Goblet Squat", dbOnly)).toBe(true);
+    expect(available("DB Romanian Deadlift", dbOnly)).toBe(true);
+  });
+});
