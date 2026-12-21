@@ -117,6 +117,9 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
   // (kein „DB Romanian Deadlift · 16 kg“ mit einer einzelnen 16er-Kettlebell). Umgekehrt bleibt eine
   // Kurzhantel als Kettlebell-Ersatz erlaubt (Swing, Goblet, Halo gehen mit einer Kurzhantel).
   if (e === "dumbbell" && !p.dumbbells.length) return false;
+  // Ersatzleiter Freigewicht (1.84): Hat die Kettlebell-Übung einen eigenen DB-Zwilling im Katalog,
+  // läuft sie ohne Kettlebell unter diesem Namen (Nomenklatur bleibt ehrlich), nicht als „KB …“ mit Kurzhantel.
+  if (e === "kettlebell" && !p.kettlebells.length && twinOf(name)) return false;
   for (const n of ex.needs ?? []) {
     if (n === "bar" && !p.has.bar) return false;
     if (n === "rings" && !p.has.rings) return false;
@@ -245,7 +248,7 @@ function collectEmergencyNames(name: string, out: Set<string>, seen: Set<string>
 }
 
 function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?: SkillSet): Resolved | null {
-  let chosen: { c: Choice; tier: Tier; original: string; replaced: boolean } | null = null;
+  let chosen: { c: Choice; tier: Tier; original: string; replaced: boolean; twin?: boolean } | null = null;
   let regressedFrom: string | undefined;
   const cands = VARIANT_ORDER.map((t) => ({ t, c: choiceFor(slot, t) })).filter((x): x is { t: Tier; c: Choice } => !!x.c);
   const emergencyAlts = new Set<string>();
@@ -266,7 +269,13 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
       if (easier) { chosen = { c: { ...c, name: easier, load: undefined }, tier: t, original: c.name, replaced: false }; regressedFrom = c.name; break; }
       continue;
     }
-    if (!available(c.name, p)) continue;
+    if (!available(c.name, p)) {
+      // Ersatzleiter Freigewicht (1.84): erst dieselbe Übung mit dem anderen Freigewicht (KB → DB),
+      // dann die Ordensvarianten mit weniger Equipment.
+      const t2 = twinOf(c.name);
+      if (t2 && available(t2, p, skills)) { chosen = { c: { ...c, name: t2, load: undefined }, tier: t, original: c.name, replaced: false, twin: true }; break; }
+      continue;
+    }
     if (loadOk(c, p)) { chosen = { c, tier: t, original: c.name, replaced: false }; break; }
     // Zusatzlast fehlt: dieselbe Übung ohne Last, außer der Orden hat dafür eine eigene Variante.
     if (!cands.some((x) => x.c !== c && x.c.name === c.name && loadOk(x.c, p))) { chosen = { c: { ...c, load: undefined }, tier: t, original: c.name, replaced: false }; break; }
@@ -368,7 +377,7 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     why: slot.why,
     finish: finishFor(slot, c.name, kind, loadable, equip),
     cluster: kind === "strength" && c.name === slot.name ? slot.cluster : undefined,
-    chain: c.name === slot.name ? slot.chain : undefined,
+    chain: c.name === slot.name ? slot.chain : pick.replaced || pick.twin ? downgradeChain(slot.chain, c.name, p, skills) : undefined,
     proposal: slot.proposal,
     guideRule: slot.guided,
     missingEquipment: false,
@@ -380,6 +389,20 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     original: pick.original,
     alts: slotNames(slot),
   };
+}
+
+/** Mechanischer Dropsatz auf der Ersatzstufe (1.84): Die Ersatzübung führt die Kette an, die weiteren Glieder
+    bleiben, wo sie am Ort gehen, sonst ihr Freigewicht-Zwilling; was gar nicht geht, entfällt.
+    KB Goblet Jump Squat → DB Goblet Jump Squat · DB Goblet Squat · Bodyweight Squat · Bodyweight Squat (Assisted). */
+function downgradeChain(chain: string[] | undefined, head: string, p: EquipmentProfile, skills?: SkillSet): string[] | undefined {
+  if (!chain?.length) return undefined;
+  const rest = chain.slice(1).map((n) => {
+    if (available(n, p, skills)) return n;
+    const t = twinOf(n);
+    return t && available(t, p, skills) ? t : null;
+  });
+  const out = [...new Set([head, ...rest.filter((n): n is string => !!n)])];
+  return out.length >= 2 ? out : undefined;
 }
 
 /** Pausen 15 s kürzer als in der Orden-Datei, mit Untergrenzen: schwere Sätze nie unter 2 Min,

@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.84.0] (2026-12-21)
+
+### Geändert
+- **Klare Ersatzleiter für Freigewichte:** Fehlt das Gerät, sucht die App in fester Reihenfolge: dieselbe Übung mit dem anderen Freigewicht (Kettlebell → Kurzhantel, sofern es die Übung im Katalog gibt), dann die Körpergewichtsfassung (mit Weste beladbar, wenn eine Weste da ist), dann den Notfall. Beispiel Kensei: KB Goblet Jump Squat → DB Goblet Jump Squat → Squat Jump → leise Bodyweight Squat. Der mechanische Dropsatz wandert mit (DB Goblet Jump Squat · DB Goblet Squat · Bodyweight Squat · Bodyweight Squat (Assisted)).
+- **Ehrliche Namen statt Ersatz unter falschem Etikett:** Kettlebell-Übungen mit eigenem Kurzhantel-Zwilling heißen ohne Kettlebell jetzt auch so (DB Goblet Squat, DB Romanian Deadlift, DB Deadlift). Die DB-Fassung baut eine eigene Historie auf; beim Goblet Squat übernimmt die Schätzung das Gewicht 1:1, bei RDL und Kreuzheben startet sie mit einer Schätzung oder neu.
+- **Zusatzlast nur, wenn etwas zum Beladen da ist:** Ohne Weste, Platten, Langhantel, Kurzhanteln oder Kettlebells schlägt die App bei Körpergewichtsübungen keine Zusatzlast mehr vor.
+
+### Neu
+- **DB Goblet Jump Squat** im Katalog.
+
 ## [1.83.2] (2026-12-21)
 
 ### Behoben

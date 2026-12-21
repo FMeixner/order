@@ -30,7 +30,8 @@ export function loadScale(p: EquipmentProfile, equip: Equip): { list: number[] }
         return { list: out };
       }
       const list = [...new Set([0, ...p.vest, ...p.dumbbells, ...p.kettlebells])].sort((a, b) => a - b);
-      return list.length > 1 ? { list } : { step: 2.5 };
+      // Ehrlich zum Ort (1.84): ohne Weste, Platten oder Gewichte zum Umhängen gibt es keine Zusatzlast.
+      return list.length > 1 ? { list } : null;
     }
     case "dumbbell":
       return p.dumbbells.length ? { list: [...p.dumbbells].sort((a, b) => a - b) } : p.kettlebells.length ? { list: [...p.kettlebells].sort((a, b) => a - b) } : null;

@@ -2664,7 +2664,8 @@
         "activation": false,
         "reps": "15-30"
       }
-    ]
+    ],
+    "weighted": true
   },
   "Calf Raise (Standing)": {
     "equip": "machine"
@@ -3320,13 +3321,33 @@
     },
     "instead": [
       {
+        "name": "Squat Jump"
+      },
+      {
         "name": "KB Goblet Squat"
       },
       {
-        "name": "Squat Jump",
+        "name": "Bodyweight Squat",
         "emergency": true,
-        "activation": false,
-        "reps": "5"
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
+  },
+  "DB Goblet Jump Squat": {
+    "equip": "dumbbell",
+    "loud": true,
+    "desc": "Eine Kurzhantel senkrecht vor der Brust wie beim Goblet Squat, tief in die Hocke, dann explosiv abspringen und weich landen. Erstes Glied des mechanischen Dropsatzes, wenn keine Kettlebell da ist.",
+    "axes": {
+      "muskel": 0.5,
+      "schnellkraft": 0.5
+    },
+    "instead": [
+      {
+        "name": "Squat Jump"
+      },
+      {
+        "name": "DB Goblet Squat"
       },
       {
         "name": "Bodyweight Squat",

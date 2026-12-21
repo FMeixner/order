@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FOCI, FOCUS_BY_ID } from "../data";
+import { EXERCISES, FOCI, FOCUS_BY_ID } from "../data";
+import { loadScale } from "./loads";
 import { EQUIPMENT_PRESETS } from "../store";
 import type { EquipmentProfile, Focus, Slot } from "../types";
 import { available, resolveSlot, swapOptions } from "./resolve";
@@ -91,11 +92,11 @@ describe("Verbindliche Kensei-Ersatzwege (1.82)", () => {
     expect(db?.name).toBe("Band Romanian Deadlift");
   });
 
-  it("KB Goblet Jump Squat: Squat Jump bei normalem Profil, sonst Bodyweight Squat", () => {
+  it("KB Goblet Jump Squat: ohne Freigewicht regulär Squat Jump (1.84), leise Bodyweight Squat", () => {
     const jump = resolved("ke-g-5", bare);
     expect(jump.name).toBe("Squat Jump");
-    expect(jump.emergency).toBe(true);
-    expect(jump.activation).toBe(false);
+    expect(jump.emergency).toBeFalsy();
+    expect(jump.reps).toBe("AMRAP");
     expect(jump.original).toBe("KB Goblet Jump Squat");
     const lowImpact = resolved("ke-g-5", quiet);
     expect(lowImpact.name).toBe("Bodyweight Squat");
@@ -219,8 +220,39 @@ describe("Kurzhantel und Kettlebell (1.83.2)", () => {
     }
   });
 
-  it("Kurzhanteln dürfen weiter für Kettlebell-Übungen einspringen", () => {
-    expect(available("KB Goblet Squat", dbOnly)).toBe(true);
+  it("Kurzhanteln springen für Kettlebell-Übungen ohne eigenen DB-Zwilling ein", () => {
+    expect(available("KB Swing", dbOnly)).toBe(true);
     expect(available("DB Romanian Deadlift", dbOnly)).toBe(true);
+    // Mit Zwilling im Katalog läuft die Übung unter ihrem ehrlichen Namen (1.84)
+    expect(available("KB Goblet Squat", dbOnly)).toBe(false);
+  });
+});
+
+describe("Ersatzleiter Freigewicht (1.84)", () => {
+  const kb: EquipmentProfile = { ...bands, id: "kb", kettlebells: [16] };
+  const db: EquipmentProfile = { ...bands, id: "db", dumbbells: [16] };
+  const vest: EquipmentProfile = { ...bands, id: "vest", vest: [10] };
+
+  it("KB Goblet Jump Squat → DB Goblet Jump Squat → Squat Jump (mit Weste beladbar) → leise Bodyweight Squat", () => {
+    expect(resolved("ke-g-5", kb).name).toBe("KB Goblet Jump Squat");
+    const d = resolved("ke-g-5", db);
+    expect(d.name).toBe("DB Goblet Jump Squat");
+    expect(d.equip).toBe("dumbbell");
+    expect(d.chain).toEqual(["DB Goblet Jump Squat", "DB Goblet Squat", "Bodyweight Squat", "Bodyweight Squat (Assisted)"]);
+    const v = resolved("ke-g-5", vest);
+    expect(v.name).toBe("Squat Jump");
+    expect(EXERCISES["Squat Jump"].weighted).toBe(true);
+    expect(loadScale(vest, "plate")).toBeTruthy();
+    const b = resolved("ke-g-5", bands);
+    expect(b.name).toBe("Squat Jump");
+    expect(b.chain).toEqual(["Squat Jump", "Bodyweight Squat", "Bodyweight Squat (Assisted)"]);
+    expect(loadScale(bands, "plate")).toBeNull();
+  });
+
+  it("Zwilling vor den Ordensvarianten mit weniger Equipment: Monk KB Goblet Squat zu Hause als DB Goblet Squat", () => {
+    const home = EQUIPMENT_PRESETS[1].make();
+    const block = FOCUS_BY_ID.monk.two_day![0].blocks[0];
+    if (block.type !== "single") throw new Error("Slot fehlt");
+    expect(resolveSlot(block.slot, home)?.name).toBe("DB Goblet Squat");
   });
 });
