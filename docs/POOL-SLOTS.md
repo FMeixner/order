@@ -74,7 +74,14 @@ Malus(x) = k · E(x)                          k = 0,5
 - Ein Orden mit anderer Spitze, danach ist DB Bench Press **wieder auf Platz 1**.
 - Eine Übung, die nur am Ort „Unterwegs“ lief (Ersatzleiter), zählt nur zur Hälfte: Sie war nicht gewählt.
 
-**Dämpfung:** Kernübungen in Kraft-Orden (`core` und `goals.primary = strength`) bekommen nur den halben Malus, weil Spezifität dort Vorrang hat. Bewusst offen lassen und im Pilot prüfen.
+**Dämpfung Hauptlifts (Entscheidung Friedrich, 21.12.2026):** Kernübungen in Kraft-Orden (`core` und `goals.primary = strength`) bekommen nur **ein Viertel** des Malus, mit langem Gedächtnis: Halbwertszeit 26 statt 10 Wochen, `prefer` +1 statt +2. Die Big Lifts bleiben damit stabil, rutschen aber, wenn derselbe Lift schon Monate am Stück lief.
+```
+Malus_core(x) = 0,25 · k · E_26(x)        E_26 mit Halbwertszeit 26 Wochen
+```
+Kalibrierungsziele (Tests):
+- BB Bench Press 10 Wochen in Smith → im nächsten Kraft-Orden **weiter Platz 1**.
+- BB Bench Press etwa 24 der letzten 26 Wochen → **Platz 2**, aber in den Top 3.
+- Fehlt das Gerät am Ort, steigt der Slot unabhängig davon im Pool ab (Ersatzleiter), und das zählt nur halb ins Konto.
 
 **Begründung sichtbar:** Unter „Details“ einer Übung: „Gewählt aus Drücken horizontal. DB Bench Press lief die letzten 10 Wochen, deshalb diesmal Cable Chest Press.“
 
@@ -103,7 +110,7 @@ Malus(x) = k · E(x)                          k = 0,5
 
 ## Pilot Smith: was das bedeutet
 Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tage plus Bonus, Langhantel-lastig. Damit testet der Pilot genau die schwierige Stelle:
-- **Hauptlifts** (BB Back Squat, BB Bench Press, BB Deadlift, BB Overhead Press, BB Front Squat): Kraft ist spezifisch, und Messpunkte hängen an diesen Lifts. Sie werden Pool-Slots mit starkem `prefer` und gedämpftem Variabilitätsabzug, nicht `fixed`. Unterwegs steigen sie über den Pool ab (BB Bench Press → DB Bench Press → Ring Push-Up …).
+- **Hauptlifts** (BB Back Squat, BB Bench Press, BB Deadlift, BB Overhead Press, BB Front Squat): Kraft ist spezifisch, und Messpunkte hängen an diesen Lifts. Sie werden Pool-Slots mit `prefer` und Viertel-Abzug mit langem Gedächtnis (siehe Dämpfung), nicht `fixed`. Unterwegs steigen sie über den Pool ab (BB Bench Press → DB Bench Press → Ring Push-Up …).
 - **Ergänzungen** (Rudern, Zug vertikal, Seitheben, Curls, Rumpf, Hinge-Varianten): voller Variabilitätsabzug; hier soll die Abwechslung zwischen Orden sichtbar werden.
 - **Leiter** (Ab Wheel Rollout) bleibt als Pool-Mitglied mit eigener Leiter.
 - **Bonus-Tag** (Technikvolumen) zieht aus denselben Pools wie die Haupttage und muss dieselbe Übung zeigen wie der zugehörige Haupttag (Technik übt man an der Wettkampfübung).
@@ -112,7 +119,6 @@ Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tag
 
 ## Offene Entscheidungen (Friedrich)
 - Halbwertszeit 10 Wochen und Malus 0,5 als Startwerte?
-- Dämpfung für Kernübungen in Kraft-Orden: halb oder gar kein Malus?
 
 ## Evidenz (vor Aufnahme in `references.json` prüfen)
 - Variation: moderate, systematische Übungsvariation schadet der Hypertrophie nicht und kann regional helfen; zufälliger Dauerwechsel eher nicht (Fonseca et al., 2014; Kassiano et al., 2022). **Ungeprüft.**
