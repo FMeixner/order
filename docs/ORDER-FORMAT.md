@@ -135,6 +135,16 @@ Die App kürzt `rest` aus den Orden um 15 s: ab 150 s nie unter 120 s, ab 75 s n
 
 Seit 1.82 überstimmt eine ausdrückliche manuelle Wahl die Abdeckung durch den Orden: Vorhandene Skill-Module werden mit `deep: true` auf drei statt zwei Sätze vertieft, ohne zweiten Skill-Block; manuell `aerob` darf trotz ordens-eigenem Skill genau einen Finisher setzen. Kurz, Deload und Zwei-Tage-Woche bleiben vorrangig, das Wochenbudget bleibt auf 25 % begrenzt. Beim Kensei-Piloten darf die manuelle Zusatzdosis das Rollenfenster bewusst erweitern: `expandKenseiManualWindows` setzt erst nach allen Tagesformen ein auf volle fünf Minuten aufgerundetes `cap` aus der echten Dauer des jeweiligen Tagesprofils. Automatik und andere Orden behalten ihre Fenster.
 
+### Kensei-Speed-Rotation (1.83)
+
+Nur die ausdrückliche manuelle Wahl `"sharpen": "speed"` beim Kensei erhält diese Fassung. Die Engine annotiert genau einen vorhandenen Schwerpunkt-Block mit `speedDomain`: `acceleration`, `maxVelocity`, `directionChange` oder `reactive`. Die Karte steht trotz der ordens-eigenen Skill-Module am kürzesten geeigneten Tag. Automatik und andere Orden behalten die klassische Dosis aus `sharpen.json` und erhalten keine Annotation.
+
+`src/engine/speedProtocol.ts` löst Domäne und Equipment-Profil in einen Modus auf: `run10`, `fly20`, `cod505`, `bikeStart`, `bikeFly`, `shuttle242`, `swordCalls` oder `directionCalls`. `has.turns` ist dafür eine eigene, standardmäßig falsche Bestätigung einer sicheren, rutschfesten Wendestrecke. Ohne nutzbaren Modus bleibt eine Erklärkarte ohne Wert und ohne Rotationsabschluss. Kurz und Deload reduzieren die Runden, Schonend und Zwei-Tage-Woche lassen den Maximalreiz entfallen; das 25-%-Wochenbudget bleibt hart.
+
+`AppState.speedRotation` speichert `completions`, `results` und `pace`. Der Wochenschlüssel ist der Montag der Kalenderwoche, nicht die Wochenzahl einer Ordensphase. Höchstens ein vollständiger Nachweis in einer erledigten Einheit schließt eine Kalenderwoche ab. Eine Pause verbraucht keine Domäne, ein Ordenswechsel setzt den Zähler nicht zurück. Die Zukunftsprojektion zählt offene Wochen nur für die Vorschau und persistiert sie nicht. Verläufe enthalten ausschließlich abgeschlossene Leistungen desselben Modus und derselben Messgröße.
+
+Die reaktiven Varianten `speed_klinge` und `speed_schritte` stehen in `data/modules/calls.json`. `CallView` trägt optional `gap` und `speed`; `CallCard.tsx` nutzt daraus individuelle Pace-Level statt einer Reaktionszeitmessung. „Zu schwer“ senkt um eine Stufe, „schwer“ hält, andere Rückmeldungen steigern nur bei sauberer Ausführung und verstandenen Ansagen. Korrekturen lösen keine zweite Pace-Änderung aus. Die vierwöchentliche Rotation ist ein Pilot und kein belegter Nachweis, dass damit jeder Leistungsabbau verhindert wird.
+
 
 ## Start-Bestie
 

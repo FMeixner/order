@@ -87,6 +87,54 @@
         }
       ]
     },
+    "speed_schritte": {
+      "name": "Speed: Ansage Richtung",
+      "fallback": "schritte",
+      "rounds": 4,
+      "work": 20,
+      "rest": 60,
+      "gap": [2.5, 4],
+      "how": "Reaktiver Speed-Fallback ohne Schwert: Bei jeder Ansage zwei schnelle Schritte, stabil stoppen und in die Mitte zurückkehren. Sauber und verständlich vor schneller Pace.",
+      "levels": [
+        {
+          "name": "Richtungen",
+          "cues": ["Links", "Rechts", "Vor", "Zurück"]
+        }
+      ]
+    },
+    "speed_klinge": {
+      "name": "Speed-Hiebe",
+      "tool": "sword",
+      "path": "sword",
+      "fallback": "speed_schritte",
+      "rounds": 4,
+      "work": 20,
+      "rest": 60,
+      "gap": [2.5, 4],
+      "how": "Akustischer Reiz, technisch freigegebener Hieb, Rückkehr in die Hut. Kein Stoppuhr-Wert: Pace nur so schnell, wie jeder Hieb sauber und jede Ansage vollständig verständlich bleibt.",
+      "levels": [
+        {
+          "name": "Hiebe",
+          "cues": ["Zorn rechts", "Zorn links", "Zwerch", "Scheitel"]
+        },
+        {
+          "name": "Stiche",
+          "cues": ["Oberstich", "Mittelstich", "Unterstich"]
+        },
+        {
+          "name": "Kombiformen",
+          "cues": ["Zorn, Stich", "Zwerch, Zwerch", "Stichwechsel"]
+        },
+        {
+          "name": "Klinge & Faust",
+          "cues": ["Hieb, Faust", "Faust, Stich"]
+        },
+        {
+          "name": "Drehhau",
+          "cues": ["Drehhau rechts", "Drehhau links"]
+        }
+      ]
+    },
     "klinge": {
       "name": "Ansage: Klinge",
       "tool": "sword",

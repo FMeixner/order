@@ -601,6 +601,12 @@ button.yp-seg { cursor: pointer; text-align: left; }
 .call-not { color: var(--red); }
 .call-other { color: var(--text); }
 
+/* 1.83: Speed-Karte und Rückmeldung je reaktiver Runde */
+.speed-card h3 { margin: 0; }
+.speed-round-feedback { border-top: 1px solid var(--border); padding-top: 10px; }
+.speed-round-feedback .seg { flex-wrap: wrap; }
+.speed-feedback { margin-top: 10px; }
+
 /* Kompass auf der Heute-Karte: Zeichen · Kalorien · Last · was kommt */
 .compass { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; align-items: center; }
 .compass-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

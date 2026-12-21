@@ -2,6 +2,7 @@
    Arbeitszeit je Wiederholung, Pausen aus der Orden-Datei, Aufwärmsätze vor schweren Grundübungen,
    Umbau zwischen den Übungen, Warm-up und Cool-down aus den Listen. */
 import { callSeconds } from "./call";
+import { speedModeFor, speedSeconds } from "./speedProtocol";
 import { BEAST_BY_ID } from "../data";
 import type { BeastClass, Block, Drill, EquipmentProfile, Role, Slot, UserProfile, WeaponModule } from "../types";
 import type { Mobility } from "./mobility";
@@ -113,6 +114,7 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
       return (cls.reduce((a, c) => a + CLASS_MIN[c], 0) / cls.length) * 60 + SETUP;
     }
     case "module": {
+      if (b.module === "sharpen" && b.variant === "speed" && b.speedDomain) return speedSeconds(b.speedDomain, speedModeFor(b.speedDomain, p), red || !!b.short);
       if (b.module === "call") return callSeconds(b, p);
       // Lauf (1.64): das Format dieser Woche, Kurztag halbiert
       if (b.module === "run") { const ds = moduleDrills(b.variant, NEUTRAL_USER, week, "run"); return (b.short ? shortDrills(ds) : ds).reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP; }

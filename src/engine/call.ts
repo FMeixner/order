@@ -8,13 +8,24 @@
    Grundlage: Tomporowski & Pesce (2019), Ludyga et al. (2020). Dass gerade dieses Format mehr bringt als
    normales Training, ist nicht direkt belegt: Die App nennt es „Entscheiden unter Zeitdruck“. */
 import { CALLS } from "../data";
-import type { Block, CallVariant, EquipmentProfile, UserProfile } from "../types";
+import type { Block, CallVariant, EquipmentProfile, SpeedDomain, UserProfile } from "../types";
 import { pathLevel } from "./plan";
 
+export interface SpeedCallInfo {
+  mode: "sword" | "direction";
+  pace: number;
+  sessionId: string;
+  weekKey: string;
+  domain: SpeedDomain;
+}
 export interface CallView {
   variant: string;
   def: CallVariant;
   rounds: number;
+  /** Wirksamer Ansageabstand; bei Speed-Hieben aus dem individuellen Pace-Level. */
+  gap?: [number, number];
+  /** Nur der neue reaktive Speed-Modus, nicht der vorhandene Technikdrill. */
+  speed?: SpeedCallInfo;
   /** erreichte Stufe (0 = erste) und ihr Name */
   level: number;
   levelName: string;
@@ -49,7 +60,7 @@ export function callView(b: Extract<Block, { type: "module" }>, user: UserProfil
   let rounds = def.rounds;
   if (opts.short || b.short) rounds = Math.max(2, Math.ceil(rounds / 2));
   if (opts.deload) rounds = Math.max(2, rounds - 1);
-  return { variant, def, rounds, level, levelName: def.levels[level].name, pool, replaced };
+  return { variant, def, rounds, level, levelName: def.levels[level].name, pool, replaced, gap: def.gap };
 }
 
 /** Sekunden des Blocks: Runden mit Pausen dazwischen, plus Einrichten */

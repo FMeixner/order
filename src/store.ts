@@ -1,6 +1,6 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AppState, EquipmentProfile, Focus, PlanBlock, Weekday } from "./types";
+import type { AppState, EquipmentProfile, Focus, PlanBlock, SpeedDomain, SpeedMode, Weekday } from "./types";
 
 const KEY = "order:v1";
 
@@ -50,6 +50,7 @@ export function emptyState(): AppState {
     user: { name: "", birthYear: null, sex: null, skills: null },
     equipment: [], schedule: {}, roleOrder: {}, plan: [], slots: {}, sessions: [], beastTimes: {},
     tests: {}, who5: [], feeling: [], swaps: {}, weaponMerge: true,
+    speedRotation: { completions: [], results: {}, pace: { sword: 0, direction: 0 } },
   };
 }
 
@@ -79,6 +80,19 @@ export function migrate(raw: unknown): AppState {
   s.equipment = s.equipment ?? [];
   // 1.80: alte Sicherungen bekommen leere Ordenswechsel-Entscheidungen, vorhandene bleiben unverändert
   s.transitionDecisions = { ...(s.transitionDecisions ?? {}) };
+  // 1.83: Speed-Zyklus migrationssicher ergänzen. Pro Kalenderwoche bleibt höchstens ein Abschluss erhalten.
+  const domains = new Set<SpeedDomain>(["acceleration", "maxVelocity", "directionChange", "reactive"]);
+  const modes = new Set<SpeedMode>(["run10", "fly20", "cod505", "bikeStart", "bikeFly", "shuttle242", "swordCalls", "directionCalls"]);
+  const oldSpeed = s.speedRotation;
+  const seenWeeks = new Set<string>();
+  const completions = (oldSpeed?.completions ?? []).filter((c) => {
+    if (!c || typeof c.sessionId !== "string" || typeof c.date !== "string" || typeof c.weekKey !== "string" || !domains.has(c.domain) || seenWeeks.has(c.weekKey)) return false;
+    seenWeeks.add(c.weekKey);
+    return true;
+  });
+  const results = Object.fromEntries(Object.entries(oldSpeed?.results ?? {}).filter(([, r]) => r && typeof r.sessionId === "string" && typeof r.date === "string" && typeof r.weekKey === "string" && domains.has(r.domain) && modes.has(r.mode)));
+  const pace = (n: number | undefined) => Math.max(0, Math.min(4, Math.round(typeof n === "number" && Number.isFinite(n) ? n : 0)));
+  s.speedRotation = { completions, results, pace: { sword: pace(oldSpeed?.pace?.sword), direction: pace(oldSpeed?.pace?.direction) } };
   // 0.1 → 0.2: Schalter „Doppelmesser“ wird zum Equipment „Schwert“ an den Heim-Profilen
   if (s.user.doppelmesser && !s.equipment.some((e) => e.has?.sword)) {
     s.equipment = s.equipment.map((e) => (e.tier === "home" ? { ...e, has: { ...e.has, sword: true } } : e));
@@ -219,7 +233,7 @@ function renameExercises(s: AppState): void {
 }
 /** Vorgabe für Felder, die ein alter Stand nicht kennt: alles aus, außer Laufen und Springseil (0.78: „Laufen möglich“/„Sprints möglich“; 0.79: „Springseil“) */
 function base_has(): EquipmentProfile["has"] {
-  return { bar: false, rings: false, bench: false, rower: false, bike: false, box: false, sandbag: false, cable: false, machines: false, medball: false, sword: false, handles: false, dip: false, wheel: false, run: true, sprint: false, rope: true };
+  return { bar: false, rings: false, bench: false, rower: false, bike: false, box: false, sandbag: false, cable: false, machines: false, medball: false, sword: false, handles: false, dip: false, wheel: false, run: true, sprint: false, turns: false, rope: true };
 }
 
 function load(): AppState {

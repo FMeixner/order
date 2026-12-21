@@ -13,7 +13,7 @@
    Seit 0.93 heilt auch der Spezialist mit (Slot 1); die Allrounder/Spezialist-Wahl steuert nur Slot 2.
    Laufende Phasen bekommen Slot 1 nur, wenn vor ihrem Start getestet wurde; Slot 2 läuft auch ohne Testwoche. */
 import { DOMAINS, SHARPEN, FOCUS_BY_ID } from "../data";
-import type { AppState, Block, Focus, Goal, PlanBlock } from "../types";
+import type { AppState, Block, Focus, Goal, PlanBlock, SpeedDomain } from "../types";
 import type { AxisId } from "./balance";
 import { estimateRole } from "./duration";
 import { addDays, blockFocus, dayRoleMap, daysBetween, focusName, isTestBlock, isoDate, rolesFor } from "./plan";
@@ -22,6 +22,8 @@ import { evaluateBlock } from "./norms";
 import { CLOCKS, residualClocks, type ClockId } from "./residual";
 import { checkpointRelease } from "./fitness";
 import { isDeloaded } from "./deload";
+import { dayMods } from "./dayadj";
+import { speedDomainFor, speedWeekKey } from "./speed";
 
 export type DomainId = "speed" | "power" | "strength" | "ke" | "anaerob" | "aerob" | "skill" | "mobility";
 export interface Deficit { id: DomainId; name: string; score: number | null; kind: "norm" | "trend" | "estimate" }
@@ -288,6 +290,9 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
     reason: skillAsDeepening && s.domain === "skill" ? "Vorhandene Skill-Module werden vertieft, kein Zusatzblock." : s.reason,
   });
   const plan: SlotsPlan = { ...original, s1: strip(original.s1), s2: strip(original.s2) };
+  // Nur ein ausdrücklich manuell aktiver Kensei-Speed-Slot wird rotierend umgebaut. Die Automatik soll dadurch
+  // weder einen bisher nicht sichtbaren Slot erhalten noch ihre bestehende Dosis verlieren.
+  const kenseiSpeed = f.id === "kensei" && [plan.s1, plan.s2].some((s) => s.source === "manual" && s.domain === "speed");
   const base: Focus = deepSkill ? {
     ...f,
     roles: Object.fromEntries(Object.entries(f.roles).map(([rk, r]) => [rk, eligible.includes(rk) ? {
@@ -308,17 +313,49 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
   const weekOf = (ff: Focus): number =>
     p ? roles.reduce((sum, rk) => sum + estimateRole(ff.roles[rk], p, state.user).total, 0) : 0;
   const w0 = weekOf(f);
+  // Kensei-Pilot (1.83): aus den bisherigen zwei Speed-Tagen wird genau eine rotierende Karte pro Woche.
+  // Andere Orden und alle anderen Schwerpunkte behalten ihre bisherige Tageszahl.
+  const daysOf = (domain: string) => kenseiSpeed && domain === "speed" ? 1 : SHARPEN[domain].days;
 
   const build = (d1: "full" | 1 | 0, d2: "full" | 1 | 0): Focus => {
     const out = { ...base.roles };
+    const slottedRoles = new Set<string>();
     const isSlot = (x: Block) => x.type === "module" && x.module === "sharpen";
-    const put = (rk: string, domain: string, start: boolean, short = false) => {
-      const blk: Block = { type: "module", module: "sharpen", variant: domain, ...(short ? { short: true } : {}) };
+    const put = (rk: string, domain: string, start: boolean, short = false): boolean => {
+      const speed = kenseiSpeed && domain === "speed";
+      let shortened = speed ? false : short;
+      let speedDomain: SpeedDomain | undefined;
+      if (speed) {
+        const w = week ?? 1;
+        const day = dayRoleMap(state, b, f, w).find((d) => d.role === rk)?.day;
+        const mods = dayMods(state, b, w, rk, day);
+        // Schonend bekommt keinen maximalen Speed-Reiz. Kurz und Deload reduzieren ihn über das short-Flag.
+        if (mods.gentle) return false;
+        shortened = shortened || mods.short || rest;
+        speedDomain = speedDomainFor(state, speedWeekKey(b, w));
+      }
+      const blk: Block = { type: "module", module: "sharpen", variant: domain, ...(shortened ? { short: true } : {}), ...(speedDomain ? { speedDomain } : {}) };
       const r = out[rk];
-      out[rk] = { ...r, blocks: start ? [blk, ...r.blocks] : [...r.blocks, blk] };
+      out[rk] = { ...r, blocks: start || speed ? [blk, ...r.blocks] : [...r.blocks, blk] };
+      slottedRoles.add(rk);
+      return true;
     };
     const minutes = (rk: string) => p && out[rk] ? estimateRole(out[rk], p, state.user).total : out[rk]?.minutes ?? 99;
     const shortest = (candidates: string[]) => candidates.reduce((best, rk) => minutes(rk) < minutes(best) ? rk : best, candidates[0]);
+    // Kensei hat auf jedem Tag bereits ein Skill-Modul. Der aktive Speed-Slot darf genau eine zusätzliche
+    // Karte neben diesem Bestandsmodul bekommen; die allgemeine Regel „nur ganz freie Tage“ würde ihn sonst
+    // still verwirken. Bereits vom allgemeinen Pfad platzierte Speed-Karten und andere neue Slots bleiben unangetastet.
+    const finish = (roles: Focus["roles"]): Focus => {
+      const speedDays = !kenseiSpeed ? 0 : plan.s1.domain === "speed" ? d1 : plan.s2.domain === "speed" ? d2 : 0;
+      const already = Object.values(roles).some((r) => r.blocks.some((x) => isSlot(x) && x.variant === "speed" && x.speedDomain));
+      if (speedDays !== 0 && !already) {
+        const candidates = eligible.filter((rk) => roles[rk] && !roles[rk].skipped && !slottedRoles.has(rk) &&
+          !roles[rk].blocks.some((x) => isSlot(x) && x.variant === "speed"));
+        // Kein stilles Verschieben auf einen anderen Tag: Ist der ausgewählte Tag schonend, entfällt der Maximalreiz.
+        if (candidates.length) put(shortest(candidates), "speed", true);
+      }
+      return { ...base, roles };
+    };
 
     if (activeAerob) {
       // Manuell Ausdauer: andere Schwerpunkte behalten ihre Tagesregeln. Der eine lockere Finisher
@@ -330,8 +367,8 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
         const candidates = eligible.filter((rk) => out[rk] && !out[rk].skipped && !used.has(rk) && !out[rk].blocks.some(isSlot));
         if (!candidates.length) return;
         let idx: string[];
-        if (d === "full" && mod.days === "all") idx = candidates;
-        else if (d === "full" && mod.days === 2) idx = [...new Set([candidates[0], candidates[Math.floor(candidates.length / 2)]])];
+        if (d === "full" && daysOf(sp.domain) === "all") idx = candidates;
+        else if (d === "full" && daysOf(sp.domain) === 2) idx = [...new Set([candidates[0], candidates[Math.floor(candidates.length / 2)]])];
         else idx = [shortest(candidates)];
         for (const rk of idx) { put(rk, sp.domain, mod.place === "start", short); used.add(rk); }
       };
@@ -343,32 +380,32 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
         const candidates = eligible.filter((rk) => out[rk] && !out[rk].skipped && !used.has(rk));
         if (candidates.length) put(shortest(candidates), "aerob", false);
       }
-      return { ...base, roles: out };
+      return finish(out);
     }
 
     const freeRoles = eligible.filter((rk) => out[rk] && !out[rk].skipped && !out[rk].blocks.some(isSlot));
     // Schwerpunkt 1 und 2 (1.68): ein Slot je Tag. S2 braucht mindestens zwei Slot-Tage — bei zwei Tagen je einer, ab drei
     // Tagen zwei für S1 und einer für S2. S1 hat den besseren Platz, S2 hängt kürzer am Ende.
     if (plan.s1.domain && plan.s2.domain && d1 !== 0 && d2 !== 0 && freeRoles.length >= 2) {
-      const n1 = d1 === "full" && SHARPEN[plan.s1.domain].days !== 1 ? Math.min(2, freeRoles.length - 1) : 1;
+      const n1 = d1 === "full" && daysOf(plan.s1.domain) !== 1 ? Math.min(2, freeRoles.length - 1) : 1;
       const i1 = n1 === 2 ? [0, Math.floor(freeRoles.length / 2)] : [0];
       const i2 = [...freeRoles.keys()].filter((i) => !i1.includes(i)).pop()!;
       for (const i of i1) put(freeRoles[i], plan.s1.domain, SHARPEN[plan.s1.domain].place === "start");
       put(freeRoles[i2], plan.s2.domain, false, true);
-      return { ...base, roles: out };
+      return finish(out);
     }
-    if (!plan.s1.domain || d1 === 0 || !freeRoles.length) return { ...base, roles: out };
+    if (!plan.s1.domain || d1 === 0 || !freeRoles.length) return finish(out);
     const mod = SHARPEN[plan.s1.domain];
     let idx: number[];
-    if (d1 === "full" && mod.days === "all") idx = freeRoles.map((_, i) => i);
-    else if (d1 === "full" && mod.days === 2) idx = [...new Set([0, Math.floor(freeRoles.length / 2)])];
+    if (d1 === "full" && daysOf(plan.s1.domain) === "all") idx = freeRoles.map((_, i) => i);
+    else if (d1 === "full" && daysOf(plan.s1.domain) === 2) idx = [...new Set([0, Math.floor(freeRoles.length / 2)])];
     else {
       let best = 0;
       freeRoles.forEach((rk, i) => { if ((f.roles[rk]?.minutes ?? 99) < (f.roles[freeRoles[best]]?.minutes ?? 99)) best = i; });
       idx = [best];
     }
     for (const i of idx) put(freeRoles[i], plan.s1.domain, mod.place === "start");
-    return { ...base, roles: out };
+    return finish(out);
   };
   if (!p || w0 <= 0) return build("full", "full");
   const over = (ff: Focus): boolean => { const w1 = weekOf(ff); return w1 > 0 && (w1 - w0) / w1 > SLOT_BUDGET; };

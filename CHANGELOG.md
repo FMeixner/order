@@ -2,6 +2,20 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.83.0] (2026-12-21)
+
+### Neu
+- **Kensei-Speed-Rotation als Pilot:** Nur der ausdrücklich manuell gewählte Speed-Schwerpunkt beim Kensei rotiert zwischen Antritt, fliegender Maximalgeschwindigkeit, geplantem Richtungswechsel und reaktiver Agilität. Statt der bisherigen zwei Speed-Tage steht eine annotierte Karte pro Woche neben den vorhandenen Skill-Modulen. Automatik und alle anderen Orden bleiben unverändert.
+- **Globaler Wochenzähler mit Pausenregel:** Höchstens eine erledigte Einheit mit vollständigem Nachweis schließt eine Kalenderwoche ab, auch über Ordenswechsel hinweg. Eine Pause verbraucht keine Domäne. Zukunftsvorschauen sind Projektionen und werden nicht persistiert.
+- **Vier getrennte Protokolle und sichere Fallbacks:** 4 × 10 m, 3 × fliegende 20 m, 3 × 5-10-5 in Order-Metern und Speed-Hiebe beziehungsweise Richtungsansagen. Rad-Sprints und der 2-4-2-Shuttle haben eigene Modi und Verläufe. Für Wendestrecken ist die neue, standardmäßig ausgeschaltete Equipment-Bestätigung „Sichere, rutschfeste Wendestrecke“ nötig; ohne sicheren Modus erscheint nur eine Erklärkarte ohne Wert und ohne Abschluss.
+- **Pace statt Reaktionsstoppuhr:** Speed-Hiebe nutzen fünf individuelle Ansage-Pace-Level. „Zu schwer“ senkt eine Stufe, „schwer“ hält, Progression erfordert saubere Ausführung und verständliche Ansagen. Rundenkorrekturen lösen keine zweite Änderung aus, laufende Sprachausgabe wird nicht abgeschnitten.
+
+### Geändert
+- **Vergleichbarkeit statt Scheinpräzision:** Manuelle Bestwerte, Sauberkeitsbestätigung und bei Richtungswechseln die Startseite gehören zum Nachweis. Verläufe zeigen nur abgeschlossene Leistungen desselben Modus und derselben Messgröße. Kurz und Deload halbieren die Runden, Schonend und Zwei-Tage-Woche lassen den Maximalreiz entfallen. Burpees, Bestie und 25-%-Wochenbudget bleiben unverändert. Die vierwöchentliche Maximaldosis ist eine Pilothypothese, kein belegter Erhaltungsnachweis.
+
+### Behoben
+- **Speed-Karte trotz ordens-eigener Skill-Module:** Die Platzierung sucht nicht mehr ausschließlich nach vollständig freien Tagen, und die Session-Filterung verwirft die neue Kartenart nicht mehr. Die neuen Integrationstests decken Engine, sichtbare Session-Karte, Fallbacks und Tagesformen gemeinsam ab.
+
 ## [1.82.1] – 2026-12-21
 
 ### Behoben

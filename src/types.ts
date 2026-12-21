@@ -118,7 +118,7 @@ export type Block =
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
     }
-  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true; /** Manueller Skill-Schwerpunkt: vorhandene Skill-Dosis auf drei Sätze vertiefen */ deep?: true }
+  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true; /** Manueller Skill-Schwerpunkt: vorhandene Skill-Dosis auf drei Sätze vertiefen */ deep?: true; /** Kensei-Pilot (1.83): Domäne des globalen Vier-Wochen-Speed-Zyklus */ speedDomain?: SpeedDomain }
 
 /** Die drei Waffen-Module mit Lernweg: Messer, Langschwert, Stab (Stock reicht). */
 export type WeaponModule = "sword" | "longsword" | "stab";
@@ -292,7 +292,7 @@ export interface EquipmentProfile {
   /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. für Plate Cocoon oder als Gürtellast. Fehlt oder leer: keine — Langhantel-Scheiben zählen mit. */
   plates?: number[];
   bands: string[];
-  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean; /** Brustgurt für die Pulsmessung (1.67); fehlt: keiner. Ohne ihn kein Pulstest. */ hrStrap?: boolean };
+  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; /** Ausdrücklich bestätigte, rutschfeste Wendestrecke für 5-10-5 oder Shuttle (1.83) */ turns?: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean; /** Brustgurt für die Pulsmessung (1.67); fehlt: keiner. Ohne ihn kein Pulstest. */ hrStrap?: boolean };
   /** Alt (bis 0.45): Schweißfrei am Ort; wird beim Laden zu „Leise“ an den Wochentagen dieses Orts */
   sweatFree?: boolean;
   /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */
@@ -483,6 +483,45 @@ export interface Session {
   done: boolean;
 }
 
+/** Vier getrennte Schnelligkeitsdomänen des Kensei-Piloten (1.83). */
+export type SpeedDomain = "acceleration" | "maxVelocity" | "directionChange" | "reactive";
+/** Original und Fallback bleiben eigene Modi und damit eigene Verläufe. */
+export type SpeedMode = "run10" | "fly20" | "cod505" | "bikeStart" | "bikeFly" | "shuttle242" | "swordCalls" | "directionCalls";
+export interface SpeedRoundFeedback {
+  feedback: Feedback;
+  /** Technisch sauber und bei Tempungsverlust abgebrochen. */
+  clean: boolean;
+  /** Jede akustische Ansage war vollständig und verständlich. */
+  understood: boolean;
+  paceBefore: number;
+  paceAfter: number;
+}
+export interface SpeedResult {
+  sessionId: string;
+  date: string;
+  /** Montag der Kalenderwoche; der Zyklus hängt nicht an einer Ordensphase. */
+  weekKey: string;
+  domain: SpeedDomain;
+  mode: SpeedMode;
+  /** Bester sauberer manueller Wert; bei Lauf und Shuttle Sekunden, sonst Watt oder Kadenz. */
+  value?: number;
+  unit?: "s" | "W" | "rpm";
+  clean?: boolean;
+  startSide?: "links" | "rechts";
+  /** Reaktive Domäne: eine Rückmeldung je tatsächlich abgehakter Runde. */
+  rounds?: Record<string, SpeedRoundFeedback>;
+  startPace?: number;
+}
+export interface SpeedCompletion { sessionId: string; date: string; weekKey: string; domain: SpeedDomain }
+export interface SpeedRotationState {
+  /** Ereignisprotokoll: genau ein Abschluss je Kalenderwoche, global über Orden hinweg. */
+  completions: SpeedCompletion[];
+  /** Rohwerte je Einheit; für Verläufe zählen nur tatsächlich abgeschlossene Speed-Leistungen. */
+  results: Record<string, SpeedResult>;
+  /** Individuelle Pace-Level 0–4, getrennt für Schwert und Richtungs-Fallback. */
+  pace: { sword: number; direction: number };
+}
+
 export interface AppState {
   /** Zeitstrahl (1.23): ganzes Jahr oder ab heute */
   yearView?: "year" | "ahead";
@@ -494,6 +533,8 @@ export interface AppState {
   packets?: Record<string, number>;
   /** Ansage-Drill: Sprache und Schrift, nur Sprache oder nur Schrift */
   callMode?: "both" | "sound" | "text";
+  /** Globaler Kensei-Speed-Zyklus (1.83); fehlt in alten Sicherungen und wird beim Laden ergänzt. */
+  speedRotation?: SpeedRotationState;
   version: 1;
   onboarded: boolean;
   user: UserProfile;

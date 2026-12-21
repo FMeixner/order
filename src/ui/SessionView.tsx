@@ -15,6 +15,8 @@ import { Collapse, Seg } from "./common";
 import { paceFor } from "../engine/pace";
 import { BeastCard } from "./session/BeastCard";
 import { CallCard } from "./session/CallCard";
+import { SpeedCard } from "./session/SpeedCard";
+import { completeSpeedRotation } from "../engine/speed";
 import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { doseText, SlotCard, slotSuggestion, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
@@ -202,6 +204,12 @@ export function SessionView(ctx: SessionCtx) {
         ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
       const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
       let next = { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      // Speed-Rotation (1.83): erst ein vollständiger Nachweis in einer tatsächlich abgeschlossenen Einheit schaltet weiter.
+      const speedView = items.find((it) => it.speed)?.speed;
+      if (speedView) {
+        const done = speedView.callKey ? cur.drills?.[speedView.callKey] ?? [] : [];
+        next = completeSpeedRotation(next, st.speedRotation?.results?.[id], speedView, done);
+      }
       // Dual Use: Der Wochenwert bleibt immer im Session-Log. Nur der nach der bestehenden Logik fällige
       // Messpunkt bekommt zusätzlich einen Checkpoint; die Karte wurde oben bereits unterdrückt.
       const linked = items.flatMap((it) => it.resolved).flatMap((r) => {
@@ -400,7 +408,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
   const t = useTimer();
   // Für heute löschen (1.67): Mülleimer neben dem Stift der ersten Übung, nur bei Schwerpunkt und „Mehr vom Ordensziel“
   const trash = (i: number) => (it.fill && i === 0 ? { onTrash: dropSlot(ctx), trashHint: SLOT_HINT } : {});
-  if (!it.resolved.length && it.dropped?.length && !it.beast && !it.drills && !it.call) return <section className="card"><Dropped it={it} /></section>;
+  if (!it.resolved.length && it.dropped?.length && !it.beast && !it.drills && !it.call && !it.speed) return <section className="card"><Dropped it={it} /></section>;
   if (it.alt) return (
     <>
       <AltPick it={it} ctx={ctx} />
@@ -413,6 +421,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
       <PulseOffer blockId={b.id} ctx={ctx} session={session} />
     </>
   );
+  if (it.speed) return <SpeedCard view={it.speed} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "module" && it.call) return <CallCard call={it.call} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "module" && it.drills) return <ModuleCard it={it} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "contrast") {
@@ -602,6 +611,13 @@ export function SessionPreview(ctx: SessionCtx) {
               </div>
             );
           }
+          if (it.speed) return (
+            <div key={i} className="preview-group">
+              <div className="block-label amber">Schnelligkeit · {it.speed.title}</div>
+              <div className="preview-row"><span>{it.speed.dose}</span></div>
+              <div className="preview-row muted"><span>{it.speed.note}</span></div>
+            </div>
+          );
           if (it.call) return (
             <div key={i} className="preview-group">
               <div className="block-label amber">{it.call.def.name} · Stufe {it.call.levelName}</div>

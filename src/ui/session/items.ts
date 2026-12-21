@@ -2,6 +2,7 @@
 import { dirtySkills, lastTech, regressDrill } from "../../engine/technique";
 import { musclesOf } from "../../engine/volume";
 import { callView, type CallView } from "../../engine/call";
+import { speedCardView, type SpeedCardView } from "../../engine/speed";
 import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
@@ -18,7 +19,7 @@ import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
 
 /** Schwerpunkt-Slot oder „Mehr vom Ordensziel“ (beides module/sharpen) */
 export const isSlotBlock = (b: Block) => b.type === "module" && b.module === "sharpen";
@@ -128,6 +129,11 @@ export function collectItems(ctx: SessionCtx): Item[] {
   const otherItem = (b: Block): Item => {
     // Mehr vom Ordensziel: nur, wenn es kein Junk-Volumen wäre (sonst fällt der Platzhalter weg)
     if (isFillMarker(b)) { const g = goalFill(ctx, b); return g ? { ...g.item, fill: g.title } : { block: b, resolved: [] }; }
+    // Kensei-Speed-Pilot (1.83): Domäne und Fallback werden erst hier gegen das echte Tagesprofil aufgelöst.
+    if (b.type === "module" && b.module === "sharpen" && b.variant === "speed" && b.speedDomain) {
+      const speed = speedCardView(ctx.state, ctx.block, ctx.week, ctx.roleKey, b, ctx.profile, ctx.reduced || !!b.short, ctx.date);
+      return { block: b, resolved: [], ...(speed ? { speed } : {}) };
+    }
     // Schwerpunkt Skill (1.51): die schwächste(n) Dimension(en) auf den nächsten Stern hin, als echte Übung zum Loggen
     if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") return skillItems(ctx, b, role.skillDims)[0] ?? { block: b, resolved: [] };
     if (b.type === "module" && b.module === "call") return { block: b, resolved: [], call: callView(b, ctx.state.user, ctx.week, ctx.profile, { deload: ctx.reduced }) ?? undefined };
@@ -237,7 +243,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     });
   });
   if (ctx.block.unilateral) unilateralize(split, ctx);
-  const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.dropped?.length);
+  const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length);
   return items;
 }
 
