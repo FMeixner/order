@@ -117,8 +117,11 @@ Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tag
 - **Zwei-Tage-Woche** (zwei Rollen) wird mit umgebaut.
 - Gates: Reinheit (Kraft ≥ 40 %) muss auf der Befüllung für Studio halten; für Unterwegs ist sie nicht gefordert (Ersatz).
 
-## Offene Entscheidungen (Friedrich)
-- Halbwertszeit 10 Wochen und Malus 0,5 als Startwerte?
+## Entscheidungen (Friedrich, 21.12.2026)
+- Pilot: Smith.
+- Ergänzungen: Halbwertszeit 10 Wochen, Malus k = 0,5, `prefer` +2.
+- Hauptlifts in Kraft-Orden: Viertel-Abzug, Halbwertszeit 26 Wochen, `prefer` +1.
+- Alle Werte sind Startwerte; Nachjustieren im Rückblick (Paket 7).
 
 ## Evidenz (vor Aufnahme in `references.json` prüfen)
 - Variation: moderate, systematische Übungsvariation schadet der Hypertrophie nicht und kann regional helfen; zufälliger Dauerwechsel eher nicht (Fonseca et al., 2014; Kassiano et al., 2022). **Ungeprüft.**
