@@ -320,7 +320,7 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
   const build = (d1: "full" | 1 | 0, d2: "full" | 1 | 0): Focus => {
     const out = { ...base.roles };
     const slottedRoles = new Set<string>();
-    const isSlot = (x: Block) => x.type === "module" && x.module === "sharpen";
+    const isSlot = (x: Block): x is Extract<Block, { type: "module" }> & { module: "sharpen" } => x.type === "module" && x.module === "sharpen";
     const put = (rk: string, domain: string, start: boolean, short = false): boolean => {
       const speed = kenseiSpeed && domain === "speed";
       let shortened = speed ? false : short;

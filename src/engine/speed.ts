@@ -132,7 +132,6 @@ export function speedCardView(
   block: Extract<Block, { type: "module" }>,
   profile: EquipmentProfile,
   reduced: boolean,
-  date: string,
 ): SpeedCardView | null {
   const domain = block.speedDomain;
   if (!domain) return null;

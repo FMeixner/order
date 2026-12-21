@@ -131,7 +131,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     if (isFillMarker(b)) { const g = goalFill(ctx, b); return g ? { ...g.item, fill: g.title } : { block: b, resolved: [] }; }
     // Kensei-Speed-Pilot (1.83): Domäne und Fallback werden erst hier gegen das echte Tagesprofil aufgelöst.
     if (b.type === "module" && b.module === "sharpen" && b.variant === "speed" && b.speedDomain) {
-      const speed = speedCardView(ctx.state, ctx.block, ctx.week, ctx.roleKey, b, ctx.profile, ctx.reduced || !!b.short, ctx.date);
+      const speed = speedCardView(ctx.state, ctx.block, ctx.week, ctx.roleKey, b, ctx.profile, ctx.reduced || !!b.short);
       return { block: b, resolved: [], ...(speed ? { speed } : {}) };
     }
     // Schwerpunkt Skill (1.51): die schwächste(n) Dimension(en) auf den nächsten Stern hin, als echte Übung zum Loggen

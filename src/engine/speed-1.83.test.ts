@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EQUIPMENT_PRESETS, emptyState, migrate } from "../store";
-import type { AppState, Block, EquipmentProfile, Focus, PlanBlock, Session, SpeedCardView as SpeedCardViewType, SpeedDomain, SpeedMode, SpeedResult } from "../types";
+import type { AppState, Block, EquipmentProfile, Focus, PlanBlock, Session, SpeedDomain, SpeedMode, SpeedResult } from "../types";
 import { dayRoleMap } from "./plan";
 import { toggleMod, setSkip } from "./dayadj";
 import { setDeload } from "./deload";
@@ -43,7 +43,7 @@ function viewFor(domain: SpeedDomain, weekKey: string, sessionId: string, mode?:
     valueLabel: "Test", rounds: 1, callKey: reactive ? "ca:speed_klinge" : undefined,
   };
 }
-function resultFor(view: SpeedCardViewType): SpeedResult {
+function resultFor(view: SpeedCardView): SpeedResult {
   const reactive = view.domain === "reactive";
   const bike = view.mode === "bikeStart" || view.mode === "bikeFly";
   return {
@@ -203,17 +203,17 @@ describe("Speed-Protokolle und Fallbacks 1.83", () => {
 
   it("Speed-CallView nutzt Lernweg, Pace und schwertlosen Fallback", () => {
     const state = stateFor();
-    const sword = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: true }), false, "2026-12-21")!;
+    const sword = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: true }), false)!;
     expect(sword.call?.variant).toBe("speed_klinge");
     expect(sword.call?.rounds).toBe(4);
     expect(sword.call?.gap).toEqual([2.5, 4]);
     expect(sword.call?.pool).toContain("Zorn rechts");
     expect(sword.call?.pool).toContain("Scheitel");
 
-    const direction = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: false }), false, "2026-12-21")!;
+    const direction = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: false }), false)!;
     expect(direction.call?.variant).toBe("speed_schritte");
     expect(direction.mode).toBe("directionCalls");
-    const reduced = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: true }), true, "2026-12-21")!;
+    const reduced = speedCardView(state, block, 1, "druecken", moduleFor("reactive"), profile({ sword: true }), true)!;
     expect(reduced.call?.rounds).toBe(2);
   });
 

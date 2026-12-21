@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.83.1] (2026-12-21)
+
+### Behoben
+- **Build-Fehler in 1.83.0 behoben:** Falschen Typimport, ungenutzten Datumsparameter und drei fehlerhafte Typverengungen korrigiert. Die Speed-Rotation und ihre Trainingslogik bleiben unverändert.
+
 ## [1.83.0] (2026-12-21)
 
 ### Neu
