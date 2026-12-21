@@ -545,7 +545,10 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Intensiv und Kein Platz bleiben ausdrücklich eligible, der Prep wandert nicht auf andere Rollen.
   const prepDays = dayRoleMap(state, b, shaped, week).map((d) => {
     const m = dayMods(state, b, week, d.role, d.day);
-    return { role: d.role, eligible: !m.short && !m.quiet && !m.gentle && !m.skip };
+    // Schwert am Ort des Tages (auch bei umgestelltem Ort der Einheit)
+    const pid = state.profileFor?.[`${b.id}:${week}:${d.role}`] ?? d.profileId;
+    const sword = !!state.equipment.find((e) => e.id === pid)?.has.sword;
+    return { role: d.role, eligible: !m.short && !m.quiet && !m.gentle && !m.skip, sword };
   });
   shaped = limitKenseiSwordPrep(shaped, prepDays);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.

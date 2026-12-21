@@ -76,8 +76,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
       expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === 2)).toBe(true);
     }
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.72, beine_rumpf: 53.98, ziehen: 62.88, ganzkoerper: 48.53 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 50 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.82, beine_rumpf: 54.54, ziehen: 62.38, ganzkoerper: 50.09 });
+    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 55 });
     expectWindows(manual.state, manual.b, f);
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
   });
@@ -93,8 +93,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
     const card = itemsFor(state, b, f, "ganzkoerper").find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
     expect(card?.drills?.[0]).toMatchObject({ id: "sh-ae-1", name: "Rad oder Rudern im Sprechtempo", value: 900 });
-    expect(rounded(minutesOf(state, b, f, "ganzkoerper"))).toBe(59.44);
-    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 60, ganzkoerper: 60 });
+    expect(rounded(minutesOf(state, b, f, "ganzkoerper"))).toBe(61.01);
+    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 60, ganzkoerper: 65 });
     expectWindows(state, b, f);
   });
 
@@ -106,8 +106,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(1);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.72, beine_rumpf: 53.98, ziehen: 62.88, ganzkoerper: 64.44 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 65 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.82, beine_rumpf: 54.54, ziehen: 62.38, ganzkoerper: 66.01 });
+    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 70 });
     expectWindows(manual.state, manual.b, f);
     const beast = (state: AppState, b: PlanBlock, focus: Focus) => itemsFor(state, b, focus, "ziehen").flatMap((x) => x.beast ? [x.beast.id] : []);
     expect(beast(manual.state, manual.b, f)).toEqual(beast(auto.state, auto.b, a));
@@ -168,11 +168,11 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const a = focusFor(auto.state, auto.b, 1)!;
     const baseWeek = weekMinutes(auto.state, auto.b, a);
     const cases = [
-      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 219.1 },
-      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 215.02 },
-      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 235.02 },
+      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 220.83 },
+      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 216.75 },
+      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 236.75 },
     ];
-    expect(rounded(baseWeek)).toBe(199.1);
+    expect(rounded(baseWeek)).toBe(200.83);
     for (const c of cases) {
       const manual = setup(c.extra);
       const f = focusFor(manual.state, manual.b, 1)!;

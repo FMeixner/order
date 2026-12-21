@@ -1,0 +1,112 @@
+# Umbau Pool-Slots (Vorgabe, Friedrich, 21.12.2026)
+
+Ziel: Orden beschreiben künftig **Bewegungsaufgaben**, nicht Übungen. Ein Slot sagt „Oberkörper drücken, horizontal“; die Übung kommt aus einem Pool. Der Pool ist zugleich die Ersatzleiter am Ort und die Liste zum selbst Tauschen. Ein Variabilitätsgewicht sorgt dafür, dass die Spitzenübung eines Pools nach längerer Nutzung beim nächsten Ordenswechsel nach unten rutscht und ein bis zwei Orden später wiederkommt.
+
+**Pilot:** Kensei bleibt, wie er ist. Der **Folgeorden nach Kensei** wird als erster Orden vollständig aus Pool-Slots gebaut. Alle anderen Orden bleiben bis zum Rückblick nach dem Pilot unverändert.
+
+Ein Paket je Release, in dieser Reihenfolge. Erledigte Pakete hier mit Version und Datum abhaken.
+
+## Leitlinien (gelten unverändert weiter)
+- Vorrang für tiefe Dehnung und vollen Bewegungsumfang; beidseitig vor einseitig; lieber 4 Sätze einer Übung als 2 + 2.
+- Favoriten (`favorites.json`) entscheiden nur zwischen Gleichwertigen.
+- **Nomenklatur bleibt:** Keine Übung wird umbenannt. Neue Varianten sind eigene Katalogeinträge.
+- Laufende Phasen sind eingefroren; Pools wirken erst ab der nächsten Befüllung.
+- Usability: Der Nutzer sieht eine Übung, nicht einen Pool. Pool und Begründung nur auf Wunsch (Details, „i“).
+
+## Datenmodell
+
+### `data/modules/pools.json` (neu, ersetzt auf Dauer `swaps.json`)
+```json
+{
+  "push_h": {
+    "name": "Drücken horizontal",
+    "muscles": {"Brust": 1, "Trizeps": 0.5, "Schulter vorn": 0.5},
+    "members": [
+      {"name": "DB Bench Press", "stretch": 3, "bilateral": true},
+      {"name": "Ring Push-Up", "stretch": 3, "bilateral": true},
+      {"name": "Cable Chest Press", "stretch": 2, "bilateral": true},
+      {"name": "BB Bench Press", "stretch": 1, "bilateral": true},
+      {"name": "Push-Up (Deficit)", "stretch": 3, "bilateral": true},
+      {"name": "Band Chest Press", "stretch": 1, "bilateral": true}
+    ]
+  }
+}
+```
+- **Reihenfolge der `members` = Grundrang** (Qualität nach den Leitlinien). Die Tags (`stretch` 1–3, `bilateral`) machen den Rang nachvollziehbar und prüfbar; sie ersetzen ihn nicht.
+- Startbestand: die 28 Tauschgruppen aus `swaps.json`, aufgeteilt nach Muster (horizontal/vertikal drücken und ziehen, Kniebeuge, Hüftstreckung, einbeinig, Isolation je Muskel, Rumpf, Sprung, Wurf, Tragen). Erwartung: 35–45 Pools.
+- Ersatz ohne Gerät bleibt Sache der Übung (`instead`, Zwilling, Körpergewicht mit Weste) und greift erst, wenn **kein** Mitglied des Pools am Ort geht.
+
+### Slot im Orden
+```json
+{"id": "xx-d-1", "pool": "push_h", "core": true, "sets": 4, "reps": "6-10", "prog": "double", "rest": 120,
+ "prefer": ["Cable Chest Press"], "avoid": ["Band Chest Press"]}
+```
+- `prefer`/`avoid`: Orden-Gewichtung im Pool (Kraft-Orden zieht etwa die Langhantel nach oben).
+- `fixed: "Name"` als Ausnahme für Messpunkte, Skill-Leitern und Ordens-Signaturen (Kensei-Typ, Schwert). Muss im Orden begründet werden (`why`).
+- Dosis bleibt am Slot. Übungsspezifisches (je Seite, Halten statt Wiederholungen, Leiter) trägt das Pool-Mitglied: `{"name": "...", "reps": "8-12/Seite"}` überschreibt nur die Form, nicht das Volumen.
+
+## Auswahl (Befüllung)
+
+**Wann:** genau einmal beim Start einer Ordensphase (und bei „Übernehmen“). Ergebnis wird im `PlanBlock` gespeichert:
+```ts
+PlanBlock.fill = { [slotId]: string[] }   // gerankte Liste je Slot, für die Phase eingefroren
+```
+Gespeichert wird die **ganze Rangliste**, nicht nur der Sieger: An jedem Ort gilt das erste Mitglied, das dort geht. So bleibt die Übung je Ort über die Phase stabil (Progression), und Unterwegs steigt man in derselben Reihenfolge ab.
+
+**Score je Mitglied:**
+```
+score = Grundrang + Ordensgewicht − Variabilitätsmalus
+```
+- Grundrang: aus der Reihenfolge, linear (erstes Mitglied = n, letztes = 1).
+- Ordensgewicht: `prefer` +2, `avoid` −3.
+- Variabilitätsmalus: siehe unten.
+- Nebenbedingungen bei der Befüllung der ganzen Woche: dieselbe Übung nicht in zwei Slots eines Tages; keine zwei Maschinen/Kabel als Superset; Superset-Teile gleiche Satzzahl; Explosives vor Ausdauer.
+
+## Variabilitätsgewicht
+
+**Belastungskonto (Exposure) je Übung** aus dem Session-Log (`sessions[].entries`, Schlüssel `slot|Name`): je Kalenderwoche, in der die Übung mindestens einen erledigten Satz hatte, +1. Ältere Wochen zählen weniger:
+```
+E(x) = Σ_Wochen 0,5^(Wochen_her / H)        H = Halbwertszeit, Start 10 Wochen
+Malus(x) = k · E(x)                          k = 0,5
+```
+**Kalibrierungsziel (wird als Test festgeschrieben):**
+- Slayer mit DB Bench Press, 10 Wochen → beim nächsten Orden liegt DB Bench Press im Pool „Drücken horizontal“ **nicht mehr auf Platz 1**, aber in den Top 3.
+- Ein Orden mit anderer Spitze, danach ist DB Bench Press **wieder auf Platz 1**.
+- Eine Übung, die nur am Ort „Unterwegs“ lief (Ersatzleiter), zählt nur zur Hälfte: Sie war nicht gewählt.
+
+**Dämpfung:** Kernübungen in Kraft-Orden (`core` und `goals.primary = strength`) bekommen nur den halben Malus, weil Spezifität dort Vorrang hat. Bewusst offen lassen und im Pilot prüfen.
+
+**Begründung sichtbar:** Unter „Details“ einer Übung: „Gewählt aus Drücken horizontal. DB Bench Press lief die letzten 10 Wochen, deshalb diesmal Cable Chest Press.“
+
+## Betroffene Stellen im Code
+| Bereich | Änderung |
+|---|---|
+| `resolve.ts` | Pool-Slot: Rangliste aus `fill` durchlaufen, erstes verfügbares Mitglied; danach bisherige Ersatzleiter (`twinOf`, `instead`, Notfall). |
+| `swapOptions` | Tauschliste = Pool des Slots (Mitglieder, verfügbare zuerst). |
+| `plan.ts` / `klammer.ts` | Befüllung beim Phasenstart, `PlanBlock.fill`, Exposure-Berechnung (neu: `engine/pools.ts`). |
+| `weekplan.ts` | eingefrorene `fill` respektieren; alte Phasen ohne `fill` laufen weiter mit festen Namen. |
+| `axes.ts`, `axes.test.ts` | Reinheits-Gate auf die aufgelöste Befüllung für drei Referenzprofile (Studio, Zuhause, Unterwegs). |
+| `scripts/validate.mjs` | Pools prüfen (Mitglieder im Katalog, Tags vollständig); Pool-Orden über eine Referenzbefüllung auf Superset-, Satzzahl- und Explosiv-Regeln. |
+| `duration.ts`, `volume.ts` | Schätzung über die Referenzbefüllung. |
+| `progression.ts` | unverändert (Historie je Übungsname über alle Orte); Startgewicht neuer Spitzen über `transfer.json`. |
+| UI | Details-Zeile „Gewählt aus …“, Tauschliste aus dem Pool; keine neuen Blöcke auf der Heute-Karte. |
+| `docs/ORDER-FORMAT.md` | Slot-Format `pool`, `prefer`, `avoid`, `fixed`. |
+
+## Pakete
+1. [ ] **Pools anlegen:** `pools.json` aus `swaps.json` und `muscles.json`, Tags `stretch`/`bilateral`, Validierung. Keine Verhaltensänderung.
+2. [ ] **Pool-Slots auflösen:** `pool` im Slot-Format, Auflösung ohne Variabilität, Tauschliste aus dem Pool. Tests mit einem synthetischen Orden.
+3. [ ] **Befüllung und Einfrieren:** `PlanBlock.fill` beim Phasenstart, Details-Zeile „Gewählt aus …“. Migration: alte Phasen bleiben ohne `fill`.
+4. [ ] **Variabilitätsgewicht:** `engine/pools.ts` (Exposure, Malus), Kalibrierungstests (Szenario Slayer → Knight → Slayer).
+5. [ ] **Gates auf der Befüllung:** Reinheit, Superset-, Satzzahl- und Explosiv-Regeln für Pool-Orden.
+6. [ ] **Pilot-Orden:** Folgeorden nach Kensei vollständig aus Pool-Slots; `fixed` nur mit Begründung.
+7. [ ] **Rückblick nach dem Pilot** (4–6 Wochen): Halbwertszeit und Dämpfung nachjustieren, dann Rollout je Orden.
+
+## Offene Entscheidungen (Friedrich)
+- Welcher Orden ist der Pilot-Folgeorden (Kensei-Nachfolger: Acrobat, Slayer, Smith, Pugilist)?
+- Halbwertszeit 10 Wochen und Malus 0,5 als Startwerte?
+- Dämpfung für Kernübungen in Kraft-Orden: halb oder gar kein Malus?
+
+## Evidenz (vor Aufnahme in `references.json` prüfen)
+- Variation: moderate, systematische Übungsvariation schadet der Hypertrophie nicht und kann regional helfen; zufälliger Dauerwechsel eher nicht (Fonseca et al., 2014; Kassiano et al., 2022). **Ungeprüft.**
+- Gedehnte Position: Training in langer Muskellänge zeigt teils mehr Hypertrophie (Maeo et al., 2021; Pedrosa et al., 2022). **Ungeprüft.**
+- Das Variabilitätsgewicht selbst ist eine Setzung, kein belegter Wert.

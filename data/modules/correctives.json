@@ -284,6 +284,7 @@
     "kensei_prep": [
       "dm-wrist",
       "wu-elbow",
+      "wu-wallslide",
       {
         "id": "wu-ring-pushup",
         "name": "Ring Push-Up",
@@ -296,6 +297,13 @@
       "dm-glide",
       "dm-still",
       "wu-dislocate",
+      "dm-wrist",
+      "wu-elbow"
+    ],
+    "kensei_steps": [
+      "dm-glide"
+    ],
+    "kensei_wrist": [
       "dm-wrist"
     ],
     "roller": [

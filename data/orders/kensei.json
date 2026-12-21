@@ -17,7 +17,7 @@
   "week_4": ["druecken", "beine_rumpf", "ziehen", "ganzkoerper"],
   "week_3": ["druecken", "beine_rumpf", "ziehen"],
   "two_day": [
-    {"name": "Ganzkörper A", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "lower_prep"], "cooldown": ["cd_lower"], "skillDims": ["legs", "push"], "blocks": [
+    {"name": "Ganzkörper A", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "lower_prep", "kensei_prep"], "cooldown": ["cd_lower"], "skillDims": ["legs", "push"], "blocks": [
         {"type": "single", "slot": {"id": "ke-b-1-z1", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "ke-g-4-z1", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ke-d-1-z1", "core": true, "name": "Ring Dip", "sets": 4, "reps": "6-10", "prog": "double", "rest": 120}},
@@ -29,7 +29,7 @@
         {"type": "single", "slot": {"id": "ke-g-1-z1", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
         {"type": "single", "slot": {"id": "ke-g-3-z1", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}}
     ]},
-    {"name": "Ganzkörper B", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_general"], "skillDims": ["legs", "push"], "blocks": [
+    {"name": "Ganzkörper B", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep", "kensei_prep"], "cooldown": ["cd_general"], "skillDims": ["legs", "push"], "blocks": [
         {"type": "single", "slot": {"id": "ke-g-4-z2", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ke-b-1-z2", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 3, "reps": "6-10", "prog": "double", "rest": 150}},
         {"type": "single", "slot": {"id": "ke-d-3-z2", "name": "Ring Push-Up", "sets": 2, "reps": "8-15", "prog": "reps", "rest": 90}},
@@ -58,7 +58,7 @@
     },
     "beine_rumpf": {
       "name": "Beine und Rumpf", "location": "gym", "minutes": 50, "skillDims": ["legs"],
-      "warmup": ["short_base", "sword_prep", "lower_prep"], "cooldown": ["cd_lower"],
+      "warmup": ["short_base", "sword_prep", "lower_prep", "kensei_wrist"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "ke-b-1", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 3, "reps": "6-10", "prog": "double"}, "explosive": {"id": "ke-b-1x", "name": "Box Jump", "home": "Squat Jump", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
@@ -89,7 +89,7 @@
     },
     "ganzkoerper": {
       "name": "Ganzkörper", "location": "home", "minutes": 45,
-      "warmup": ["short_base", "sword_prep", "full_prep"], "cooldown": ["cd_general"],
+      "warmup": ["short_base", "sword_prep", "full_prep", "kensei_sword", "kensei_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "superset", "rest": 90, "slots": [
@@ -102,7 +102,7 @@
       ]
     },
     "bonus": {
-      "name": "Bonus: Handstand und Pump", "location": "home", "minutes": 25, "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
+      "name": "Bonus: Handstand und Pump", "location": "home", "minutes": 25, "warmup": ["short_base", "shoulder_prep", "kensei_wrist"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "single", "slot": {"id": "bx-ke-hs", "name": "Wall Handstand (Chest to Wall)", "kind": "hold", "hold": 30, "max": 60, "step": 5, "sets": 4, "prog": "hold", "rest": 60}},
         {"type": "single", "slot": {"id": "bx-ke-ls", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 4, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"], "rest": 60}},

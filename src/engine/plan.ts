@@ -1071,24 +1071,26 @@ export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | 
   return [...base, ...extra].filter((d) => !off.has(d.id));
 }
 
-/** Sword-Prep an den beiden verankerten Kensei-Rollen Drücken und Ziehen. Jede geeignete Rolle behält
-    ihren eigenen vollen Prep; nicht geeignete oder nicht verankerte Rollen fallen auf den klassischen Kern zurück.
-    Derselbe Role-Key kann in der gespeicherten Fokus-Struktur keine zwei verschiedenen Warm-ups tragen. Bei einem
-    doppelten Schlüssel entfällt der Sword-Prep daher für beide Termine, statt unbemerkt zweimal ausgegeben zu werden. */
-export function limitKenseiSwordPrep(f: Focus, days: { role: string; eligible: boolean }[]): Focus {
-  const roles = { ...f.roles };
-  const seen = new Set<string>();
+/** Kensei-Warm-up-Balance (1.85, Friedrich): Sword-Prep läuft an höchstens zwei Tagen der Woche, bevorzugt Drücken,
+    dann Ziehen, dann Ganzkörper, und nur dort, wo der Ort des Tages ein Schwert hat und der Tag nicht Kurz, Leise,
+    Schonend oder ausgefallen ist. Kommen so weniger als KENSEI_SWORD_MIN Tage zusammen, entfällt der Sword-Prep
+    für die ganze Woche: ein einzelner Termin trägt den Skillerhalt nicht und kostet nur Vorbereitungszeit.
+    Rollen ohne Sword-Prep behalten den Gleitschritt als schwertfreie Fußarbeit (kensei_steps). Derselbe Role-Key
+    kann keine zwei Warm-ups tragen; doppelt vorkommende Rollen bekommen deshalb keinen Sword-Prep. */
+export const KENSEI_SWORD_MIN = 2;
+const KENSEI_SWORD_ORDER = ["druecken", "ziehen", "ganzkoerper"];
+export function limitKenseiSwordPrep(f: Focus, days: { role: string; eligible: boolean; sword?: boolean }[]): Focus {
   const occurrences = new Map<string, number>();
   for (const d of days) occurrences.set(d.role, (occurrences.get(d.role) ?? 0) + 1);
+  const ok = new Set(days.filter((d) => d.eligible && d.sword !== false && (occurrences.get(d.role) ?? 0) === 1
+    && f.roles[d.role]?.warmup?.includes("kensei_sword")).map((d) => d.role));
+  let chosen = KENSEI_SWORD_ORDER.filter((rk) => ok.has(rk)).slice(0, 2);
+  if (chosen.length < KENSEI_SWORD_MIN) chosen = [];
+  const roles = { ...f.roles };
   let changed = false;
-  for (const d of days) {
-    if (seen.has(d.role)) continue;
-    seen.add(d.role);
-    const role = roles[d.role];
-    if (!role?.warmup?.includes("kensei_sword")) continue;
-    const anchored = d.role === "druecken" || d.role === "ziehen";
-    if (anchored && (occurrences.get(d.role) ?? 0) === 1 && d.eligible) continue;
-    roles[d.role] = { ...role, warmup: role.warmup.filter((l) => l !== "kensei_sword") };
+  for (const [rk, role] of Object.entries(f.roles)) {
+    if (!role.warmup?.includes("kensei_sword") || chosen.includes(rk)) continue;
+    roles[rk] = { ...role, warmup: role.warmup.map((l) => (l === "kensei_sword" ? "kensei_steps" : l)) };
     changed = true;
   }
   return changed ? { ...f, roles } : f;
@@ -1191,14 +1193,25 @@ export const KENSEI_SWORD_CAP = 420;
 /** Kensei-Prep in der vorhandenen Warm-up-Auswahl. Leise und eigene Listen bleiben unangetastet. */
 function kenseiPrepDrills(role: Role, p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] | null {
   const lists = role.warmup ?? [];
-  const classic = lists.includes("kensei_prep"), sword = lists.includes("kensei_sword");
-  if ((!classic && !sword) || p?.quiet) return null;
+  const classic = lists.includes("kensei_prep"), sword = lists.includes("kensei_sword"), steps = lists.includes("kensei_steps");
+  const wrist = lists.includes("kensei_wrist");
+  if ((!classic && !sword && !wrist) || p?.quiet) return null;
+  // Beintag mit Stütz (L-Sit): Handgelenk vorn, sonst das normale Tages-Warm-up.
+  if (!classic && !sword) {
+    const w = DRILL_BY_ID.get("dm-wrist");
+    const rest = dayDrills(role, "wu", p, week, mob).filter((d) => d.id !== "dm-wrist");
+    return [...(w ? [drillView(w, week)] : []), ...rest];
+  }
 
   if (sword && p?.has.sword) {
     // Datenreihenfolge: zwei Schritt-Drills, dann Ausschultern und Wrist Prep als fester Abschluss.
+    // 1.85: ein Schritt-Drill je Tag (A-Woche Gleitschritt, B-Woche Stillschritt), dann die Skill-Mitte,
+    // zum Schluss Schulter (Ausschultern), Handgelenk und Ellbogen für die Ringe.
     const frame = DRILL_LISTS.kensei_sword ?? [];
-    const opening = frame.slice(0, 2).map((d) => drillView(d, week));
-    const closing = frame.slice(2).map((d) => drillView(d, week));
+    const steps = frame.filter((d) => d.id === "dm-glide" || d.id === "dm-still");
+    const step = steps[isAWeek(week) ? 0 : 1] ?? steps[0];
+    const opening = step ? [drillView(step, week)] : [];
+    const closing = frame.filter((d) => !steps.includes(d)).map((d) => drillView(d, week));
     const level = pathLevel("sword", user.skills);
     const echo = einnorden("sword", PATHS.sword.levels.slice(0, level)).map(slowDrill);
     const ab = isAWeek(week) ? "A" : "B";
@@ -1228,8 +1241,9 @@ function kenseiPrepDrills(role: Role, p: EquipmentProfile | undefined, user: Use
     if (out.length >= 4) break;
     if (!used.has(d.id)) { out.push(d); used.add(d.id); }
   }
-  // Ohne Schwert bleibt der klassische Drück-Kern erhalten und bekommt genau einen Gleitschritt dazu.
-  if (sword && !p?.has.sword) {
+  // Ohne Sword-Prep (kein Schwert am Ort oder zu selten in der Woche) bleibt der klassische Kern und bekommt genau
+  // einen Gleitschritt als schwertfreie Fußarbeit dazu.
+  if ((sword && !p?.has.sword) || steps) {
     const glide = DRILL_BY_ID.get("dm-glide");
     if (glide) out.push(drillView(glide, week));
   }

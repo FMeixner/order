@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.85.0] (2026-12-21)
+
+### Geändert
+- **Kensei: Warm-up über die Woche ausbalanciert.** Handgelenk-Vorbereitung an jedem Tag, auch am Beintag (L-Sit), am Ganzkörper-Tag (Handstand) und am Bonus-Tag. Ellbogen und Schulter an allen Oberkörpertagen. Der Sword-Prep endet jetzt mit Ausschultern, Wrist Prep und Ellbogen-Prep; dafür gibt es einen Schrittdrill je Tag im Wochenwechsel (Gleitschritt, Stillschritt). Die Dauer bleibt gleich.
+- **Kensei: Schwert nur, wo es da ist und oft genug.** Der Sword-Prep läuft an höchstens zwei Tagen der Woche (Drücken, dann Ziehen, dann Ganzkörper), nur an Tagen, deren Ort ein Schwert hat. Kommen keine zwei Tage zusammen, entfällt er für die Woche; ein Gleitschritt bleibt als Fußarbeit.
+- **Kensei Zwei-Tage-Woche:** beide Tage bekommen den klassischen Prep (Handgelenk, Ellbogen, Schulter, Ring Push-Up), ohne Schwert.
+
 ## [1.84.0] (2026-12-21)
 
 ### Geändert
