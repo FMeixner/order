@@ -32,6 +32,14 @@ export interface Resolved {
   chain?: string[];
   proposal?: boolean;
   missingEquipment: boolean;
+  /** Über eine instead-Kette ersetzt; Original und Notfallcharakter bleiben sichtbar */
+  replaced?: boolean;
+  emergency?: boolean;
+  activation?: boolean;
+  /** Notfallziele dieses Slots, die nicht als gleichwertige manuelle Swaps erscheinen */
+  emergencyAlts?: string[];
+  amrapSeconds?: number;
+  checkpoint?: string;
   loadable: boolean;
   /** Weste im Superset (1.46): dieselbe Weste wie der Partner (dessen Gewicht), Wiederholungen ab 6 */
   vestShared?: { partner: string; kg: number | null; reps?: number };
@@ -141,10 +149,30 @@ function loadOk(c: Choice, p: EquipmentProfile): boolean {
   return c.load !== "plate" || !!p.barbell || !!p.plates?.length || p.vest.length > 0;
 }
 
-/** Ersatz einer Übung, die am Ort nicht geht (Feld „instead“ in exercises.json) */
-export function insteadOf(name: string, p: EquipmentProfile, skills?: SkillSet): { name: string; sets?: number; reps?: string } | null {
-  if (available(name, p, skills)) return null;
-  return EXERCISES[name]?.instead?.find((x) => available(x.name, p, skills)) ?? null;
+/** Ersatz einer Übung, die am Ort nicht geht (Feld „instead“ in exercises.json).
+    Erst alle direkt verfügbaren Einträge in Kurationsreihenfolge, danach die rekursiven Ketten.
+    So bleibt eine verfügbare Bandvariante vor der Bodyweight-Notfalllösung; Zyklen brechen sicher ab. */
+export function insteadOf(name: string, p: EquipmentProfile, skills?: SkillSet, seen: ReadonlySet<string> = new Set()): Choice | null {
+  if (available(name, p, skills) || seen.has(name)) return null;
+  const path = new Set(seen);
+  path.add(name);
+  const alts = EXERCISES[name]?.instead ?? [];
+  const ordered = [...alts.filter((x) => !x.emergency), ...alts.filter((x) => x.emergency)];
+  // Direkte Ersatzübungen haben Vorrang vor rekursiven Umwegen; innerhalb dieser Ebene kommt der Notfall zuletzt.
+  for (const alt of ordered) if (available(alt.name, p, skills)) return alt;
+  for (const alt of ordered) {
+    const deep = insteadOf(alt.name, p, skills, path);
+    if (!deep) continue;
+    const sets = (alt.sets ?? 0) + (deep.sets ?? 0);
+    return {
+      ...alt, ...deep,
+      sets: sets || undefined,
+      reps: deep.reps ?? alt.reps,
+      emergency: deep.emergency ?? alt.emergency,
+      activation: deep.activation ?? alt.activation,
+    };
+  }
+  return null;
 }
 
 function slotNames(slot: Slot): string[] {
@@ -153,9 +181,15 @@ function slotNames(slot: Slot): string[] {
 }
 
 export function resolveSlot(slot: Slot, p: EquipmentProfile, reduced = false, swap?: string, skills?: SkillSet): Resolved | null {
-  const base = resolveBase(slot, p, reduced, skills);
+  let base = resolveBase(slot, p, reduced, skills);
+  let synthetic = false;
+  // Ein verfügbarer manueller Tausch darf auch eine sonst unauflösbare Katalogstelle retten.
+  if (!base && swap && available(swap, p, skills)) {
+    base = resolveBase({ ...slot, name: swap, home: null, reise: null, ladder: undefined, chain: undefined, finish: undefined, checkpoint: undefined, amrapSeconds: undefined }, p, reduced, skills);
+    synthetic = !!base;
+  }
   if (!base || !swap) return base;
-  if (swap === base.name) return { ...base, freeChosen: true };
+  if (!synthetic && swap === base.name) return { ...base, freeChosen: true };
   if (!available(swap, p, skills)) return { ...base, swapUnavailable: swap };
   const equip = equipOf(swap);
   let prog: Prog = base.prog;
@@ -163,54 +197,134 @@ export function resolveSlot(slot: Slot, p: EquipmentProfile, reduced = false, sw
   if (isLoadable(equip) && (prog === "reps" || prog === "none") && base.kind === "strength" && slot.prog !== "none") prog = "double";
   if ((prog === "double" || prog === "weight" || prog === "topset") && !isLoadable(equip)) prog = "reps";
   const loadable = isLoadable(equip) && (prog === "double" || prog === "weight" || prog === "topset");
-  return { ...base, key: `${slot.id}|${swap}`, name: swap, equip, prog, loadable, ladder: undefined, missingEquipment: false, swapped: true };
+  return {
+    ...base,
+    key: `${slot.id}|${swap}`,
+    name: swap,
+    equip,
+    prog,
+    loadable,
+    ladder: undefined,
+    ladderStart: undefined,
+    missingEquipment: false,
+    swapped: true,
+    replaced: false,
+    emergency: false,
+    activation: false,
+    finish: undefined,
+    cluster: undefined,
+    chain: undefined,
+    amrapSeconds: undefined,
+    checkpoint: undefined,
+    note: base.amrapSeconds ? undefined : base.note,
+    original: synthetic ? slot.name : base.original,
+    alts: slotNames(slot),
+  };
+}
+
+function collectEmergencyNames(name: string, out: Set<string>, seen: Set<string> = new Set()): void {
+  if (seen.has(name)) return;
+  seen.add(name);
+  for (const alt of EXERCISES[name]?.instead ?? []) {
+    if (alt.emergency) out.add(alt.name);
+    collectEmergencyNames(alt.name, out, seen);
+  }
 }
 
 function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?: SkillSet): Resolved | null {
-  let chosen: { c: Choice; tier: Tier } | null = null;
-  let fallback: { c: Choice; tier: Tier } | null = null;
+  let chosen: { c: Choice; tier: Tier; original: string; replaced: boolean } | null = null;
   let regressedFrom: string | undefined;
   const cands = VARIANT_ORDER.map((t) => ({ t, c: choiceFor(slot, t) })).filter((x): x is { t: Tier; c: Choice } => !!x.c);
-  // Erster Durchgang: Varianten des Ordens, die am Ort gehen (Hauptübung zuerst)
+  const emergencyAlts = new Set<string>();
+  for (const { c } of cands) {
+    if (c.emergency) emergencyAlts.add(c.name);
+    collectEmergencyNames(c.name, emergencyAlts);
+  }
+  for (const name of slot.ladder ?? []) collectEmergencyNames(name, emergencyAlts);
+
+  // Erster Durchgang: Varianten des Ordens, die am Ort gehen (Hauptübung zuerst).
   for (const { t, c } of cands) {
-    fallback = { c, tier: t }; // nichts machbar: die Variante mit dem wenigsten Equipment zeigen
+    // Als Notfall markierte Ordensvarianten sind der letzte kuratierte Ausweg, nicht der erste Reise-Fallback.
+    if (c.emergency) continue;
     const ladderHere = !!slot.ladder && (t === "gym" || c.name === slot.name);
     if (!skillOk(c.name, skills) && !ladderHere) {
-      // Skill fehlt: erst eine leichtere Variante derselben Übung, dann die nächste Alternative des Slots
+      // Skill fehlt: erst eine leichtere Variante derselben Übung, dann die nächste Alternative des Slots.
       const easier = regressions(c.name).find((n) => available(n, p, skills));
-      if (easier) { chosen = { c: { ...c, name: easier, load: undefined }, tier: t }; regressedFrom = c.name; break; }
+      if (easier) { chosen = { c: { ...c, name: easier, load: undefined }, tier: t, original: c.name, replaced: false }; regressedFrom = c.name; break; }
       continue;
     }
     if (!available(c.name, p)) continue;
-    if (loadOk(c, p)) { chosen = { c, tier: t }; break; }
-    // Zusatzlast fehlt: dieselbe Übung ohne Last, außer der Orden hat dafür eine eigene Variante (z. B. AMRAP statt 5er)
-    if (!cands.some((x) => x.c !== c && x.c.name === c.name && loadOk(x.c, p))) { chosen = { c: { ...c, load: undefined }, tier: t }; break; }
+    if (loadOk(c, p)) { chosen = { c, tier: t, original: c.name, replaced: false }; break; }
+    // Zusatzlast fehlt: dieselbe Übung ohne Last, außer der Orden hat dafür eine eigene Variante.
+    if (!cands.some((x) => x.c !== c && x.c.name === c.name && loadOk(x.c, p))) { chosen = { c: { ...c, load: undefined }, tier: t, original: c.name, replaced: false }; break; }
   }
-  // Zweiter Durchgang: Ersatz aus der Bibliothek (z. B. Deficit Push-Up ohne Griffe: Banded Push-Up, sonst Push-Up mit einem Satz mehr)
-  // Die Variante mit dem wenigsten Equipment zuerst: für diesen Fall hat der Orden sie vorgesehen
+
+  // Zweiter Durchgang: verfügbare direkte und rekursive Ersatzaktionen aus der Bibliothek. Direkte Katalog-Notfälle
+  // bleiben vor rekursiven Umwegen; die Variante mit dem wenigsten Equipment kommt zuerst.
   if (!chosen) for (const { t, c } of [...cands].reverse()) {
-    if (!skillOk(c.name, skills) && !(slot.ladder && (t === "gym" || c.name === slot.name))) continue;
+    if (c.emergency) continue;
+    // Fehlt der Skill und ist keine Regression verfügbar, darf die Katalogkette trotzdem einen verfügbaren
+    // aktivierenden Notfall finden (etwa Y-T-W statt Pull-Up). insteadOf prüft Skill und Equipment je Alternative.
     const alt = insteadOf(c.name, p, skills);
-    if (alt) { chosen = { c: { ...c, name: alt.name, load: undefined, sets: (c.sets ?? slot.sets ?? 1) + (alt.sets ?? 0), ...(alt.reps ? { reps: alt.reps } : {}) }, tier: t }; break; }
+    if (!alt) continue;
+    const sets = (c.sets ?? slot.sets ?? 1) + (alt.sets ?? 0);
+    chosen = {
+      c: {
+        ...c, ...alt,
+        name: alt.name,
+        load: undefined,
+        sets,
+        reps: alt.reps ?? c.reps ?? slot.reps,
+        emergency: alt.emergency ?? c.emergency,
+        activation: alt.activation ?? c.activation,
+      },
+      tier: t,
+      original: slot.name,
+      replaced: true,
+    };
+    break;
   }
-  const pick = chosen ?? fallback;
-  if (!pick) return null;
+  // Dritter Durchgang: erst jetzt ausdrücklich als Notfall markierte Ordensvarianten. Sie bleiben als Ersatz
+  // zum eigentlichen Slot sichtbar und verlieren dadurch auch Timer, Notiz und Checkpoint des Originals.
+  if (!chosen) for (const { t, c } of [...cands].reverse()) {
+    if (!c.emergency) continue;
+    if (!skillOk(c.name, skills) && !(slot.ladder && (t === "gym" || c.name === slot.name))) continue;
+    const direct = available(c.name, p, skills);
+    const alt = direct ? null : insteadOf(c.name, p, skills);
+    if (!direct && !alt) continue;
+    const choice: Choice = direct ? { ...c, load: loadOk(c, p) ? c.load : undefined, emergency: true } : {
+      ...c, ...alt!, name: alt!.name, load: undefined,
+      sets: (c.sets ?? slot.sets ?? 1) + (alt!.sets ?? 0),
+      reps: alt!.reps ?? c.reps ?? slot.reps,
+      emergency: true,
+      activation: alt!.activation ?? c.activation,
+    };
+    chosen = { c: choice, tier: t, original: slot.name, replaced: true };
+    break;
+  }
+  // Neue Invariante: keine nicht verfügbare aktive Karte und kein stiller Fallback auf das Ausgangsprofil.
+  if (!chosen) return null;
+  const pick = chosen;
   const c = pick.c;
-  // Zusatzlast (Weste oder Gürtel): die Übung bleibt dieselbe, nur die Last kommt dazu
   const equip: Equip = c.load === "plate" ? "plate" : equipOf(c.name);
-  const kind: SlotKind = (c as Choice & { kind?: SlotKind }).kind ?? slot.kind ?? "strength";
+  const kind: SlotKind = c.kind ?? slot.kind ?? "strength";
   let prog: Prog = c.prog ?? slot.prog ?? "none";
   if (c.load === "plate" && (prog === "reps" || prog === "ladder")) prog = "double";
-  // Leiter: fehlt der Skill für die erste Stufe, kommt eine leichtere davor; mit Skill startet sie höher
-  let ladder = pick.tier === "gym" || c.name === slot.name ? slot.ladder : undefined;
+
+  // Leiter: fehlt der Skill für die erste Stufe, kommt eine leichtere davor; mit Skill startet sie höher.
+  // Ein Ersatz über instead bekommt keine ungeprüfte Originalleiter mehr.
+  let ladder = !pick.replaced && (pick.tier === "gym" || c.name === slot.name) ? slot.ladder : undefined;
   if (ladder && !skillOk(ladder[0], skills)) {
     const easier = regressions(ladder[0]).find((n) => available(n, p, skills) && !ladder!.includes(n));
     if (easier) ladder = [easier, ...ladder];
   }
   if (regressedFrom && ladder) ladder = undefined;
-  // Stufen, die am Ort nicht gehen, durch ihren Ersatz tauschen (Länge bleibt, damit die Stufe passt)
-  if (ladder) ladder = ladder.map((n) => (available(n, p) ? n : insteadOf(n, p, skills)?.name ?? n));
-  if (ladder && new Set(ladder).size === 1) ladder = undefined; // alle Stufen ersetzt: keine Leiter mehr
+  // Stufen, die am Ort nicht gehen, durch ihren verfügbaren Ersatz tauschen; ohne Ersatz entfällt die Stufe.
+  if (ladder) {
+    ladder = ladder.map((n) => available(n, p, skills) ? n : insteadOf(n, p, skills)?.name)
+      .filter((n): n is string => !!n && available(n, p, skills));
+    if (!ladder.length || new Set(ladder).size === 1) ladder = undefined;
+  }
   if (prog === "ladder" && !ladder) prog = kind === "hold" ? "hold" : "reps";
   const loadable = isLoadable(equip) && (prog === "double" || prog === "weight" || prog === "topset");
   if ((prog === "double" || prog === "weight" || prog === "topset") && !isLoadable(equip)) prog = "reps";
@@ -231,20 +345,26 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     step: slot.step ?? (prog === "hold" ? 5 : prog === "minutes" ? 5 : 1),
     calibrate: slot.calibrate,
     interval: slot.interval,
+    amrapSeconds: !pick.replaced && c.name === slot.name ? slot.amrapSeconds : undefined,
+    checkpoint: !pick.replaced && c.name === slot.name ? slot.checkpoint : undefined,
     ladder,
     ladderStart: ladder ? ladderStart(ladder, skills) : undefined,
     regressedFrom,
     rest: compactRest(slot.rest ?? 90),
-    note: slot.note,
+    note: slot.amrapSeconds && pick.replaced ? undefined : slot.note,
     why: slot.why,
     finish: finishFor(slot, c.name, kind, loadable, equip),
     cluster: kind === "strength" && c.name === slot.name ? slot.cluster : undefined,
     chain: c.name === slot.name ? slot.chain : undefined,
     proposal: slot.proposal,
     guideRule: slot.guided,
-    missingEquipment: !chosen,
+    missingEquipment: false,
+    replaced: pick.replaced || undefined,
+    emergency: pick.replaced ? c.emergency : undefined,
+    activation: pick.replaced ? c.activation : undefined,
+    emergencyAlts: [...emergencyAlts],
     loadable,
-    original: c.name,
+    original: pick.original,
     alts: slotNames(slot),
   };
 }
@@ -269,6 +389,7 @@ export function swapOptions(r: Resolved, p: EquipmentProfile, skills?: SkillSet)
   // Geführt (etwa Seated Dip Machine statt Dip): das freie Original bleibt wählbar (1.50)
   if (!r.guided) out.delete(r.original);
   return [...out]
+    .filter((name) => !r.emergencyAlts?.includes(name))
     .map((name) => ({ name, available: available(name, p, skills) }))
     .sort((a, b) => Number(b.available) - Number(a.available) || a.name.localeCompare(b.name));
 }

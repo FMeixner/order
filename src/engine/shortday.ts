@@ -156,8 +156,12 @@ export function shortDay(f: Focus, roleKey: string, user: UserProfile, weekRoles
   if (hit) return hit;
   const roles: Record<string, Role> = JSON.parse(JSON.stringify(f.roles));
   const short = roles[roleKey];
+  // Feste AMRAP-Zeitfahrten sind am Kurztag keine kürzbare Kraftübung: Sie entfallen, werden nicht
+  // auf einen anderen Tag verschoben und lösen keinen Volumen-Ausgleich aus.
+  const amrapDropped = short.blocks.filter((b) => slotsOf(b).some((s) => s.amrapSeconds != null));
+  short.blocks = short.blocks.filter((b) => !slotsOf(b).some((s) => s.amrapSeconds != null));
   const others = (targets ?? weekRoles).filter((k) => k !== roleKey && roles[k]);
-  const before = weekVolume(weekRoles.map((k) => f.roles[k]).filter(Boolean));
+  const before = weekVolume(weekRoles.map((k) => k === roleKey ? short : f.roles[k]).filter(Boolean));
 
   // 1. Kurztag: die vier Kernübungen, Bestie und Schwerttraining eine Stufe kürzer, kurzes Warm-up.
   //    Auch Grundlagen- und Skill-Tage: Ihr Inhalt ist das Ziel des Tages, er bleibt (gefüllt wird mit dem Besten zuerst,
@@ -324,7 +328,7 @@ export function shortDay(f: Focus, roleKey: string, user: UserProfile, weekRoles
   const report: ShortDayReport = {
     role: roleKey,
     kept: short.blocks.flatMap(slotsOf).map((s) => s.name),
-    dropped: droppedBlocks.flatMap(slotsOf).map((s) => s.name),
+    dropped: [...amrapDropped, ...droppedBlocks].flatMap(slotsOf).map((s) => s.name),
     changes, unresolved,
     volume: Object.fromEntries(MUSCLES.map((m) => [m, [Math.round(before[m] ?? 0), Math.round(after[m] ?? 0)]])),
   };
@@ -338,6 +342,8 @@ export function shortDay(f: Focus, roleKey: string, user: UserProfile, weekRoles
 export function shortDeload(f: Focus, roleKey: string): Focus {
   const roles: Record<string, Role> = { ...f.roles };
   const r: Role = JSON.parse(JSON.stringify(f.roles[roleKey]));
+  // Auch Kurz in der Entlastung kennt keine feste AMRAP-Zeitfahrt; sie wird nicht zur Timer-Dauer umgerechnet.
+  r.blocks = r.blocks.filter((b) => !slotsOf(b).some((s) => s.amrapSeconds != null));
   const ranked = r.blocks.map((b, i) => ({ b, i, r: b.type === "beast" || (b.type === "module" && keptModule(b.module)) ? -1 : rank(b) })).filter((x) => x.r >= 0);
   const keep = new Set<Block>();
   for (const ab of ["A", "B"]) ranked.filter((x) => !x.b.rotation || x.b.rotation === ab).sort((a, c) => c.r - a.r || a.i - c.i).slice(0, SHORT_KEEP).forEach((x) => keep.add(x.b));

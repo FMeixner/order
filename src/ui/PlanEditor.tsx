@@ -239,7 +239,7 @@ function SlotField({ f, label, hint, value, auto, onChange }: { f: Focus; label:
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
         <option value="">Automatisch{auto?.domain ? `: ${domainName(auto.domain)}${auto.purpose ? ` · ${PURPOSE_LABEL[auto.purpose]}` : ""}` : slotEligible(f) ? ": mehr vom Ordensziel" : " (derzeit keiner)"}</option>
         {/* Kurze Orden (unter 45 Min) haben keinen Slot: nur Automatisch (mehr vom Ordensziel) oder Aus */}
-        {slotEligible(f) && Object.entries(SHARPEN).map(([id, d]) => <option key={id} value={id} disabled={interferes(f, id as DomainId) || coveredBy(f, id as DomainId)}>{d.name}{interferes(f, id as DomainId) ? " (widerspricht dem Ziel des Ordens)" : coveredBy(f, id as DomainId) ? " (trainiert der Orden schon)" : ""}</option>)}
+        {slotEligible(f) && Object.entries(SHARPEN).map(([id, d]) => <option key={id} value={id} disabled={interferes(f, id as DomainId)}>{d.name}{interferes(f, id as DomainId) ? " (widerspricht dem Ziel des Ordens)" : coveredBy(f, id as DomainId) ? " (vorhandenen Reiz vertiefen)" : ""}</option>)}
         <option value="off">Aus</option>
       </select>
     </Field>

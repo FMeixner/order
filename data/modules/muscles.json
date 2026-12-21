@@ -87,7 +87,10 @@
     "Hip Abduction Machine": {"Gesäß": 1},
     "Pec Deck": {"Brust": 1},
     "Rear Delt Fly Machine": {"Schultern": 1},
-    "Seated Leg Press": {"Quadrizeps": 1, "Gesäß": 0.5}
+    "Seated Leg Press": {"Quadrizeps": 1, "Gesäß": 0.5},
+    "Band Archer Row (One-Arm)": {"Rücken": 1, "Bizeps": 0.5, "Schultern": 0.5},
+    "Self-Resisted Curl": {"Bizeps": 1, "Unterarme": 0.5},
+    "Burpees in 60 s": {"Brust": 0.5, "Quadrizeps": 0.5, "Rumpf": 0.5}
   },
   "patterns": [
     ["neck|nacken", {"Nacken": 1}],

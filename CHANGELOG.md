@@ -2,6 +2,20 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.82.0] – 2026-12-21
+
+### Neu
+- **Ist-Wiederholungen für Körpergewicht:** Pull-Ups, Ring Rows, Archer-Varianten und weitere Bodyweight-Kraftübungen bekommen ein Eingabefeld für die tatsächlich geschafften Wiederholungen je Satz, auch bei Leiter, Double Progression, im Superset und mit Zusatzlast. Halten, Timer und Strecken bleiben unverändert; AMRAP verlangt weiterhin eine Zahl. Einfaches Antippen bucht weiter das Ziel, die eingetragene Zahl überschreibt es als Ist-Wert.
+- **Sword-Prep zweimal im Kensei:** Drücken und Ziehen erhalten jeweils den vollen Kurzschwert-Prep mit maximal 420 Sekunden, sofern der Tag dafür geeignet ist. Kurz, Leise, Schonend und „Fällt aus“ behalten ihren Vorrang. Andere Rollen, die Zwei-Tage-Form und andere Orden bleiben unverändert.
+- **Manuelle Schwerpunkte mit sichtbarer Wirkung:** Skill vertieft vorhandene Skill-Karten von zwei auf drei Sätze, ohne einen zweiten Block einzufügen. Ausdauer setzt trotz ordens-eigenem Skill genau einen lockeren Finisher. Beim Kensei-Piloten darf diese ausdrückliche Zusatzdosis das Rollenfenster bewusst verlängern; das Cap wird nur für die betroffene manuelle Fassung aus der echten Tagesdauer auf volle fünf Minuten aufgerundet. Automatik, Kurz, Deload, Zwei-Tage-Woche und andere Orden behalten ihre bisherigen Regeln, das Wochenbudget bleibt auf 25 % begrenzt.
+- **Burpees als Wochenkontakt und Messpunkt:** Kensei ersetzt 25 Burpees gegen die Bestzeit durch einen 60-Sekunden-AMRAP pro Woche. Bei Fälligkeit zählt dieselbe eingetragene Leistung zusätzlich für den vorhandenen Burpee-Messpunkt im 28-Tage-Rhythmus, ohne zweite Eingabekarte. Die Bestie am Ziehentag bleibt bestehen. Das Format misst eine Mischung aus anaerober Belastbarkeit, Kraftausdauer und Technik unter Ermüdung, nicht reine Maximalgeschwindigkeit.
+
+### Geändert
+- **Nur verfügbares Equipment als aktive Karte:** Die Auflösung nutzt verfügbare Ordensvarianten und kuratierte Katalogketten, reguläre Ersatzübungen vor aktivierenden Notfällen. Fehlt auch dafür die Grundlage, wird die Kraftübung sichtbar als entfallen gemeldet, statt eine nicht verfügbare Karte anzuzeigen. Ersatz und manuelle Tausche erben keine Burpee-Timer, Messpunkte oder Originalanleitungen.
+
+### Behoben
+- **Skill-Auswahl auch ohne Klimmzug-Skill:** Fehlt der Skill und ist keine leichtere Regression verfügbar, blockiert der Skillcheck nicht mehr die gesamte Katalogkette. Pull-Up und Chin-Up können dadurch unterwegs wieder einen verfügbaren Ersatz erhalten; ein regulärer Band Pulldown hat weiterhin Vorrang vor dem aktivierenden Y-T-W-Notfall.
+
 ## [1.81.0] – 2026-12-20
 
 ### Neu

@@ -17,7 +17,7 @@ import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
 import { dayMods, remembered } from "./dayadj";
-import { applySlots } from "./sharpen";
+import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
@@ -541,7 +541,8 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
-  // Kensei Sword-Prep nur am ersten geeigneten Drückentag; Intensiv und Kein Platz bleiben ausdrücklich eligible.
+  // Kensei Sword-Prep an beiden verankerten Rollen Drücken und Ziehen, jeweils nur an geeigneten Tagen;
+  // Intensiv und Kein Platz bleiben ausdrücklich eligible, der Prep wandert nicht auf andere Rollen.
   const prepDays = dayRoleMap(state, b, shaped, week).map((d) => {
     const m = dayMods(state, b, week, d.role, d.day);
     return { role: d.role, eligible: !m.short && !m.quiet && !m.gentle && !m.skip };
@@ -549,16 +550,17 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   shaped = limitKenseiSwordPrep(shaped, prepDays);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
-  let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b));
+  let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b, week));
   // Zwei-Tage-Woche: nur halten — der Schwerpunkt (Schwachstelle aufbauen) ruht diese Woche
   if (twoWeek) slotted = { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, { ...r, blocks: r.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")) }])) };
   const out = shortRoles.size ? { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, shortRoles.has(rk) ? { ...r, blocks: r.blocks.map((x) => (x.type === "module" && x.module === "sharpen" ? { ...x, short: true as const } : x)) } : r])) } : slotted;
   const edited = applyPairEdits(applyDrillEdits(out, state.drillEdits), state.pairEdits);
+  const windowed = expandKenseiManualWindows(state, b, week, edited);
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für
   // ausgefallene Tage nach dem Abschließen wieder heraus (erledigte Tage nehmen nichts mehr auf), und Langschwert
   // und Bestie, die ihm Platz gemacht hatten, standen plötzlich offen da.
-  const frozen = state.sessions.filter((s) => s.blockId === b.id && s.week === week && s.done && s.plan && edited.roles[s.role]);
-  return frozen.length ? { ...edited, roles: { ...edited.roles, ...Object.fromEntries(frozen.map((s) => [s.role, s.plan!])) } } : edited;
+  const frozen = state.sessions.filter((s) => s.blockId === b.id && s.week === week && s.done && s.plan && windowed.roles[s.role]);
+  return frozen.length ? { ...windowed, roles: { ...windowed.roles, ...Object.fromEntries(frozen.map((s) => [s.role, s.plan!])) } } : windowed;
 }
 
 setWeekFocus(focusFor);

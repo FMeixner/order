@@ -10,7 +10,9 @@ import { parseReps, type Resolved, swapKey, swapOptions } from "../../engine/res
 import { WARM_REST, warmupSets } from "../../engine/warmup";
 import { fmt, useTimer } from "../Timer";
 import { Desc, kg, Modal, Seg } from "../common";
+import { TestTimer } from "../TestTimer";
 import { boostOf, type SessionCtx, skillSet } from "./ctx";
+import { repsInputVisible } from "./reps";
 
 /** Übungen mit Aufwärmsätzen in dieser Einheit (Schlüssel → Anzahl) */
 export const WarmCtx = createContext<Map<string, number>>(new Map());
@@ -40,7 +42,7 @@ function SwapDialog({ r, ctx, onClose }: { r: Resolved; ctx: SessionCtx; onClose
       <div className="stack">
         <p className="muted small">Gilt für diese Stelle im Orden, immer an diesem Ort ({ctx.profile.name}). Satz- und Wiederholungsvorgaben bleiben, das Gewicht führt die App für jede Übung getrennt.</p>
         {(r.swapped || r.swapUnavailable) && (
-          <button className="btn wide" onClick={() => set(null)}>Zurück zum Original: {r.original}</button>
+          <button className="btn wide" onClick={() => set(null)}>Zurück zur automatischen Auswahl</button>
         )}
         {usable.length === 0 && <div className="muted small">Keine passende Alternative mit dem Equipment von „{ctx.profile.name}“.</div>}
         <div className="swap-list">
@@ -128,7 +130,8 @@ export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean;
   const w = opts.weight !== false && r.loadable && sug.weight != null ? ` · ${kg(sug.weight)}` : opts.weight !== false && opts.band ? ` · ${opts.band}` : "";
   // Kurzform für die Zeile (1.70): „3 × AMRAP“, der Zusatz („zum Einmessen“, „zuletzt 12“) steht in der offenen Karte
   const label = opts.short ? sug.repsLabel.replace(/^AMRAP\b.*$/, "AMRAP") : sug.repsLabel;
-  return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}` : `${r.sets} × ${label}${w}`;
+  const timed = r.amrapSeconds ? ` · ${fmt(r.amrapSeconds)}` : "";
+  return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}${timed}` : `${r.sets} × ${label}${w}${timed}`;
 }
 
 export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
@@ -144,9 +147,9 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   const rp0 = parseReps(r.reps ?? "");
   const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false, lo: sug.targetReps, hi: sug.targetReps } : rp0;
   const amrap = rp.amrap;
-  // Eigene Wiederholungen (1.79, Friedrich): Körpergewicht mit fester Vorgabe — die tatsächlich geschafften je Satz eintragen,
-  // ohne den Umweg über „Sehr leicht“ (der die Sätze verschiebt). Nicht im Superset (dort bleibt die kompakte Ansicht).
-  const repsEdit = r.kind === "strength" && !amrap && !r.loadable && r.prog === "reps" && !r.inSuperset;
+  // Eigene Wiederholungen (1.82): repetierbare Bodyweight-Kraftsätze unabhängig von Progression und Superset.
+  // Die Katalogübung zählt, nicht r.equip: Zusatzlast darf Gewicht und Ist-Reps gemeinsam anzeigen.
+  const repsEdit = repsInputVisible(r, sug.name, rp);
   const [more, setMore] = useState(false);
   /** Ein Gewicht pro Übung: das eingetragene, sonst der Vorschlag. Beim Top-Satz gilt es für Satz 1, die Back-off-Sätze rechnet die App. */
   const enteredW = entry.sets[0]?.weight ?? null;
@@ -250,11 +253,12 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   // Konkrete Vorgabe statt des Bereichs: „3 × 13 · 10 kg“. Der Bereich steht in den Details.
   const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
   const doseLabel =
-    r.kind === "timer" ? `${sug.minutes} Min`
+    (r.kind === "timer" ? `${sug.minutes} Min`
     : r.kind === "interval" && r.interval ? `${r.interval.rounds} × ${fmt(r.interval.work)} Arbeit, ${fmt(r.interval.rest)} Pause`
     : r.kind === "hold" ? `${r.sets} × ${sug.seconds} s`
     : concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${r.loadable && sug.weight != null ? ` · ${kg(sug.weight)}` : ""}`
-    : `${r.sets} × ${sug.repsLabel}`;
+    : `${r.sets} × ${sug.repsLabel}`)
+    + (r.kind === "strength" && r.amrapSeconds ? ` · ${fmt(r.amrapSeconds)}` : "");
   const showFb = r.prog !== "none" && (sets.some((x) => x.done) || !!entry.feedback || !!session?.done);
   // Vorausschau („→ bis 3 × 12, dann 27,5 kg“) gehört in die Details; Hinweise zum Heute (Pause) bleiben sichtbar
   const detailGap = sug.gap?.startsWith("→") ? sug.gap : undefined;
@@ -303,6 +307,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
           {r.proposal && <span className="tag">Vorschlag</span>}
           {r.guided && <span className="tag teal" title="Phase mit hoher Alltagslast">geführt</span>}
           {r.swapped && <span className="tag amber" title={`statt ${r.original}`}>getauscht</span>}
+          {r.replaced && <span className="tag amber" title={`statt ${r.original}`}>{r.emergency ? "Notfall" : "Ersatz"}</span>}
           {r.regressedFrom && <span className="tag" title={`statt ${r.regressedFrom}: Skill noch nicht abgehakt`}>leichter</span>}
           {r.finish && <span className="tag finish" title={finishText(r.finish)}>{FINISH_TAG[r.finish.kind]}</span>}
           {r.cluster && <span className="tag teal" title="Cluster-Satz">Cluster</span>}
@@ -322,7 +327,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         : note && <button className="ex-note" onClick={() => setNoteOpen(true)} aria-label={`Notiz bearbeiten: ${note}`}>{note}</button>}
       <button className="slot-dose" onClick={() => setMore((o) => !o)} aria-expanded={more} title="Details">
         {concrete ? <strong>{doseLabel}</strong> : doseLabel}
-        {(lastLine || concrete || detailGap || r.why || r.note || r.regressedFrom || r.swapped) && <span className="muted small"> {more ? "▴" : "▾"}</span>}
+        {(lastLine || concrete || detailGap || r.why || r.note || r.regressedFrom || r.swapped || r.replaced) && <span className="muted small"> {more ? "▴" : "▾"}</span>}
       </button>
       {more && (
         <div className="muted small slot-more">
@@ -332,6 +337,8 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
           {r.why?.map((w) => <div key={w}>{w}</div>)}
           {r.note && <div>{r.note}</div>}
           {r.swapped && <div>Statt {r.original}.</div>}
+          {r.replaced && <div>Unterwegs: neu statt ursprünglich, {r.name} statt {r.original}.</div>}
+          {r.emergency && <div className={r.activation ? "note warn small" : "small"}>{r.activation ? "Notfalllösung: aktiviert vor allem und ist nicht lastgleich." : "Notfalllösung: Reiz und Dosis können vom Original abweichen."}</div>}
           {r.regressedFrom && <div>Statt {r.regressedFrom}, bis der Skill sitzt (Setup › Können).</div>}
         </div>
       )}
@@ -342,9 +349,15 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         <div className="muted small">Satz 0 aufwärmen: {warmSets.map((w) => `${w.reps} × ${w.kg != null ? kg(w.kg) : "leicht"}`).join(", dann ")}{warmSets.every((w) => w.kg == null) ? " (halbes Gewicht)" : ""}</div>
       )}
       {swapOpen && <SwapDialog r={r} ctx={ctx} onClose={() => setSwapOpen(false)} />}
-      {r.swapUnavailable && <div className="muted small">Dein Tausch „{r.swapUnavailable}“ geht mit „{ctx.profile.name}“ nicht, heute deshalb das Original.</div>}
+      {r.swapUnavailable && <div className="muted small">Dein Tausch „{r.swapUnavailable}“ geht mit „{ctx.profile.name}“ nicht, heute deshalb die automatische Auswahl.</div>}
       {r.missingEquipment && <div className="note warn small">Für diese Übung fehlt im Profil „{ctx.profile.name}“ Equipment. Nimm eine passende Alternative.</div>}
       {sug.gap && !detailGap && <div className="gap-note small">{sug.gap}</div>}
+      {r.kind === "strength" && r.amrapSeconds && (
+        <div className="amrap-timer">
+          <TestTimer spec={{ mode: "fixed", seconds: r.amrapSeconds }} onResult={() => undefined} />
+          <div className="muted small">{fmt(r.amrapSeconds)} so viele saubere Wiederholungen wie möglich, danach die Zahl je Satz eintragen.</div>
+        </div>
+      )}
       {r.kind === "strength" && (
         <div className="sets">
           {r.loadable && (
@@ -365,7 +378,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
             {warmSets.map((_w, i) => (
               <button key={`w${i}`} className={`set-btn warm0 ${warmDone[i] ? "done" : ""}`} onClick={() => markWarm(i)} aria-label={`Aufwärmsatz ${i + 1}`}>{warmDone[i] ? "✓" : "0"}</button>
             ))}
-            {sets.map((s, i) => (amrap || repsEdit ? (
+            {sets.map((s, i) => (repsEdit ? (
               <div key={i} className={`set-pill ${s.done ? "done" : ""}`}>
                 <button className={`set-btn ${s.done ? "done" : ""}`} onClick={() => markDone(i)} aria-label={`Satz ${i + 1}`}>{s.done ? "✓" : i + 1}</button>
                 <input id={`reps-${r.key}-${i}`} type="number" inputMode="numeric" className="reps-in" placeholder="Wdh"

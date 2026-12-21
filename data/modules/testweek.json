@@ -21,7 +21,7 @@
       "tests": [
         {"id": "t-bodyweight", "name": "Körpergewicht", "unit": "kg", "attempts": 1, "better": "lower", "swc": 1, "desc": "Morgens nüchtern, gleiche Waage — die 5RM-Norm rechnet relativ dazu."},
         {"id": "t-row500", "name": "500 m Rudern, all-out", "unit": "mmss", "attempts": 1, "better": "lower", "swc": 3, "desc": "Start aus dem Stillstand. Gleiche Einstellung wie beim letzten Test. Eingabe m:ss.z, z. B. 1:42.5."},
-        {"id": "t-burpees", "name": "Burpees 1 Min", "unit": "reps", "attempts": 1, "better": "higher", "swc": 2, "timer": {"mode": "fixed", "seconds": 60}, "desc": "Zum Schluss, wenn alles andere schon im Kasten ist: Brust am Boden, oben Strecksprung mit Klatschen. Nur saubere Wiederholungen. Der Timer zählt 4 s herunter, dann 60 s, und stoppt von selbst."}
+        {"id": "t-burpees", "name": "Burpees 1 Min", "unit": "reps", "attempts": 1, "better": "higher", "swc": 2, "timer": {"mode": "fixed", "seconds": 60}, "desc": "Zum Schluss, wenn alles andere schon im Kasten ist: Brust am Boden, oben Strecksprung mit Klatschen. Nur saubere Wiederholungen. Der Timer zählt 4 s herunter, dann 60 s, und stoppt von selbst. Das Format misst eine Mischung aus anaerober Belastbarkeit, Kraftausdauer und Technik unter Ermüdung, nicht reine Maximalgeschwindigkeit."}
       ]
     },
     {

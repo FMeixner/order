@@ -42,6 +42,7 @@ function workOf(s: Slot, p: EquipmentProfile, red = false): number {
   if (r.kind === "timer") return (r.minutes ?? 10) * 60;
   if (r.kind === "interval" && r.interval) return r.interval.rounds * (r.interval.work + r.interval.rest);
   if (r.kind === "hold") return (r.hold ?? 20) * (/\/Seite/.test(r.reps) ? 2 : 1);
+  if (r.amrapSeconds) return r.amrapSeconds;
   return repsOf(r.reps) * SEC_PER_REP;
 }
 function setsOf(s: Slot, p: EquipmentProfile, red = false): number {
@@ -115,8 +116,9 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
       if (b.module === "call") return callSeconds(b, p);
       // Lauf (1.64): das Format dieser Woche, Kurztag halbiert
       if (b.module === "run") { const ds = moduleDrills(b.variant, NEUTRAL_USER, week, "run"); return (b.short ? shortDrills(ds) : ds).reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP; }
-      // Skill-Karte (1.69): ein bis zwei Übungen mit je zwei Sätzen und langer Pause, etwa 10 Minuten
-      if (b.module === "sharpen" && b.variant === "skill") return (b.short ? 5 : 10) * 60;
+      // Skill-Karte (1.69): ein bis zwei Übungen mit je zwei Sätzen und langer Pause, etwa 10 Minuten.
+      // Manuell vertieft (1.82): drei Sätze, etwa 15 Minuten; Kurztag behält seinen Vorrang.
+      if (b.module === "sharpen" && b.variant === "skill") return (b.short ? 5 : b.deep ? 15 : 10) * 60;
       if (b.module === "flow" || b.module === "sharpen") return moduleDrills(b.variant, NEUTRAL_USER, 1, b.module).reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP;
       if (p.has.sword) return weaponSeconds(b.module, b.variant, skills, boost, b.short) + SETUP;
       if (b.fallbackFlow) { const ds = b.short ? shortDrills(moduleDrills(b.fallbackFlow, NEUTRAL_USER, 1, "flow")) : moduleDrills(b.fallbackFlow, NEUTRAL_USER, 1, "flow"); return ds.reduce((sum, d) => sum + drillSeconds(d, d.groups), 0) + SETUP; }

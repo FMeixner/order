@@ -1071,21 +1071,23 @@ export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | 
   return [...base, ...extra].filter((d) => !off.has(d.id));
 }
 
-/** Sword-Prep höchstens einmal pro Woche: die erste geeignete Rolle behält den Marker, spätere Duplikate fallen auf den klassischen Kern zurück.
-    Derselbe Role-Key kann in der gespeicherten Fokus-Struktur keine zwei verschiedenen Warm-ups tragen. Bei einem doppelten
-    Schlüssel entfällt der Sword-Prep daher für beide Termine, statt unbemerkt zweimal ausgegeben zu werden; der klassische Kern bleibt. */
+/** Sword-Prep an den beiden verankerten Kensei-Rollen Drücken und Ziehen. Jede geeignete Rolle behält
+    ihren eigenen vollen Prep; nicht geeignete oder nicht verankerte Rollen fallen auf den klassischen Kern zurück.
+    Derselbe Role-Key kann in der gespeicherten Fokus-Struktur keine zwei verschiedenen Warm-ups tragen. Bei einem
+    doppelten Schlüssel entfällt der Sword-Prep daher für beide Termine, statt unbemerkt zweimal ausgegeben zu werden. */
 export function limitKenseiSwordPrep(f: Focus, days: { role: string; eligible: boolean }[]): Focus {
   const roles = { ...f.roles };
   const seen = new Set<string>();
   const occurrences = new Map<string, number>();
   for (const d of days) occurrences.set(d.role, (occurrences.get(d.role) ?? 0) + 1);
-  let kept = false, changed = false;
+  let changed = false;
   for (const d of days) {
     if (seen.has(d.role)) continue;
     seen.add(d.role);
     const role = roles[d.role];
     if (!role?.warmup?.includes("kensei_sword")) continue;
-    if ((occurrences.get(d.role) ?? 0) === 1 && !kept && d.eligible) { kept = true; continue; }
+    const anchored = d.role === "druecken" || d.role === "ziehen";
+    if (anchored && (occurrences.get(d.role) ?? 0) === 1 && d.eligible) continue;
     roles[d.role] = { ...role, warmup: role.warmup.filter((l) => l !== "kensei_sword") };
     changed = true;
   }

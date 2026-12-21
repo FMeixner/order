@@ -38,12 +38,13 @@ export function Interview({ state, block, update }: { state: AppState; block: Pl
           </p>
           <div className="stack" role="radiogroup">
             {Object.entries(SHARPEN).map(([id, d]) => {
-              const blocked = interferes(f, id as DomainId) ? "widerspricht dem Ziel des Ordens" : coveredBy(f, id as DomainId) ? "trainiert der Orden schon" : "";
+              const interference = interferes(f, id as DomainId) ? "widerspricht dem Ziel des Ordens" : "";
+              const covered = !interference && coveredBy(f, id as DomainId) ? "vorhandenen Reiz vertiefen" : "";
               const rec = id === auto.domain;
               return (
-                <label key={id} className={`row small${blocked ? " muted" : ""}`} style={{ gap: 8, alignItems: "flex-start" }}>
-                  <input type="radio" name="iv-sharpen" disabled={!!blocked} checked={pick === id} onChange={() => setPick(id)} />
-                  <span><b>{d.name}</b>{rec ? " · empfohlen" : ""}{blocked ? ` (${blocked})` : ""}{rec && auto.reason ? <span className="muted"> — {auto.reason}</span> : null}</span>
+                <label key={id} className={`row small${interference ? " muted" : ""}`} style={{ gap: 8, alignItems: "flex-start" }}>
+                  <input type="radio" name="iv-sharpen" disabled={!!interference} checked={pick === id} onChange={() => setPick(id)} />
+                  <span><b>{d.name}</b>{rec ? " · empfohlen" : ""}{interference ? ` (${interference})` : covered ? ` (${covered})` : ""}{rec && auto.reason ? <span className="muted"> — {auto.reason}</span> : null}</span>
                 </label>
               );
             })}

@@ -27,6 +27,7 @@ import { AxisChips } from "./Axes";
 import { roleMainAxes } from "../engine/axes";
 import { messFor, MESSPUNKTE, PULSE, pulseDue } from "../engine/messpunkte";
 import { isDeloaded } from "../engine/deload";
+import { saveDueLinkedCheckpoints } from "../engine/fitness";
 import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 import { addPairEdit, pairKey } from "../engine/pairs";
@@ -40,7 +41,7 @@ import { MobilityCheck } from "./session/MobilityCheck";
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
 // Dein Tempo (1.51.7): geschätzt aus deinen Häkchen-Uhrzeiten, je Übungsart und Ausrichtung des Ordens
 /** Messpunkte der Einheit (1.53): am Anfang frisch nach dem Warm-up, am Ende vor dem Cool-down, Beweglichkeit seit 1.70 ebenfalls vor dem Cool-down; nicht am Kurztag, in Entlastung oder alter Testwoche */
-function sessionMess(ctx: SessionCtx) {
+function sessionMess(ctx: SessionCtx, skip?: string[]) {
   const { state, block, week, roleKey, focus } = ctx;
   const session = state.sessions.find((s) => s.id === sessionId(block.id, week, roleKey));
   if (session?.done && session.date < ctx.date) return {};
@@ -50,7 +51,9 @@ function sessionMess(ctx: SessionCtx) {
   // Pulstest (1.67): nie von selbst, nur als Tausch auf der Bestienkarte (mit Brustgurt)
   const sid = sessionId(block.id, week, roleKey);
   const elsewhere = state.sessions.some((s) => s.id !== sid && s.date === at && (s.done || Object.keys(s.entries ?? {}).length > 0));
-  const m = messFor(state, ctx.profile, at, { noEnd, sid, elsewhere });
+  // Sichtbare verknüpfte Slots sind die einzige Eingabe; die separate Messpunktkarte wird unterdrückt.
+  const linked = skip ?? collectItems(ctx).flatMap((it) => it.resolved).map((r) => r.checkpoint).filter((x): x is string => !!x);
+  const m = messFor(state, ctx.profile, at, { noEnd, sid, elsewhere, skip: linked });
   // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
   for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
   return m;
@@ -198,7 +201,18 @@ export function SessionView(ctx: SessionCtx) {
       const ups = st.user.skills == null ? [] : levelUps(st, items.flatMap((it) => (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword
         ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
       const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
-      return { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      let next = { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
+      // Dual Use: Der Wochenwert bleibt immer im Session-Log. Nur der nach der bestehenden Logik fällige
+      // Messpunkt bekommt zusätzlich einen Checkpoint; die Karte wurde oben bereits unterdrückt.
+      const linked = items.flatMap((it) => it.resolved).flatMap((r) => {
+        if (!r.checkpoint) return [];
+        const set = cur.entries[r.key]?.sets.find((x) => x.done && x.reps != null);
+        return [{ testId: r.checkpoint, blockId: block.id, value: set?.reps, raw: set?.reps != null ? String(set.reps) : undefined }];
+      });
+      const dueMess = linked.length ? sessionMess({ ...ctx, state: st }, []) : {};
+      const due = new Set(Object.values(dueMess).flatMap((d) => d ? [d.id] : []));
+      next = saveDueLinkedCheckpoints(next, linked, due, ctx.date, id);
+      return next;
     });
   };
 
@@ -351,7 +365,7 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
 }
 
 
-const Dropped = ({ it }: { it: Item }) => (it.dropped?.length ? <div className="muted small">{it.dropped.join(", ")} entfällt (ohne Gerät).</div> : null);
+const Dropped = ({ it }: { it: Item }) => (it.dropped?.length ? <div className="muted small">{it.dropped.join(", ")} entfällt (keine verfügbare Übung im Katalog).</div> : null);
 
 /** Bestie oder ruhige Alternative (1.51): Wahl je Einheit, gilt bis zur nächsten Änderung */
 function AltPick({ it, ctx }: { it: Item; ctx: SessionCtx }) {
@@ -634,7 +648,7 @@ export function SessionPreview(ctx: SessionCtx) {
                   <span className="mono muted">{previewDose(r)}</span>
                 </div>
               ))}
-              {it.dropped?.map((n) => <div key={n} className="preview-row muted"><span>{n} entfällt (ohne Gerät)</span></div>)}
+              {it.dropped?.map((n) => <div key={n} className="preview-row muted"><span>{n} entfällt (keine verfügbare Übung im Katalog)</span></div>)}
             </div>
           );
         })}

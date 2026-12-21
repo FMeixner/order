@@ -18,7 +18,7 @@ import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Isolationsübungen, für die es am Ort gar keinen Ersatz gibt (1.49): entfallen still */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
 
 /** Schwerpunkt-Slot oder „Mehr vom Ordensziel“ (beides module/sharpen) */
 export const isSlotBlock = (b: Block) => b.type === "module" && b.module === "sharpen";
@@ -38,7 +38,7 @@ export const pulseKey = (sid: string, blockId: string) => `${sid}|${blockId}`;
 /** Isolationsübung (1.49): höchstens ein Muskel — wie halfOf in warmup.ts, nur andersherum */
 export const isIsolation = (name: string) => Object.keys(musclesOf(name)).length < 2;
 
-/** Slots des Blocks; Isolationsübungen ohne jeden Ersatz am Ort entfallen still und stehen in `dropped` */
+/** Slots des Blocks; Originale ohne verfügbare Kataloglösung entfallen und stehen sichtbar in `dropped` */
 function slotsWithDrops(b: Block, ctx: SessionCtx): { resolved: Resolved[]; dropped?: string[] } {
   const dropped: string[] = [];
   const resolved = slotsOf(b, ctx, dropped);
@@ -49,9 +49,11 @@ function slotsOf(b: Block, ctx: SessionCtx, dropped: string[] = []): Resolved[] 
   const r = (s: Parameters<typeof resolveSlot>[0]) => {
     if (s.gate_week && ctx.week < s.gate_week) return null;
     const res = resolveSlot(s, ctx.profile, ctx.reduced && (s.kind ?? "strength") !== "timer", ctx.state.swaps?.[swapKey(s.id, ctx.profile.id)], skillSet(ctx.state));
-    if (res?.missingEquipment && (res.kind ?? "strength") === "strength" && isIsolation(res.name)) { dropped.push(res.name); return null; }
+    // Kataloglücke sichtbar machen, aber niemals eine nicht verfügbare Übung als aktive Karte zeigen.
+    if (!res) { if ((s.kind ?? "strength") === "strength") dropped.push(s.name); return null; }
+    if (res.missingEquipment && (res.kind ?? "strength") === "strength" && isIsolation(res.name)) { dropped.push(res.name); return null; }
     // Grenze erreicht: dieselbe Übung mit Zusatzlast
-    return res && loadPhase(res, ctx.state.slots[res.key], ctx.profile);
+    return loadPhase(res, ctx.state.slots[res.key], ctx.profile);
   };
   switch (b.type) {
     case "single": return [r(b.slot)].filter(Boolean) as Resolved[];
@@ -304,11 +306,12 @@ function skillItems(ctx: SessionCtx, b: Block, dayDims?: StarDim[]): Item[] {
   const lv = starLevels(ctx.state, sid);
   const dirty = dirtySkills(ctx.state, ctx.date);
   const short = b.type === "module" && b.short;
+  const deep = b.type === "module" && b.deep;
   const pick = (d: StarDim) => {
     const x = practiceFor(d, lv[d], ctx.profile, log, ticks, dirty);
     const sl = practiceSlot(d, lv[d], ctx.profile, ctx.roleKey, log, ticks, dirty);
-    // Kurz (1.51.7): ein Satz statt zwei
-    return x && sl ? { d, x, s: short ? { ...sl, sets: 1 } : sl } : null;
+    // Kurz (1.51.7): ein Satz statt zwei. Manuell vertieft (1.82): drei statt zwei, kein Zusatzblock.
+    return x && sl ? { d, x, s: short ? { ...sl, sets: 1 } : deep ? { ...sl, sets: 3 } : sl } : null;
   };
   const title = (ps: { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>> }[]) => `Schwerpunkt: Skill · ${ps.map(({ d, x }) => `${starLine(d, lv[d])} → ${x.crit.name}`).join(" · ")}`;
   const day = (dayDims ?? []).filter((d) => lv[d] < maxStar(d)).slice(0, 2);

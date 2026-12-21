@@ -23,6 +23,7 @@ const kensei = () => FOCUS_BY_ID.kensei;
 const seconds = (drills: DrillView[]) => drills.reduce((sum, d) => sum + drillSeconds(d, d.groups), 0);
 const ids = (drills: DrillView[]) => drills.map((d) => d.id);
 const warm = (role: Role, p: EquipmentProfile, user = userAt(0), week = 1) => roleDrills(role, "wu", p, user, week);
+const classic = (role: Role): Role => ({ ...role, warmup: (role.warmup ?? []).filter((l) => l !== "kensei_sword") });
 
 const block: PlanBlock = { id: "b", focusId: "kensei", label: "Prep-Test", start: "2026-12-21", end: "2027-02-15", load: "medium", travel: false };
 function stateFor(b: PlanBlock = block): AppState {
@@ -34,7 +35,7 @@ function stateFor(b: PlanBlock = block): AppState {
 
 describe("Kensei Prep (1.81)", () => {
   it("klassischer Kern: Ring Push-Up kommt aus dem Katalog und wird ohne Schlinge durch Backfill ersetzt", () => {
-    const role = kensei().roles.ziehen;
+    const role = classic(kensei().roles.ziehen);
     const withRings = warm(role, withSword);
     expect(ids(withRings).slice(0, 3)).toEqual(["dm-wrist", "wu-elbow", "wu-ring-pushup"]);
     expect(withRings).toHaveLength(4);
@@ -64,22 +65,24 @@ describe("Kensei Prep (1.81)", () => {
     }
   });
 
-  it("Sword-Prep Stufe 0: langsame Grundhiebe, fester Rahmen und Wrist Prep zuletzt", () => {
-    const drills = warm(kensei().roles.druecken, withSword, userAt(0), 1);
-    expect(ids(drills)).toEqual(["dm-glide", "dm-still", "md-zornhau", "md-zwerchhau", "md-scheitelhau", "wu-dislocate", "dm-wrist"]);
-    expect(seconds(drills)).toBe(388);
-    for (const d of drills.filter((x) => ["md-zornhau", "md-zwerchhau", "md-scheitelhau"].includes(x.id))) {
-      expect(d.value).toBe(8);
-      expect(d.groups.every((g) => g.sets === 1)).toBe(true);
-      expect(d.note).toContain("Zeitlupe");
+  it("Sword-Prep Stufe 0: Drücken und Ziehen bekommen denselben vollen Ablauf", () => {
+    for (const role of [kensei().roles.druecken, kensei().roles.ziehen]) {
+      const drills = warm(role, withSword, userAt(0), 1);
+      expect(ids(drills)).toEqual(["dm-glide", "dm-still", "md-zornhau", "md-zwerchhau", "md-scheitelhau", "wu-dislocate", "dm-wrist"]);
+      expect(seconds(drills)).toBe(388);
+      for (const d of drills.filter((x) => ["md-zornhau", "md-zwerchhau", "md-scheitelhau"].includes(x.id))) {
+        expect(d.value).toBe(8);
+        expect(d.groups.every((g) => g.sets === 1)).toBe(true);
+        expect(d.note).toContain("Zeitlupe");
+      }
     }
   });
 
   it("Sword-Prep: alle zehn Stufen in A und B mit exakten Sekunden, Cap und ohne Bahnen oder Stab", () => {
     const expected = [388, 351, 364, 381, 384, 399, 414, 384, 414, 418];
-    for (let level = 0; level < 10; level++) for (const week of [1, 2]) {
-      const drills = warm(kensei().roles.druecken, withSword, userAt(level), week);
-      expect({ level, week, seconds: seconds(drills) }).toEqual({ level, week, seconds: expected[level] });
+    for (const role of [kensei().roles.druecken, kensei().roles.ziehen]) for (let level = 0; level < 10; level++) for (const week of [1, 2]) {
+      const drills = warm(role, withSword, userAt(level), week);
+      expect({ role: role.name, level, week, seconds: seconds(drills) }).toEqual({ role: role.name, level, week, seconds: expected[level] });
       expect(seconds(drills)).toBeLessThanOrEqual(KENSEI_SWORD_CAP);
       expect(ids(drills).slice(0, 2)).toEqual(["dm-glide", "dm-still"]);
       expect(ids(drills).slice(-2)).toEqual(["wu-dislocate", "dm-wrist"]);
@@ -119,19 +122,22 @@ describe("Kensei Prep (1.81)", () => {
     expect(ids(drills)).toContain("wu-catcow");
   });
 
-  it("Wochenlimit: erste geeignete markierte Rolle behält Sword-Prep, spätere fallen auf den klassischen Kern zurück", () => {
+  it("Wochenverankerung: beide geeigneten Rollen behalten Sword-Prep, nur eine geeignete behält ihren eigenen", () => {
     const f = JSON.parse(JSON.stringify(kensei())) as Focus;
-    f.roles.ziehen.warmup = [...(f.roles.ziehen.warmup ?? []), "kensei_sword"];
-    const first = limitKenseiSwordPrep(f, [{ role: "druecken", eligible: true }, { role: "ziehen", eligible: true }]);
-    expect(first.roles.druecken.warmup).toContain("kensei_sword");
-    expect(first.roles.ziehen.warmup).not.toContain("kensei_sword");
-    expect(first.roles.ziehen.warmup).toContain("kensei_prep");
+    const both = limitKenseiSwordPrep(f, [{ role: "druecken", eligible: true }, { role: "ziehen", eligible: true }]);
+    expect(both.roles.druecken.warmup).toContain("kensei_sword");
+    expect(both.roles.ziehen.warmup).toContain("kensei_sword");
     const later = limitKenseiSwordPrep(f, [{ role: "druecken", eligible: false }, { role: "ziehen", eligible: true }]);
     expect(later.roles.druecken.warmup).not.toContain("kensei_sword");
+    expect(later.roles.druecken.warmup).toContain("kensei_prep");
     expect(later.roles.ziehen.warmup).toContain("kensei_sword");
-    const original = limitKenseiSwordPrep(kensei(), [{ role: "druecken", eligible: false }, { role: "beine_rumpf", eligible: true }]);
-    expect(original.roles.beine_rumpf.warmup).not.toContain("kensei_sword");
-    expect(original.roles.ziehen.warmup).not.toContain("kensei_sword");
+    const none = limitKenseiSwordPrep(f, [{ role: "druecken", eligible: false }, { role: "ziehen", eligible: false }]);
+    expect(none.roles.druecken.warmup).not.toContain("kensei_sword");
+    expect(none.roles.ziehen.warmup).not.toContain("kensei_sword");
+    const other = JSON.parse(JSON.stringify(f)) as Focus;
+    other.roles.beine_rumpf.warmup = [...(other.roles.beine_rumpf.warmup ?? []), "kensei_sword"];
+    const notAnchored = limitKenseiSwordPrep(other, [{ role: "beine_rumpf", eligible: true }]);
+    expect(notAnchored.roles.beine_rumpf.warmup).not.toContain("kensei_sword");
   });
 
   it("doppelter gleicher Role-Key gibt den Sword-Prep nicht zweimal aus", () => {
@@ -187,10 +193,12 @@ describe("Kensei Prep (1.81)", () => {
     const cases = [
       { role: "druecken", p: withSword, min: 48.53333333333334, max: 49.650000000000006 },
       { role: "druecken", p: withoutRings, min: 49.93333333333334, max: 51.050000000000004 },
-      { role: "ziehen", p: withSword, min: 56.425000000000004, max: 56.425000000000004 },
-      { role: "ziehen", p: withoutRings, min: 57.175000000000004, max: 57.175000000000004 },
+      { role: "ziehen", p: withSword, min: 59.00000000000001, max: 60.116666666666674 },
+      { role: "ziehen", p: withoutRings, min: 59.00000000000001, max: 60.116666666666674 },
       { role: "druecken", p: withoutSword, min: 47.16666666666667, max: 47.16666666666667 },
       { role: "druecken", p: withoutSwordOrRings, min: 48.71666666666667, max: 48.71666666666667 },
+      { role: "ziehen", p: withoutSword, min: 57.13333333333334, max: 57.13333333333334 },
+      { role: "ziehen", p: withoutSwordOrRings, min: 57.88333333333334, max: 57.88333333333334 },
     ] as const;
     for (const c of cases) {
       const role = kensei().roles[c.role];

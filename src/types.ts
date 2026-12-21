@@ -21,6 +21,11 @@ export interface Choice {
   sets?: number;
   prog?: Prog;
   hold?: number;
+  kind?: SlotKind;
+  /** Kuratierte Notfalllösung statt einer gleichwertigen manuellen Tauschoption */
+  emergency?: boolean;
+  /** Nur Aktivierung/Mobilität, ausdrücklich nicht lastgleich */
+  activation?: boolean;
 }
 
 export interface Slot {
@@ -57,6 +62,10 @@ export interface Slot {
   /** Steigerung für reps/hold/minutes (Wdh, s, min) oder Anzahl Gewichtsstufen bei topset */
   step?: number;
   interval?: { work: number; rest: number; rounds: number };
+  /** Feste AMRAP-Zeit in Sekunden; die Wiederholungen werden nach dem Timer eingetragen */
+  amrapSeconds?: number;
+  /** Vorhandener Messpunkt, der bei Fälligkeit dieselbe Leistung mitnutzt */
+  checkpoint?: string;
   /** Variantenleiter von leicht nach schwer. Der Slot startet auf Stufe 0. */
   ladder?: string[];
   /** AMRAP nur zum Einmessen (1.52, lineare Progression): einmal so viele wie gehen, danach eine feste Zahl
@@ -109,7 +118,7 @@ export type Block =
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
     }
-  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true }
+  | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true; /** Manueller Skill-Schwerpunkt: vorhandene Skill-Dosis auf drei Sätze vertiefen */ deep?: true }
 
 /** Die drei Waffen-Module mit Lernweg: Messer, Langschwert, Stab (Stock reicht). */
 export type WeaponModule = "sword" | "longsword" | "stab";
@@ -202,8 +211,9 @@ export interface Exercise {
   run?: boolean;
   /** Zusätzlich nötig, z. B. "bar" (Klimmzugstange), "rings", "bench", "rower", "box" */
   needs?: string[];
-  /** Geht die Übung am Ort nicht: diese stattdessen, in dieser Reihenfolge (sets: zusätzliche Sätze) */
-  instead?: { name: string; sets?: number; reps?: string }[];
+  /** Geht die Übung am Ort nicht: diese stattdessen, in dieser Reihenfolge (sets: zusätzliche Sätze).
+      Direkte verfügbare Einträge haben Vorrang vor der rekursiven Vertiefung; Ketten werden zyklussicher geprüft. */
+  instead?: Choice[];
   /** Laut (Sprünge, Langhantel vom Boden, Würfe): an Leise-Tagen ersetzt */
   loud?: boolean;
   /** Braucht Strecke (Lunge Walk, Crawl, Carry, Weitsprung): an Tagen ohne Platz ersetzt */

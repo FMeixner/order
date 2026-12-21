@@ -21,6 +21,7 @@ import { WEEKDAYS } from "../types";
 import { evaluateBlock } from "./norms";
 import { CLOCKS, residualClocks, type ClockId } from "./residual";
 import { checkpointRelease } from "./fitness";
+import { isDeloaded } from "./deload";
 
 export type DomainId = "speed" | "power" | "strength" | "ke" | "anaerob" | "aerob" | "skill" | "mobility";
 export interface Deficit { id: DomainId; name: string; score: number | null; kind: "norm" | "trend" | "estimate" }
@@ -264,51 +265,110 @@ export function slotsFor(state: AppState, b: PlanBlock): SlotsPlan {
     Slot 1 belegt seine Tage zuerst, Slot 2 füllt die übrigen (nie am selben Tag).
     Beide Slots zusammen dürfen SLOT_BUDGET der geschätzten Wochenzeit nicht übersteigen;
     sonst kürzt die Leiter erst die Tage von Slot 2, dann Slot 2 selbst, dann die Tage von Slot 1. */
-export function applySlots(f: Focus, state: AppState, b: PlanBlock): Focus {
-  const plan = slotsFor(state, b);
-  // Kein Schwerpunkt, obwohl automatisch (auch kurze Orden ohne Slot): an einem Tag „Mehr vom Ordensziel“ (Inhalt und
-  // Junk-Grenze in ui/session/fill.ts). Seit 1.67 auch bei „Aus“ (der Slot ist aus, das Ordensziel bekommt die Zeit);
-  // nicht bei Harlequin (dessen Wochen gehören anderen Orden).
-  const free = plan.s1.source === "off" || (plan.s1.source === "none" && (!b.sharpen || b.sharpen === "off"));
-  if (!plan.s1.domain && !plan.s2.domain) return free && !(blockFocus(b) ?? f).medley?.length ? withFill(f, state, b) : f;
+export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: number): Focus {
+  const original = slotsFor(state, b);
+  const manualSkill = [original.s1, original.s2].some((s) => s.source === "manual" && s.domain === "skill");
+  const manualAerob = [original.s1, original.s2].some((s) => s.source === "manual" && s.domain === "aerob");
+  const rest = week != null && isDeloaded(state, b, week);
   const roles = rolesFor(state, b, f);
+  const eligible = slotRoles(state, b, f, roles);
+  const isSkill = (x: Block) => x.type === "module" && x.module === "sharpen" && x.variant === "skill" && !x.short;
+  // Nur wenn der Orden bereits Skill-Module hat, bedeutet manuell Skill „vertiefen“. Bei anderen Orden
+  // bleibt die bisherige Skill-Karte erhalten, statt die Auswahl wirkungslos zu machen.
+  const hasSkillTarget = eligible.some((rk) => f.roles[rk]?.blocks.some(isSkill));
+  const deepSkill = manualSkill && !rest && hasSkillTarget;
+  const activeAerob = manualAerob && !rest;
+  const skillAsDeepening = manualSkill && (rest || deepSkill);
+  // Manuell Skill erzeugt bei vorhandenen Modulen nie einen Zweitblock. In Deload wird auch manuell
+  // Ausdauer nicht neu gesetzt; ohne vorhandenes Skill-Modul bleibt die normale Skill-Karte möglich.
+  const strip = (s: SlotPlan): SlotPlan => ({
+    ...s,
+    domain: (skillAsDeepening && s.domain === "skill") || (manualAerob && rest && s.domain === "aerob") ? null : s.domain,
+    source: (skillAsDeepening && s.domain === "skill") || (manualAerob && rest && s.domain === "aerob") ? "none" : s.source,
+    reason: skillAsDeepening && s.domain === "skill" ? "Vorhandene Skill-Module werden vertieft, kein Zusatzblock." : s.reason,
+  });
+  const plan: SlotsPlan = { ...original, s1: strip(original.s1), s2: strip(original.s2) };
+  const base: Focus = deepSkill ? {
+    ...f,
+    roles: Object.fromEntries(Object.entries(f.roles).map(([rk, r]) => [rk, eligible.includes(rk) ? {
+      ...r,
+      blocks: r.blocks.map((x) => isSkill(x) ? { ...x, deep: true as const } : x),
+    } : r])),
+  } : f;
+
+  // Kein Schwerpunkt, obwohl automatisch (auch kurze Orden ohne Slot): an einem Tag „Mehr vom Ordensziel“.
+  // Eine manuelle Vertiefung oder ein ruhtender manueller Slot erzeugt dagegen keinen Füllblock.
+  const free = plan.s1.source === "off" || (plan.s1.source === "none" && (!b.sharpen || b.sharpen === "off"));
+  if (!plan.s1.domain && !plan.s2.domain && !deepSkill && !activeAerob) {
+    if (manualSkill || manualAerob) return f;
+    return free && !(blockFocus(b) ?? f).medley?.length ? withFill(f, state, b) : f;
+  }
+
   const p = state.equipment[0];
   const weekOf = (ff: Focus): number =>
     p ? roles.reduce((sum, rk) => sum + estimateRole(ff.roles[rk], p, state.user).total, 0) : 0;
   const w0 = weekOf(f);
 
   const build = (d1: "full" | 1 | 0, d2: "full" | 1 | 0): Focus => {
-    const out = { ...f.roles };
+    const out = { ...base.roles };
     const isSlot = (x: Block) => x.type === "module" && x.module === "sharpen";
-    const free = slotRoles(state, b, f, roles).filter((rk) => out[rk] && !out[rk].skipped && !out[rk].blocks.some(isSlot));
     const put = (rk: string, domain: string, start: boolean, short = false) => {
       const blk: Block = { type: "module", module: "sharpen", variant: domain, ...(short ? { short: true } : {}) };
       const r = out[rk];
       out[rk] = { ...r, blocks: start ? [blk, ...r.blocks] : [...r.blocks, blk] };
     };
-    // Schwerpunkt 1 und 2 (1.68): ein Slot je Tag. S2 braucht mindestens zwei Slot-Tage — bei zwei Tagen je einer, ab drei
-    // Tagen zwei für S1 und einer für S2. S1 hat den besseren Platz (frisch, wie sein Modul es will) und die volle Dosis,
-    // S2 hängt kürzer am Ende.
-    if (plan.s1.domain && plan.s2.domain && d1 !== 0 && d2 !== 0 && free.length >= 2) {
-      const n1 = d1 === "full" && SHARPEN[plan.s1.domain].days !== 1 ? Math.min(2, free.length - 1) : 1;
-      const i1 = n1 === 2 ? [0, Math.floor(free.length / 2)] : [0]; // erster und mittlerer Tag, der letzte bleibt S2
-      const i2 = [...free.keys()].filter((i) => !i1.includes(i)).pop()!;
-      for (const i of i1) put(free[i], plan.s1.domain, SHARPEN[plan.s1.domain].place === "start");
-      put(free[i2], plan.s2.domain, false, true);
-      return { ...f, roles: out };
+    const minutes = (rk: string) => p && out[rk] ? estimateRole(out[rk], p, state.user).total : out[rk]?.minutes ?? 99;
+    const shortest = (candidates: string[]) => candidates.reduce((best, rk) => minutes(rk) < minutes(best) ? rk : best, candidates[0]);
+
+    if (activeAerob) {
+      // Manuell Ausdauer: andere Schwerpunkte behalten ihre Tagesregeln. Der eine lockere Finisher
+      // darf dagegen neben einem ordens-eigenen Skill-Modul liegen und sucht den tatsächlich kürzesten freien Tag.
+      const used = new Set<string>();
+      const regular = (sp: SlotPlan, d: "full" | 1 | 0, short: boolean) => {
+        if (!sp.domain || sp.domain === "aerob" || d === 0) return;
+        const mod = SHARPEN[sp.domain];
+        const candidates = eligible.filter((rk) => out[rk] && !out[rk].skipped && !used.has(rk) && !out[rk].blocks.some(isSlot));
+        if (!candidates.length) return;
+        let idx: string[];
+        if (d === "full" && mod.days === "all") idx = candidates;
+        else if (d === "full" && mod.days === 2) idx = [...new Set([candidates[0], candidates[Math.floor(candidates.length / 2)]])];
+        else idx = [shortest(candidates)];
+        for (const rk of idx) { put(rk, sp.domain, mod.place === "start", short); used.add(rk); }
+      };
+      regular(plan.s1, d1, false);
+      regular(plan.s2, d2, true);
+      const sp = plan.s1.domain === "aerob" ? plan.s1 : plan.s2.domain === "aerob" ? plan.s2 : null;
+      const d = plan.s1.domain === "aerob" ? d1 : d2;
+      if (sp?.domain && d !== 0) {
+        const candidates = eligible.filter((rk) => out[rk] && !out[rk].skipped && !used.has(rk));
+        if (candidates.length) put(shortest(candidates), "aerob", false);
+      }
+      return { ...base, roles: out };
     }
-    if (!plan.s1.domain || d1 === 0 || !free.length) return { ...f, roles: out };
+
+    const freeRoles = eligible.filter((rk) => out[rk] && !out[rk].skipped && !out[rk].blocks.some(isSlot));
+    // Schwerpunkt 1 und 2 (1.68): ein Slot je Tag. S2 braucht mindestens zwei Slot-Tage — bei zwei Tagen je einer, ab drei
+    // Tagen zwei für S1 und einer für S2. S1 hat den besseren Platz, S2 hängt kürzer am Ende.
+    if (plan.s1.domain && plan.s2.domain && d1 !== 0 && d2 !== 0 && freeRoles.length >= 2) {
+      const n1 = d1 === "full" && SHARPEN[plan.s1.domain].days !== 1 ? Math.min(2, freeRoles.length - 1) : 1;
+      const i1 = n1 === 2 ? [0, Math.floor(freeRoles.length / 2)] : [0];
+      const i2 = [...freeRoles.keys()].filter((i) => !i1.includes(i)).pop()!;
+      for (const i of i1) put(freeRoles[i], plan.s1.domain, SHARPEN[plan.s1.domain].place === "start");
+      put(freeRoles[i2], plan.s2.domain, false, true);
+      return { ...base, roles: out };
+    }
+    if (!plan.s1.domain || d1 === 0 || !freeRoles.length) return { ...base, roles: out };
     const mod = SHARPEN[plan.s1.domain];
     let idx: number[];
-    if (d1 === "full" && mod.days === "all") idx = free.map((_, i) => i);
-    else if (d1 === "full" && mod.days === 2) idx = [...new Set([0, Math.floor(free.length / 2)])];
-    else { // ein Tag: am kürzesten
+    if (d1 === "full" && mod.days === "all") idx = freeRoles.map((_, i) => i);
+    else if (d1 === "full" && mod.days === 2) idx = [...new Set([0, Math.floor(freeRoles.length / 2)])];
+    else {
       let best = 0;
-      free.forEach((rk, i) => { if ((f.roles[rk]?.minutes ?? 99) < (f.roles[free[best]]?.minutes ?? 99)) best = i; });
+      freeRoles.forEach((rk, i) => { if ((f.roles[rk]?.minutes ?? 99) < (f.roles[freeRoles[best]]?.minutes ?? 99)) best = i; });
       idx = [best];
     }
-    for (const i of idx) put(free[i], plan.s1.domain, mod.place === "start");
-    return { ...f, roles: out };
+    for (const i of idx) put(freeRoles[i], plan.s1.domain, mod.place === "start");
+    return { ...base, roles: out };
   };
   if (!p || w0 <= 0) return build("full", "full");
   const over = (ff: Focus): boolean => { const w1 = weekOf(ff); return w1 > 0 && (w1 - w0) / w1 > SLOT_BUDGET; };
@@ -317,7 +377,38 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock): Focus {
   if (over(out)) out = build("full", 0);
   if (over(out)) out = build(1, 0);
   if (over(out)) out = build(0, 0);
+  // Die manuelle Vertiefung bleibt ebenfalls innerhalb der harten 25-%-Grenze.
+  if ((deepSkill || activeAerob) && over(out)) return f;
   return out;
+}
+
+/** Manuell erweiterte Kensei-Fenster (1.82, Friedrich, 21.12.2026): Die Zusatzdosis bleibt bestehen, das cap wird
+    erst nach Kurz, Deload, Zwei-Tage-Woche und eigenen Drill-Änderungen aus der echten Tagesdauer gebildet.
+    Nur Rollen mit tatsächlich wirksamer manueller Vertiefung oder Ausdauer bekommen ein höheres cap, auf volle
+    fünf Minuten aufgerundet. Automatik und andere Orden behalten ihre bisherigen Fenster. */
+export function expandKenseiManualWindows(state: AppState, b: PlanBlock, week: number, f: Focus): Focus {
+  const slots = slotsFor(state, b);
+  const manualSkill = [slots.s1, slots.s2].some((s) => s.source === "manual" && s.domain === "skill");
+  const manualAerob = [slots.s1, slots.s2].some((s) => s.source === "manual" && s.domain === "aerob");
+  if ((!manualSkill && !manualAerob) || f.id !== "kensei" || !state.equipment.length) return f;
+  const days = dayRoleMap(state, b, f, week);
+  let changed = false;
+  const roles = Object.fromEntries(Object.entries(f.roles).map(([rk, r]) => {
+    const manual = r.blocks.some((x) => x.type === "module" && x.module === "sharpen" &&
+      ((manualSkill && x.deep && !x.short) || (manualAerob && x.variant === "aerob")));
+    if (!manual) return [rk, r];
+    const day = days.find((d) => d.role === rk);
+    const override = state.profileFor?.[`${b.id}:${week}:${rk}`];
+    const profile = state.equipment.find((e) => e.id === (override ?? day?.profileId)) ?? state.equipment[0];
+    if (!profile) return [rk, r];
+    const baseCap = r.cap ?? Math.max(r.minutes, f.session_min);
+    const total = estimateRole(r, profile, state.user, week).total;
+    const needed = Math.max(baseCap, Math.ceil((total - 0.01) / 5) * 5);
+    if (needed <= baseCap) return [rk, r];
+    changed = true;
+    return [rk, { ...r, cap: needed }];
+  }));
+  return changed ? { ...f, roles } : f;
 }
 
 /** 1.47: Sobald eine Phase läuft, wird ihre automatische Wahl festgehalten. Testwerte, Training und Schwerpunkt-Einheiten

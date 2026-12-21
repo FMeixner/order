@@ -56,8 +56,9 @@ Jeder Block kann `rotation: "A"` (ungerade Blockwoche) oder `"B"` tragen.
 ```
 
 - `name` ist die Studio-Übung. `home` und `reise` sind Ersatz (Text oder Objekt mit eigener Dosis). Fehlt `home`, gilt die Studio-Übung; fehlt `reise`, gilt `home`. `null` heißt: entfällt.
-- Fehlt im Profil Equipment für die bevorzugte Stufe, nimmt die App die nächste machbare.
+- Fehlt im Profil Equipment für die bevorzugte Stufe, nimmt die App die nächste machbare. Seit 1.82 gilt die Reihenfolge: verfügbarer manueller Tausch, Ordensvarianten, direkte und rekursive `instead`-Ketten mit regulären Ersatzübungen vor Notfällen, zuletzt ausdrücklich markierte Ordens-Notfallvarianten. Eine nicht verfügbare Übung erscheint niemals als aktive Karte; eine unaufgelöste Kraftübung wird sichtbar als entfallen gemeldet. Ersatz und Swap erben keine Timer, Checkpoints oder Originalanleitung.
 - `reps`: `"8-10"`, `"12"`, `"10/Seite"`, `"AMRAP"`, `"AMRAP-2"` oder Freitext wie `"40 m"`.
+- `amrapSeconds`: Sekunden für eine Zeitfahrt mit AMRAP-Eingabe. `checkpoint`: Id eines Messpunkts in `testweek.json`; seit 1.82 wird dieselbe Leistung beim Abschließen nur bei Fälligkeit nach dessen vorhandener 28-Tage-Logik zusätzlich als Checkpoint gespeichert. Der sichtbare verknüpfte Slot unterdrückt die separate Messpunktkarte.
 - `kind`: strength (Standard), hold (`hold` Sekunden), timer (`minutes`), interval (`interval: {work, rest, rounds}`).
 - `prog`: double, weight, topset, reps, ladder (`ladder: [Stufen]`), hold, minutes, none. `step` und `max` für hold/minutes.
 - `gate_week`: erst ab dieser Blockwoche. `proposal: true`: Dosis noch nicht bestätigt.
@@ -130,7 +131,9 @@ Die App kürzt `rest` aus den Orden um 15 s: ab 150 s nie unter 120 s, ab 75 s n
 
 ## Schwerpunkt-Slot
 
-`data/modules/sharpen.json` enthält je Bereich (`speed`, `power`, `mobility`, `ke`, `anaerob`, `aerob`) eine kleine Erhaltungsdosis: `place` (`start` nach dem Warm-up oder `end` vor dem Cool-down), `days` (`all`, `1` am kürzesten Tag, `2` am ersten und mittleren Tag), `why` als Begründung und `drills` wie bei den Flows. Die App baut den Slot selbst ein, in Orden-Dateien steht nichts davon. Einen Slot bekommen Orden ab 45 Minuten ohne `medley` und ohne eigene Schwerpunkt-Menüs. Welcher Bereich es wird, entscheidet die letzte Testwoche (siehe `src/engine/sharpen.ts`). Eine Phase kann ihn mit `"sharpen": "mobility"` festlegen oder mit `"sharpen": "off"` abschalten.
+`data/modules/sharpen.json` enthält je Bereich (`speed`, `power`, `mobility`, `ke`, `anaerob`, `aerob`, `skill`) eine kleine Erhaltungsdosis: `place` (`start` nach dem Warm-up oder `end` vor dem Cool-down), `days` (`all`, `1` am kürzesten Tag, `2` am ersten und mittleren Tag), `why` als Begründung und `drills` wie bei den Flows. Die App baut den Slot selbst ein, in Orden-Dateien steht nichts davon. Einen Slot bekommen Orden ab 45 Minuten ohne `medley` und ohne eigene Schwerpunkt-Menüs. Welcher Bereich automatisch wird, entscheidet die Defizitlogik (siehe `src/engine/sharpen.ts`). Eine Phase kann ihn mit `"sharpen": "mobility"` festlegen oder mit `"sharpen": "off"` abschalten.
+
+Seit 1.82 überstimmt eine ausdrückliche manuelle Wahl die Abdeckung durch den Orden: Vorhandene Skill-Module werden mit `deep: true` auf drei statt zwei Sätze vertieft, ohne zweiten Skill-Block; manuell `aerob` darf trotz ordens-eigenem Skill genau einen Finisher setzen. Kurz, Deload und Zwei-Tage-Woche bleiben vorrangig, das Wochenbudget bleibt auf 25 % begrenzt. Beim Kensei-Piloten darf die manuelle Zusatzdosis das Rollenfenster bewusst erweitern: `expandKenseiManualWindows` setzt erst nach allen Tagesformen ein auf volle fünf Minuten aufgerundetes `cap` aus der echten Dauer des jeweiligen Tagesprofils. Automatik und andere Orden behalten ihre Fenster.
 
 
 ## Start-Bestie

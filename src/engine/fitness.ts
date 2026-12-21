@@ -153,9 +153,24 @@ export function checkpointDue(state: AppState, blockStart: string, domain: strin
 }
 
 export function saveCheckpoint(st: AppState, testId: string, blockId: string, value: number, raw: string, date: string, session?: string): AppState {
-  const keep = (st.checkpoints?.[testId] ?? []).filter((r) => r.date !== date);
+  // Nur der eigene Same-Day-Eintrag wird ersetzt. Werte einer anderen Einheit oder ein freier Messpunkt bleiben unangetastet.
+  const keep = (st.checkpoints?.[testId] ?? []).filter((r) => r.date !== date || (session ? r.session !== session : !!r.session));
   const entry: TestResult = { date, blockId, value, raw, ...(session ? { session } : {}) };
   return { ...st, checkpoints: { ...(st.checkpoints ?? {}), [testId]: [...keep, entry].sort((a, b) => a.date.localeCompare(b.date)) } };
+}
+
+export interface LinkedCheckpointValue { testId: string; blockId: string; value?: number | null; raw?: string }
+/** Dual Use: nur ausdrücklich fällige Messpunkte und nur mit vorhandenem Ist-Wert übernehmen. Mehrere verknüpfte
+    Slots desselben Tests erzeugen höchstens einen Checkpoint; der Session-Log bleibt unangetastet. */
+export function saveDueLinkedCheckpoints(st: AppState, linked: LinkedCheckpointValue[], due: ReadonlySet<string>, date: string, session: string): AppState {
+  let next = st;
+  const saved = new Set<string>();
+  for (const item of linked) {
+    if (saved.has(item.testId) || !due.has(item.testId) || item.value == null || !Number.isFinite(item.value)) continue;
+    next = saveCheckpoint(next, item.testId, item.blockId, item.value, item.raw ?? String(item.value), date, session);
+    saved.add(item.testId);
+  }
+  return next;
 }
 
 /** Wird der Schwerpunkt frei? Zwei Checkpoints der Phase in Folge besser als der Wert davor (Testwoche oder erster

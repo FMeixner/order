@@ -26,19 +26,27 @@ export function schonendShape(f: Focus, roleKey: string): Focus {
   if (!role) return f;
   if (role.warmup) role.warmup = role.warmup.filter((l) => !l.startsWith("kensei_"));
   const out: Block[] = [];
+  const timed = (s: Slot) => s.amrapSeconds != null;
   for (const b of role.blocks) {
     if (b.type === "beast") continue; // Bestie entfällt
     if (b.type === "superset" && b.finisher) continue; // Finisher-Superset entfällt
     if (b.type === "contrast") {
+      // Auch ein fester AMRAP-Zeitnehmer darf am Schonend-Tag nicht bleiben.
+      if (timed(b.heavy) || timed(b.explosive)) continue;
       // Explosivteil entfällt, der schwere Partner bleibt als leichte Einzelübung
       out.push({ type: "single", slot: lightSlot(b.heavy), rotation: b.rotation });
       continue;
     }
-    if (b.type === "superset") { out.push({ ...b, slots: b.slots.map(lightSlot) }); continue; }
+    if (b.type === "superset") {
+      if (b.slots.some(timed)) continue;
+      out.push({ ...b, slots: b.slots.map(lightSlot) });
+      continue;
+    }
     if (b.type === "single") {
       // Zeitfahrten und feste Tests (prog "none", etwa „Burpees auf Zeit“ gegen die Bestzeit, 1.79.1):
       // Alles-an-die-Wand-Arbeit ist der Gegensatz zum grauen Bereich, sie entfällt ganz.
-      if ((b.slot.prog ?? "none") === "none" && (b.slot.kind ?? "strength") === "strength") continue;
+      // Die neue 60-s-AMRAP-Zeitfahrt wird ausdrücklich ebenfalls entfernt, obwohl sie prog "reps" trägt.
+      if (timed(b.slot) || ((b.slot.prog ?? "none") === "none" && (b.slot.kind ?? "strength") === "strength")) continue;
       out.push({ ...b, slot: lightSlot(b.slot) });
       continue;
     }

@@ -61,11 +61,42 @@
   },
   "DB Romanian Deadlift (Staggered Stance)": {
     "equip": "dumbbell",
-    "desc": "Versetzter Stand (Kickstand): hinterer Fuß nur mit dem Ballen auf Höhe der vorderen Ferse, Gewicht auf dem vorderen Bein. Zwei Kurzhanteln, Hüfte zurück bis zur Dehnung hinten am Oberschenkel."
+    "desc": "Versetzter Stand (Kickstand): hinterer Fuß nur mit dem Ballen auf Höhe der vorderen Ferse, Gewicht auf dem vorderen Bein. Zwei Kurzhanteln, Hüfte zurück bis zur Dehnung hinten am Oberschenkel.",
+    "instead": [
+      {
+        "name": "Band Romanian Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
+      }
+    ]
   },
   "DB Snatch": {
     "equip": "dumbbell",
-    "desc": "Kurzhantel zwischen den Füßen, aus der Hüfte explosiv strecken und in einem Zug über den Kopf reißen, Arm gestreckt fixieren. Seiten im Wechsel."
+    "desc": "Kurzhantel zwischen den Füßen, aus der Hüfte explosiv strecken und in einem Zug über den Kopf reißen, Arm gestreckt fixieren. Seiten im Wechsel.",
+    "instead": [
+      {
+        "name": "KB Swing"
+      },
+      {
+        "name": "Band Pull-Through"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
   },
   "Superman": {
     "equip": "bodyweight",
@@ -73,7 +104,15 @@
   },
   "DB Goblet Reverse Lunge": {
     "equip": "dumbbell",
-    "desc": "Eine Kurzhantel senkrecht vor der Brust. Großer Schritt zurück, hinteres Knie fast zum Boden, über das vordere Bein hoch."
+    "desc": "Eine Kurzhantel senkrecht vor der Brust. Großer Schritt zurück, hinteres Knie fast zum Boden, über das vordere Bein hoch.",
+    "instead": [
+      {
+        "name": "ATG Split Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15/Seite"
+      }
+    ]
   },
   "Archer Push-Up": {
     "equip": "bodyweight",
@@ -89,7 +128,21 @@
     "equip": "skill"
   },
   "BB Back Squat": {
-    "equip": "barbell"
+    "equip": "barbell",
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "15-30"
+      }
+    ]
   },
   "Band Curl": {
     "equip": "band",
@@ -108,6 +161,12 @@
       },
       {
         "name": "Chin-Up"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
       }
     ]
   },
@@ -124,7 +183,10 @@
         "name": "BB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg Romanian Deadlift"
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
       }
     ]
   },
@@ -137,6 +199,12 @@
       },
       {
         "name": "Klingen-Außenrotation"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ],
     "axes": {
@@ -159,7 +227,10 @@
         "name": "Reverse Pec Deck"
       },
       {
-        "name": "Y-T-W (Prone)"
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -173,7 +244,10 @@
         "name": "DB Fly"
       },
       {
-        "name": "Push-Up"
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
       }
     ]
   },
@@ -185,6 +259,12 @@
       },
       {
         "name": "DB Lateral Raise"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -221,7 +301,10 @@
         "name": "DB Rear Delt Fly"
       },
       {
-        "name": "Y-T-W (Prone)"
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -238,7 +321,10 @@
         "name": "DB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg Romanian Deadlift"
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
       }
     ]
   },
@@ -256,6 +342,12 @@
       },
       {
         "name": "Ring Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -282,6 +374,12 @@
       },
       {
         "name": "DB Reverse Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
       }
     ]
   },
@@ -298,7 +396,10 @@
         "name": "BB Romanian Deadlift"
       },
       {
-        "name": "Single-Leg Romanian Deadlift"
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
       }
     ]
   },
@@ -330,6 +431,12 @@
       },
       {
         "name": "Table Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -341,6 +448,12 @@
       },
       {
         "name": "DB Upright Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -394,6 +507,12 @@
       },
       {
         "name": "Ring Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ]
   },
@@ -401,11 +520,36 @@
     "equip": "barbell"
   },
   "BB Row": {
-    "equip": "barbell"
+    "equip": "barbell",
+    "instead": [
+      {
+        "name": "DB Row (Two-Arm)"
+      },
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Bayesian Curl": {
     "equip": "cable",
-    "desc": "Rücken zum Kabel, Arm hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleibt hinten."
+    "desc": "Rücken zum Kabel, Arm hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleibt hinten.",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Bear Crawl, Crab Walk, Ape Walk (Zirkel)": {
     "equip": "bodyweight",
@@ -428,6 +572,20 @@
     "equip": "barbell",
     "needs": [
       "bench"
+    ],
+    "instead": [
+      {
+        "name": "DB Bench Press"
+      },
+      {
+        "name": "Band Push-Up"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
     ]
   },
   "Beschleunigung 10 m": {
@@ -457,6 +615,15 @@
       },
       {
         "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Squat Jump"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
       }
     ]
   },
@@ -475,19 +642,44 @@
       },
       {
         "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Squat Jump"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
       }
     ]
   },
   "DB Bulgarian Split Squat": {
     "equip": "dumbbell",
-    "desc": "Hinterer Fuß auf einer Bank, vorderes Knie beugen, bis der hintere Oberschenkel fast senkrecht steht."
+    "desc": "Hinterer Fuß auf einer Bank, vorderes Knie beugen, bis der hintere Oberschenkel fast senkrecht steht.",
+    "instead": [
+      {
+        "name": "ATG Split Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15/Seite"
+      }
+    ]
   },
   "Cable Chest Fly": {
     "equip": "cable",
     "desc": "Kabel auf Brusthöhe, Arme leicht gebeugt weit öffnen, bis die Brust dehnt, dann vor dem Körper zusammenführen."
   },
   "Cable Crunch": {
-    "equip": "cable"
+    "equip": "cable",
+    "instead": [
+      {
+        "name": "Dead Bug",
+        "emergency": true,
+        "activation": false,
+        "reps": "8/Seite"
+      }
+    ]
   },
   "Cable Curl": {
     "equip": "cable"
@@ -497,22 +689,66 @@
   },
   "Cable Lateral Raise": {
     "equip": "cable",
-    "desc": "Kabel unten, seitlich am Körper vorbei. Arm leicht gebeugt seitlich bis Schulterhöhe heben, langsam senken."
+    "desc": "Kabel unten, seitlich am Körper vorbei. Arm leicht gebeugt seitlich bis Schulterhöhe heben, langsam senken.",
+    "instead": [
+      {
+        "name": "Band Lateral Raise"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Overhead Triceps Extension": {
     "equip": "cable",
-    "desc": "Rücken zum Kabel, Seil über dem Kopf. Ellbogen zeigen nach vorn, Unterarme nach vorn-oben strecken. Betont die gedehnte Position."
+    "desc": "Rücken zum Kabel, Seil über dem Kopf. Ellbogen zeigen nach vorn, Unterarme nach vorn-oben strecken. Betont die gedehnte Position.",
+    "instead": [
+      {
+        "name": "Band Overhead Triceps Extension"
+      },
+      {
+        "name": "Diamond Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "Cable Pull-Through": {
     "equip": "cable",
     "desc": "Rücken zum Kabel, Seil zwischen den Beinen. Aus der Hüfte nach hinten schieben und durch Hüftstreckung aufrichten."
   },
   "Cable Rear Delt Fly": {
-    "equip": "cable"
+    "equip": "cable",
+    "instead": [
+      {
+        "name": "Band Face Pull"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Reverse Curl": {
     "equip": "cable",
-    "desc": "Kabel unten, Obergriff (Handflächen nach unten). Ellbogen am Körper, curlen bis zur Schulter, langsam senken. Trifft Unterarm und Oberarmmuskel (Brachialis)."
+    "desc": "Kabel unten, Obergriff (Handflächen nach unten). Ellbogen am Körper, curlen bis zur Schulter, langsam senken. Trifft Unterarm und Oberarmmuskel (Brachialis).",
+    "instead": [
+      {
+        "name": "Band Reverse Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Cable Rotational Press": {
     "equip": "cable",
@@ -540,7 +776,18 @@
     "needs": [
       "bench"
     ],
-    "desc": "Brust auf der Schrägbank, Kurzhanteln zur Hüfte ziehen, Schulterblätter zusammen."
+    "desc": "Brust auf der Schrägbank, Kurzhanteln zur Hüfte ziehen, Schulterblätter zusammen.",
+    "instead": [
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Row Machine (Chest-Supported)": {
     "equip": "machine",
@@ -564,6 +811,17 @@
     "weighted": true,
     "needs": [
       "bar"
+    ],
+    "instead": [
+      {
+        "name": "Band Pulldown"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
     ]
   },
   "Chin-Up (Close-Grip)": {
@@ -572,7 +830,18 @@
     "needs": [
       "bar"
     ],
-    "desc": "Untergriff, Hände etwa schulterbreit oder enger. Aus dem ganz gestreckten Hang ziehen, bis das Kinn über der Stange ist, Ellbogen nah am Körper. Langsam ganz ab. Mit Weste, sobald der Bereich oben erreicht ist."
+    "desc": "Untergriff, Hände etwa schulterbreit oder enger. Aus dem ganz gestreckten Hang ziehen, bis das Kinn über der Stange ist, Ellbogen nah am Körper. Langsam ganz ab. Mit Weste, sobald der Bereich oben erreicht ist.",
+    "instead": [
+      {
+        "name": "Band Pulldown"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Lat Pulldown (Close-Grip)": {
     "equip": "cable",
@@ -593,7 +862,15 @@
     "desc": "Seitstütz, oberes Bein auf einer Bank, unteres Bein frei. Hüfte hoch halten. Kräftigt die Adduktoren.",
     "axes": {
       "kraft": 1
-    }
+    },
+    "instead": [
+      {
+        "name": "Side Plank (Kneeling)",
+        "emergency": true,
+        "activation": true,
+        "reps": "20-30 s/Seite"
+      }
+    ]
   },
   "Cossack Squat": {
     "equip": "bodyweight",
@@ -611,10 +888,32 @@
     "equip": "dumbbell",
     "needs": [
       "bench"
+    ],
+    "instead": [
+      {
+        "name": "Band Push-Up"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
     ]
   },
   "DB Biceps Curl": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "DB Crunches": {
     "equip": "dumbbell",
@@ -627,10 +926,29 @@
     ]
   },
   "DB Fly": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Fly"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
+    ]
   },
   "DB Hip Thrust": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Single-Leg Glute Bridge",
+        "emergency": true,
+        "activation": false,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "DB Kickback": {
     "equip": "dumbbell"
@@ -643,10 +961,32 @@
     "desc": "Hüftstreck-Maschine: Schienbein nach hinten drücken, Hüfte bleibt stabil, in der Endposition das Gesäß fest zusammendrücken."
   },
   "DB Lateral Raise": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Lateral Raise"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "DB Overhead Triceps Extension": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Overhead Triceps Extension"
+      },
+      {
+        "name": "Diamond Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "Seated Triceps Extension Machine": {
     "equip": "machine",
@@ -656,7 +996,18 @@
     "desc": "Trizepsstrecken sitzend an der Maschine, Oberarme fixiert. In die vollständige Streckung über Kopf für den langen Trizepskopf."
   },
   "DB Rear Delt Fly": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Face Pull"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Rear Delt Fly Machine": {
     "equip": "machine",
@@ -667,16 +1018,46 @@
   },
   "DB Reverse Curl": {
     "equip": "dumbbell",
-    "desc": "Wie Cable Reverse Curl, mit Kurzhanteln im Obergriff."
+    "desc": "Wie Cable Reverse Curl, mit Kurzhanteln im Obergriff.",
+    "instead": [
+      {
+        "name": "Band Reverse Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "DB Romanian Deadlift": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Romanian Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
+      }
+    ]
   },
   "DB Calf Raise (Seated)": {
     "equip": "dumbbell"
   },
   "DB Shoulder Press": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Pike Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "DB Upright Row": {
     "equip": "dumbbell"
@@ -696,7 +1077,15 @@
     "axes": {
       "kraft": 0.5,
       "beweglichkeit": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Scapular Wall Slide",
+        "emergency": true,
+        "activation": true,
+        "reps": "20-30 s"
+      }
+    ]
   },
   "BB Deadlift": {
     "equip": "barbell",
@@ -710,6 +1099,15 @@
       },
       {
         "name": "KB Romanian Deadlift"
+      },
+      {
+        "name": "Band Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
       }
     ]
   },
@@ -736,14 +1134,33 @@
   },
   "Band Push-Up": {
     "equip": "band",
-    "desc": "Band quer über den oberen Rücken, Enden unter den Händen. Liegestütz gegen den Bandzug, oben voll durchdrücken."
+    "desc": "Band quer über den oberen Rücken, Enden unter den Händen. Liegestütz gegen den Bandzug, oben voll durchdrücken.",
+    "instead": [
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
+    ]
   },
   "Diamond Push-Up": {
     "equip": "bodyweight"
   },
   "DB Row (Two-Arm)": {
     "equip": "dumbbell",
-    "desc": "Mit beiden Kurzhanteln gleichzeitig: Hüfte zurück, Oberkörper etwa 45° vorgeneigt, Rücken lang. Hanteln zur Hüfte ziehen, unten die Schulterblätter weit nach vorn gleiten lassen (Dehnung)."
+    "desc": "Mit beiden Kurzhanteln gleichzeitig: Hüfte zurück, Oberkörper etwa 45° vorgeneigt, Rücken lang. Hanteln zur Hüfte ziehen, unten die Schulterblätter weit nach vorn gleiten lassen (Dehnung).",
+    "instead": [
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Dragon Flag": {
     "equip": "bodyweight",
@@ -770,6 +1187,12 @@
       {
         "name": "DB Farmer's March",
         "reps": "40 Schritte"
+      },
+      {
+        "name": "Wall Drive March",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
       }
     ],
     "axes": {
@@ -834,7 +1257,21 @@
     "desc": "An der Stange hängend den Körper waagerecht halten, Knie zur Brust gezogen."
   },
   "BB Front Squat": {
-    "equip": "barbell"
+    "equip": "barbell",
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "15-30"
+      }
+    ]
   },
   "Glute Bridge": {
     "equip": "bodyweight",
@@ -842,13 +1279,46 @@
   },
   "KB Goblet Squat": {
     "equip": "kettlebell",
-    "desc": "Kettlebell oder Kurzhantel vor der Brust, tief in die Hocke, Ellbogen innen an den Knien."
+    "desc": "Kettlebell oder Kurzhantel vor der Brust, tief in die Hocke, Ellbogen innen an den Knien.",
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "15-30"
+      }
+    ]
   },
   "KB Goblet Squat (Paused)": {
-    "equip": "kettlebell"
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "12-20"
+      }
+    ]
   },
   "DB Hammer Curl": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Preacher Curl Machine": {
     "equip": "machine",
@@ -859,17 +1329,58 @@
   },
   "BB Hang Power Clean": {
     "equip": "barbell",
-    "desc": "Hantel in der Hüftkehle, Hüfte explosiv strecken, Ellbogen schnell unter die Stange, sanft auf die Schultern fangen. Kein Beinbeugen unterm Gewicht — die Stange fängt die Hüfte."
+    "desc": "Hantel in der Hüftkehle, Hüfte explosiv strecken, Ellbogen schnell unter die Stange, sanft auf die Schultern fangen. Kein Beinbeugen unterm Gewicht — die Stange fängt die Hüfte.",
+    "instead": [
+      {
+        "name": "KB Swing"
+      },
+      {
+        "name": "Band Pull-Through"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
   },
   "Hanging Leg Raise": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
       "bar"
+    ],
+    "instead": [
+      {
+        "name": "Hollow Hold",
+        "emergency": true,
+        "activation": false,
+        "kind": "hold",
+        "hold": 20,
+        "prog": "hold"
+      }
     ]
   },
   "BB Hip Thrust": {
-    "equip": "barbell"
+    "equip": "barbell",
+    "instead": [
+      {
+        "name": "DB Hip Thrust"
+      },
+      {
+        "name": "Single-Leg Glute Bridge",
+        "emergency": true,
+        "activation": false,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Smith Machine Hip Thrust": {
     "equip": "smith",
@@ -889,7 +1400,15 @@
   "High Knees auf der Stelle": {
     "equip": "bodyweight",
     "loud": true,
-    "desc": "Auf der Stelle laufen, Knie abwechselnd bis Hüfthöhe, schnell und leicht auf den Fußballen, Arme schwingen mit."
+    "desc": "Auf der Stelle laufen, Knie abwechselnd bis Hüfthöhe, schnell und leicht auf den Fußballen, Arme schwingen mit.",
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
+      }
+    ]
   },
   "Hollow Hold": {
     "equip": "bodyweight",
@@ -915,6 +1434,20 @@
     "equip": "barbell",
     "needs": [
       "bench"
+    ],
+    "instead": [
+      {
+        "name": "DB Bench Press (Incline)"
+      },
+      {
+        "name": "Band Push-Up"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
     ]
   },
   "Cable Curl (Incline)": {
@@ -922,7 +1455,18 @@
     "needs": [
       "bench"
     ],
-    "desc": "Schrägbank mit dem Rücken zum Kabelzug, Kabel unten, Arme hängen hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleiben hinten. Beidarmig mit zwei Griffen oder einarmig."
+    "desc": "Schrägbank mit dem Rücken zum Kabelzug, Kabel unten, Arme hängen hinter dem Körper. Curl aus der gedehnten Position, Ellbogen bleiben hinten. Beidarmig mit zwei Griffen oder einarmig.",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Chest Press Machine (Incline)": {
     "equip": "machine",
@@ -933,14 +1477,36 @@
     "needs": [
       "bench"
     ],
-    "desc": "Schrägbank, Arme hängen hinter dem Körper. Curl aus der gedehnten Position."
+    "desc": "Schrägbank, Arme hängen hinter dem Körper. Curl aus der gedehnten Position.",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "DB Bench Press (Incline)": {
     "equip": "dumbbell",
     "needs": [
       "bench"
     ],
-    "desc": "Schrägbank 30°, Kurzhanteln tief bis zur Brust, dann nach oben drücken."
+    "desc": "Schrägbank 30°, Kurzhanteln tief bis zur Brust, dann nach oben drücken.",
+    "instead": [
+      {
+        "name": "Band Push-Up"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
+    ]
   },
   "Push-Up (Incline)": {
     "equip": "bodyweight"
@@ -970,21 +1536,51 @@
     "instead": [
       {
         "name": "Intervalle: Burpees"
+      },
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
       }
     ]
   },
   "Intervalle: Burpees": {
     "equip": "bodyweight",
-    "loud": true
+    "loud": true,
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
+      }
+    ]
   },
   "Burpees auf Zeit": {
     "equip": "bodyweight",
     "loud": true,
-    "desc": "Burpees am Stück, so schnell es geht. Zeit in die Notiz an der Übung und gegen die Bestzeit steigern."
+    "desc": "Burpees am Stück, so schnell es geht. Zeit in die Notiz an der Übung und gegen die Bestzeit steigern.",
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
+      }
+    ]
   },
   "KB Jefferson Curl": {
     "equip": "kettlebell",
-    "desc": "Leichte Kettlebell, Wirbel für Wirbel nach unten abrollen und wieder aufrollen. Sehr langsam."
+    "desc": "Leichte Kettlebell, Wirbel für Wirbel nach unten abrollen und wieder aufrollen. Sehr langsam.",
+    "instead": [
+      {
+        "name": "Jefferson Curl (Unloaded)",
+        "emergency": true,
+        "activation": false,
+        "reps": "5-8"
+      }
+    ]
   },
   "Jefferson Curl (Unloaded)": {
     "equip": "bodyweight"
@@ -999,6 +1595,21 @@
       },
       {
         "name": "BB Romanian Deadlift"
+      },
+      {
+        "name": "Band Pull-Through"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
       }
     ]
   },
@@ -1012,20 +1623,61 @@
     "axes": {
       "muskel": 0.5,
       "beweglichkeit": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Cossack Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-12/Seite"
+      }
+    ]
   },
   "KB Deadlift": {
-    "equip": "kettlebell"
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "Band Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
+      }
+    ]
   },
   "DB Deadlift": {
     "equip": "dumbbell",
     "desc": "Je eine Kurzhantel neben den Füßen, Hüfte zurück, Rücken lang, aus den Beinen hochdrücken und oben die Hüfte strecken. Gewicht je Hand."
   },
   "KB Press (Half-Kneeling)": {
-    "equip": "kettlebell"
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "Pike Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "KB Romanian Deadlift": {
-    "equip": "kettlebell"
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "DB Romanian Deadlift"
+      },
+      {
+        "name": "Band Romanian Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
+      }
+    ]
   },
   "KB Russian Twist": {
     "equip": "kettlebell"
@@ -1036,11 +1688,45 @@
     "axes": {
       "schnellkraft": 0.5,
       "kondition": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Band Pull-Through"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
   },
   "KB Sumo High Pull": {
     "equip": "kettlebell",
-    "desc": "Weiter Stand, Kettlebell zwischen den Füßen; explosiv aus der Hüfte strecken und bis zur Brust ziehen, Ellbogen führen. Kontrolliert absetzen."
+    "desc": "Weiter Stand, Kettlebell zwischen den Füßen; explosiv aus der Hüfte strecken und bis zur Brust ziehen, Ellbogen führen. Kontrolliert absetzen.",
+    "instead": [
+      {
+        "name": "Band Pull-Through"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
   },
   "KB Woodchop": {
     "equip": "kettlebell"
@@ -1056,6 +1742,12 @@
       },
       {
         "name": "Band Lateral Raise"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ],
     "desc": "Schwert oder Stock am Griff, Klinge waagerecht nach vorn. Arm seitlich bis Schulterhöhe heben, oben kurz halten, langsam senken. Der lange Hebel macht aus wenig Gewicht viel Arbeit für die seitliche Schulter; schwerer mit Handgelenkgewicht."
@@ -1068,6 +1760,15 @@
     "instead": [
       {
         "name": "DB Wrist Curl"
+      },
+      {
+        "name": "Band Reverse Curl"
+      },
+      {
+        "name": "Wrist Prep",
+        "emergency": true,
+        "activation": true,
+        "reps": "10"
       }
     ],
     "desc": "Schwert oder Stock senkrecht vor dem Körper am Griff, Arm locker gestreckt. Die Spitze nur aus dem Handgelenk nach vorn senken und wieder heben, dann mit der Spitze nach hinten. Kräftigt Unterarme und Handgelenke; je weiter die Hand vom Gewicht, desto schwerer."
@@ -1080,6 +1781,12 @@
     "instead": [
       {
         "name": "Band External Rotation"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
       }
     ],
     "desc": "Oberarm am Körper, Ellbogen 90°, Schwert oder Stock waagerecht in der Hand. Den Unterarm nach außen drehen, Ellbogen bleibt am Körper, langsam zurück. Für die Rotatorenmanschette; mit Handgelenkgewicht schwerer."
@@ -1129,14 +1836,36 @@
     "equip": "skill"
   },
   "Cable Lat Pulldown": {
-    "equip": "cable"
+    "equip": "cable",
+    "instead": [
+      {
+        "name": "Band Pulldown"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Lat Pulldown (Underhand)": {
     "equip": "cable",
     "desc": "Latziehen mit Untergriff, schulterbreit, Stange zur oberen Brust."
   },
   "Cable Lat Pulldown (V-Grip)": {
-    "equip": "cable"
+    "equip": "cable",
+    "instead": [
+      {
+        "name": "Band Pulldown"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Lauf oder Rudern, locker": {
     "equip": "cardio"
@@ -1236,7 +1965,15 @@
     "desc": "Leichte Kettlebell, Nacken in alle vier Richtungen: vorwärts, links, rückwärts, rechts. Langsam, voller Bewegungsumfang, kein Ruck.",
     "axes": {
       "muskel": 1
-    }
+    },
+    "instead": [
+      {
+        "name": "Nackenisometrie, 4 Richtungen",
+        "emergency": true,
+        "activation": false,
+        "reps": "4"
+      }
+    ]
   },
   "Neck Curl": {
     "equip": "bodyweight",
@@ -1277,7 +2014,18 @@
     "desc": "Füße weit auseinander, eine Hand unter der Schulter, die andere auf dem Rücken. Körper gerade, Brust bis kurz über den Boden. Je Seite zählen."
   },
   "BB Overhead Press": {
-    "equip": "barbell"
+    "equip": "barbell",
+    "instead": [
+      {
+        "name": "DB Shoulder Press"
+      },
+      {
+        "name": "Pike Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "Smith Machine Shoulder Press": {
     "equip": "smith",
@@ -1363,6 +2111,17 @@
     "weighted": true,
     "needs": [
       "bar"
+    ],
+    "instead": [
+      {
+        "name": "Band Pull-Up"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
     ]
   },
   "Pull-Up (Close-Grip)": {
@@ -1433,13 +2192,35 @@
     "needs": [
       "rings"
     ],
-    "desc": "Ringe auf Brusthöhe, Untergriff, Körper schräg nach hinten gelehnt, Arme gestreckt vor dem Körper. Ellbogen bleiben vorn und hoch, nur aus dem Ellbogen beugen, bis die Hände an der Stirn sind. Steiler stehen macht es leichter."
+    "desc": "Ringe auf Brusthöhe, Untergriff, Körper schräg nach hinten gelehnt, Arme gestreckt vor dem Körper. Ellbogen bleiben vorn und hoch, nur aus dem Ellbogen beugen, bis die Hände an der Stirn sind. Steiler stehen macht es leichter.",
+    "instead": [
+      {
+        "name": "Band Curl"
+      },
+      {
+        "name": "Self-Resisted Curl",
+        "emergency": true,
+        "activation": true,
+        "reps": "12-20/Seite"
+      }
+    ]
   },
   "Ring Row": {
     "equip": "bodyweight",
     "weighted": true,
     "needs": [
       "sling"
+    ],
+    "instead": [
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
     ]
   },
   "Ring Row (Feet Elevated)": {
@@ -1456,7 +2237,18 @@
     ],
     "desc": "Ringrudern mit einem Arm als Zugarm, der andere bleibt fast gestreckt und hilft nur mit. Körper steif wie ein Brett, Brust zu den Ringen. Seiten im Satz nicht wechseln: erst eine Seite komplett, dann die andere.",
     "perSide": true,
-    "weighted": true
+    "weighted": true,
+    "instead": [
+      {
+        "name": "Band Archer Row (One-Arm)"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10/Seite"
+      }
+    ]
   },
   "Inverted Row": {
     "equip": "bodyweight",
@@ -1485,7 +2277,21 @@
   },
   "BB Romanian Deadlift": {
     "equip": "barbell",
-    "desc": "Knie leicht gebeugt, Hüfte nach hinten schieben, Hantel nah am Bein bis unter die Knie, Rücken lang."
+    "desc": "Knie leicht gebeugt, Hüfte nach hinten schieben, Hantel nah am Bein bis unter die Knie, Rücken lang.",
+    "instead": [
+      {
+        "name": "DB Romanian Deadlift"
+      },
+      {
+        "name": "Band Romanian Deadlift"
+      },
+      {
+        "name": "Single-Leg Romanian Deadlift",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15/Seite"
+      }
+    ]
   },
   "Ab Crunch Machine": {
     "equip": "machine",
@@ -1508,6 +2314,17 @@
     "equip": "cardio",
     "needs": [
       "rower"
+    ],
+    "instead": [
+      {
+        "name": "Band Ski Pull"
+      },
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
+      }
     ]
   },
   "Ruhiges Cardio (Gehen, Rad, Rudern)": {
@@ -1556,7 +2373,21 @@
   },
   "Sandbag Squat": {
     "equip": "sandbag",
-    "desc": "Sandsack auf beide Schultern oder vor die Brust, tief in die Hocke, kontrolliert auf."
+    "desc": "Sandsack auf beide Schultern oder vor die Brust, tief in die Hocke, kontrolliert auf.",
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "15-30"
+      }
+    ]
   },
   "Scapular Wall Slide": {
     "equip": "bodyweight",
@@ -1570,7 +2401,21 @@
     "desc": "Seil am hohen Kabel über einem Sitz (etwa der Kabelauslass an der Multipresse). Seil neben dem Kopf, sitzend den Oberkörper einrollen, Rippen Richtung Becken. Die Hüfte bewegt sich nicht, langsam zurück."
   },
   "Cable Row (Seated)": {
-    "equip": "cable"
+    "equip": "cable",
+    "instead": [
+      {
+        "name": "DB Row (Two-Arm)"
+      },
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Cable Row (Seated, Underhand)": {
     "equip": "cable"
@@ -1579,7 +2424,15 @@
     "equip": "machine"
   },
   "DB Shoulder Press (Seated)": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Pike Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-12"
+      }
+    ]
   },
   "Dip Machine (Seated)": {
     "equip": "machine",
@@ -1667,6 +2520,12 @@
     "instead": [
       {
         "name": "High Knees auf der Stelle"
+      },
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
       }
     ],
     "axes": {
@@ -1726,7 +2585,15 @@
     "needs": [
       "bar"
     ],
-    "desc": "An Stange oder Ringen hängend, Beine über den Kopf nach hinten durchdrehen und kontrolliert zurück."
+    "desc": "An Stange oder Ringen hängend, Beine über den Kopf nach hinten durchdrehen und kontrolliert zurück.",
+    "instead": [
+      {
+        "name": "Scapular Wall Slide",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10"
+      }
+    ]
   },
   "Slider Leg Curl": {
     "equip": "bodyweight",
@@ -1741,11 +2608,28 @@
       },
       {
         "name": "DB Bulgarian Split Squat"
+      },
+      {
+        "name": "Squat Jump"
+      },
+      {
+        "name": "ATG Split Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-12/Seite"
       }
     ]
   },
   "DB Split Squat": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "ATG Split Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15/Seite"
+      }
+    ]
   },
   "Sprint oder Seilspringen 10 × 30 s": {
     "equip": "bodyweight",
@@ -1773,6 +2657,12 @@
       },
       {
         "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": false,
+        "reps": "15-30"
       }
     ]
   },
@@ -1796,6 +2686,12 @@
       {
         "name": "KB Suitcase March",
         "reps": "40 Schritte"
+      },
+      {
+        "name": "Wall Drive March",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
       }
     ],
     "axes": {
@@ -1836,7 +2732,15 @@
   },
   "KB Turkish Get-Up": {
     "equip": "kettlebell",
-    "desc": "Aus dem Liegen mit der Kettlebell über Kopf in mehreren Zwischenschritten aufstehen und zurück."
+    "desc": "Aus dem Liegen mit der Kettlebell über Kopf in mehreren Zwischenschritten aufstehen und zurück.",
+    "instead": [
+      {
+        "name": "Turkish Get-Up (Unloaded)",
+        "emergency": true,
+        "activation": false,
+        "reps": "3-5/Seite"
+      }
+    ]
   },
   "Turkish Get-Up (Unloaded)": {
     "equip": "bodyweight"
@@ -1887,14 +2791,33 @@
     ]
   },
   "DB Sit-Up": {
-    "equip": "dumbbell"
+    "equip": "dumbbell",
+    "instead": [
+      {
+        "name": "Sit-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "10-15"
+      }
+    ]
   },
   "DB Wrist Curl": {
     "equip": "dumbbell",
     "desc": "Unterarme auf den Oberschenkeln oder einer Bank, Handflächen nach oben. Nur das Handgelenk beugt, Hantel bis in die Fingerspitzen abrollen lassen.",
     "axes": {
       "muskel": 1
-    }
+    },
+    "instead": [
+      {
+        "name": "Band Reverse Curl"
+      },
+      {
+        "name": "Wrist Prep",
+        "emergency": true,
+        "activation": true,
+        "reps": "10"
+      }
+    ]
   },
   "Wrist Prep": {
     "equip": "bodyweight",
@@ -1956,7 +2879,15 @@
   },
   "KB Halo": {
     "equip": "kettlebell",
-    "desc": "Kettlebell am Horn vor der Brust, langsam eng um den Kopf führen, Rumpf fest, Rippen unten. Beide Richtungen. Übung für Kontrolle, nicht fürs Tempo."
+    "desc": "Kettlebell am Horn vor der Brust, langsam eng um den Kopf führen, Rumpf fest, Rippen unten. Beide Richtungen. Übung für Kontrolle, nicht fürs Tempo.",
+    "instead": [
+      {
+        "name": "Nackenisometrie, 4 Richtungen",
+        "emergency": true,
+        "activation": false,
+        "reps": "4"
+      }
+    ]
   },
   "Resonanzatmung (6 pro Minute)": {
     "equip": "skill",
@@ -1968,7 +2899,18 @@
     "axes": {
       "muskel": 0.5,
       "beweglichkeit": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Band Pulldown"
+      },
+      {
+        "name": "Stock-Ausschultern",
+        "emergency": true,
+        "activation": false,
+        "reps": "6-10"
+      }
+    ]
   },
   "ATG Split Squat": {
     "equip": "bodyweight",
@@ -1982,7 +2924,15 @@
   "Rückwärtsgehen": {
     "equip": "cardio",
     "space": true,
-    "desc": "Rückwärts gehen oder locker rückwärts laufen: draußen auf freier Strecke, Bergauf oder auf dem Laufband langsam mit Händen am Geländer. Kurze Schritte, über den Ballen abrollen. Schont das Knie und kräftigt den vorderen Oberschenkel."
+    "desc": "Rückwärts gehen oder locker rückwärts laufen: draußen auf freier Strecke, Bergauf oder auf dem Laufband langsam mit Händen am Geländer. Kurze Schritte, über den Ballen abrollen. Schont das Knie und kräftigt den vorderen Oberschenkel.",
+    "instead": [
+      {
+        "name": "Wall Drive March",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
+      }
+    ]
   },
   "Bodyweight Leg Extension": {
     "equip": "bodyweight",
@@ -1997,23 +2947,63 @@
     "needs": [
       "hang"
     ],
-    "desc": "An Stange oder hohen Ringen hängen, Füße anfangs am Boden oder auf einer Box: tief in die Schulterstreckung sinken, Handgelenke aktiv. Dehnt Brust und Latissimus und kräftigt die Schulter in der Endposition hinter dem Rücken. Nur so tief, wie es vorn nicht zieht."
+    "desc": "An Stange oder hohen Ringen hängen, Füße anfangs am Boden oder auf einer Box: tief in die Schulterstreckung sinken, Handgelenke aktiv. Dehnt Brust und Latissimus und kräftigt die Schulter in der Endposition hinter dem Rücken. Nur so tief, wie es vorn nicht zieht.",
+    "instead": [
+      {
+        "name": "Stock-Ausschultern",
+        "emergency": true,
+        "activation": false,
+        "reps": "20-30 s"
+      }
+    ]
   },
   "KB Hüftbeuger-Halt": {
     "equip": "kettlebell",
-    "desc": "Tiefer Ausfallschritt, Kettlebell vor der Brust, Hüftbeuger der hinteren Seite lang und unter Last halten. Rumpf bleibt aufrecht."
+    "desc": "Tiefer Ausfallschritt, Kettlebell vor der Brust, Hüftbeuger der hinteren Seite lang und unter Last halten. Rumpf bleibt aufrecht.",
+    "instead": [
+      {
+        "name": "Tiefer Ausfallschritt-Halt",
+        "emergency": true,
+        "activation": false,
+        "reps": "20-30 s/Seite"
+      }
+    ]
   },
   "KB Rumpfbeuge & Aufrichten": {
     "equip": "kettlebell",
-    "desc": "Im Stand oder auf der Bank sitzend mit der Kettlebell vor der Brust: Wirbel für Wirbel beugen, dann aus der Hüfte gerade aufrichten. Langsam in beide Richtungen."
+    "desc": "Im Stand oder auf der Bank sitzend mit der Kettlebell vor der Brust: Wirbel für Wirbel beugen, dann aus der Hüfte gerade aufrichten. Langsam in beide Richtungen.",
+    "instead": [
+      {
+        "name": "Jefferson Curl (Unloaded)",
+        "emergency": true,
+        "activation": false,
+        "reps": "5-8"
+      }
+    ]
   },
   "KB Windmill": {
     "equip": "kettlebell",
-    "desc": "Kettlebell mit einer Hand über Kopf drücken, Blick auf die Glocke. Aus der Hüfte seitlich beugen, freie Hand am Bein entlang Richtung Boden, kontrolliert zurück. Hüfte schiebt zur Seite, Overhead-Arm bleibt stabil."
+    "desc": "Kettlebell mit einer Hand über Kopf drücken, Blick auf die Glocke. Aus der Hüfte seitlich beugen, freie Hand am Bein entlang Richtung Boden, kontrolliert zurück. Hüfte schiebt zur Seite, Overhead-Arm bleibt stabil.",
+    "instead": [
+      {
+        "name": "Side Plank",
+        "emergency": true,
+        "activation": true,
+        "reps": "20-30 s/Seite"
+      }
+    ]
   },
   "KB Pancake": {
     "equip": "kettlebell",
-    "desc": "Im Grätschsitz, Beine gestreckt, Kettlebell vor dem Körper. Oberkörper nach vorunten schieben, Last nah am Boden halten — die Hüftbeuge unter Spannung öffnen."
+    "desc": "Im Grätschsitz, Beine gestreckt, Kettlebell vor dem Körper. Oberkörper nach vorunten schieben, Last nah am Boden halten — die Hüftbeuge unter Spannung öffnen.",
+    "instead": [
+      {
+        "name": "Spagat-Übergang",
+        "emergency": true,
+        "activation": false,
+        "reps": "20-30 s"
+      }
+    ]
   },
   "Plank": {
     "equip": "bodyweight",
@@ -2043,7 +3033,18 @@
     "desc": "Kettlebell in einer Hand wie ein Reisekoffer, kontrolliert zur Lastseite neigen und aufrichten. Seitliche Rumpfmuskulatur arbeitet gegen das Kippen.",
     "axes": {
       "muskel": 1
-    }
+    },
+    "instead": [
+      {
+        "name": "Band Pallof Press"
+      },
+      {
+        "name": "Side Plank",
+        "emergency": true,
+        "activation": true,
+        "reps": "20-30 s/Seite"
+      }
+    ]
   },
   "Tiefer Ausfallschritt-Halt": {
     "equip": "bodyweight",
@@ -2316,7 +3317,24 @@
     "axes": {
       "muskel": 0.5,
       "schnellkraft": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "KB Goblet Squat"
+      },
+      {
+        "name": "Squat Jump",
+        "emergency": true,
+        "activation": false,
+        "reps": "5"
+      },
+      {
+        "name": "Bodyweight Squat",
+        "emergency": true,
+        "activation": true,
+        "reps": "15-30"
+      }
+    ]
   },
   "Bodyweight Squat (Assisted)": {
     "equip": "bodyweight",
@@ -2331,10 +3349,16 @@
     "desc": "Liegestütz an tief hängenden Ringen oder TRX: oben die Ringe nach außen drehen, unten tief in die Dehnung. Instabiler und tiefer als am Boden.",
     "instead": [
       {
+        "name": "Band Push-Up"
+      },
+      {
         "name": "Push-Up (Deficit)"
       },
       {
-        "name": "Push-Up"
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
       }
     ]
   },
@@ -2346,10 +3370,56 @@
     "desc": "Aus dem Stütz an tief hängenden Ringen oder TRX die Arme leicht gebeugt weit nach außen öffnen, bis die Brust dehnt, dann zusammenziehen. Je flacher der Körper, desto schwerer.",
     "instead": [
       {
+        "name": "Band Fly"
+      },
+      {
         "name": "DB Fly"
       },
       {
         "name": "Push-Up (Deficit)"
+      },
+      {
+        "name": "Push-Up",
+        "emergency": true,
+        "activation": false,
+        "reps": "8-15"
+      }
+    ]
+  },
+  "Band Archer Row (One-Arm)": {
+    "equip": "band",
+    "perSide": true,
+    "desc": "Einarmiges Bandrudern: Band unter dem Fuß oder sicher tief verankert, frei Hand stützt bei Bedarf. Der Zugarm führt zur Hüfte, die andere Seite hilft nur wenig. Erst eine Seite komplett, dann die andere.",
+    "instead": [
+      {
+        "name": "Band Row"
+      },
+      {
+        "name": "Y-T-W (Prone)",
+        "emergency": true,
+        "activation": true,
+        "reps": "6-10/Seite"
+      }
+    ]
+  },
+  "Self-Resisted Curl": {
+    "equip": "bodyweight",
+    "perSide": true,
+    "desc": "Eine Hand umschließt das andere Handgelenk. Der curlende Arm beugt gegen den dosierten Gegendruck der anderen Hand, beide Arme bleiben kontrolliert. Geringere Last als Kurzhantel oder Band; nur eine Notfalllösung, kein lastgleicher Ersatz.",
+    "axes": {
+      "muskel": 1
+    }
+  },
+  "Burpees in 60 s": {
+    "equip": "bodyweight",
+    "loud": true,
+    "desc": "Vier Sekunden Countdown, dann 60 Sekunden so viele saubere Burpees wie möglich: Brust am Boden, Strecksprung mit Klatschen. Misst eine Mischung aus anaerober Belastbarkeit, Kraftausdauer und Technik unter Ermüdung, nicht reine Maximalgeschwindigkeit.",
+    "instead": [
+      {
+        "name": "Mountain Climber",
+        "emergency": true,
+        "activation": true,
+        "reps": "20/Seite"
       }
     ]
   }

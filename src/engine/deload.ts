@@ -27,13 +27,16 @@ const halfChoice = (c: Choice | string | null | undefined): Choice | string | nu
   typeof c === "object" && c ? { ...c, sets: half(c.sets) } : c;
 const halfSlot = (s: Slot): Slot => ({ ...s, sets: half(s.sets), home: halfChoice(s.home), reise: halfChoice(s.reise), finish: undefined });
 
-/** Bestien ruhen, Supersets behalten ihr Superset (kein Finisher), Module und Kernübungen bleiben. */
+/** Bestien ruhen, Supersets behalten ihr Superset (kein Finisher), Module und Kernübungen bleiben.
+    Feste AMRAP-Zeitfahrten entfallen in der Entlastung vollständig, statt durch das Halbieren der Satzzahl
+    unbeabsichtigt länger oder zweimal zu werden. */
 function halfBlock(b: Block): Block | null {
+  const timed = (s: Slot) => s.amrapSeconds != null;
   switch (b.type) {
     case "beast": return null;
-    case "single": return { ...b, slot: halfSlot(b.slot) };
-    case "superset": return { ...b, slots: b.slots.map(halfSlot), finisher: undefined };
-    case "contrast": return { ...b, heavy: halfSlot(b.heavy), explosive: halfSlot(b.explosive) };
+    case "single": return timed(b.slot) ? null : { ...b, slot: halfSlot(b.slot) };
+    case "superset": return b.slots.some(timed) ? null : { ...b, slots: b.slots.map(halfSlot), finisher: undefined };
+    case "contrast": return timed(b.heavy) || timed(b.explosive) ? null : { ...b, heavy: halfSlot(b.heavy), explosive: halfSlot(b.explosive) };
     default: return b;
   }
 }
