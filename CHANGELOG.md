@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.86.0] (2026-12-21)
+
+### Intern
+- **Vorbereitung Pool-Slots (Paket 1):** Übungs-Pools aus den 28 Tauschgruppen angelegt, mit Rangfolge (tiefe Dehnung zuerst, bei Gleichstand beidseitig), Gerätegruppe und einem Entwurf des Gerätecharakters je Orden. Noch ohne Wirkung in der App; der Entwurf wartet auf Bestätigung. Übersicht in `docs/POOLS-ENTWURF.md`.
+
 ## [1.85.0] (2026-12-21)
 
 ### Geändert

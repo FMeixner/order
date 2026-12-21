@@ -1,0 +1,1239 @@
+{
+  "_info": "Pools für Pool-Slots (docs/POOL-SLOTS.md, Paket 1). ENTWURF zur Prüfung durch Friedrich. Reihenfolge der members = Grundrang (tiefe Dehnung zuerst, bei Gleichstand beidseitig). stretch 1–3, bilateral, group = Gerätegruppe für den Gerätecharakter. Noch ohne Wirkung in der App.",
+  "pools": {
+    "squat": {
+      "name": "Kniebeuge",
+      "from": "Kniebeuge",
+      "members": [
+        {
+          "name": "BB Back Squat",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "BB Front Squat",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "KB Goblet Squat (Paused)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "KB Goblet Squat",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Leg Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Sandbag Squat",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "sandbag"
+        },
+        {
+          "name": "Bodyweight Squat (Assisted)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Box Squat",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "KB Goblet Jump Squat",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        }
+      ],
+      "note": "KB Goblet Jump Squat ist ein Sprung: eigener Pool „Sprung“?"
+    },
+    "single_leg": {
+      "name": "Einbeinig",
+      "from": "Einbeinig",
+      "members": [
+        {
+          "name": "KB Cossack Squat",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Cossack Squat",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "DB Bulgarian Split Squat",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "dumbbell"
+        },
+        {
+          "name": "DB Split Squat",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "dumbbell"
+        },
+        {
+          "name": "DB Reverse Lunge",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "dumbbell"
+        },
+        {
+          "name": "DB Walking Lunge",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Single-Leg Leg Press",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "machine"
+        },
+        {
+          "name": "Pistol Squat (Box)",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "bodyweight"
+        }
+      ],
+      "note": "KB Cossack vor Bulgarian nach deiner Vorgabe vom 16.10."
+    },
+    "hinge": {
+      "name": "Hüftbeuge",
+      "from": "Hüftbeuge",
+      "members": [
+        {
+          "name": "BB Romanian Deadlift",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "DB Romanian Deadlift",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "KB Romanian Deadlift",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Cable Pull-Through",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Single-Leg Romanian Deadlift",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Band Romanian Deadlift",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Band Pull-Through",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "deadlift": {
+      "name": "Kreuzheben",
+      "from": "Kreuzheben",
+      "members": [
+        {
+          "name": "BB Deadlift",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Trap Bar Deadlift",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "DB Deadlift",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "KB Deadlift",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Band Deadlift",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "swing": {
+      "name": "Swing",
+      "from": "Swing",
+      "members": [
+        {
+          "name": "KB Swing",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Cable Pull-Through",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Pull-Through",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "sumo_pull": {
+      "name": "Sumo-Zug",
+      "from": "Sumo Pull",
+      "members": [
+        {
+          "name": "KB Sumo High Pull",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        }
+      ],
+      "note": "Nur ein Mitglied: mit Swing zusammenlegen?"
+    },
+    "hip_thrust": {
+      "name": "Hüftstrecken",
+      "from": "Hüftstrecker",
+      "members": [
+        {
+          "name": "BB Hip Thrust",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Hip Thrust Machine",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Hip Thrust",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Smith Machine Hip Thrust",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "smith"
+        },
+        {
+          "name": "Glute Bridge",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Single-Leg Glute Bridge",
+          "stretch": 1,
+          "bilateral": false,
+          "group": "bodyweight"
+        }
+      ],
+      "note": "Keine Übung mit tiefer Dehnung; Rang nach Beladbarkeit."
+    },
+    "leg_curl": {
+      "name": "Beinbeuger",
+      "from": "Beinbeuger",
+      "members": [
+        {
+          "name": "Leg Curl (Seated)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Leg Curl (Lying)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Nordic Curl Negative",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Single-Leg Leg Curl (Seated)",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "machine"
+        },
+        {
+          "name": "Slider Leg Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        }
+      ],
+      "note": "Sitzend vor liegend (längere Muskellänge)."
+    },
+    "leg_ext": {
+      "name": "Beinstrecker",
+      "from": "Beinstrecker",
+      "members": [
+        {
+          "name": "Leg Extension",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Sissy Squat",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Single-Leg Leg Extension",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "machine"
+        }
+      ],
+      "note": "Sissy Squat hat mehr Dehnung, braucht aber Technik: Platz 2."
+    },
+    "calves": {
+      "name": "Waden",
+      "from": "Waden",
+      "members": [
+        {
+          "name": "Calf Raise (Standing)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Calf Raise (Deficit)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Single-Leg Calf Raise",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Calf Raise (Seated)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Calf Raise (Seated)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        }
+      ]
+    },
+    "press_flat": {
+      "name": "Drücken horizontal",
+      "from": "Drücken flach",
+      "members": [
+        {
+          "name": "DB Bench Press",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Push-Up (Deficit)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Ring Push-Up",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "sling"
+        },
+        {
+          "name": "BB Bench Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Chest Press Machine",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Push-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "DB Floor Press",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Band Push-Up",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "press_incline": {
+      "name": "Drücken schräg",
+      "from": "Drücken schräg",
+      "members": [
+        {
+          "name": "DB Bench Press (Incline)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "BB Bench Press (Incline)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Chest Press Machine (Incline)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        }
+      ]
+    },
+    "fly": {
+      "name": "Brust Fly",
+      "from": "Brust Fly",
+      "members": [
+        {
+          "name": "DB Fly",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Chest Fly",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Ring Fly",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "sling"
+        },
+        {
+          "name": "Cable Fly (Low to High)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Fly",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "dips": {
+      "name": "Dips",
+      "from": "Dips",
+      "members": [
+        {
+          "name": "Ring Dip",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "sling"
+        },
+        {
+          "name": "Dip",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Dip Machine (Seated)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Chair Dip",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        }
+      ]
+    },
+    "press_vertical": {
+      "name": "Drücken vertikal",
+      "from": "Drücken über Kopf",
+      "members": [
+        {
+          "name": "DB Shoulder Press (Seated)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "DB Shoulder Press",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "BB Overhead Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Shoulder Press Machine",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "Smith Machine Shoulder Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "smith"
+        },
+        {
+          "name": "Pike Push-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "KB Press (Half-Kneeling)",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "kettlebell"
+        }
+      ]
+    },
+    "pull_vertical": {
+      "name": "Ziehen vertikal",
+      "from": "Ziehen senkrecht",
+      "members": [
+        {
+          "name": "Pull-Up",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Cable Lat Pulldown",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Pull-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Band Pulldown",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "chin": {
+      "name": "Ziehen vertikal, Untergriff",
+      "from": "Ziehen senkrecht, Untergriff",
+      "members": [
+        {
+          "name": "Chin-Up",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Cable Lat Pulldown (Underhand)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Chin-Up (Close-Grip)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Cable Lat Pulldown (V-Grip)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Cable Lat Pulldown (Close-Grip)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Chin-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "row": {
+      "name": "Rudern",
+      "from": "Rudern",
+      "members": [
+        {
+          "name": "DB Row (Chest-Supported)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Row (Seated)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Row Machine (Chest-Supported)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Row (Two-Arm)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Row (Seated, Two Cables)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Cable Row (Seated, Underhand)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "BB Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Ring Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "sling"
+        },
+        {
+          "name": "DB Single-Arm Row",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Single-Arm Row",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "cable"
+        },
+        {
+          "name": "Table Row",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Band Row",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "lateral_raise": {
+      "name": "Seitheben",
+      "from": "Seitheben",
+      "members": [
+        {
+          "name": "Cable Lateral Raise",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "cable"
+        },
+        {
+          "name": "DB Lateral Raise",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Band Lateral Raise",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ],
+      "note": "Dehnung vor Beidseitigkeit: einarmig am Kabel auf Platz 1."
+    },
+    "rear_delt": {
+      "name": "Hintere Schulter",
+      "from": "Hintere Schulter",
+      "members": [
+        {
+          "name": "Cable Rear Delt Fly",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Reverse Pec Deck",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Rear Delt Fly",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Face Pull",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Face Pull",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Band Pull-Apart",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "upright_row": {
+      "name": "Aufrechtes Rudern",
+      "from": "Aufrechtes Rudern",
+      "members": [
+        {
+          "name": "Cable Upright Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "DB Upright Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "BB Upright Row",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Band Upright Row",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ]
+    },
+    "biceps": {
+      "name": "Bizeps",
+      "from": "Bizeps",
+      "members": [
+        {
+          "name": "DB Biceps Curl (Incline)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Curl (Incline)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Cable Bayesian Curl",
+          "stretch": 3,
+          "bilateral": false,
+          "group": "cable"
+        },
+        {
+          "name": "BB Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "DB Biceps Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "DB Hammer Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Hammer Curl (Rope)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Ring Curl",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "sling"
+        },
+        {
+          "name": "Band Curl",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ],
+      "note": "Hammer Curls eigener Pool (Brachialis)?"
+    },
+    "triceps": {
+      "name": "Trizeps",
+      "from": "Trizeps",
+      "members": [
+        {
+          "name": "DB Overhead Triceps Extension",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Cable Overhead Triceps Extension",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Overhead Triceps Extension",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Smith Machine Bench Press (Close-Grip)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "smith"
+        },
+        {
+          "name": "Diamond Push-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Cable Pushdown (Rope)",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Band Pushdown",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "DB Kickback",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "dumbbell"
+        }
+      ]
+    },
+    "rotation": {
+      "name": "Rotation",
+      "from": "Rotation",
+      "members": [
+        {
+          "name": "Cable Woodchopper",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Landmine Rotational Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Cable Rotational Press",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "KB Woodchop",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Band Woodchopper",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Band Rotational Press",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "Side Hyperextension",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Band Pallof Press",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "KB Russian Twist",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "Russian Twist",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        }
+      ],
+      "note": "Pallof Press ist Anti-Rotation: eigener Pool?"
+    },
+    "abs": {
+      "name": "Bauch",
+      "from": "Bauch",
+      "members": [
+        {
+          "name": "Cable Crunch",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Hanging Leg Raise",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Cable Crunch (Seated)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "Ab Crunch Machine",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "machine"
+        },
+        {
+          "name": "DB Sit-Up",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Reverse Crunch",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Sit-Up",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        }
+      ]
+    },
+    "anti_extension": {
+      "name": "Rumpf gegen Streckung",
+      "from": "Rumpf gegen Streckung",
+      "members": [
+        {
+          "name": "Ab Wheel Rollout",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Ab Wheel Rollout (Kneeling, Long)",
+          "stretch": 3,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Ab Wheel Rollout (Kneeling)",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Dead Bug",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        }
+      ],
+      "note": "Ab-Wheel-Leiter bleibt am Mitglied."
+    },
+    "carry": {
+      "name": "Tragen",
+      "from": "Tragen",
+      "members": [
+        {
+          "name": "DB Farmer's Carry",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "DB Farmer's March",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "KB Suitcase Carry",
+          "stretch": 1,
+          "bilateral": false,
+          "group": "kettlebell"
+        },
+        {
+          "name": "KB Suitcase March",
+          "stretch": 1,
+          "bilateral": false,
+          "group": "kettlebell"
+        }
+      ]
+    },
+    "lateral_core": {
+      "name": "Rumpf seitlich",
+      "from": "Rumpf mit Becken",
+      "members": [
+        {
+          "name": "Copenhagen Plank",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Side Hyperextension",
+          "stretch": 2,
+          "bilateral": false,
+          "group": "bodyweight"
+        },
+        {
+          "name": "Slider Plank Jack",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "bodyweight"
+        },
+        {
+          "name": "TRX Plank Jack",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "sling"
+        }
+      ]
+    }
+  },
+  "styles": {
+    "_info": "ENTWURF: aus dem heutigen Ordensinhalt abgeleitet (Anteil der Sätze je Gerätegruppe, nur Übungen aus Pools; ≥ 40 % = 2 Charakter, 25–40 % = 1 Neigung; calisthenics = bodyweight + sling). Nach Bestätigung durch Friedrich als `style` in die Ordensdateien.",
+    "acrobat": {
+      "calisthenics": 2
+    },
+    "alchemist": {
+      "calisthenics": 2,
+      "kettlebell": 1
+    },
+    "assassin": {
+      "machine": 1,
+      "cable": 1
+    },
+    "barbarian": {
+      "calisthenics": 2,
+      "dumbbell": 2
+    },
+    "conqueror": {
+      "calisthenics": 1,
+      "band": 1
+    },
+    "dancer": {
+      "calisthenics": 2
+    },
+    "gladiator": {
+      "kettlebell": 1,
+      "calisthenics": 1
+    },
+    "harlequin": {},
+    "herald": {
+      "calisthenics": 1,
+      "dumbbell": 2
+    },
+    "huntsman": {
+      "calisthenics": 2
+    },
+    "kensei": {
+      "calisthenics": 2,
+      "dumbbell": 1
+    },
+    "king": {
+      "calisthenics": 2
+    },
+    "knight": {
+      "machine": 1,
+      "dumbbell": 1
+    },
+    "mercenary": {
+      "dumbbell": 2,
+      "calisthenics": 1
+    },
+    "monk": {
+      "kettlebell": 1,
+      "calisthenics": 2
+    },
+    "olympian": {
+      "barbell": 2,
+      "calisthenics": 1
+    },
+    "outrider": {
+      "dumbbell": 2
+    },
+    "paladin": {
+      "calisthenics": 2
+    },
+    "pilgrim": {
+      "calisthenics": 2
+    },
+    "pugilist": {
+      "calisthenics": 2
+    },
+    "scout": {
+      "barbell": 1,
+      "calisthenics": 2
+    },
+    "skirmisher": {
+      "calisthenics": 1,
+      "kettlebell": 2
+    },
+    "slayer": {
+      "dumbbell": 1,
+      "barbell": 1
+    },
+    "smith": {
+      "barbell": 2
+    },
+    "troubadour": {
+      "barbell": 2
+    }
+  }
+}

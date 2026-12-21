@@ -290,6 +290,20 @@ for (const [f, d] of allFoci) {
   for (const [k, fam] of Object.entries(pk.families)) if (!testIds.has(fam.test)) err("packets.json", `Familie ${k}: Test ${fam.test} fehlt`);
 }
 
+// Pools (Pool-Slots, Paket 1): Mitglieder im Katalog, Merkmale vollständig, Pool-Name eindeutig
+{
+  const pools = read("modules/pools.json").pools;
+  for (const [id, p] of Object.entries(pools)) {
+    if (!swaps[p.from]) err("pools.json", `Pool ${id}: Tauschgruppe "${p.from}" fehlt`);
+    const names = p.members.map((m) => m.name);
+    if (new Set(names).size !== names.length) err("pools.json", `Pool ${id}: doppelte Übungen`);
+    for (const m of p.members) {
+      if (!exercises[m.name]) err("pools.json", `Pool ${id}: "${m.name}" fehlt in exercises.json`);
+      if (![1, 2, 3].includes(m.stretch) || typeof m.bilateral !== "boolean" || !m.group) err("pools.json", `Pool ${id}: "${m.name}" ohne vollständige Merkmale`);
+    }
+  }
+}
+
 for (const w of warns) console.log("Hinweis:", w);
 if (errors.length) {
   for (const e of errors) console.error("Fehler:", e);
