@@ -2,7 +2,7 @@
 
 Ziel: Orden beschreiben künftig **Bewegungsaufgaben**, nicht Übungen. Ein Slot sagt „Oberkörper drücken, horizontal“; die Übung kommt aus einem Pool. Der Pool ist zugleich die Ersatzleiter am Ort und die Liste zum selbst Tauschen. Ein Variabilitätsgewicht sorgt dafür, dass die Spitzenübung eines Pools nach längerer Nutzung beim nächsten Ordenswechsel nach unten rutscht und ein bis zwei Orden später wiederkommt.
 
-**Pilot:** Kensei bleibt, wie er ist. Der **Folgeorden nach Kensei** wird als erster Orden vollständig aus Pool-Slots gebaut. Alle anderen Orden bleiben bis zum Rückblick nach dem Pilot unverändert.
+**Pilot:** Kensei bleibt, wie er ist. **Smith** (Folgeorden nach Kensei, Entscheidung Friedrich 21.12.2026) wird als erster Orden vollständig aus Pool-Slots gebaut. Alle anderen Orden bleiben bis zum Rückblick nach dem Pilot unverändert.
 
 Ein Paket je Release, in dieser Reihenfolge. Erledigte Pakete hier mit Version und Datum abhaken.
 
@@ -98,11 +98,19 @@ Malus(x) = k · E(x)                          k = 0,5
 3. [ ] **Befüllung und Einfrieren:** `PlanBlock.fill` beim Phasenstart, Details-Zeile „Gewählt aus …“. Migration: alte Phasen bleiben ohne `fill`.
 4. [ ] **Variabilitätsgewicht:** `engine/pools.ts` (Exposure, Malus), Kalibrierungstests (Szenario Slayer → Knight → Slayer).
 5. [ ] **Gates auf der Befüllung:** Reinheit, Superset-, Satzzahl- und Explosiv-Regeln für Pool-Orden.
-6. [ ] **Pilot-Orden:** Folgeorden nach Kensei vollständig aus Pool-Slots; `fixed` nur mit Begründung.
+6. [ ] **Pilot-Orden Smith:** vollständig aus Pool-Slots; `fixed` nur mit Begründung.
 7. [ ] **Rückblick nach dem Pilot** (4–6 Wochen): Halbwertszeit und Dämpfung nachjustieren, dann Rollout je Orden.
 
+## Pilot Smith: was das bedeutet
+Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tage plus Bonus, Langhantel-lastig. Damit testet der Pilot genau die schwierige Stelle:
+- **Hauptlifts** (BB Back Squat, BB Bench Press, BB Deadlift, BB Overhead Press, BB Front Squat): Kraft ist spezifisch, und Messpunkte hängen an diesen Lifts. Sie werden Pool-Slots mit starkem `prefer` und gedämpftem Variabilitätsabzug, nicht `fixed`. Unterwegs steigen sie über den Pool ab (BB Bench Press → DB Bench Press → Ring Push-Up …).
+- **Ergänzungen** (Rudern, Zug vertikal, Seitheben, Curls, Rumpf, Hinge-Varianten): voller Variabilitätsabzug; hier soll die Abwechslung zwischen Orden sichtbar werden.
+- **Leiter** (Ab Wheel Rollout) bleibt als Pool-Mitglied mit eigener Leiter.
+- **Bonus-Tag** (Technikvolumen) zieht aus denselben Pools wie die Haupttage und muss dieselbe Übung zeigen wie der zugehörige Haupttag (Technik übt man an der Wettkampfübung).
+- **Zwei-Tage-Woche** (zwei Rollen) wird mit umgebaut.
+- Gates: Reinheit (Kraft ≥ 40 %) muss auf der Befüllung für Studio halten; für Unterwegs ist sie nicht gefordert (Ersatz).
+
 ## Offene Entscheidungen (Friedrich)
-- Welcher Orden ist der Pilot-Folgeorden (Kensei-Nachfolger: Acrobat, Slayer, Smith, Pugilist)?
 - Halbwertszeit 10 Wochen und Malus 0,5 als Startwerte?
 - Dämpfung für Kernübungen in Kraft-Orden: halb oder gar kein Malus?
 
