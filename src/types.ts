@@ -121,6 +121,8 @@ export type Block =
       alt?: Slot;
       /** Cardio-Erhalt (1.93): lange Fahrtspiel-Bestie statt der Wochenbestie; das Tagesbudget kürzt sie nicht */
       cardioKeep?: true;
+      /** Harte Einheit des Sockels (1.98): mindestens fünf Minuten auf Zeit */
+      hardKeep?: true;
       /** Grundlage nach einem Ausdauer-Messpunkt (1.96): kürzer, damit das Wochenvolumen gleich bleibt */
       testShort?: true;
     }

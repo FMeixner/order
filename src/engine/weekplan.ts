@@ -21,6 +21,7 @@ import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
 import { cardioKeepShape } from "./cardiokeep";
 import { powerKeepShape } from "./powerkeep";
+import { hardKeepShape } from "./hardkeep";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
 const est = (r: Role) => planMinutes(r) - 2;
@@ -582,6 +583,8 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
       return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
     });
     shaped = cardioKeepShape(shaped, keepDays);
+    // Harte Einheit (1.98): mindestens fünf Minuten Kondition auf Zeit
+    shaped = hardKeepShape(shaped, keepDays);
     // Schnellkraft-Erhalt (1.97): einmal pro Woche frische Sprünge, wenn die Woche keinen Schnellkraft-Reiz hat
     shaped = powerKeepShape(shaped, keepDays, week);
   }

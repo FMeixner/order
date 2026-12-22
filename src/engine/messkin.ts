@@ -31,6 +31,6 @@ export function kinLater(state: AppState, b: PlanBlock, f: Focus, week: number, 
     const m = dayMods(state, b, week, d.role, d.day);
     if (!p0 || m.short || m.gentle || m.skip || !f.roles[d.role]) return false;
     const p = withDay(p0, m);
-    return def.ok(p) && roleSlots(f.roles[d.role].blocks, p).some((r) => isKin(test, r.name));
+    return def.ok(p) && roleSlots(f.roles[d.role].blocks, p).some((r) => !r.chain && isKin(test, r.name));
   });
 }

@@ -22,7 +22,7 @@ import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string; /** Der Messpunkt ersetzt den ersten Satz dieser Übung (1.97) */ messFor?: string }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string; /** Der Messpunkt ersetzt den ersten Satz dieser Übung (1.97) */ messFor?: string; /** Er steht als einzelner Satz davor, die Übung bleibt vollständig (Kontrastpaar, 1.98) */ messFree?: boolean }
 
 /** Stabiler Schlüssel einer Übungskarte (1.89, Reihenfolge per Ziehen): Slot-Ids, Bestien-Block, sonst Modul */
 export function itemKey(it: Item, i: number): string {
@@ -51,8 +51,8 @@ export function dropToday(st: AppState, sid: string, part: string): AppState {
   return { ...st, dropToday: { ...(st.dropToday ?? {}), [sid]: [...new Set([...(st.dropToday?.[sid] ?? []), part])] } };
 }
 export const pulseKey = (sid: string, blockId: string) => `${sid}|${blockId}`;
-/** Stelle der verwandten Übung in einer Karte (1.97): mindestens zwei Sätze; im Superset nie der letzte Teil (an ihm hängt die Pausenuhr) */
-const kinIndex = (it: Item, test: string): number => it.mess ? -1 : it.resolved.findIndex((r, j) => r.kind === "strength" && r.sets >= 2 && isKin(test, r.name) && (it.block.type !== "superset" || j < it.resolved.length - 1));
+/** Stelle der verwandten Übung in einer Karte (1.97): mindestens zwei Sätze; nie ein mechanischer Dropsatz (Kraftausdauer, 1.98); im Superset nie der letzte Teil (an ihm hängt die Pausenuhr) */
+const kinIndex = (it: Item, test: string): number => it.mess ? -1 : it.resolved.findIndex((r, j) => r.kind === "strength" && r.sets >= 2 && !r.chain && isKin(test, r.name) && (it.block.type !== "superset" || j < it.resolved.length - 1));
 /** Grundlageneinheit, die der Cooper-Test in der Messwoche ersetzen darf (1.95): Fahrtspiel des Cardio-Erhalts, ruhige Bestie, ruhiger oder langer Lauf */
 export const isEnduranceUnit = (b: Block): boolean =>
   (b.type === "beast" && (!!b.cardioKeep || b.pace === "easy")) || (b.type === "module" && b.module === "run" && ["ruhig", "grundlage", "lang"].includes(b.variant));
@@ -294,8 +294,10 @@ export function collectItems(ctx: SessionCtx): Item[] {
     const i = same >= 0 ? same : split.findIndex((it) => kinIndex(it, d.id) >= 0);
     if (i < 0) continue;
     const it = split[i], k = kinIndex(it, d.id), name = it.resolved[k].name;
-    split[i] = { ...it, resolved: it.resolved.map((r, j) => (j === k ? { ...r, sets: r.sets - 1 } : r)) };
-    split.splice(i, 0, { block: it.block, resolved: [], mess: d.id, messFor: name });
+    // Kontrastpaar (1.98, Friedrich): Das Paar bleibt vollständig, der Test ist ein einzelner loser Satz davor
+    const free = it.block.type === "contrast";
+    if (!free) split[i] = { ...it, resolved: it.resolved.map((r, j) => (j === k ? { ...r, sets: r.sets - 1 } : r)) };
+    split.splice(i, 0, { block: it.block, resolved: [], mess: d.id, messFor: name, ...(free ? { messFree: true } : {}) });
     break;
   }
   const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);

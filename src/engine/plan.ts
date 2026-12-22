@@ -7,6 +7,7 @@ import { blockSeconds, boostClass, drillSeconds, estimateRole, roleSlots, weapon
 import { available } from "./resolve";
 import { musclesOf } from "./volume";
 import { easyMinutes } from "./easypace";
+import { HARD_MIN, HARD_ROOM } from "./hardkeep";
 import { BEAST_BY_ID, BEASTS, DM_VARIANTS, DRILL_LISTS, EXERCISES, FLOWS, FOCUS_BY_ID, LS_VARIANTS, RUNS, SB_VARIANTS, SHARPEN, SKILLS, STAB, SWORD, LONGSWORD, type RunFormat } from "../data";
 import type { AppState, Beast, BeastClass, Block, Drill, EquipmentProfile, Focus, Goal, Load, PlanBlock, Role, UserProfile, Weekday, WeaponModule } from "../types";
 import { hasBands, WEEKDAYS } from "../types";
@@ -728,6 +729,8 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   // Zeitbudget: die Bestie darf die Dauer des Tages nicht reißen (Rest der Einheit geschätzt, inkl. Aufwärmsätzen)
   const budget = beastBudget(block, opts);
   if (budget < hi && !(block.cardioKeep && !block.testShort)) { hi = Math.max(MIN_BEAST, budget); if (hi <= lo) lo = 0; }
+  // Harte Einheit (1.98): mindestens fünf Minuten auf Zeit, auch wenn der Tag dafür etwas länger wird
+  if (block.hardKeep && !opts.reduced) { hi = Math.max(hi, HARD_ROOM); lo = Math.max(lo, HARD_MIN - 0.05); }
   // Cardio-Erhalt (1.96): mindestens 30 Minuten im Grundtempo
   if (block.cardioKeep && !block.testShort) lo = Math.max(lo, 29.9);
   const inSlot = (m: number) => m > lo && m <= hi;

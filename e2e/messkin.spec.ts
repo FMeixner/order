@@ -13,7 +13,7 @@ test("Weitsprung läuft als erster Satz der Sprünge mit und wird gespeichert (1
   const card = page.locator(".messpunkt").filter({ hasText: "Standweitsprung" });
   await expect(card).toHaveCount(1);
   await card.locator(".collapse-head").click();
-  await expect(card.getByText(/Zählt als erster Satz von (Broad|Squat) Jump/)).toBeVisible();
+  await expect(card.getByText(/Ersetzt den ersten Satz von (Broad|Squat) Jump/)).toBeVisible();
   await page.screenshot({ path: "test-results/messkin.png" });
   await card.getByRole("textbox").fill("221");
   await card.getByRole("button", { name: "Speichern" }).click();

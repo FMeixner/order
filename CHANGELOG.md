@@ -2,6 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.98.0] (2026-12-22)
+
+### Neu
+- **Harte Einheit in jeder Woche:** Mindestens fünf Minuten harte Kondition. Das übernimmt die klassische Bestie auf Zeit, sie wird dafür nicht mehr auf ein, zwei Minuten gekürzt. Hat eine Woche weder harte Bestie noch harte Läufe oder Intervalle, kommt eine kurze Plage ans Ende des kürzesten Tages ohne Bestie. Nicht an Kurz-, Leise- oder Schonend-Tagen, nicht in Entlastungs- und Zwei-Tage-Wochen.
+
+### Geändert
+- **Weitsprung nie im mechanischen Dropsatz:** Goblet Jump Squats bis zum Abbruch sind Kraftausdauer und tragen den Test nicht mehr. Vor einem Kontrastpaar (Kniebeuge und Sprung) steht der Test als einzelner loser Satz, das Paar bleibt vollständig.
+
 ## [1.97.0] (2026-12-22)
 
 ### Neu

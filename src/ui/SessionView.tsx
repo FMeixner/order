@@ -145,7 +145,7 @@ export function SessionView(ctx: SessionCtx) {
       const back = def.pos === "endurance";
       return (
         <div key={i} className="stack" style={{ gap: 6 }}>
-          <Messpunkt ctx={ctx} def={def} noTrash={back} setOf={it.messFor} />
+          <Messpunkt ctx={ctx} def={def} noTrash={back} setOf={it.messFor} free={it.messFree} />
           {back && <button className="btn ghost small pulse-back" onClick={() => update((st) => ({ ...st, beastMess: { ...(st.beastMess ?? {}), [cooperKey(id, blk)]: true } }))}>Heute ohne Test</button>}
         </div>
       );

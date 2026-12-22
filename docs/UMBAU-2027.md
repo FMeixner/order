@@ -107,7 +107,7 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 
 **Entwurf:**
 1. **Sockel als Deckungsprüfung je Domäne** – die Verallgemeinerung des Cardio-Erhalts (1.93): Für jede Domäne prüft die Engine, ob die Ordenswoche die Erhaltungsdosis schon trägt. Nur Lücken werden gefüllt. Ein Orden, der eine Domäne ohnehin trainiert, bekommt dort nichts dazu.
-   - Ausdauer: eine Einheit ≥ 30 Min (✓ 1.93) und eine zweite kurze, harte Einheit.
+   - Ausdauer: eine Einheit ≥ 30 Min (✓ 1.93) und eine zweite kurze, harte Einheit (✓ 1.98.0, `hardkeep.ts`: die klassische Bestie auf Zeit, mindestens fünf Minuten).
    - Kraft/Muskel: jedes Grundmuster mindestens 1–2 harte Sätze pro Woche (Musterliste aus den Pools).
    - Schnellkraft: einmal pro Woche frische Sprünge, Würfe oder Sprints. ✓ 1.97.0 (`powerkeep.ts`); abweichend vom ersten Entwurf zählen die Spitzen im Fahrtspiel nicht mit, weil sie ermüdet und submaximal laufen.
    - Beweglichkeit: einmal pro Woche große Dehnungen (Cool-down zählt).
