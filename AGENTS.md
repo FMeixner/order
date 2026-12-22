@@ -99,7 +99,7 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 
 ## Umbauplan
 Die nächsten Pakete (Zeitstrahl, Befinden, Volumen Soll-Ist, Hopping-Schutz …) stehen als Vorgabe in `docs/UMBAU-1.21.md`: ein Paket je Release, in der dortigen Reihenfolge. Erledigte Pakete dort mit Version und Datum abhaken.
-Umbau 2027 (Friedrich, 22.12.2026): Vorgabe in `docs/UMBAU-2027.md` (Cardio-Erhalt in jedem Orden, Fahrtspiel-Bestien, Reps for Time, Compound-Vorrang, Freelancer, Orden mittendrin wechseln, Band statt „Fällt aus“).
+Umbau 2027 (Friedrich, 22.12.2026): Vorgabe in `docs/UMBAU-2027.md` (Sockel + Fokus: Orden bleiben kuratierte Fokus-Pakete auf einem Erhaltungssockel, das Schwerpunkt-Konzept entfällt; Cardio-Erhalt in jedem Orden, Fahrtspiel-Bestien, Reps for Time, Compound-Vorrang, Freelancer, Orden mittendrin wechseln, Band statt „Fällt aus“).
 Pool-Slots (Friedrich, 21.12.2026): Vorgabe in `docs/POOL-SLOTS.md` (Bewegungsaufgaben statt Übungen, Pools als Ersatzleiter und Tauschliste, Variabilitätsgewicht beim Phasenstart). Pilot ist der Folgeorden nach Kensei; Kensei selbst bleibt unverändert. Ein Paket je Release, in der dortigen Reihenfolge.
 
 ## Gestaltung (1.20, Jahreszeiten seit 1.69)

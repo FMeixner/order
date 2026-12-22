@@ -103,4 +103,18 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 
 **Sätze je Bewegungsmuster statt je Muskel:** machbar als Sprache und Planungseinheit (die Pools sind schon Bewegungsaufgaben, Isolationsmuster wie Fly = horizontale Adduktion, Seitheben = Abduktion gehören dazu). Die Volumen-Dosis-Forschung zur Hypertrophie rechnet je Muskel; darum bleibt die Muskelrechnung unter der Haube als Kontrolle, Grundübungen zählen anteilig auf mehrere Muster.
 
-**Offen:** Bleiben Orden als Fokus-Pakete auf dem Sockel, oder ersetzt der Sockel-plus-Fokus-Generator die Orden?
+**Entschieden (Friedrich, 22.12.2026):** Die Orden bleiben als kuratierte Fokus-Pakete auf dem Sockel. Das Schwerpunkt-Konzept (automatischer Schwachstellen-Slot und manuelle Schwerpunkte) entfällt.
+
+**Entwurf:**
+1. **Sockel als Deckungsprüfung je Domäne** – die Verallgemeinerung des Cardio-Erhalts (1.93): Für jede Domäne prüft die Engine, ob die Ordenswoche die Erhaltungsdosis schon trägt. Nur Lücken werden gefüllt. Ein Orden, der eine Domäne ohnehin trainiert, bekommt dort nichts dazu.
+   - Ausdauer: eine Einheit ≥ 30 Min (✓ 1.93) und eine zweite kurze, harte Einheit.
+   - Kraft/Muskel: jedes Grundmuster mindestens 1–2 harte Sätze pro Woche (Musterliste aus den Pools).
+   - Schnellkraft: einmal pro Woche Sprünge, Würfe oder Sprints (die Spitzen im Fahrtspiel zählen mit).
+   - Beweglichkeit: einmal pro Woche große Dehnungen (Cool-down zählt).
+   - Skill: einmal pro Woche ~10 Min (Kurzschwert zählt).
+2. **Orden = Fokus:** Hauptachse plus höchstens eine Nebenachse – das ist schon das Reinheits-Gate (1.56). Hybride sind die Orden mit zwei Zielen; mehr als zwei gibt es nicht.
+3. **Schwerpunkt raus:** Schwachstellen-Slot, `sharpen`-Automatik und manuelle Schwerpunkte entfallen; Skill-Module, die zum Orden gehören (Kensei), bleiben Ordensinhalt. Migration: gespeicherte Schwerpunkt-Wahlen werden ignoriert, nicht gelöscht.
+4. **Sätze je Bewegungsmuster** als Sprache in Stand und Plan; die Muskelrechnung bleibt als Kontrolle unter der Haube.
+5. **Freelancer (F)** wird einfacher: Feste Einheiten zählen auf den Sockel, die freien Tage füllen Sockel-Lücken und dann die gewählten Ziele.
+
+**Offen:** Wohin kommen Sockel-Lücken – vor einer Verlängerung des Tages zuerst anstelle der Ergänzungsübungen mit dem niedrigsten Rang (Nische zuerst, passt zu E), oder immer zusätzlich?
