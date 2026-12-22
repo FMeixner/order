@@ -156,7 +156,10 @@ function LoadField({ beast, ctx, cur, onChange }: { beast: Beast; ctx: BeastCtx;
   );
 }
 
+/** Cardio-Erhalt (1.93): Fahrtspiel-Bestie erklärt ihr Tempo */
+const FAHRT_TEXT = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem du noch sprechen kannst; Sprints, Sprünge und Burpees kurz und zügig, danach wieder ruhig. Zählt nicht für die Bestzeit.";
 export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nextBeast, watchBase, cardio, only }: { blockId: string; beast: Beast | null; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub; /** Serie (Doppel/Triple): nur dieser Teil — jede Bestie bekommt ihre eigene Karte (1.55) */ only?: number }) {
+  const easyText = beast0?.fahrtspiel ? FAHRT_TEXT : "Grundlagentempo, zählt nicht für die Bestzeit.";
   const t = useTimer();
   const beast = beast0 && cardio ? swapRunBeast(beast0, cardio) : beast0;
   // Ergebnis dieses Bestien-Blocks (alte Einheiten: beast/beastParts) — vor dem Null-Fall, damit die Hooks immer laufen
@@ -268,7 +271,7 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nex
           <section key={u} className="card beast">
             <div className="block-label amber">{capOf(pb) != null ? `Lastbestie · Timecap ${capOf(pb)} Min` : `Bestie · ${known ? "" : "~"}${Math.round(min)} Min`}</div>
             <div className="beast-name">{pt.name}</div>
-            {easy && <div className="muted small">Grundlagentempo, zählt nicht für die Bestzeit.</div>}
+            {easy && <div className="muted small">{easyText}</div>}
             {work(adjWork(pb, pt, curPart(u)))}
             {isLoadBeast(pb) && <LoadField beast={pb} ctx={ctx} cur={curPart(u)} onChange={(l) => { syncTime(pt.id, curPart(u)?.seconds, l); patchUnit(u, l); }} />}
             <BeastTimer times={isLoadBeast(pb) ? [] : ctx.state.beastTimes[pt.id] ?? []} saved={sec ?? null} steps={beastSteps(adjWork(pb, pt, curPart(u)))} rounds={pt.rounds} title={pt.name} watchKey={`${watchBase}:${blockId}:${u}:${pt.id}`} onSave={(x) => saveUnit(u, x)} onStart={() => mut((s) => s)} />
@@ -294,7 +297,7 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nex
     <section className="card beast">
       <div className="block-label amber">{capOf(beast) != null ? `Lastbestie · Timecap ${capOf(beast)} Min` : `Bestie · ${measured ? "" : "~"}${Math.round(effMin)} Min`}</div>
       <div className="beast-name">{beast.name}</div>
-      {easy && <div className="muted small">Grundlagentempo, zählt nicht für die Bestzeit.</div>}
+      {easy && <div className="muted small">{easyText}</div>}
       {(
         <>
           {work(adjWork(beast, beast, cur))}

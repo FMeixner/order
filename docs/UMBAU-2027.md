@@ -27,11 +27,13 @@ Reihenfolge nach Wirkung: A (Cardio-Erhalt) betrifft fast jeden Orden; F (Freela
 
 **Vorschlag:** Regel in der Engine statt Handarbeit in 19 Ordensdateien. Fehlt einer Woche eine Einheit mit ≥ 30 Minuten Ausdauer/Kondition, setzt `focusFor` einen Block „Cardio-Erhalt“ (30–40 Min) ein: Fahrtspiel-Bestie, Galpin-Zirkel oder ruhiger Lauf/Rad/Rudern, nach Ort. Das Reinheits-Gate zählt den Block nicht (wie die Bestie: Prise, nicht Etikett).
 
-**Offen:** Wo landet der Block? (a) eigener Bonustag (5. Tag), (b) an den kürzesten Trainingstag angehängt, (c) ersetzt die Bestie an einem Tag und wird zur langen Bestie.
+**Entschieden (Friedrich, 22.12.2026): (c)** – die Bestie eines Tages wird zur langen Fahrtspiel-Bestie. ✓ 1.93.0 (22.12.2026): `cardiokeep.ts`, Prüfung über die Achsenminuten je Rolle (Ausdauer + Kondition ≥ 30), Ziel ist der kürzeste offene Tag mit Bestie, ohne Bestie ans Ende des kürzesten Tages; Zeitfenster wächst mit.
 
 ## B. Fahrtspiel-Bestien
 
 **Befund:** 20 Bestien dauern ≥ 20 Minuten. Ruhiger Grundcharakter haben Werwolf, Perchta, Sila, Erlkönig, Grendel, Vampir, Alû. Keine ist ausdrücklich als Fahrtspiel gebaut, und fast alle laufen „auf Zeit“, was den Puls nach oben treibt.
+
+✓ Erste fünf Fahrtspiel-Bestien in 1.93.0 (`fahrtspiel: true` in `beasts.json`, nur im Cardio-Erhalt). Offen: Umbau der ruhigeren Bestien, Galpin-Zirkel mit leichter Langhantel.
 
 **Vorschlag:** Neue Bestienart `pace: "fahrtspiel"`: Grundtempo im Gesprächsbereich, einzelne markierte Spitzen (Sprint, Burpees, Sprünge) von 10–30 s, keine Bestzeit, sondern Zeitfenster. Bausteine: Bewegungskompetenz (Crawls, Lunges, Liegestütze in ausreichender Zahl, Rudern am Band), wenig High-Impact. Kandidaten zum Umbau: Werwolf, Perchta, Sila, Erlkönig, Grendel. Neue Galpin-Zirkel mit leichter Last. Diese Bestien sind der natürliche Inhalt für A.
 

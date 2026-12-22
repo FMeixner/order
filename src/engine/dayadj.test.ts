@@ -70,12 +70,13 @@ describe("Leise: leise Bestie statt Wegfall", () => {
     const q = days(s0).find((d) => f0.roles[d.role].blocks.some((b) => b.type === "beast"))!;
     const s1 = toggleMod(s0, s0.plan[0], 2, q.role, q.day, "quiet");
     const f1 = focusFor(s1, s1.plan[0], 2)!;
-    const blk = f1.roles[q.role].blocks.find((b) => b.type === "beast") as Extract<Block, { type: "beast" }>;
+    // Der Cardio-Erhalt (1.93) wandert vom leisen Tag auf einen anderen offenen Tag; der Tag behält seine Wochenbestie
+    const blk = f1.roles[q.role].blocks.find((b) => b.type === "beast" && !b.cardioKeep) as Extract<Block, { type: "beast" }>;
     expect(blk).toBeDefined();
     const beast = pickBeast(blk, { blockId: "b1", week: 2, profile: { ...gym, quiet: true }, state: s1, reduced: false, downgrade: false });
     expect(beast && quietBeast(beast)).toBe(true);
     // nichts wandert, die übrigen Tage bleiben gleich
-    for (const d of days(s0).filter((x) => x.role !== q.role)) expect(JSON.stringify(f1.roles[d.role])).toBe(JSON.stringify(f0.roles[d.role]));
+    for (const d of days(s0).filter((x) => x.role !== q.role && !f1.roles[x.role].blocks.some((b) => b.type === "beast" && b.cardioKeep))) expect(JSON.stringify(f1.roles[d.role])).toBe(JSON.stringify(f0.roles[d.role]));
   });
   it("gibt es keine leise Fassung (Pool nur aus lauten Bestien), wandert die Bestie auf einen späteren Tag", async () => {
     const { BEASTS } = await import("../data");
@@ -89,8 +90,9 @@ describe("Leise: leise Bestie statt Wegfall", () => {
     const q = days(s0).find((d) => f0.roles[d.role].blocks.some((b) => b.type === "beast"))!;
     const s = rememberMod(s0, s0.plan[0], 2, q.role, q.day, "quiet", true);
     const f = focusFor(s, s.plan[0], 2)!;
-    expect(f.roles[q.role].blocks.some((b) => b.type === "beast")).toBe(false);
-    const host = days(s).find((d) => f.roles[d.role].blocks.some((b) => b.type === "beast" && /Vom leisen/.test(b.note ?? "")));
+    expect(f.roles[q.role].blocks.some((b) => b.type === "beast" && !b.cardioKeep)).toBe(false);
+    // Die gewanderte Bestie kann zugleich der Cardio-Erhalt (1.93) der Woche werden
+    const host = days(s).find((d) => d.role !== q.role && f.roles[d.role].blocks.some((b) => b.type === "beast" && (/Vom leisen/.test(b.note ?? "") || b.cardioKeep)));
     expect(host).toBeDefined();
   });
 });

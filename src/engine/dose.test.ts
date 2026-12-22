@@ -133,7 +133,7 @@ describe("Wahl und feste Konditionsslots", () => {
         for (const day of dayRoleMap(st, b, f)) {
           const profile = st.equipment.find((e) => e.id === day.profileId)!;
           for (const it of collectItems({ state: st, block: b, focus: f, week: w, roleKey: day.role, profile, date: "2026-10-01", reduced: d.deload } as never)) {
-            if (!it.beast) continue;
+            if (!it.beast || (it.block.type === "beast" && it.block.cardioKeep)) continue; // Cardio-Erhalt (1.93) steht außerhalb der Dosis
             for (const [m, v] of Object.entries(beastDose(it.beast, st.user, st))) sum[m] = (sum[m] ?? 0) + v;
           }
         }

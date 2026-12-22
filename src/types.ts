@@ -119,6 +119,8 @@ export type Block =
       fill?: boolean;
       /** Wahl auf der Karte (1.51): statt der Bestie diese ruhige Einheit (z. B. 30 Min lockere Grundlage) */
       alt?: Slot;
+      /** Cardio-Erhalt (1.93): lange Fahrtspiel-Bestie statt der Wochenbestie; das Tagesbudget kürzt sie nicht */
+      cardioKeep?: true;
     }
   | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true; /** Manueller Skill-Schwerpunkt: vorhandene Skill-Dosis auf drei Sätze vertiefen */ deep?: true; /** Kensei-Pilot (1.83): Domäne des globalen Vier-Wochen-Speed-Zyklus */ speedDomain?: SpeedDomain }
 
@@ -236,6 +238,8 @@ export interface Beast {
   id: string;
   /** Nie kürzen (auch wenn die Runden es zuließen) */
   noShort?: boolean;
+  /** Fahrtspiel (1.93): ruhiges Grundtempo mit kurzen Spitzen, nur für den Cardio-Erhalt, ohne Bestzeit */
+  fahrtspiel?: true;
   name: string;
   orig: string;
   rounds: number;

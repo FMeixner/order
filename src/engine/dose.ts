@@ -170,7 +170,7 @@ function slotCapacity(user: UserProfile): Share {
   if (hit) return hit;
   const out: Share = {};
   for (const g of Object.keys(DOSE_GROUPS)) {
-    const vs = BEASTS.map((b) => groupShare(beastDose(b, user))[g] ?? 0).sort((a, c) => a - c);
+    const vs = BEASTS.filter((b) => !b.fahrtspiel).map((b) => groupShare(beastDose(b, user))[g] ?? 0).sort((a, c) => a - c);
     out[g] = vs[Math.floor(vs.length * 0.75)] ?? 0;
   }
   capMemo.set(k, out);

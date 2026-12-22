@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.93.0] (2026-12-22)
+
+### Neu
+- **Cardio-Erhalt in jedem Orden:** Hat keine Einheit der Woche etwa 30 Minuten Ausdauer, wird an einem Tag die Bestie zur langen Fahrtspiel-Bestie. Gewählt wird der kürzeste offene Tag mit Bestie; ohne Bestie kommt sie ans Ende des kürzesten Tages. Nicht an Kurz-, Leise- oder Schonend-Tagen, nicht in Entlastungs- und Zwei-Tage-Wochen. Der Tag wird länger, sein Zeitfenster wächst mit. Orden mit eigener langer Ausdauereinheit (Pilgrim, Outrider, King …) bleiben unverändert.
+- **Fünf Fahrtspiel-Bestien** (gut 30 Minuten): Nebelfrau (Körpergewicht), Schimmelreiter (Laufen), Elmsfeuer (Stange), Lahmu (Band), Basmu (Kettlebell oder Kurzhantel). Grundtempo im Sprechbereich, dazwischen kurze Spitzen mit Sprints, Sprüngen oder Burpees, ohne Bestzeit. Sie kommen nur im Cardio-Erhalt.
+
 ## [1.92.0] (2026-12-22)
 
 ### Geändert

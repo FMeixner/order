@@ -19,6 +19,7 @@ import { inReentry } from "./reentry";
 import { dayMods, remembered } from "./dayadj";
 import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
+import { cardioKeepShape } from "./cardiokeep";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
 const est = (r: Role) => planMinutes(r) - 2;
@@ -558,6 +559,15 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
+  // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
+  // Nicht in Entlastungs- und Zwei-Tage-Wochen; nur offene Tage ohne Kurz, Leise, Schonend oder Ausfall.
+  if (!twoWeek && !isDeloaded(state, b, week)) {
+    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+    shaped = cardioKeepShape(shaped, dayRoleMap(state, b, shaped, week).map((d) => {
+      const m = dayMods(state, b, week, d.role, d.day);
+      return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip };
+    }));
+  }
   // Kensei Sword-Prep an beiden verankerten Rollen Drücken und Ziehen, jeweils nur an geeigneten Tagen;
   // Intensiv und Kein Platz bleiben ausdrücklich eligible, der Prep wandert nicht auf andere Rollen.
   const prepDays = dayRoleMap(state, b, shaped, week).map((d) => {

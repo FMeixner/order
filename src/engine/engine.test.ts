@@ -792,8 +792,8 @@ describe("Nord und Süd", () => {
   it("Morgenlandbestien haben externen Widerstand, Nordbestien nicht, und die Namen passen", async () => {
     const { beastRegion } = await import("./plan");
     const sued = BEASTS.filter((b) => beastRegion(b) === "sued").map((b) => b.name).sort();
-    expect(sued).toEqual(["Alû", "Anzu", "Asag", "Bahamut", "Bakhtak", "Burak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
-    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(64);
+    expect(sued).toEqual(["Alû", "Anzu", "Asag", "Bahamut", "Bakhtak", "Basmu", "Burak", "Div", "Edimmu", "Ghaddar", "Ghul", "Girtablullu", "Gugalanna", "Huma", "Humbaba", "Ifrit", "Karkadann", "Kingu", "Kusarikku", "Lahmu", "Lamaschtu", "Lamassu", "Lilitu", "Mantikor", "Marid", "Nasnas", "Pazuzu", "Peri", "Qarin", "Rabisu", "Roch", "Schahmaran", "Schedu", "Sila", "Simurgh", "Sirrusch", "Tiamat", "Ugallu", "Utukku", "Zahhak"]);
+    expect(BEASTS.filter((b) => beastRegion(b) === "nord").length).toBe(67);
     expect(beastRegion(BEASTS.find((b) => b.name === "Undine")!)).toBe("nord");
   });
 });
@@ -802,12 +802,14 @@ describe("Zeitbudget der Bestie", () => {
   it("Bestie plus Rest der Einheit bleibt in der Tagesdauer (Rolle, mindestens Orden-Richtwert)", async () => {
     const { pickBeast, beastBudget, beastMinutes } = await import("./plan");
     const { estimateRole, blockSeconds } = await import("./duration");
-    const { rotationLetter } = await import("./weekplan");
+    const { rotationLetter, focusFor } = await import("./weekplan");
     const s = sample();
     for (const f of Object.values(FOCUS_BY_ID)) for (const [rk, role] of Object.entries(f.roles)) for (const b of role.blocks) {
       if (b.type !== "beast" || b.pool?.length) continue;
       const st = { ...s, plan: [{ id: "b1", focusId: f.id, label: "", start: "2026-09-28", end: "2026-12-20", load: "medium" as const, travel: false }] };
       for (const prof of st.equipment) for (const week of [1, 2]) {
+        // Cardio-Erhalt (1.93): ersetzte Bestien stehen diese Woche nicht im Plan
+        if (!Object.values(focusFor(st as never, st.plan[0] as never, week)!.roles).some((r) => r.blocks.some((x) => x.type === "beast" && x.id === b.id))) continue;
         const opts = { blockId: "b1", week, profile: prof, state: st, reduced: false, downgrade: false };
         const x = pickBeast(b, opts);
         if (!x) continue;

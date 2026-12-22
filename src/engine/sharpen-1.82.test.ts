@@ -61,7 +61,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const f = focusFor(state, b, 1)!;
     expect(sharpenBlocks(f).map((x) => [x.role, x.block.variant])).toEqual(roles.map((rk) => [rk, "skill"]));
     expect(sharpenBlocks(f).every((x) => !x.block.deep)).toBe(true);
-    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 60, ganzkoerper: 50 });
+    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 90, ganzkoerper: 50 });
     for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
   });
 
@@ -76,8 +76,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
       expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === 2)).toBe(true);
     }
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 60.63, ganzkoerper: 50.09 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 55 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 85.03, ganzkoerper: 50.09 });
+    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 90, ganzkoerper: 55 });
     expectWindows(manual.state, manual.b, f);
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
   });
@@ -94,7 +94,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const card = itemsFor(state, b, f, "ganzkoerper").find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
     expect(card?.drills?.[0]).toMatchObject({ id: "sh-ae-1", name: "Rad oder Rudern im Sprechtempo", value: 900 });
     expect(rounded(minutesOf(state, b, f, "ganzkoerper"))).toBe(61.01);
-    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 60, ganzkoerper: 65 });
+    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 90, ganzkoerper: 65 });
     expectWindows(state, b, f);
   });
 
@@ -106,8 +106,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(1);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 60.63, ganzkoerper: 66.01 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 70 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 85.03, ganzkoerper: 66.01 });
+    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 90, ganzkoerper: 70 });
     expectWindows(manual.state, manual.b, f);
     const beast = (state: AppState, b: PlanBlock, focus: Focus) => itemsFor(state, b, focus, "ziehen").flatMap((x) => x.beast ? [x.beast.id] : []);
     expect(beast(manual.state, manual.b, f)).toEqual(beast(auto.state, auto.b, a));
@@ -125,7 +125,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(state, b, f, role).length).toBeGreaterThan(0);
       expect(skillSets(state, b, f, role).every((n) => n === 2)).toBe(true);
     }
-    for (const [rk, r] of Object.entries(f.roles)) expect(r.cap).toBe(FOCUS_BY_ID.slayer.roles[rk]?.cap);
+    // Cardio-Erhalt (1.93) erweitert nur das Fenster seines Tages
+    for (const [rk, r] of Object.entries(f.roles)) if (!r.blocks.some((x) => x.type === "beast" && x.cardioKeep)) expect(r.cap).toBe(FOCUS_BY_ID.slayer.roles[rk]?.cap);
   });
 
   it("Kurz behält Vorrang: keine drei Skill-Sätze und kein voller Ausdauer-Finisher am Kurztag", () => {
@@ -168,11 +169,11 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const a = focusFor(auto.state, auto.b, 1)!;
     const baseWeek = weekMinutes(auto.state, auto.b, a);
     const cases = [
-      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 218.58 },
-      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 214.5 },
-      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 234.5 },
+      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 242.98 },
+      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 238.9 },
+      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 258.9 },
     ];
-    expect(rounded(baseWeek)).toBe(198.58);
+    expect(rounded(baseWeek)).toBe(222.98);
     for (const c of cases) {
       const manual = setup(c.extra);
       const f = focusFor(manual.state, manual.b, 1)!;
@@ -183,8 +184,10 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     }
     const both = setup({ sharpen: "skill", sharpenS2: "aerob" });
     const f = focusFor(both.state, both.b, 1)!;
-    const p = orderProfile(f);
-    expect(p).toEqual(orderProfile(FOCUS_BY_ID.kensei));
+    // Manuelle Schwerpunkte ändern das Profil der Woche nicht (der Cardio-Erhalt 1.93 steht in beiden Fassungen);
+    // das Reinheits-Gate gilt für den Orden selbst
+    expect(orderProfile(f)).toEqual(orderProfile(a));
+    const p = orderProfile(FOCUS_BY_ID.kensei);
     const main = [...AXIS_ORDER].sort((x, y) => p[y] - p[x])[0];
     expect(main).toBe("muskel");
     expect(p[main]).toBeGreaterThanOrEqual(40);

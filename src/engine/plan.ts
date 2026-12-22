@@ -710,15 +710,16 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   const seed = `${opts.blockId}:${block.id}`;
   const fresh = (b: Beast) => !beastFamily(b.id).some((x) => avoid.has(x));
   let classes = block.classes?.length ? block.classes : (["bestie", "ungeheuer"] as BeastClass[]);
-  if (opts.downgrade) classes = classes.map((c) => CLASS_ORDER[Math.max(0, CLASS_ORDER.indexOf(c) - 1)]);
-  if (opts.reduced) classes = ["plage"];
+  // Cardio-Erhalt (1.93): Länge ist der Zweck — kein Kürzen über −1 Satz, Kurz oder Energie
+  if (opts.downgrade && !block.cardioKeep) classes = classes.map((c) => CLASS_ORDER[Math.max(0, CLASS_ORDER.indexOf(c) - 1)]);
+  if (opts.reduced && !block.cardioKeep) classes = ["plage"];
   else if (opts.boost && !block.pool?.length) classes = classes.map(boostClass);
   // Falke (1.32): am Tag nach einem Sprint- oder Sprungtag keine uralte oder verfluchte Bestie
   if (pb && afterExplosiveDay(state, pb, opts.week, block.id)) classes = [...new Set(classes.map((c) => (c === "uralte" || c === "verfluchte" ? "ungeheuer" : c)))];
   let lo = Math.min(...classes.map((c) => CLASS_RANGE[c][0])), hi = Math.max(...classes.map((c) => CLASS_RANGE[c][1]));
   // Zeitbudget: die Bestie darf die Dauer des Tages nicht reißen (Rest der Einheit geschätzt, inkl. Aufwärmsätzen)
   const budget = beastBudget(block, opts);
-  if (budget < hi) { hi = Math.max(MIN_BEAST, budget); if (hi <= lo) lo = 0; }
+  if (budget < hi && !block.cardioKeep) { hi = Math.max(MIN_BEAST, budget); if (hi <= lo) lo = 0; }
   const inSlot = (m: number) => m > lo && m <= hi;
   const skills = state.user.skills ? new Set(state.user.skills) : null;
   // Fehlt ein Skill, kommt die Bestie mutiert: die betroffenen Übungen durch ihren Ersatz getauscht.
@@ -752,7 +753,8 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   // Eigener Pool (z. B. Arm-Finisher): nur diese Bestien, sie wechseln sich ab. Passt keine zum Ort, der allgemeine Pool.
   const own = block.pool?.length ? BEASTS.filter((b) => block.pool!.includes(b.id) && ok(b)) : [];
   if (block.strict && !own.length) return null;
-  const singles = (own.length ? own : BEASTS.filter(ok)).map((b) => serve(b)!);
+  // Fahrtspiel-Bestien (1.93) nur für den Cardio-Erhalt
+  const singles = (own.length ? own : BEASTS.filter((b) => ok(b) && (!b.fahrtspiel || !!block.cardioKeep))).map((b) => serve(b)!);
   const mins = new Map(singles.map((b) => [b.id, min(b)]));
   const fam1 = new Map(singles.map((b) => [b.id, beastFamily(b.id)[0]]));
   const cands: Cand[] = [];

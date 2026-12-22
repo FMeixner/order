@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FOCUS_BY_ID } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import type { AppState, Slot } from "../types";
 import { beastClass, drillPool, pickBeast, roleDrills } from "./plan";
@@ -16,7 +17,8 @@ function assassin(extra: Partial<AppState> = {}): AppState {
     ...extra,
   };
 }
-const beastBlocks = (s: AppState, rk: string) => focusFor(s, s.plan[0], 1)!.roles[rk].blocks.filter((b) => b.type === "beast");
+// Cardio-Erhalt (1.93) hat eigene Regeln und ersetzt hier die Bonus-Bestie: geprüft wird die Bestie aus dem Orden
+const beastBlocks = (s: AppState, rk: string) => { const own = focusFor(s, s.plan[0], 1)!.roles[rk].blocks.filter((b) => b.type === "beast" && !b.cardioKeep); return own.length ? own : FOCUS_BY_ID[s.plan[0].focusId].roles[rk].blocks.filter((b: { type: string }) => b.type === "beast"); };
 
 describe("Warm-up und Cool-down anpassen", () => {
   it("entfernt und ergänzt dauerhaft für diesen Tag, die Dauer folgt", () => {
