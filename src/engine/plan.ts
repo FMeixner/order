@@ -417,7 +417,7 @@ export function beastById(id: string): Beast | null {
     // „~hex“ ohne Liste: alle tauschbaren Skills; Skills ohne Ersatz bleiben (sonst fände sich die Bestie nicht wieder)
     const hexable = (x: Beast) => beastSkills(x).filter((id) => hexWith(x, [id]));
     const full = b && hex !== undefined ? hexWith(b, hex.startsWith(":") ? hex.slice(1).split(",") : hexable(b)) ?? b : b;
-    return full && rm ? shortBeast(full, parseInt(rm[2])) ?? undefined : full;
+    return full && rm ? shortBeast(full, parseInt(rm[2])) ?? longBeast(full, parseInt(rm[2])) ?? undefined : full;
   };
   const parts = id.split("+").map((p) => { const m = p.match(/^(.*)×(\d)$/); return m ? [unit(m[1]), parseInt(m[2])] : [unit(p), 1]; }) as [Beast | undefined, number][];
   if (!parts.length || parts.some(([b]) => !b)) return null;
@@ -450,6 +450,12 @@ export function shortBeast(b: Beast, k: number): Beast | null {
   if (/buy-(in|out)/i.test(b.work)) ratio = 0.3 + 0.7 * ratio;
   const work = parts.map((p) => p.replace(LADDER_RX, (_m, pre: string, n: string) => pre + n.split("/").slice(0, k).join("/"))).join(" · ");
   return { ...b, id: `${b.id}~r${k}`, name: `${b.name} (${k}/${b.rounds} Runden)`, rounds: k, minutes: b.minutes * ratio, work };
+}
+
+/** Langform (1.96): mehr Runden als im Original, Id „…~r6“ wie die Kurzform. Nur einfache Rundenbestien (keine Leiter, kein Buy-in/-out) */
+export function longBeast(b: Beast, k: number): Beast | null {
+  if (b.rounds < 2 || k <= b.rounds || k > b.rounds * 2 || b.parts || b.repeat || /buy-(in|out)/i.test(b.work) || b.work.split(" · ").some((p) => LADDER_RX.test(p))) return null;
+  return { ...b, id: `${b.id}~r${k}`, name: `${b.name} (${k} Runden)`, rounds: k, minutes: (b.minutes * k) / b.rounds };
 }
 
 /** Grund-Bestien einer Id: "a~hex:x" → a, "a×2+b" → a, b */
@@ -720,7 +726,9 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   let lo = Math.min(...classes.map((c) => CLASS_RANGE[c][0])), hi = Math.max(...classes.map((c) => CLASS_RANGE[c][1]));
   // Zeitbudget: die Bestie darf die Dauer des Tages nicht reißen (Rest der Einheit geschätzt, inkl. Aufwärmsätzen)
   const budget = beastBudget(block, opts);
-  if (budget < hi && !block.cardioKeep) { hi = Math.max(MIN_BEAST, budget); if (hi <= lo) lo = 0; }
+  if (budget < hi && !(block.cardioKeep && !block.testShort)) { hi = Math.max(MIN_BEAST, budget); if (hi <= lo) lo = 0; }
+  // Cardio-Erhalt (1.96): mindestens 30 Minuten im Grundtempo
+  if (block.cardioKeep && !block.testShort) lo = Math.max(lo, 29.9);
   const inSlot = (m: number) => m > lo && m <= hi;
   const skills = state.user.skills ? new Set(state.user.skills) : null;
   // Fehlt ein Skill, kommt die Bestie mutiert: die betroffenen Übungen durch ihren Ersatz getauscht.
@@ -753,19 +761,30 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   // Kandidaten (Serien erst zusammensetzen, wenn sie gewählt sind)
   type Cand = { kind: BeastKind; units: Beast[]; fam: string[]; k?: number; split?: number };
   // Eigener Pool (z. B. Arm-Finisher): nur diese Bestien, sie wechseln sich ab. Passt keine zum Ort, der allgemeine Pool.
-  const own = block.pool?.length ? BEASTS.filter((b) => block.pool!.includes(b.id) && ok(b)) : [];
+  let own = block.pool?.length ? BEASTS.filter((b) => block.pool!.includes(b.id) && ok(b)) : [];
   if (block.strict && !own.length) return null;
+  // Cardio-Erhalt (1.96): Abwechslung geht vor — ist im Fahrtspiel-Pool am Ort nichts Frisches, eine andere lange Bestie im Grundtempo
+  if (block.cardioKeep && own.length && !own.some(fresh)) own = [];
   // Fahrtspiel-Bestien (1.93) nur für den Cardio-Erhalt
   const singles = (own.length ? own : BEASTS.filter((b) => ok(b) && (!b.fahrtspiel || !!block.cardioKeep))).map((b) => serve(b)!);
   const mins = new Map(singles.map((b) => [b.id, min(b)]));
   const fam1 = new Map(singles.map((b) => [b.id, beastFamily(b.id)[0]]));
   const cands: Cand[] = [];
   // Cardio-Erhalt (1.93.1): nur ganze Einzelbestien im Grundtempo, kein Doppel, keine Serie, keine Kurzform
-  const keep = !!block.cardioKeep;
+  const keep = !!block.cardioKeep && !block.testShort;
   for (const b of singles) {
     const m = mins.get(b.id)!, f = [fam1.get(b.id)!];
     if (inSlot(m)) cands.push({ kind: "single", units: [b], fam: f });
-    if (keep) continue;
+    if (keep) {
+      // Zu kurz für 30 Minuten: dieselbe Bestie mit ein, zwei Runden mehr
+      if (m <= lo) for (let k = b.rounds + 1; k <= b.rounds * 2; k++) {
+        const lb = longBeast(b, k);
+        if (!lb) break;
+        const mm = (m * k) / b.rounds;
+        if (inSlot(mm)) { mins.set(lb.id, mm); cands.push({ kind: "single", units: [lb], fam: f }); break; }
+      }
+      continue;
+    }
     if (inSlot(m * 2)) cands.push({ kind: "double", units: [b], fam: f, k: 2 });
     // Triple (1.22): dreimal am Stück, wenn es ins Fenster passt
     if (inSlot(m * 3)) cands.push({ kind: "double", units: [b], fam: f, k: 3 });

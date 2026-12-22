@@ -61,7 +61,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const f = focusFor(state, b, 1)!;
     expect(sharpenBlocks(f).map((x) => [x.role, x.block.variant])).toEqual(roles.map((rk) => [rk, "skill"]));
     expect(sharpenBlocks(f).every((x) => !x.block.deep)).toBe(true);
-    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 90, ganzkoerper: 50 });
+    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 90, ganzkoerper: 60 });
     for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
   });
 
@@ -76,8 +76,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
       expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === 2)).toBe(true);
     }
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 83.63, ganzkoerper: 50.09 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 90, ganzkoerper: 55 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 84.19, ganzkoerper: 58.84 });
+    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 90, ganzkoerper: 60 });
     expectWindows(manual.state, manual.b, f);
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
   });
@@ -87,14 +87,15 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const f = focusFor(state, b, 1)!;
     const aerob = sharpenBlocks(f).filter((x) => x.block.variant === "aerob");
     expect(aerob).toHaveLength(1);
-    expect(aerob[0].role).toBe("ganzkoerper");
-    expect(f.roles.ganzkoerper.blocks.at(-1)).toBe(aerob[0].block);
+    // am kürzesten Tag; seit 1.96 trägt Ganzkörper die gewanderte zweite Bestie, also Drücken
+    expect(aerob[0].role).toBe("druecken");
+    expect(f.roles.druecken.blocks.at(-1)).toBe(aerob[0].block);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill").every((x) => !x.block.deep)).toBe(true);
     for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
-    const card = itemsFor(state, b, f, "ganzkoerper").find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
+    const card = itemsFor(state, b, f, "druecken").find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
     expect(card?.drills?.[0]).toMatchObject({ id: "sh-ae-1", name: "Rad oder Rudern im Sprechtempo", value: 900 });
-    expect(rounded(minutesOf(state, b, f, "ganzkoerper"))).toBe(61.01);
-    expect(caps(f, roles)).toEqual({ druecken: 50, beine_rumpf: 50, ziehen: 90, ganzkoerper: 65 });
+    expect(rounded(minutesOf(state, b, f, "druecken"))).toBe(64.23);
+    expect(caps(f, roles)).toEqual({ druecken: 65, beine_rumpf: 50, ziehen: 90, ganzkoerper: 60 });
     expectWindows(state, b, f);
   });
 
@@ -106,8 +107,8 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(1);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 83.63, ganzkoerper: 66.01 });
-    expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 90, ganzkoerper: 70 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 69.23, beine_rumpf: 54.54, ziehen: 84.19, ganzkoerper: 58.84 });
+    expect(caps(f, roles)).toEqual({ druecken: 70, beine_rumpf: 55, ziehen: 90, ganzkoerper: 60 });
     expectWindows(manual.state, manual.b, f);
     const beast = (state: AppState, b: PlanBlock, focus: Focus) => itemsFor(state, b, focus, "ziehen").flatMap((x) => x.beast ? [x.beast.id] : []);
     expect(beast(manual.state, manual.b, f)).toEqual(beast(auto.state, auto.b, a));
@@ -126,7 +127,9 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(state, b, f, role).every((n) => n === 2)).toBe(true);
     }
     // Cardio-Erhalt (1.93) erweitert nur das Fenster seines Tages
-    for (const [rk, r] of Object.entries(f.roles)) if (!r.blocks.some((x) => x.type === "beast" && x.cardioKeep)) expect(r.cap).toBe(FOCUS_BY_ID.slayer.roles[rk]?.cap);
+    // Cardio-Erhalt und gewanderte zweite Bestie (1.96) erweitern nur die Fenster ihrer Tage
+    const own = (rk: string, id: string) => FOCUS_BY_ID.slayer.roles[rk]?.blocks.some((x) => x.type === "beast" && x.id === id);
+    for (const [rk, r] of Object.entries(f.roles)) if (!r.blocks.some((x) => x.type === "beast" && (x.cardioKeep || !own(rk, x.id)))) expect(r.cap).toBe(FOCUS_BY_ID.slayer.roles[rk]?.cap);
   });
 
   it("Kurz behält Vorrang: keine drei Skill-Sätze und kein voller Ausdauer-Finisher am Kurztag", () => {
@@ -169,11 +172,11 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const a = focusFor(auto.state, auto.b, 1)!;
     const baseWeek = weekMinutes(auto.state, auto.b, a);
     const cases = [
-      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 241.58 },
-      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 237.5 },
-      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 257.5 },
+      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 250.89 },
+      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 246.81 },
+      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 266.81 },
     ];
-    expect(rounded(baseWeek)).toBe(221.58);
+    expect(rounded(baseWeek)).toBe(230.89);
     for (const c of cases) {
       const manual = setup(c.extra);
       const f = focusFor(manual.state, manual.b, 1)!;

@@ -494,6 +494,19 @@ function rotationShape(state: AppState, b: PlanBlock, week: number, f: Focus): F
   return changed ? { ...f, roles } : f;
 }
 
+const focusMemo = new WeakMap<AppState, Map<string, Focus | null>>();
+/** Wochenform für die Planung im Hintergrund (Bestienwahl, Dosis, Cardio-Erhalt), je Zustand gemerkt (1.96).
+    Nur lesend verwenden: Aufrufer, die die Form verändern, nehmen `focusFor`. */
+export function focusForCached(state: AppState, b: PlanBlock, week: number): Focus | null {
+  let m = focusMemo.get(state);
+  if (!m) focusMemo.set(state, (m = new Map()));
+  const key = `${week}:${JSON.stringify(b)}`;
+  if (m.has(key)) return m.get(key)!;
+  const f = focusFor(state, b, week);
+  m.set(key, f);
+  return f;
+}
+
 export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | null {
   const base = blockFocus(b);
   if (!base) return null;
@@ -565,7 +578,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
     shaped = cardioKeepShape(shaped, dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
-      return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip };
+      return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
     }));
   }
   // Kensei Sword-Prep an beiden verankerten Rollen Drücken und Ziehen, jeweils nur an geeigneten Tagen;
@@ -593,4 +606,4 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   return frozen.length ? { ...windowed, roles: { ...windowed.roles, ...Object.fromEntries(frozen.map((s) => [s.role, s.plan!])) } } : windowed;
 }
 
-setWeekFocus(focusFor);
+setWeekFocus(focusForCached);

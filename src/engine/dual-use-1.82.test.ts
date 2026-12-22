@@ -55,13 +55,14 @@ describe("Burpee-Dual-Use (1.82)", () => {
 
   it("ein konkurrierender End-Messpunkt behält seinen Vorrang und erzeugt keinen heimlichen Burpee-Checkpoint", () => {
     const rower = { ...profile, has: { ...profile.has, rower: true, machines: true, cable: true } };
-    const initial = emptyState();
+    // Seit 1.96 steht 2k Rudern vor der Grundlage, nicht am Ende: der konkurrierende End-Messpunkt sind jetzt die Crunches
+    const initial = { ...emptyState(), checkpoints: { "t-burpees": [{ date: "2026-12-14", value: 20 }] } } as never as ReturnType<typeof emptyState>;
     const selected = messFor(initial, rower, date, { sid: "s" });
-    expect(selected.end?.id).toBe("t-row2k");
+    expect(selected.end?.id).toBe("t-crunches");
     const due = new Set(Object.values(selected).flatMap((d) => d ? [d.id] : []));
     expect(saveDueLinkedCheckpoints(initial, linked, due, date, "s")).toBe(initial);
     const suppressed = messFor(initial, rower, date, { sid: "s", skip: ["t-burpees"] });
-    expect(suppressed.end?.id).toBe("t-row2k");
+    expect(suppressed.end?.id).toBe("t-crunches");
     expect(Object.values(suppressed).some((d) => d?.id === "t-burpees")).toBe(false);
   });
 });

@@ -809,7 +809,8 @@ describe("Zeitbudget der Bestie", () => {
       const st = { ...s, plan: [{ id: "b1", focusId: f.id, label: "", start: "2026-09-28", end: "2026-12-20", load: "medium" as const, travel: false }] };
       for (const prof of st.equipment) for (const week of [1, 2]) {
         // Cardio-Erhalt (1.93): ersetzte Bestien stehen diese Woche nicht im Plan
-        if (!Object.values(focusFor(st as never, st.plan[0] as never, week)!.roles).some((r) => r.blocks.some((x) => x.type === "beast" && x.id === b.id))) continue;
+        // … und eine gewanderte zweite Bestie (1.96) steht an einem anderen Tag mit eigenem Zeitfenster
+        if (!focusFor(st as never, st.plan[0] as never, week)!.roles[rk]?.blocks.some((x) => x.type === "beast" && x.id === b.id)) continue;
         const opts = { blockId: "b1", week, profile: prof, state: st, reduced: false, downgrade: false };
         const x = pickBeast(b, opts);
         if (!x) continue;

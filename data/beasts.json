@@ -101,8 +101,8 @@
   {"id":"or-tatz","name":"Tatzelwurm","orig":"Tatzelwurm","rounds":1,"minutes":20,"equipment":["wall_or_open"],"work":"1k Run · 6 Hill Sprints · 1k Run · 20m Monkey Walk · 1k Run"},
   {"id":"or-reiter","name":"Alû","orig":"Nachtreiter","rounds":3,"minutes":27,"equipment":["band","wall_or_open"],"work":"500m Run · 4x15m Band Drive · 500m Run · 20 Walking Lunges"},
   {"id":"or-wolper","name":"Wolpertinger","orig":"Wolpertinger","rounds":3,"minutes":21,"equipment":["bodyweight_only"],"work":"600m Run · 10 Burpees · 20m Bear Crawl"},
-  {"id":"fs-nebel","name":"Nebelfrau","orig":"Nebelfrau","rounds":6,"minutes":32,"equipment":["bodyweight_only"],"fahrtspiel":true,"noShort":true,"work":"20 Squats · 10 Pushups · 20 Walking Lunges · 10 Supermen · 20m Sprints · Rest 60s"},
-  {"id":"fs-lahmu","name":"Lahmu","orig":"Lahmu","rounds":6,"minutes":32,"equipment":["band"],"fahrtspiel":true,"noShort":true,"start":{"band":"leicht"},"work":"15 Band Rows · 15 Band Squats · 15 Band Pull-Aparts · 10 Glute Bridges · 8 Burpees · Rest 60s"},
-  {"id":"fs-basmu","name":"Basmu","orig":"Basmu","rounds":6,"minutes":32,"equipment":["kb_db"],"fahrtspiel":true,"noShort":true,"start":{"kg":12},"work":"10 Goblet Squat · 10 Pushups · 20m Lunge Walk · 10 Glute Bridges · 15 KB Swing · Rest 60s"},
-  {"id":"fs-elms","name":"Elmsfeuer","orig":"Elmsfeuer","rounds":6,"minutes":32,"equipment":["bar_or_rings"],"fahrtspiel":true,"noShort":true,"work":"5 Chinups · 10 Pushups · 15 Squats · 10 Leg Raises · 10 Squat Jumps · Rest 60s"}
+  {"id":"fs-nebel","name":"Nebelfrau","orig":"Nebelfrau","rounds":6,"minutes":32,"equipment":["bodyweight_only"],"fahrtspiel":true,"work":"20 Squats · 10 Pushups · 20 Walking Lunges · 10 Supermen · 20m Sprints · Rest 60s"},
+  {"id":"fs-lahmu","name":"Lahmu","orig":"Lahmu","rounds":6,"minutes":32,"equipment":["band"],"fahrtspiel":true,"start":{"band":"leicht"},"work":"15 Band Rows · 15 Band Squats · 15 Band Pull-Aparts · 10 Glute Bridges · 8 Burpees · Rest 60s"},
+  {"id":"fs-basmu","name":"Basmu","orig":"Basmu","rounds":6,"minutes":32,"equipment":["kb_db"],"fahrtspiel":true,"start":{"kg":12},"work":"10 Goblet Squat · 10 Pushups · 20m Lunge Walk · 10 Glute Bridges · 15 KB Swing · Rest 60s"},
+  {"id":"fs-elms","name":"Elmsfeuer","orig":"Elmsfeuer","rounds":6,"minutes":32,"equipment":["bar_or_rings"],"fahrtspiel":true,"work":"5 Chinups · 10 Pushups · 15 Squats · 10 Leg Raises · 10 Squat Jumps · Rest 60s"}
 ]

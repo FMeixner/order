@@ -19,15 +19,17 @@ export const MESSPUNKTE: MessDef[] = [
   // Leistungsnormen (1.95, Friedrich): jede Größe mit Norm hat einen Messpunkt, alle acht Wochen, nach Sprung und Sprint
   { id: "t-medball", every: 56, pos: "start", ok: (p) => p.has.medball && !p.tight, how: "Frisch nach dem Warm-up, ein, zwei lockere Würfe, dann ein gewerteter." },
   { id: "t-highjump", every: 56, pos: "start", ok: (p) => !!p.has.highjump && !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, an der Hochsprunganlage." },
-  { id: "t-row2k", every: 56, pos: "end", ok: (p) => p.has.rower && (p.has.machines || p.has.cable), how: "Am Ende, vor dem Cool-down. Alle acht Wochen." },
+
   // Pulstest (1.67): nur mit Brustgurt, nie von selbst — die Bestienkarte bietet an, die Bestie heute dafür zu tauschen
   { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower && !!p.has.hrStrap, how: "10 Minuten Rudergerät bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten." },
   { id: "t-burpees", every: 28, pos: "end", ok: (p) => !p.quiet && !p.tight, how: "Am Ende, vor dem Cool-down. Timer: 60 s." },
   { id: "t-crunches", every: 56, pos: "end", ok: () => true, how: "Am Ende, vor dem Cool-down. Metronom auf 40 BPM, so viele wie im Takt gehen." },
   // 500 m Rudern (1.95): direkt vor der Bestie des Tages, der Körper ist warm, die Bestie folgt danach wie geplant
   { id: "t-row500", every: 56, pos: "beast", ok: (p) => p.has.rower, how: "Vor der Bestie: 500 m all-out, danach 2–3 Minuten locker, dann die Bestie." },
-  // Cooper-Test (1.95): ersetzt in der Messwoche eine Grundlageneinheit (10 Min einlaufen, 12 Min Test, auslaufen)
-  { id: "t-cooper", every: 56, pos: "endurance", ok: (p) => p.has.run, how: "Statt der Grundlage: 10 Minuten einlaufen, dann 12 Minuten so weit wie möglich, danach locker auslaufen." },
+  // VO₂max-Messpunkt (1.96): Cooper-Test, wo man laufen kann, sonst 2k Rudern. Er steht vor einer Grundlageneinheit, die dafür
+  // kürzer wird — das Wochenvolumen bleibt. Beide schätzen die VO₂max; fällig ist er, wenn keiner der beiden in 8 Wochen lief.
+  { id: "t-cooper", every: 56, pos: "endurance", ok: (p) => p.has.run, how: "Vor der Grundlage: 10 Minuten einlaufen, dann 12 Minuten so weit wie möglich. Die Grundlage danach ist heute kürzer." },
+  { id: "t-row2k", every: 56, pos: "endurance", ok: (p) => p.has.rower, how: "Vor der Grundlage: 5 Minuten locker rudern, dann 2000 m all-out. Die Grundlage danach ist heute kürzer." },
   // Beweglichkeit je Seite (1.60): seit 1.70 vor dem Cool-down (warm, noch nicht gedehnt); überall machbar (Wand, Handtuch)
   { id: "t-sr-l", every: 28, pos: "close", ok: () => true, how: "Nach dem Cool-down, Gewebe ist warm. Beide Tests, je Seite." },
 ];
@@ -90,6 +92,12 @@ export function messMinutes(m: Partial<Record<MessPos, MessDef>>): number {
 
 /** Messpunkt an einer Sonderstelle (1.95): 500 m Rudern vor der Bestie, Cooper-Test statt Grundlage — fällig und am Ort möglich? */
 export function specialMessDue(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, pos: "beast" | "endurance", own: MessOwner = {}): MessDef | null {
-  const d = MESSPUNKTE.find((x) => x.pos === pos);
-  return d && TEST_BY_ID[d.id] && d.ok(profile) && messDue(state, d, date, own) ? d : null;
+  const defs = MESSPUNKTE.filter((x) => x.pos === pos && TEST_BY_ID[x.id]);
+  // Heute schon gemessen (in dieser Einheit): genau dieser Test bleibt sichtbar
+  const today = defs.find((d) => (state.checkpoints?.[d.id] ?? []).some((r) => r.date === date) && messDue(state, d, date, own));
+  if (today) return today;
+  // Gemeinsam fällig: der jüngste Wert irgendeines Tests dieser Stelle zählt (Cooper und 2k schätzen beide die VO₂max)
+  const lastAll = defs.flatMap((d) => valuesOf(state, d.id)).filter((r) => r.date <= date).map((r) => r.date).sort().pop();
+  if (lastAll && addDays(lastAll, Math.min(...defs.map((d) => d.every))) > date) return null;
+  return defs.find((d) => d.ok(profile)) ?? null;
 }

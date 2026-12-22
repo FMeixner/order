@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.96.0] (2026-12-22)
+
+### Geändert
+- **Ausdauertest plus Grundlage:** Der Cooper-Test ersetzt die Grundlageneinheit nicht mehr, er steht davor. Die Einheit danach ist an dem Tag kürzer, das Wochenvolumen bleibt. „Heute ohne Test“ stellt die volle Einheit her.
+- **Cooper oder 2k Rudern, nicht beides:** Beide schätzen die VO₂max. Alle acht Wochen ist einer fällig: Cooper, wo du laufen kannst, sonst 2k Rudern. 2k Rudern steht dadurch nicht mehr zusätzlich am Ende einer Einheit.
+- **Zwei Bestien pro Woche:** Nimmt das Fahrtspiel den Platz der klassischen Bestie, wandert diese auf einen anderen offenen Tag. Orden mit eigener Grundlagenausdauer behalten ihre Bestien wie bisher.
+- **Fahrtspiel wirklich ab 30 Minuten:** Wolpertinger läuft dafür mit vier, Erlkönig mit sechs Runden. Tatzelwurm ist zu kurz und bleibt eine klassische Bestie.
+- Die Wochenplanung rechnet deutlich schneller.
+
 ## [1.95.0] (2026-12-22)
 
 ### Neu

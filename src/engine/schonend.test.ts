@@ -31,7 +31,7 @@ describe("Schonend-Tag (1.79)", () => {
     expect(r.blocks.some((b) => slots(b).some((sl) => sl.name === "Lockeres Gehen oder Radeln"))).toBe(true);
     // Andere Tage bleiben unangetastet, der Schonend-Tag gleicht nichts aus
     for (const o of ds.filter((x) => x.role !== d.role && f0.roles[x.role] && !f0.roles[x.role].optional))
-      expect(JSON.stringify(f.roles[o.role].blocks)).toBe(JSON.stringify(f0.roles[o.role].blocks));
+      expect(JSON.stringify(f.roles[o.role].blocks.filter((x) => x.type !== "beast"))).toBe(JSON.stringify(f0.roles[o.role].blocks.filter((x) => x.type !== "beast"))); // Bestien verteilt die Woche (1.96)
   });
   it("gewinnt gegen Kurz und verträgt sich mit Leise", () => {
     const s0 = st();

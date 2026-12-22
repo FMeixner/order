@@ -121,6 +121,8 @@ export type Block =
       alt?: Slot;
       /** Cardio-Erhalt (1.93): lange Fahrtspiel-Bestie statt der Wochenbestie; das Tagesbudget kürzt sie nicht */
       cardioKeep?: true;
+      /** Grundlage nach einem Ausdauer-Messpunkt (1.96): kürzer, damit das Wochenvolumen gleich bleibt */
+      testShort?: true;
     }
   | { type: "module"; module: WeaponModule | "flow" | "sharpen" | "call" | "run"; variant: string; fallback?: Slot; /** Ohne Schwert und Stock: dieser geführte Flow (flows.json) statt `fallback` */ fallbackFlow?: string; rotation?: "A" | "B"; /** Kurztag: nur die erste Hälfte der Übungen */ short?: true; /** Manueller Skill-Schwerpunkt: vorhandene Skill-Dosis auf drei Sätze vertiefen */ deep?: true; /** Kensei-Pilot (1.83): Domäne des globalen Vier-Wochen-Speed-Zyklus */ speedDomain?: SpeedDomain }
 

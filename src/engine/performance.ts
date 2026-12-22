@@ -94,7 +94,12 @@ function rawValue(state: AppState, test: string, today: string): Raw | null {
 
 /** Nächster Messpunkt eines Tests (Sit and Reach über den Messpunkt der linken Seite) */
 function dueOf(state: AppState, test: string, today: string): string | null {
-  const id = test === "t-sitreach" ? "t-sr-l" : test === "t-vo2max" ? "t-row2k" : test;
+  // Cooper und 2k Rudern teilen sich den Ausdauer-Messpunkt (1.96): der jüngere Wert zählt
+  if (test === "t-vo2max" || test === "t-cooper") {
+    const d = [last(state, "t-cooper", today), last(state, "t-row2k", today)].flatMap((x) => (x ? [x.date] : [])).sort().pop();
+    return d ? addDays(d, 56) : today;
+  }
+  const id = test === "t-sitreach" ? "t-sr-l" : test;
   const d = MESSPUNKTE.find((m) => m.id === id);
   if (!d) return null;
   const l = last(state, id, today);

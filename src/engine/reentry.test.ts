@@ -23,7 +23,9 @@ describe("Wiedereinstieg (1.51.8)", () => {
     const sets = (f: typeof normal, rk: string) => f.roles[rk].blocks.flatMap(slotsOf).reduce((a, s) => a + (s.sets ?? 0), 0);
     expect(sets(re, "home_hypertrophie")).toBeLessThan(sets(normal, "home_hypertrophie")); // Do 26.11. im Fenster
     expect(re.roles.home_hypertrophie.blocks.some((x) => x.type === "beast")).toBe(false);
-    expect(re.roles.kraft_contrast.blocks).toEqual(normal.roles.kraft_contrast.blocks); // Fr 27.11.: Tag 5, normal
+    // Fr 27.11.: Tag 5, normal (Bestien verteilt die Woche: im Fenster trägt nur ein Tag danach den Cardio-Erhalt, 1.96)
+    const noBeast = (f: typeof normal) => f.roles.kraft_contrast.blocks.filter((x) => x.type !== "beast");
+    expect(noBeast(re)).toEqual(noBeast(normal));
   });
   it("fällt im Fenster etwas aus, wird nichts verschoben", () => {
     const st = { ...base, reentry: { from: "2026-11-23" }, sessions: [done("kraft_a", "2026-11-23")], dayAdj: { "b1:2:arme_kurz": { skip: true } } } as never;

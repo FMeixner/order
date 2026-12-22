@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import { BEAST_BY_ID, FOCI } from "../data";
 import type { AppState, PlanBlock } from "../types";
-import { dayRoleMap, pickBeast, placeOf } from "./plan";
+import { beastById, dayRoleMap, pickBeast, placeOf } from "./plan";
 import { focusFor } from "./weekplan";
 import { cardioMinutes, CARDIO_KEEP_MIN, FAHRTSPIEL_IDS } from "./cardiokeep";
 import { easyMinutes } from "./easypace";
@@ -44,8 +44,23 @@ describe("Cardio-Erhalt (1.93)", () => {
   });
 
   it("Pool: vorhandene Laufbestien plus vier neue für Orte ohne Laufstrecke, alle gut 25–40 Minuten im Grundtempo", () => {
-    expect(FAHRTSPIEL_IDS).toEqual(expect.arrayContaining(["or-tatz", "or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter", "fs-nebel", "fs-elms", "fs-lahmu", "fs-basmu"]));
+    expect(FAHRTSPIEL_IDS).toEqual(expect.arrayContaining(["or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter", "fs-nebel", "fs-elms", "fs-lahmu", "fs-basmu"]));
     for (const id of FAHRTSPIEL_IDS) { const m = easyMinutes(BEAST_BY_ID[id]); expect(m, id).toBeGreaterThan(25.5); expect(m, id).toBeLessThanOrEqual(40); }
+  });
+
+  it("mindestens 30 Minuten je Woche, und daneben steht eine klassische Bestie (1.96)", () => {
+    for (const id of ["kensei", "knight", "assassin", "slayer"]) {
+      const { st, block } = mk(id);
+      for (let week = 1; week <= 8; week++) {
+        const f = focusFor(st, block, week)!;
+        const bs = dayRoleMap(st, block, f, week).flatMap((d) => f.roles[d.role].blocks.flatMap((b) => (b.type === "beast" ? [b] : [])));
+        const keep = bs.find((b) => b.cardioKeep)!;
+        expect(bs.some((b) => !b.cardioKeep), `${id} W${week}`).toBe(true);
+        const x = pickBeast(keep, { blockId: block.id, week, profile: home, state: st, reduced: false, downgrade: false })!;
+        expect(easyMinutes(x), `${id} W${week} ${x.name}`).toBeGreaterThan(29.9);
+        expect(beastById(x.id)?.rounds).toBe(x.rounds);
+      }
+    }
   });
 
   it("Orden mit eigener langer Ausdauereinheit bleiben unverändert", () => {

@@ -67,7 +67,9 @@ describe("Leise: leise Bestie statt Wegfall", () => {
     const { pickBeast, quietBeast } = await import("./plan");
     const s0 = st();
     const f0 = focusFor(s0, s0.plan[0], 2)!;
-    const q = days(s0).find((d) => f0.roles[d.role].blocks.some((b) => b.type === "beast"))!;
+    // ein Tag, dessen Bestie aus dem Orden selbst stammt (nicht der Cardio-Erhalt und nicht die gewanderte zweite Bestie, 1.96)
+    const { FOCUS_BY_ID: FB } = await import("../data");
+    const q = days(s0).find((d) => FB.assassin.roles[d.role]?.blocks.some((b) => b.type === "beast") && f0.roles[d.role].blocks.some((b) => b.type === "beast"))!;
     const s1 = toggleMod(s0, s0.plan[0], 2, q.role, q.day, "quiet");
     const f1 = focusFor(s1, s1.plan[0], 2)!;
     // Der Cardio-Erhalt (1.93) wandert vom leisen Tag auf einen anderen offenen Tag; der Tag behält seine Wochenbestie

@@ -10,7 +10,7 @@ import { planMinutes } from "./slots";
 export const CARDIO_KEEP_MIN = 30;
 /** Vorhandene Bestien, die im Grundtempo als Fahrtspiel taugen (1.93.1): ruhiger Lauf als Grundlage, kurze Spitzen dazwischen.
     Im Grundtempo dauern sie etwa ein Drittel länger als auf Zeit (`easypace.ts`), also gut 25–40 Minuten. */
-export const FAHRTSPIEL_FROM_POOL = ["or-tatz", "or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter"];
+export const FAHRTSPIEL_FROM_POOL = ["or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter"];
 export const FAHRTSPIEL_IDS = [...BEASTS.filter((b) => b.fahrtspiel).map((b) => b.id), ...FAHRTSPIEL_FROM_POOL.filter((id) => BEASTS.some((b) => b.id === id))];
 export const CARDIO_KEEP_NOTE = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem du noch sprechen kannst; die Spitzen (Sprints, Sprünge, Burpees) kurz und zügig, danach wieder ruhig.";
 
@@ -40,8 +40,25 @@ export function cardioKeepShape(f: Focus, days: KeepDay[]): Focus {
   const blocks = i >= 0
     ? role.blocks.map((b, k) => (k === i ? keepBlock(b as BeastBlock, target) : b))
     : [...role.blocks.slice(0, at), keepBlock({ type: "beast", id: "" }, target), ...role.blocks.slice(at)];
-  // Der Tag wird um die Differenz länger; das Zeitfenster wächst mit (auf volle fünf Minuten)
-  const grown = { ...role, blocks };
-  const extra = Math.max(0, Math.ceil((cardioMinutes(grown) - cardioMinutes(role)) / 5) * 5);
-  return { ...f, roles: { ...f.roles, [target]: { ...grown, cap: (role.cap ?? Math.max(role.minutes, f.session_min)) + extra } } };
+  const out = { ...f.roles, [target]: grow(f, role, { ...role, blocks }) };
+  // Zweite Bestie (1.96, Friedrich): Wird die einzige Bestie zum Fahrtspiel, wandert die klassische Bestie auf einen
+  // anderen offenen Tag — Kondition und Muskelvolumen über Päckchen bleiben. Orden mit eigener Grundlage behalten eine.
+  if (i >= 0) {
+    const orig = role.blocks[i] as BeastBlock;
+    const host = ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => len(a) - len(b))[0];
+    if (host) {
+      const h = f.roles[host];
+      let k = h.blocks.length;
+      while (k > 0 && h.blocks[k - 1].type === "module" && (h.blocks[k - 1] as { module: string }).module === "sharpen") k--;
+      out[host] = grow(f, h, { ...h, blocks: [...h.blocks.slice(0, k), { ...orig, rotation: undefined, note: undefined }, ...h.blocks.slice(k)] });
+    }
+  }
+  return { ...f, roles: out };
+}
+
+/** Der Tag wird um die zusätzlichen Achsenminuten länger; das Zeitfenster wächst mit (auf volle fünf Minuten) */
+function grow(f: Focus, before: Focus["roles"][string], after: Focus["roles"][string]): Focus["roles"][string] {
+  const tot = (r: Focus["roles"][string]) => Object.values(roleAxes(r)).reduce((a, c) => a + c, 0);
+  const extra = Math.max(0, Math.ceil((tot(after) - tot(before)) / 5) * 5);
+  return extra ? { ...after, cap: (before.cap ?? Math.max(before.minutes, f.session_min)) + extra } : after;
 }

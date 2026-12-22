@@ -13,7 +13,7 @@ import { loadScale } from "../../engine/loads";
 import { specialMessDue } from "../../engine/messpunkte";
 import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
-import { focusFor, guidedLevel } from "../../engine/weekplan";
+import { focusForCached, guidedLevel } from "../../engine/weekplan";
 import { boostOf, runSubOf, type SessionCtx, sessionId, skillSet } from "./ctx";
 import { type CardioSub, SUB_EXERCISE } from "../../engine/cardio";
 import { goalFill, isFillMarker } from "./fill";
@@ -88,7 +88,7 @@ export const isRunBlock = (b: Block) => b.type === "single" && !!EXERCISES[b.slo
 
 /** Alle Bestien einer Woche mit Ort, so wie die Einheiten sie zeigen (A/B-Wechsel, „kein Laufen“) */
 setWeekBeastBlocks((state, pb, week) => {
-  const f = focusFor(state, pb, week);
+  const f = focusForCached(state, pb, week);
   if (!f) return [];
   const ab = isAWeek(week) ? "A" : "B";
   return dayRoleMap(state, pb, f, week).flatMap((d) => {
@@ -200,8 +200,15 @@ export function collectItems(ctx: SessionCtx): Item[] {
   // Messpunkte an Sonderstellen (1.95): Cooper-Test statt einer Grundlageneinheit, 500 m Rudern vor der Bestie des Tages
   const coop = specialMessDue(ctx.state, ctx.profile, ctx.date, "endurance", { sid: sid0 });
   if (coop) {
+    // Test plus Grundlage (1.96): der Messpunkt steht davor, die Grundlage wird kürzer, das Wochenvolumen bleibt
     const i = all.findIndex((it) => isEnduranceUnit(it.block) && !ctx.state.beastMess?.[cooperKey(sid0, it.block)]);
-    if (i >= 0) all[i] = { block: all[i].block, resolved: [], mess: coop.id };
+    if (i >= 0) {
+      const b = all[i].block;
+      const short: Block | null = b.type === "beast" ? { ...b, id: `${b.id}-test`, classes: ["bestie"], testShort: true, cardioKeep: b.cardioKeep ?? true }
+        : b.type === "module" ? { ...b, short: true } : null;
+      const rest = short ? (short.type === "beast" ? { ...beastItem(short), ...(cardio ? { cardio } : {}) } : otherItem(short)) : all[i];
+      all.splice(i, 1, { block: b, resolved: [], mess: coop.id }, rest);
+    }
   }
   const row = specialMessDue(ctx.state, ctx.profile, ctx.date, "beast", { sid: sid0 });
   if (row && ctx.state.messLater?.[row.id] !== ctx.date) {

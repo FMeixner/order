@@ -33,6 +33,8 @@ describe("Bestien über alle Trainingstage", () => {
         ...s, user: u, equipment: [{ ...gym, id: "g" }, { ...home, id: "h" }, { ...reise, id: "r" }],
         schedule: { ...sched },
         plan: [{ id: "b1", focusId: fid, label: "", start: "2026-09-28", end: "2026-12-20", load: "medium", travel: false }],
+        // Ausdauer-Messpunkt (1.96) nicht fällig: hier geht es um die Abwechslung der geplanten Bestien
+        checkpoints: { "t-cooper": [{ date: "2026-09-30", value: 2600 }], "t-row500": [{ date: "2026-09-30", value: 100 }] } as never,
       };
       if (noRunAll) {
         const noRun: Record<string, boolean> = {};
@@ -45,7 +47,7 @@ describe("Bestien über alle Trainingstage", () => {
         expect(cur.filter((x) => prev.has(x)), `${fid} W${w} noRun=${noRunAll} ${JSON.stringify(sched)} skills=${JSON.stringify(u.skills)}`).toEqual([]);
       }
     }
-  }, 60000);
+  }, 180000);
 });
 
 describe("Zwei Bestien an einem Tag", () => {

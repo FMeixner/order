@@ -20,23 +20,39 @@ const items = (st: AppState, role: string, date: string, prof = gym) =>
   collectItems({ state: st, block, focus: focusFor(st, block, 1)!, week: 1, roleKey: role, profile: prof, date, reduced: false } as never);
 
 describe("Messpunkte für alle Normen (1.95)", () => {
-  it("Cooper-Test ersetzt in der Messwoche die Grundlage (Fahrtspiel), mit Weg zurück", () => {
+  it("Cooper-Test plus Grundlage (1.96): der Test steht davor, das Fahrtspiel danach ist kürzer, mit Weg zurück", () => {
     const st = base();
     const { d } = keepDay(st);
     const it = items(st, d.role, dateOf(d.day));
-    const coop = it.find((x) => x.mess === "t-cooper");
+    const i = it.findIndex((x) => x.mess === "t-cooper");
+    const coop = it[i];
     const cb = coop?.block;
     expect(cb?.type === "beast" && cb.cardioKeep).toBe(true);
-    expect(it.some((x) => x.block.type === "beast" && x.block.cardioKeep && x.beast)).toBe(false);
+    const after = it[i + 1];
+    expect(after.block.type === "beast" && after.block.testShort).toBe(true);
+    expect(after.beast).toBeTruthy();
+    const full = items({ ...st, beastMess: { [cooperKey(`b:1:${d.role}`, cb!)]: true } }, d.role, dateOf(d.day)).find((x) => x.block.type === "beast" && x.block.cardioKeep)!;
+    expect(after.beast!.minutes).toBeLessThan(full.beast!.minutes * 1.3);
     const back = { ...st, beastMess: { [cooperKey(`b:1:${d.role}`, coop!.block)]: true } };
     expect(items(back, d.role, dateOf(d.day)).some((x) => x.mess === "t-cooper")).toBe(false);
   });
 
-  it("ohne Laufstrecke kein Cooper-Test", () => {
+  it("ohne Laufstrecke statt Cooper 2k Rudern; ohne beides kein Ausdauer-Messpunkt", () => {
     const noRun = { ...gym, has: { ...gym.has, run: false } };
     const st = base({}, noRun);
     const { d } = keepDay(st);
-    expect(items(st, d.role, dateOf(d.day), noRun).some((x) => x.mess === "t-cooper")).toBe(false);
+    const it = items(st, d.role, dateOf(d.day), noRun);
+    expect(it.some((x) => x.mess === "t-cooper")).toBe(false);
+    expect(it.some((x) => x.mess === "t-row2k")).toBe(true);
+    const none = { ...noRun, has: { ...noRun.has, rower: false } };
+    const st2 = base({}, none);
+    expect(items(st2, keepDay(st2).d.role, dateOf(keepDay(st2).d.day), none).some((x) => x.mess)).toBe(false);
+  });
+
+  it("2k Rudern zählt für den Ausdauer-Messpunkt: danach ist auch der Cooper-Test nicht fällig", () => {
+    const st = base({ checkpoints: { "t-row2k": [{ date: "2026-12-01", value: 430 } as never] } });
+    const { d } = keepDay(st);
+    expect(items(st, d.role, dateOf(d.day)).some((x) => x.mess === "t-cooper")).toBe(false);
   });
 
   it("nicht fällig: die Grundlage bleibt", () => {

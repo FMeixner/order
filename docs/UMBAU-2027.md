@@ -122,3 +122,12 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 - **Automatische Verdichtung ab 70 Minuten** (mit Warm-up und Cool-down): ohne Abstriche verdichten, etwa Supersets an derselben Station. Dafür darf eine Variante getauscht werden (DB Triceps Extension → Cable Triceps Extension, damit sie mit Cable Upright Rows zusammengeht).
 - **Skill-Erhalt:** Das Kurzschwert-Modul bleibt (außer ohne Schwert). Dazu einmal pro Woche an anderer Stelle ein Satz aus jeder Stern-Domäne, die aktuelle Stufe der Leiter (Planche, Archer Pull-Up, Muscle-Up …), etwa 1 Minute je Übung, zusammen ~5 Minuten. Übungen, die ohnehin oft vorkommen (Pistol Squats in Bestien), zählen und werden ausgelassen.
 - **Stand:** oben Jahresnetz, darunter Leistung gegen Normen mit Bronze/Silber/Gold aus Geschlecht und Alter, dann gesteigerte Einheiten, Befinden, Dauer. Das Volumen Soll-Ist mit Bändern und Strichen fällt weg. ✓ 1.94.0 (22.12.2026).
+
+## J. Testen, ohne zu testen (Friedrich, 22.12.2026, offen)
+
+Ziel: Werte aus dem lesen, was ohnehin trainiert wird; eigene Testkarten nur, wo es nicht anders geht.
+- Schon so: Kniebeuge, Bankdrücken, Liegestütze, Klimmzüge (Log).
+- Vorschlag: Weitsprung, Medizinball, Crunches, 500 m Rudern als erster Satz einer Übung, die der Plan ohnehin enthält (vorhandener Dual-Use über `slot.checkpoint`, 1.82).
+- Vorschlag: VO₂max aus Ruhepuls und Maximalpuls (Uth et al., 2004) als Verlauf zwischen den Tests. Faktor 15,3 stammt von gut trainierten Männern.
+- 1.96: Orden ohne Grundlageneinheit in der Woche (King, Conqueror, Gladiator) haben keinen Platz für den Ausdauertest.
+- Aufräumen mit dem Schwerpunkt-Rückbau: `rowJoin` in `SessionView.tsx` greift seit 1.96 nicht mehr (2k Rudern steht nicht mehr am Ende).
