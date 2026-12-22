@@ -33,7 +33,7 @@ Reihenfolge nach Wirkung: A (Cardio-Erhalt) betrifft fast jeden Orden; F (Freela
 
 **Befund:** 20 Bestien dauern ≥ 20 Minuten. Ruhiger Grundcharakter haben Werwolf, Perchta, Sila, Erlkönig, Grendel, Vampir, Alû. Keine ist ausdrücklich als Fahrtspiel gebaut, und fast alle laufen „auf Zeit“, was den Puls nach oben treibt.
 
-✓ Erste fünf Fahrtspiel-Bestien in 1.93.0 (`fahrtspiel: true` in `beasts.json`, nur im Cardio-Erhalt). Offen: Umbau der ruhigeren Bestien, Galpin-Zirkel mit leichter Langhantel.
+✓ 1.93.1: sieben vorhandene Laufbestien geprüft, sechs taugen im Grundtempo (Tatzelwurm, Wolpertinger, Barghest, Erlkönig, Grendel, Alû; Burak zu lang); neu nur vier für Orte ohne Laufstrecke (Nebelfrau, Elmsfeuer, Lahmu, Basmu). Zuvor: erste fünf Fahrtspiel-Bestien in 1.93.0 (`fahrtspiel: true` in `beasts.json`, nur im Cardio-Erhalt). Offen: Umbau der ruhigeren Bestien, Galpin-Zirkel mit leichter Langhantel.
 
 **Vorschlag:** Neue Bestienart `pace: "fahrtspiel"`: Grundtempo im Gesprächsbereich, einzelne markierte Spitzen (Sprint, Burpees, Sprünge) von 10–30 s, keine Bestzeit, sondern Zeitfenster. Bausteine: Bewegungskompetenz (Crawls, Lunges, Liegestütze in ausreichender Zahl, Rudern am Band), wenig High-Impact. Kandidaten zum Umbau: Werwolf, Perchta, Sila, Erlkönig, Grendel. Neue Galpin-Zirkel mit leichter Last. Diese Bestien sind der natürliche Inhalt für A.
 
@@ -88,3 +88,19 @@ Das Anpassen-Blatt bekommt „Diese Woche: 2 · 3 · 4 Tage“ (wirkt sofort, ve
 ## Bibliothek (laufend)
 
 Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil, Olympic Lifts, Double KB, Anti-Rotation, Sprünge, Push Press, Good Morning, Back Extension). Katalogeinträge erst nach Freigabe.
+
+## I. Gedankenexperiment Sockel + Fokus (Friedrich, 22.12.2026, offen)
+
+**Idee:** Ein Sockel hält alle Fitness-Komponenten auf Erhaltungsniveau. Die übrige Zeit (1–2 Stunden pro Woche) füllt der Fokus der Saison: ein Ziel, bei Hybriden höchstens zwei. Das bisherige Schwerpunkt-Konzept entfällt.
+
+**Erhaltungsdosis (Literatur, jüngere Erwachsene):**
+- Ausdauer: 2 Einheiten pro Woche, Umfang bis −33–66 % (13–26 Min je Einheit), solange die Intensität bleibt; Daten bis 15 Wochen (Spiering et al., 2021). Sprints in einer ruhigen Einheit hielten bei Elite-Radfahrern VO₂max und 20-Min-Leistung (Almquist et al., 2020) – das Fahrtspiel-Prinzip.
+- Kraft und Muskel: 1 Einheit pro Woche, 1 Satz je Übung (8–12 WH, hart) hielt Kraft und Muskelmasse 8–32 Wochen; Ältere brauchen 2 Einheiten und 2–3 Sätze (Spiering et al., 2021).
+- Beweglichkeit: 1× pro Woche Contract-Relax hielt den Gewinn, 3–5× steigerten ihn (Wallin et al., 1985). Hamstring-Daten mit statischem Dehnen sprechen eher für 3× pro Woche.
+- Schnellkraft, Sprint, Kondition, Skill: kaum Erhaltungsstudien; geringe Menge bei hoher Intensität ist plausibel, aber eine Setzung.
+
+**Überschlag Sockel:** 8 Grundmuster × 1–2 harte Sätze (20–35 Min) + Fahrtspiel 30 Min + kurze harte Einheit 15–20 Min + Sprünge/Sprints 5–10 Min + Beweglichkeit 10 Min (Cool-down) + Skill 10 Min ≈ 90–125 Min pro Woche, etwa 15 Elemente. Mit Fokus 1–2 h: 2,5–4 h pro Woche, bei vier Tagen 40–60 Min je Tag. Zwei Tage tragen nur den Sockel; ab drei Tagen bleibt Raum für den Fokus.
+
+**Sätze je Bewegungsmuster statt je Muskel:** machbar als Sprache und Planungseinheit (die Pools sind schon Bewegungsaufgaben, Isolationsmuster wie Fly = horizontale Adduktion, Seitheben = Abduktion gehören dazu). Die Volumen-Dosis-Forschung zur Hypertrophie rechnet je Muskel; darum bleibt die Muskelrechnung unter der Haube als Kontrolle, Grundübungen zählen anteilig auf mehrere Muster.
+
+**Offen:** Bleiben Orden als Fokus-Pakete auf dem Sockel, oder ersetzt der Sockel-plus-Fokus-Generator die Orden?

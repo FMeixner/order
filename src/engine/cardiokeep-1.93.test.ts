@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
-import { FOCI } from "../data";
+import { BEAST_BY_ID, FOCI } from "../data";
 import type { AppState, PlanBlock } from "../types";
 import { dayRoleMap, pickBeast, placeOf } from "./plan";
 import { focusFor } from "./weekplan";
-import { cardioMinutes, CARDIO_KEEP_MIN } from "./cardiokeep";
+import { cardioMinutes, CARDIO_KEEP_MIN, FAHRTSPIEL_IDS } from "./cardiokeep";
+import { easyMinutes } from "./easypace";
 
 const home = { ...EQUIPMENT_PRESETS[1].make(), id: "p", name: "Zuhause" };
 const mk = (focusId: string): { st: AppState; block: PlanBlock } => {
@@ -35,8 +36,16 @@ describe("Cardio-Erhalt (1.93)", () => {
     expect(b.pace).toBe("easy");
     const prof = st.equipment.find((e) => e.id === placeOf(st, block.id, 1, d.role, d.profileId))!;
     const beast = pickBeast(b, { blockId: block.id, week: 1, profile: prof, state: st, reduced: false, downgrade: false });
-    expect(beast?.fahrtspiel).toBe(true);
-    expect(beast!.minutes).toBeGreaterThanOrEqual(30);
+    // Ganze Einzelbestie aus dem Fahrtspiel-Pool (auch vorhandene Laufbestien, 1.93.1), kein Doppel, keine Serie
+    expect(FAHRTSPIEL_IDS).toContain(beast!.id.replace(/~.*$/, ""));
+    expect(beast!.repeat ?? 1).toBe(1);
+    expect(beast!.parts).toBeUndefined();
+    expect(easyMinutes(beast!)).toBeGreaterThanOrEqual(25);
+  });
+
+  it("Pool: vorhandene Laufbestien plus vier neue für Orte ohne Laufstrecke, alle gut 25–40 Minuten im Grundtempo", () => {
+    expect(FAHRTSPIEL_IDS).toEqual(expect.arrayContaining(["or-tatz", "or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter", "fs-nebel", "fs-elms", "fs-lahmu", "fs-basmu"]));
+    for (const id of FAHRTSPIEL_IDS) { const m = easyMinutes(BEAST_BY_ID[id]); expect(m, id).toBeGreaterThan(25.5); expect(m, id).toBeLessThanOrEqual(40); }
   });
 
   it("Orden mit eigener langer Ausdauereinheit bleiben unverändert", () => {

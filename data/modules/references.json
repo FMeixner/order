@@ -1,11 +1,21 @@
 {
   "_info": "Literatur, auf die sich Orden, Hilfe und Normen stützen. Jede Angabe am 20.10.2026 gegen Titel, Autoren und Jahr geprüft. Kurzform = so, wie sie in der App zitiert wird.",
-  "checked": "2026-12-08",
+  "checked": "2026-12-22",
   "refs": [
+    {
+      "short": "Almquist et al., 2020",
+      "text": "Almquist, N. W., Løvlien, I., Byrkjedal, P. T., Spencer, M., Kristoffersen, M., Skovereng, K., Sandbakk, Ø., & Rønnestad, B. R. (2020). Effects of including sprints in one weekly low-intensity training session during the transition period of elite cyclists. Frontiers in Physiology, 11, 1000.",
+      "url": "https://doi.org/10.3389/fphys.2020.01000"
+    },
     {
       "short": "Aube et al., 2022",
       "text": "Aube, D., Wadhi, T., Rauch, J., Anand, A., Barakat, C., Pearson, J., Bradshaw, J., Zazzo, S., Ugrinowitsch, C., & De Souza, E. O. (2022). Progressive resistance training volume: Effects on muscle thickness, mass, and strength adaptations in resistance-trained individuals. Journal of Strength and Conditioning Research, 36(3), 600–607.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/32058362/"
+    },
+    {
+      "short": "Barnes et al., 2013",
+      "text": "Barnes, K. R., Hopkins, W. G., McGuigan, M. R., & Kilding, A. E. (2013). Effects of different uphill interval-training programs on running economy and performance. International Journal of Sports Physiology and Performance, 8(6), 639–647.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23538293/"
     },
     {
       "short": "Behm et al., 2016",
@@ -23,6 +33,16 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/28767317/"
     },
     {
+      "short": "Blazek et al., 2019",
+      "text": "Blazek, D., Stastny, P., Maszczyk, A., Krawczyk, M., Matykiewicz, P., & Petr, M. (2019). Systematic review of intra-abdominal and intrathoracic pressures initiated by the Valsalva manoeuvre during high-intensity resistance exercises. Biology of Sport, 36(4), 373–386.",
+      "url": "https://doi.org/10.5114/biolsport.2019.88759"
+    },
+    {
+      "short": "Borstad & Ludewig, 2006",
+      "text": "Borstad, J. D., & Ludewig, P. M. (2006). Comparison of three stretches for the pectoralis minor muscle. Journal of Shoulder and Elbow Surgery, 15(3), 324–330.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16679233/"
+    },
+    {
       "short": "Bosquet et al., 2007",
       "text": "Bosquet, L., Montpetit, J., Arvisais, D., & Mujika, I. (2007). Effects of tapering on performance: A meta-analysis. Medicine & Science in Sports & Exercise, 39(8), 1358–1365.",
       "url": "https://doi.org/10.1249/mss.0b013e31806010e0"
@@ -31,6 +51,21 @@
       "short": "Bosquet et al., 2013",
       "text": "Bosquet, L., Berryman, N., Dupuy, O., Mekary, S., Arvisais, D., Bherer, L., & Mujika, I. (2013). Effect of training cessation on muscular performance: A meta-analysis. Scandinavian Journal of Medicine & Science in Sports, 23(3), e140–e149.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/23347054/"
+    },
+    {
+      "short": "Brandt et al., 2025",
+      "text": "Brandt, T., Ebel, C., Lebahn, C., & Schmidt, A. (2025). Acute physiological responses and performance determinants in Hyrox© – a new running-focused high intensity functional fitness trend. Frontiers in Physiology, 16, 1519240.",
+      "url": "https://doi.org/10.3389/fphys.2025.1519240"
+    },
+    {
+      "short": "Buchheit & Laursen, 2013",
+      "text": "Buchheit, M., & Laursen, P. B. (2013). High-intensity interval training, solutions to the programming puzzle. Part I: Cardiopulmonary emphasis. Sports Medicine, 43(5), 313–338.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23539308/"
+    },
+    {
+      "short": "Buchheit, 2014",
+      "text": "Buchheit, M. (2014). Monitoring training status with HR measures: Do all roads lead to Rome? Frontiers in Physiology, 5, 73.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24578692/"
     },
     {
       "short": "Calatayud et al., 2015",
@@ -51,6 +86,11 @@
       "short": "Cooper, 1968",
       "text": "Cooper, K. H. (1968). A means of assessing maximal oxygen intake: Correlation between field and treadmill testing. JAMA.",
       "url": "https://lida.sport-iat.de/ta/Record/4077559?lng=en"
+    },
+    {
+      "short": "Currier et al., 2026",
+      "text": "Currier, B. S., D'Souza, A. C., Fiatarone Singh, M. A., et al. (2026). American College of Sports Medicine position stand: Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: An overview of reviews. Medicine & Science in Sports & Exercise, 58(4), 851–872.",
+      "url": "https://doi.org/10.1249/MSS.0000000000003897"
     },
     {
       "short": "Davies et al., 2021",
@@ -183,6 +223,11 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/17347316/"
     },
     {
+      "short": "McClure et al., 2007",
+      "text": "McClure, P., Balaicuis, J., Heiland, D., Broersma, M. E., Thorndike, C. K., & Wood, A. (2007). A randomized controlled comparison of stretching procedures for posterior shoulder tightness. Journal of Orthopaedic & Sports Physical Therapy, 37(3), 108–114.",
+      "url": "https://doi.org/10.2519/jospt.2007.2337"
+    },
+    {
       "short": "McMaster et al., 2013",
       "text": "McMaster, D. T., Gill, N., Cronin, J., & McGuigan, M. (2013). The development, retention and decay rates of strength and power in elite rugby union, rugby league and American football: A systematic review. Sports Medicine, 43(5), 367–384.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/23529287/"
@@ -191,6 +236,11 @@
       "short": "Morton et al., 2018",
       "text": "Morton, R. W., Murphy, K. T., McKellar, S. R., Schoenfeld, B. J., Henselmans, M., Helms, E., Aragon, A. A., Devries, M. C., Banfield, L., Krieger, J. W., & Phillips, S. M. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults. British Journal of Sports Medicine, 52(6), 376–384.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/28698222/"
+    },
+    {
+      "short": "Murlasits et al., 2018",
+      "text": "Murlasits, Z., Kneffel, Z., & Thalib, L. (2018). The physiological effects of concurrent strength and endurance training sequence: A systematic review and meta-analysis. Journal of Sports Sciences, 36(11), 1212–1219.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28783467/"
     },
     {
       "short": "Nair et al., 2015",
@@ -208,6 +258,11 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/32077380/"
     },
     {
+      "short": "Oliveira et al., 2024",
+      "text": "Oliveira, P. S., Boppre, G., & Fonseca, H. (2024). Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: A systematic review with meta-analysis. Sports Medicine.",
+      "url": "https://doi.org/10.1007/s40279-024-02034-z"
+    },
+    {
       "short": "Pancar et al., 2026",
       "text": "Pancar, Z., Ilhan, M. T., Darendeli, M. K., et al. (2026). Effects of deload periods in resistance training on muscle hypertrophy and strength endurance in untrained young men using a randomized within subject design. Scientific Reports, 16, 10299.",
       "url": "https://doi.org/10.1038/s41598-026-40612-5"
@@ -216,6 +271,11 @@
       "short": "Pelland et al., 2024",
       "text": "Pelland, J. C., Remmert, J. F., Robinson, Z. P., Hinson, S. R., & Zourdos, M. C. (2024). The resistance training dose-response: Meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gain [Preprint]. SportRxiv.",
       "url": "https://sportrxiv.org/index.php/server/preprint/view/537"
+    },
+    {
+      "short": "Ramos-Campo et al., 2024",
+      "text": "Ramos-Campo, D. J., Benito-Peinado, P. J., Andreu Caravaca, L., Rojo-Tirado, M. A., & Rubio-Arias, J. Á. (2024). Efficacy of split versus full-body resistance training on strength and muscle growth: A systematic review with meta-analysis. Journal of Strength and Conditioning Research, 38(7), 1330–1340.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38595233/"
     },
     {
       "short": "Refalo et al., 2023",
@@ -228,6 +288,16 @@
       "url": "https://doi.org/10.1016/j.psyneuen.2007.04.005"
     },
     {
+      "short": "Ryan & Deci, 2000",
+      "text": "Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1), 68–78.",
+      "url": "https://doi.org/10.1037/0003-066X.55.1.68"
+    },
+    {
+      "short": "Rønnestad & Mujika, 2014",
+      "text": "Rønnestad, B. R., & Mujika, I. (2014). Optimizing strength training for running and cycling endurance performance: A review. Scandinavian Journal of Medicine & Science in Sports, 24(4), 603–612.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23914932/"
+    },
+    {
       "short": "Schoenfeld et al., 2017",
       "text": "Schoenfeld, B. J., Grgic, J., Ogborn, D., & Krieger, J. W. (2017). Strength and hypertrophy adaptations between low- vs. high-load resistance training: A systematic review and meta-analysis. Journal of Strength and Conditioning Research, 31(12), 3508–3523.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/28834797/"
@@ -236,11 +306,6 @@
       "short": "Schoenfeld, Grgic et al., 2017",
       "text": "Schoenfeld, B. J., Grgic, J., Ogborn, D., & Krieger, J. W. (2017). Strength and hypertrophy adaptations between low- vs. high-load resistance training: A systematic review and meta-analysis. Journal of Strength and Conditioning Research.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/28834797/"
-    },
-    {
-      "short": "Rønnestad & Mujika, 2014",
-      "text": "Rønnestad, B. R., & Mujika, I. (2014). Optimizing strength training for running and cycling endurance performance: A review. Scandinavian Journal of Medicine & Science in Sports, 24(4), 603–612.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/23914932/"
     },
     {
       "short": "Schoenfeld, Ogborn & Krieger, 2016",
@@ -268,14 +333,14 @@
       "url": "https://pubmed.ncbi.nlm.nih.gov/26200193/"
     },
     {
+      "short": "Spiering et al., 2021",
+      "text": "Spiering, B. A., Mujika, I., Sharp, M. A., & Foulis, S. A. (2021). Maintaining physical performance: The minimal dose of exercise needed to preserve endurance and strength over time. Journal of Strength and Conditioning Research, 35(5), 1449–1458.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33629972/"
+    },
+    {
       "short": "Swain et al., 2020",
       "text": "Swain, C. T. V., et al. (2020). No consensus on causality of spine postures or physical exposure and low back pain: A systematic review of systematic reviews. Journal of Biomechanics.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/31451200/"
-    },
-    {
-      "short": "Currier et al., 2026",
-      "text": "Currier, B. S., D'Souza, A. C., Fiatarone Singh, M. A., et al. (2026). American College of Sports Medicine position stand: Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: An overview of reviews. Medicine & Science in Sports & Exercise, 58(4), 851–872.",
-      "url": "https://doi.org/10.1249/MSS.0000000000003897"
     },
     {
       "short": "Thomas et al., 2016",
@@ -303,69 +368,19 @@
       "url": "https://bjsm.bmj.com/content/53/21/1362"
     },
     {
-      "short": "Zaccaro et al., 2018",
-      "text": "Zaccaro, A., Piarulli, A., Laurino, M., Garbella, E., Menicucci, D., Neri, B., & Gemignani, A. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/30245619/"
-    },
-    {
-      "short": "Ramos-Campo et al., 2024",
-      "text": "Ramos-Campo, D. J., Benito-Peinado, P. J., Andreu Caravaca, L., Rojo-Tirado, M. A., & Rubio-Arias, J. Á. (2024). Efficacy of split versus full-body resistance training on strength and muscle growth: A systematic review with meta-analysis. Journal of Strength and Conditioning Research, 38(7), 1330–1340.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/38595233/"
-    },
-    {
-      "short": "Murlasits et al., 2018",
-      "text": "Murlasits, Z., Kneffel, Z., & Thalib, L. (2018). The physiological effects of concurrent strength and endurance training sequence: A systematic review and meta-analysis. Journal of Sports Sciences, 36(11), 1212–1219.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/28783467/"
-    },
-    {
-      "short": "Buchheit, 2014",
-      "text": "Buchheit, M. (2014). Monitoring training status with HR measures: Do all roads lead to Rome? Frontiers in Physiology, 5, 73.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/24578692/"
-    },
-    {
-      "short": "McClure et al., 2007",
-      "text": "McClure, P., Balaicuis, J., Heiland, D., Broersma, M. E., Thorndike, C. K., & Wood, A. (2007). A randomized controlled comparison of stretching procedures for posterior shoulder tightness. Journal of Orthopaedic & Sports Physical Therapy, 37(3), 108–114.",
-      "url": "https://doi.org/10.2519/jospt.2007.2337"
-    },
-    {
-      "short": "Borstad & Ludewig, 2006",
-      "text": "Borstad, J. D., & Ludewig, P. M. (2006). Comparison of three stretches for the pectoralis minor muscle. Journal of Shoulder and Elbow Surgery, 15(3), 324–330.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/16679233/"
-    },
-    {
-      "short": "Blazek et al., 2019",
-      "text": "Blazek, D., Stastny, P., Maszczyk, A., Krawczyk, M., Matykiewicz, P., & Petr, M. (2019). Systematic review of intra-abdominal and intrathoracic pressures initiated by the Valsalva manoeuvre during high-intensity resistance exercises. Biology of Sport, 36(4), 373–386.",
-      "url": "https://doi.org/10.5114/biolsport.2019.88759"
-    },
-    {
-      "short": "Ryan & Deci, 2000",
-      "text": "Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1), 68–78.",
-      "url": "https://doi.org/10.1037/0003-066X.55.1.68"
-    },
-    {
-      "short": "Barnes et al., 2013",
-      "text": "Barnes, K. R., Hopkins, W. G., McGuigan, M. R., & Kilding, A. E. (2013). Effects of different uphill interval-training programs on running economy and performance. International Journal of Sports Physiology and Performance, 8(6), 639–647.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/23538293/"
-    },
-    {
-      "short": "Brandt et al., 2025",
-      "text": "Brandt, T., Ebel, C., Lebahn, C., & Schmidt, A. (2025). Acute physiological responses and performance determinants in Hyrox© – a new running-focused high intensity functional fitness trend. Frontiers in Physiology, 16, 1519240.",
-      "url": "https://doi.org/10.3389/fphys.2025.1519240"
-    },
-    {
-      "short": "Buchheit & Laursen, 2013",
-      "text": "Buchheit, M., & Laursen, P. B. (2013). High-intensity interval training, solutions to the programming puzzle. Part I: Cardiopulmonary emphasis. Sports Medicine, 43(5), 313–338.",
-      "url": "https://pubmed.ncbi.nlm.nih.gov/23539308/"
-    },
-    {
-      "short": "Oliveira et al., 2024",
-      "text": "Oliveira, P. S., Boppre, G., & Fonseca, H. (2024). Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: A systematic review with meta-analysis. Sports Medicine.",
-      "url": "https://doi.org/10.1007/s40279-024-02034-z"
+      "short": "Wallin et al., 1985",
+      "text": "Wallin, D., Ekblom, B., Grahn, R., & Nordenborg, T. (1985). Improvement of muscle flexibility: A comparison between two techniques. The American Journal of Sports Medicine, 13(4), 263–268.",
+      "url": "https://doi.org/10.1177/036354658501300409"
     },
     {
       "short": "Wilson et al., 2012",
       "text": "Wilson, J. M., Marin, P. J., Rhea, M. R., Wilson, S. M. C., Loenneke, J. P., & Anderson, J. C. (2012). Concurrent training: A meta-analysis examining interference of aerobic and resistance exercises. Journal of Strength and Conditioning Research, 26(8), 2293–2307.",
       "url": "https://pubmed.ncbi.nlm.nih.gov/22002517/"
+    },
+    {
+      "short": "Zaccaro et al., 2018",
+      "text": "Zaccaro, A., Piarulli, A., Laurino, M., Garbella, E., Menicucci, D., Neri, B., & Gemignani, A. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30245619/"
     }
   ]
 }

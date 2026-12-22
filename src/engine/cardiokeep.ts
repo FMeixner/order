@@ -8,7 +8,10 @@ import { roleAxes } from "./axes";
 import { planMinutes } from "./slots";
 
 export const CARDIO_KEEP_MIN = 30;
-export const FAHRTSPIEL_IDS = BEASTS.filter((b) => b.fahrtspiel).map((b) => b.id);
+/** Vorhandene Bestien, die im Grundtempo als Fahrtspiel taugen (1.93.1): ruhiger Lauf als Grundlage, kurze Spitzen dazwischen.
+    Im Grundtempo dauern sie etwa ein Drittel länger als auf Zeit (`easypace.ts`), also gut 25–40 Minuten. */
+export const FAHRTSPIEL_FROM_POOL = ["or-tatz", "or-wolper", "or-barg", "or-erl", "ng-suttung", "or-reiter"];
+export const FAHRTSPIEL_IDS = [...BEASTS.filter((b) => b.fahrtspiel).map((b) => b.id), ...FAHRTSPIEL_FROM_POOL.filter((id) => BEASTS.some((b) => b.id === id))];
 export const CARDIO_KEEP_NOTE = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem du noch sprechen kannst; die Spitzen (Sprints, Sprünge, Burpees) kurz und zügig, danach wieder ruhig.";
 
 type BeastBlock = Extract<Block, { type: "beast" }>;

@@ -158,8 +158,8 @@ function LoadField({ beast, ctx, cur, onChange }: { beast: Beast; ctx: BeastCtx;
 
 /** Cardio-Erhalt (1.93): Fahrtspiel-Bestie erklärt ihr Tempo */
 const FAHRT_TEXT = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem du noch sprechen kannst; Sprints, Sprünge und Burpees kurz und zügig, danach wieder ruhig. Zählt nicht für die Bestzeit.";
-export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, nextBeast, watchBase, cardio, only }: { blockId: string; beast: Beast | null; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub; /** Serie (Doppel/Triple): nur dieser Teil — jede Bestie bekommt ihre eigene Karte (1.55) */ only?: number }) {
-  const easyText = beast0?.fahrtspiel ? FAHRT_TEXT : "Grundlagentempo, zählt nicht für die Bestzeit.";
+export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, keep, nextBeast, watchBase, cardio, only }: { blockId: string; beast: Beast | null; /** Cardio-Erhalt (1.93) */ keep?: boolean; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub; /** Serie (Doppel/Triple): nur dieser Teil — jede Bestie bekommt ihre eigene Karte (1.55) */ only?: number }) {
+  const easyText = keep || beast0?.fahrtspiel ? FAHRT_TEXT : "Grundlagentempo, zählt nicht für die Bestzeit.";
   const t = useTimer();
   const beast = beast0 && cardio ? swapRunBeast(beast0, cardio) : beast0;
   // Ergebnis dieses Bestien-Blocks (alte Einheiten: beast/beastParts) — vor dem Null-Fall, damit die Hooks immer laufen

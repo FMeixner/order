@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.93.1] (2026-12-22)
+
+### Geändert
+- **Fahrtspiel aus dem vorhandenen Bestiarium:** Für den Cardio-Erhalt taugen sieben bestehende Laufbestien im Grundtempo: Tatzelwurm, Wolpertinger, Barghest, Erlkönig, Grendel, Alû und Burak wurden geprüft; Burak ist im Grundtempo zu lang und bleibt draußen. Neu bleiben nur die vier Bestien für Orte ohne Laufstrecke (Nebelfrau, Elmsfeuer, Lahmu, Basmu); der Schimmelreiter entfällt, er doppelte die Laufbestien.
+- Im Cardio-Erhalt kommt immer eine ganze Einzelbestie, nie ein Doppel, eine Serie oder eine Kurzform. Die Dauer wird im Grundtempo geschätzt (auf Zeit gebaute Bestien etwa ein Drittel länger).
+
 ## [1.93.0] (2026-12-22)
 
 ### Neu

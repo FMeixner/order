@@ -7,6 +7,7 @@ import { BEAST_BY_ID } from "../data";
 import type { BeastClass, Block, Drill, EquipmentProfile, Role, Slot, UserProfile, WeaponModule } from "../types";
 import type { Mobility } from "./mobility";
 import { CLASS_ORDER, isWeaponModule, moduleDrills, pathList, roleDrills, shortDrills, shortSwordDrills } from "./plan";
+import { easyMinutes } from "./easypace";
 
 /** Dauer eines Waffen-Blocks (Messer, Langschwert, Stab). Mit Skills (auch null): echte Dauer deiner Stufe, Wiederholungen je etwa 3 s. Ohne (undefined): Richtwert des Ordens wie bisher.
     Kurztag (`short`): Kurzfassung — jede Übung bleibt, ein Satz weniger (mindestens einer je Übung). */
@@ -104,9 +105,9 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
       return SETUP * 2 + rounds * (workOf(b.heavy, p) + (b.transfer ?? 30) + workOf(b.explosive, p)) + (rounds - 1) * (b.rest ?? 180);
     }
     case "beast": {
-      if (red) return CLASS_MIN.plage * 60 + SETUP; // −1 Satz: Bestie der Klasse Plage
+      if (red && !b.cardioKeep) return CLASS_MIN.plage * 60 + SETUP; // −1 Satz: Bestie der Klasse Plage (nicht der Cardio-Erhalt)
       if (b.pool?.length) {
-        const ms = b.pool.map((id) => BEAST_BY_ID[id]?.minutes ?? 15);
+        const ms = b.pool.map((id) => { const x = BEAST_BY_ID[id]; return !x ? 15 : b.cardioKeep ? easyMinutes(x) : x.minutes; });
         return (ms.reduce((a, c) => a + c, 0) / ms.length) * 60 + SETUP;
       }
       let cls = b.classes?.length ? b.classes : (["bestie"] as BeastClass[]);

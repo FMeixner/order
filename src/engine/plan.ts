@@ -6,6 +6,7 @@ import { allRuns } from "./runs";
 import { blockSeconds, boostClass, drillSeconds, estimateRole, roleSlots, weaponSeconds } from "./duration";
 import { available } from "./resolve";
 import { musclesOf } from "./volume";
+import { easyMinutes } from "./easypace";
 import { BEAST_BY_ID, BEASTS, DM_VARIANTS, DRILL_LISTS, EXERCISES, FLOWS, FOCUS_BY_ID, LS_VARIANTS, RUNS, SB_VARIANTS, SHARPEN, SKILLS, STAB, SWORD, LONGSWORD, type RunFormat } from "../data";
 import type { AppState, Beast, BeastClass, Block, Drill, EquipmentProfile, Focus, Goal, Load, PlanBlock, Role, UserProfile, Weekday, WeaponModule } from "../types";
 import { hasBands, WEEKDAYS } from "../types";
@@ -735,7 +736,8 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   // Leise: nur Bestien ohne Sprünge, Burpees, Sprints und Co.
   // Leise: keine Sprünge, Burpees, Sprints und Co.; Kein Platz: nur Bestien auf der Stelle
   const ok = (b: Beast) => beastFits(b, profile) && serve(b) != null && beastForDay(serve(b)!, profile);
-  const min = (b: Beast) => beastMinutes(b, state.beastTimes[b.id]).min;
+  // Cardio-Erhalt im Grundtempo (1.93.1): auf Zeit gebaute Bestien dauern länger
+  const min = (b: Beast) => { const m = beastMinutes(b, state.beastTimes[b.id]).min; return block.cardioKeep ? easyMinutes(b, m) : m; };
 
   // Zwischenwert (Conqueror): dieselbe Bestie wie in Woche 1
   if (block.benchmark_every && opts.week > 1 && (opts.week - 1) % block.benchmark_every === 0 && !opts.reduced) {
@@ -758,9 +760,12 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   const mins = new Map(singles.map((b) => [b.id, min(b)]));
   const fam1 = new Map(singles.map((b) => [b.id, beastFamily(b.id)[0]]));
   const cands: Cand[] = [];
+  // Cardio-Erhalt (1.93.1): nur ganze Einzelbestien im Grundtempo, kein Doppel, keine Serie, keine Kurzform
+  const keep = !!block.cardioKeep;
   for (const b of singles) {
     const m = mins.get(b.id)!, f = [fam1.get(b.id)!];
     if (inSlot(m)) cands.push({ kind: "single", units: [b], fam: f });
+    if (keep) continue;
     if (inSlot(m * 2)) cands.push({ kind: "double", units: [b], fam: f, k: 2 });
     // Triple (1.22): dreimal am Stück, wenn es ins Fenster passt
     if (inSlot(m * 3)) cands.push({ kind: "double", units: [b], fam: f, k: 3 });
@@ -790,7 +795,7 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
     }
   }
   const shortest = Math.min(...mins.values());
-  const short = singles.filter((b) => mins.get(b.id)! + shortest + COMBO_REST / 60 <= hi);
+  const short = keep ? [] : singles.filter((b) => mins.get(b.id)! + shortest + COMBO_REST / 60 <= hi);
   for (let i = 0; i < short.length; i++) for (let j = i + 1; j < short.length; j++) {
     if (!inSlot(mins.get(short[i].id)! + mins.get(short[j].id)! + COMBO_REST / 60)) continue;
     // Reihenfolge fest per Hash, damit jede Bestie mal zuerst kommt

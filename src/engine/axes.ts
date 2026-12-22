@@ -5,6 +5,7 @@ import type { AppState, AxisId, Block, Focus, PlanBlock, Role, Slot } from "../t
 import { BEAST_BY_ID, EXERCISES, FOCUS_BY_ID } from "../data";
 import { addDays, blockFocus, blockWeeks } from "./plan";
 import { parseReps } from "./resolve";
+import { easyMinutes } from "./easypace";
 
 export const AXIS_ORDER: AxisId[] = ["muskel", "kraft", "schnellkraft", "kondition", "ausdauer", "skill", "beweglichkeit"];
 export type AxisShares = Record<AxisId, number>;
@@ -62,7 +63,7 @@ function blockAxis(b: Block): [AxisId, number][] {
     case "superset": return b.slots.flatMap(slotAxis).map(([a, m]) => [a, m * 0.75] as [AxisId, number]);
     case "contrast": { const sets = b.heavy.sets ?? 3, r = b.rest ?? 180; return [["kraft", (sets * (40 + r / 2)) / 60], ["schnellkraft", (sets * (20 + r / 2)) / 60]]; }
     case "beast": {
-      const m = b.pool?.length ? b.pool.reduce((a, id) => a + (BEAST_BY_ID[id]?.minutes ?? 10), 0) / b.pool.length
+      const m = b.pool?.length ? b.pool.reduce((a, id) => { const x = BEAST_BY_ID[id]; return a + (!x ? 10 : b.cardioKeep ? easyMinutes(x) : x.minutes); }, 0) / b.pool.length
         : (b.classes ?? ["bestie"]).reduce((a, c) => a + (CLASS_MIN[c] ?? 10), 0) / (b.classes?.length || 1);
       return [[b.pace === "easy" ? "ausdauer" : "kondition", m]];
     }
