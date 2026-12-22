@@ -60,3 +60,25 @@ describe("Tageszahl im Setup (1.88)", () => {
     expect(days).toContain("Mo:ganzkoerper");
   });
 });
+
+describe("Nachgeholter Tag (1.90)", () => {
+  it("Montagseinheit am Dienstag: Montag bleibt leer, Offenes rückt nach hinten, Überhang wird verdichtet", () => {
+    const st: AppState = { ...base(), schedule: { Mo: "p", Di: "p", Mi: "p", Fr: "p" }, sessions: [done("druecken", "2026-12-22")] };
+    const f = focusFor(st, block, 1)!;
+    const days = dayRoleMap(st, block, f, 1).map((d) => `${d.day}:${d.role}`);
+    expect(days).toEqual(["Di:druecken", "Mi:beine_rumpf", "Fr:ziehen"]);
+    // Ganzkörper hat keinen Tag mehr: verdichtet, Inhalte auf Beine/Rumpf und Ziehen
+    expect(f.roles.ganzkoerper.blocks).toHaveLength(0);
+    expect(f.roles.ganzkoerper.skipped?.note).toMatch(/nachgeholt/);
+    const names = (k: string) => f.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : []));
+    const before = focusFor({ ...st, sessions: [] }, block, 1)!;
+    const plain = (k: string) => before.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : []));
+    expect(names("beine_rumpf").length + names("ziehen").length).toBeGreaterThan(plain("beine_rumpf").length + plain("ziehen").length);
+  });
+
+  it("vorgearbeitet: Mittwochseinheit am Montag, die übrigen rücken der Reihe nach auf die folgenden Tage", () => {
+    const st: AppState = { ...base(), schedule: { Mo: "p", Di: "p", Mi: "p", Fr: "p" }, sessions: [done("ziehen", "2026-12-21")] };
+    const f = focusFor(st, block, 1)!;
+    expect(dayRoleMap(st, block, f, 1).map((d) => `${d.day}:${d.role}`)).toEqual(["Mo:ziehen", "Di:druecken", "Mi:beine_rumpf", "Fr:ganzkoerper"]);
+  });
+});

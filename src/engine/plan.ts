@@ -200,8 +200,21 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   }
   const used = new Set(out.values());
   const rest = live.map((d) => d.role).filter((r) => !used.has(r));
-  for (const d of live) if (!out.has(d.day)) out.set(d.day, rest.shift()!);
-  return withDone(state, b, week, live.map((d) => ({ ...d, role: out.get(d.day)! })).filter((x) => !!x.role));
+  // Nachgeholt (1.90): Freie Tage vor der zuletzt erledigten Einheit sind vorbei. Die offenen Einheiten rücken der Reihe
+  // nach auf die folgenden Tage; was keinen Tag mehr findet, verdichtet `focusFor` (weekOverflow) auf die übrigen.
+  const lastDone = Math.max(...done.map((x) => WEEKDAYS.indexOf(weekdayOf(x.date))));
+  for (const d of live) if (!out.has(d.day) && WEEKDAYS.indexOf(d.day) > lastDone && rest.length) out.set(d.day, rest.shift()!);
+  return withDone(state, b, week, live.filter((d) => out.has(d.day)).map((d) => ({ ...d, role: out.get(d.day)! })));
+}
+
+/** Einheiten der Woche ohne Tag (1.90): nach einem nachgeholten Tag passen die offenen Einheiten nicht mehr in die
+    verbleibenden Tage. Sie werden nach den Regeln der Drei-Tage-Woche auf die offenen Tage verdichtet. */
+export function weekOverflow(state: AppState, b: PlanBlock, focus: Focus, week: number): string[] {
+  if (state.weekFreeze?.[`${b.id}:${week}`]) return [];
+  const planned = rolesFor(state, b, focus);
+  const placed = new Set(dayRoleMap(state, b, focus, week).map((d) => d.role));
+  const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+  return planned.filter((r) => !placed.has(r) && !done.has(r) && focus.roles[r] && !focus.roles[r].skipped);
 }
 
 /** Erledigtes bleibt sichtbar (1.88): Eine abgeschlossene Einheit, deren Rolle im heutigen Wochenplan nicht mehr

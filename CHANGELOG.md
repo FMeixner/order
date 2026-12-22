@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.90.0] (2026-12-22)
+
+### Behoben
+- **Nachgeholte Einheit verschiebt nicht mehr rückwärts:** Wer die Montagseinheit am Dienstag macht, bekam bisher die Dienstagseinheit auf den schon vergangenen Montag gelegt. Jetzt bleibt der Montag leer, die offenen Einheiten rücken der Reihe nach auf die folgenden Trainingstage. Passt danach nicht mehr alles in die Woche, verdichtet die App das Übrige nach den Regeln der Drei-Tage-Woche auf die verbleibenden Tage.
+
 ## [1.89.0] (2026-12-22)
 
 ### Neu

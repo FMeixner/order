@@ -12,7 +12,7 @@ import { doseMode, wavePos } from "./dose";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
-import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, placeOf, defaultRoles, weekDayCount, limitKenseiSwordPrep, setWeekFocus } from "./plan";
+import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, placeOf, defaultRoles, weekDayCount, weekOverflow, limitKenseiSwordPrep, setWeekFocus } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
@@ -542,6 +542,18 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   shaped = reentryShape(state, b, week, shaped);
   const twoWeek = twoDayWeek(state, b, week, shaped, twoRoles);
   shaped = twoWeek ?? applySkips(state, b, week, shaped, n, shortRoles);
+  // Nachgeholter Tag (1.90): Einheiten ohne verbleibenden Tag wandern verdichtet auf die offenen Tage
+  const over = twoWeek ? [] : weekOverflow(state, b, shaped, week);
+  if (over.length) {
+    const doneRoles = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+    const open = dayRoleMap(state, b, shaped, week).map((d) => d.role).filter((r) => !doneRoles.has(r) && shaped.roles[r] && !shaped.roles[r].skipped);
+    if (open.length) {
+      const merged = mergeRoles(shaped, over, open, { cap: 60, extra: 15, label: "Nachgeholt" });
+      const note = "Ein Tag wurde nachgeholt: was in dieser Woche keinen Tag mehr hat, ist auf die übrigen Tage verdichtet.";
+      for (const r of over) merged[r] = { ...merged[r], blocks: [], skipped: { moved: [], dropped: [], unresolved: [], note } };
+      shaped = { ...shaped, roles: merged };
+    }
+  }
   // Schonend (1.79): leichter Tag ohne Ausgleich — Bestien und Finisher raus, Kraft leicht, Auslauf bei niedrigem Puls.
   // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
   for (const d of dayRoleMap(state, b, shaped, week))
