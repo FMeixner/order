@@ -76,7 +76,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
       expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === 2)).toBe(true);
     }
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 62.38, ganzkoerper: 50.09 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 60.63, ganzkoerper: 50.09 });
     expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 55 });
     expectWindows(manual.state, manual.b, f);
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
@@ -106,7 +106,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(1);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
-    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 62.38, ganzkoerper: 66.01 });
+    expect(durations(manual.state, manual.b, f, roles)).toEqual({ druecken: 53.32, beine_rumpf: 54.54, ziehen: 60.63, ganzkoerper: 66.01 });
     expect(caps(f, roles)).toEqual({ druecken: 55, beine_rumpf: 55, ziehen: 65, ganzkoerper: 70 });
     expectWindows(manual.state, manual.b, f);
     const beast = (state: AppState, b: PlanBlock, focus: Focus) => itemsFor(state, b, focus, "ziehen").flatMap((x) => x.beast ? [x.beast.id] : []);
@@ -168,11 +168,11 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const a = focusFor(auto.state, auto.b, 1)!;
     const baseWeek = weekMinutes(auto.state, auto.b, a);
     const cases = [
-      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 220.33 },
-      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 216.25 },
-      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 236.25 },
+      { extra: { sharpen: "skill", sharpenS2: "off" }, week: 218.58 },
+      { extra: { sharpen: "aerob", sharpenS2: "off" }, week: 214.5 },
+      { extra: { sharpen: "skill", sharpenS2: "aerob" }, week: 234.5 },
     ];
-    expect(rounded(baseWeek)).toBe(200.33);
+    expect(rounded(baseWeek)).toBe(198.58);
     for (const c of cases) {
       const manual = setup(c.extra);
       const f = focusFor(manual.state, manual.b, 1)!;

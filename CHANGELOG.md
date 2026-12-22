@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.92.0] (2026-12-22)
+
+### Geändert
+- **Burpees nur noch als Messpunkt:** Kensei hat keinen wöchentlichen 60-s-Burpee-Block mehr. Die Burpees kommen alle vier Wochen als Messpunkt, als letztes Element vor dem Cool-down. Der Ziehtag wird dadurch knapp zwei Minuten kürzer (gilt nach „Übernehmen“ im Plan).
+- **Upright Rows zählen als Compound-Übung:** Neben den Schultern zählen sie jetzt auch halb für Trapez (Nacken) und Bizeps.
+
 ## [1.91.0] (2026-12-22)
 
 ### Neu

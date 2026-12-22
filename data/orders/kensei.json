@@ -39,7 +39,6 @@
         {"type": "single", "slot": {"id": "ke-b-6-z2", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 2, "prog": "hold", "rest": 45}},
         {"type": "single", "slot": {"id": "ke-z-4-z2", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}},
         {"type": "single", "slot": {"id": "ke-g-2-z2", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
-        {"type": "single", "slot": {"id": "ke-z-6", "name": "Burpees in 60 s", "sets": 1, "reps": "AMRAP", "prog": "reps", "amrapSeconds": 60, "checkpoint": "t-burpees", "note": "4 s Countdown, dann 60 s: so viele saubere Wiederholungen wie möglich. Bei Fälligkeit zählt dieselbe Leistung als Messpunkt."}},
         {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
     ]}
   ],
@@ -83,7 +82,6 @@
           {"id": "ke-z-4", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
         ]},
         {"type": "single", "slot": {"id": "ke-z-5", "name": "DB Wrist Curl", "reise": {"name": "Wrist Prep", "emergency": true, "activation": true, "reps": "10", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 45}},
-        {"type": "single", "slot": {"id": "ke-z-6", "name": "Burpees in 60 s", "sets": 1, "reps": "AMRAP", "prog": "reps", "amrapSeconds": 60, "checkpoint": "t-burpees", "note": "4 s Countdown, dann 60 s: so viele saubere Wiederholungen wie möglich. Bei Fälligkeit zählt dieselbe Leistung als Messpunkt."}},
         {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
       ]
     },

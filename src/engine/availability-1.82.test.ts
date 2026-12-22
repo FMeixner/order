@@ -136,7 +136,8 @@ describe("Verbindliche Kensei-Ersatzwege (1.82)", () => {
   });
 
   it("Ein Ersatz erbt weder Burpee-Timer noch Messpunkt oder Originalanleitung", () => {
-    const slot = kenseiSlot("ke-z-6");
+    // Seit 1.92 kein wöchentlicher Burpee-Slot mehr bei Kensei; die Erbregeln gelten weiter für jeden Slot dieser Art
+    const slot: Slot = { id: "ke-z-6", name: "Burpees in 60 s", sets: 1, reps: "AMRAP", prog: "reps", amrapSeconds: 60, checkpoint: "t-burpees", note: "4 s Countdown, dann 60 s." } as Slot;
     const original = resolveSlot(slot, bare)!;
     expect(original.name).toBe("Burpees in 60 s");
     expect(original.amrapSeconds).toBe(60);

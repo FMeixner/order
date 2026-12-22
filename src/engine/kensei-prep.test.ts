@@ -204,12 +204,12 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
     const cases = [
       { role: "druecken", p: withSword, min: 48.0333333333, max: 49.15 },
       { role: "druecken", p: withoutRings, min: 49.4333333333, max: 50.55 },
-      { role: "ziehen", p: withSword, min: 59.00000000000001, max: 60.116666666666674 },
-      { role: "ziehen", p: withoutRings, min: 59.00000000000001, max: 60.116666666666674 },
+      { role: "ziehen", p: withSword, min: 57.25, max: 58.3666666667 },
+      { role: "ziehen", p: withoutRings, min: 57.25, max: 58.3666666667 },
       { role: "druecken", p: withoutSword, min: 46.1666666667, max: 46.1666666667 },
       { role: "druecken", p: withoutSwordOrRings, min: 48.3166666667, max: 48.3166666667 },
-      { role: "ziehen", p: withoutSword, min: 57.13333333333334, max: 57.13333333333334 },
-      { role: "ziehen", p: withoutSwordOrRings, min: 57.38333333333334, max: 57.38333333333334 },
+      { role: "ziehen", p: withoutSword, min: 55.3833333333, max: 55.3833333333 },
+      { role: "ziehen", p: withoutSwordOrRings, min: 55.6333333333, max: 55.6333333333 },
     ] as const;
     for (const c of cases) {
       const role = kensei().roles[c.role];

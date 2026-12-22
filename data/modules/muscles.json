@@ -30,6 +30,10 @@
     "Tragen": {"Unterarme": 1, "Rumpf": 0.5}
   },
   "exercises": {
+    "Cable Upright Row": {"Schultern": 1, "Nacken": 0.5, "Bizeps": 0.5},
+    "DB Upright Row": {"Schultern": 1, "Nacken": 0.5, "Bizeps": 0.5},
+    "BB Upright Row": {"Schultern": 1, "Nacken": 0.5, "Bizeps": 0.5},
+    "Band Upright Row": {"Schultern": 1, "Nacken": 0.5, "Bizeps": 0.5},
     "Smith Machine Shoulder Press": {"Schultern": 1, "Trizeps": 0.5},
     "Smith Machine Bench Press (Close-Grip)": {"Trizeps": 1, "Brust": 0.5, "Schultern": 0.5},
     "Klingen-Seitheben": {"Schultern": 1},
