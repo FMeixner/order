@@ -141,7 +141,11 @@
     "Seitheben": [
       "DB Lateral Raise",
       "Cable Lateral Raise",
-      "Band Lateral Raise"
+      "Band Lateral Raise",
+      "BB Upright Row",
+      "DB Upright Row",
+      "Cable Upright Row",
+      "Band Upright Row"
     ],
     "Hintere Schulter": [
       "DB Rear Delt Fly",
@@ -150,12 +154,6 @@
       "Cable Face Pull",
       "Band Face Pull",
       "Band Pull-Apart"
-    ],
-    "Aufrechtes Rudern": [
-      "BB Upright Row",
-      "DB Upright Row",
-      "Cable Upright Row",
-      "Band Upright Row"
     ],
     "Bizeps": [
       "BB Curl",

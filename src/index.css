@@ -1147,3 +1147,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .transition-choice { gap: 6px; }
 .transition-choice .btn { width: 100%; }
 .transition-notice .btn { align-self: flex-start; }
+
+/* Umsortieren per Ziehen (1.89): schmaler Griff links, kein Scrollen beim Ziehen */
+.drag-list { display: flex; flex-direction: column; gap: inherit; }
+.drag-item { display: flex; align-items: stretch; gap: 4px; }
+.drag-item.dragging { opacity: 0.55; }
+.drag-body { flex: 1; min-width: 0; }
+.drag-grip { width: 22px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag-item.dragging .drag-grip { cursor: grabbing; color: var(--teal); }

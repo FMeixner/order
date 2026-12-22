@@ -134,7 +134,7 @@ export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean;
   return concrete ? `${r.sets} × ${sug.targetReps}${rp.suffix}${w}${timed}` : `${r.sets} × ${label}${w}${timed}`;
 }
 
-export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
+export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, trashHint, keepOpen }: { r: Resolved; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void; onSetDone: (lastSet: boolean, /** angezeigte Übung, bei Leitern die aktuelle Stufe (1.89) */ shown: string) => void; /** in der Karte unter den Sätzen (z. B. Technikabfrage, 1.67) */ extra?: ReactNode; /** Für heute löschen (1.67) */ onTrash?: () => void; trashHint?: string; /** nicht von selbst einklappen (Technik noch offen) */ keepOpen?: boolean }) {
   const t = useTimer();
   const [askTrash, setAskTrash] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
@@ -178,6 +178,16 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
       return { ...s, entries: { ...s.entries, [r.key]: { ...e, name: sug.name, stage: sug.stage, sets: arr } } };
     });
 
+  /** Wiederholungen für alle Sätze (1.89): ein Feld je Übung wie beim Gewicht, nicht je Satz (außer AMRAP) */
+  const oneReps = repsEdit && !amrap;
+  const enteredR = oneReps ? entry.sets.find((x) => x.reps != null)?.reps ?? null : null;
+  const setRepsAll = (n: number | undefined) =>
+    mut((s) => {
+      const e: SessionEntry = s.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
+      const arr = Array.from({ length: sets.length }, (_, k) => ({ ...(e.sets[k] ?? { done: false }), reps: n }));
+      return { ...s, entries: { ...s.entries, [r.key]: { ...e, name: sug.name, stage: sug.stage, sets: arr } } };
+    });
+
   // Bandstärke (1.70): einmal je Übung und Einheit, Vorschlag ist die zuletzt benutzte
   const bandOpts = r.equip === "band" && r.kind === "strength" ? ctx.profile.bands : [];
   const setBand = (band: string) => mut((s) => {
@@ -196,7 +206,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
     });
     if (bandOpts.length && !entry.band && lastBand) setBand(lastBand);
     // Nach dem letzten Satz einer Übung keine Pause
-    onSetDone(sets.every((x, k) => k === i || x.done));
+    onSetDone(sets.every((x, k) => k === i || x.done), sug.name);
   };
 
   // Aufwärmsätze: abhaken wie ein Satz, danach 30 s bis zum ersten Arbeitssatz
@@ -369,6 +379,14 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
               <span className="muted small">kg{r.equip === "plate" ? (EXERCISES[r.name]?.held ? " Zusatzlast (Scheibe vor der Brust)" : " Zusatzlast (Weste oder Gürtel)") : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
             </div>
           )}
+          {oneReps && (
+            <div className="kg-line">
+              <input id={`reps-${r.key}`} type="number" inputMode="numeric" className="kg-in" placeholder={sug.targetReps != null ? String(sug.targetReps) : "Wdh"}
+                value={enteredR ?? ""} onChange={(e) => setRepsAll(e.target.value === "" ? undefined : parseInt(e.target.value))}
+                aria-label="Wiederholungen" />
+              <span className="muted small">Wdh je Satz{enteredR == null ? ", leer = Ziel" : ""}</span>
+            </div>
+          )}
           {bandOpts.length > 0 && (
             <div className="band-line">
               <Seg value={entry.band ?? lastBand ?? ""} options={bandOpts.map((b) => ({ value: b, label: b }))} onChange={setBand} />
@@ -378,7 +396,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
             {warmSets.map((_w, i) => (
               <button key={`w${i}`} className={`set-btn warm0 ${warmDone[i] ? "done" : ""}`} onClick={() => markWarm(i)} aria-label={`Aufwärmsatz ${i + 1}`}>{warmDone[i] ? "✓" : "0"}</button>
             ))}
-            {sets.map((s, i) => (repsEdit ? (
+            {sets.map((s, i) => (repsEdit && !oneReps ? (
               <div key={i} className={`set-pill ${s.done ? "done" : ""}`}>
                 <button className={`set-btn ${s.done ? "done" : ""}`} onClick={() => markDone(i)} aria-label={`Satz ${i + 1}`}>{s.done ? "✓" : i + 1}</button>
                 <input id={`reps-${r.key}-${i}`} type="number" inputMode="numeric" className="reps-in" placeholder="Wdh"

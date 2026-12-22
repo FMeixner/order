@@ -788,13 +788,37 @@
           "group": "dumbbell"
         },
         {
+          "name": "Cable Upright Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "cable"
+        },
+        {
+          "name": "DB Upright Row",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
           "name": "Band Lateral Raise",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        },
+        {
+          "name": "BB Upright Row",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "barbell"
+        },
+        {
+          "name": "Band Upright Row",
           "stretch": 1,
           "bilateral": true,
           "group": "band"
         }
       ],
-      "note": "Dehnung vor Beidseitigkeit: einarmig am Kabel auf Platz 1."
+      "note": "Dehnung vor Beidseitigkeit: einarmig am Kabel auf Platz 1. Upright Rows gehören dazu (Friedrich, 22.12.2026): gleicher Hauptmuskel, weniger Dehnung, darum hinten."
     },
     "rear_delt": {
       "name": "Hintere Schulter",
@@ -834,38 +858,6 @@
         },
         {
           "name": "Band Pull-Apart",
-          "stretch": 1,
-          "bilateral": true,
-          "group": "band"
-        }
-      ]
-    },
-    "upright_row": {
-      "name": "Aufrechtes Rudern",
-      "from": [
-        "Aufrechtes Rudern"
-      ],
-      "members": [
-        {
-          "name": "Cable Upright Row",
-          "stretch": 2,
-          "bilateral": true,
-          "group": "cable"
-        },
-        {
-          "name": "DB Upright Row",
-          "stretch": 2,
-          "bilateral": true,
-          "group": "dumbbell"
-        },
-        {
-          "name": "BB Upright Row",
-          "stretch": 1,
-          "bilateral": true,
-          "group": "barbell"
-        },
-        {
-          "name": "Band Upright Row",
           "stretch": 1,
           "bilateral": true,
           "group": "band"

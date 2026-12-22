@@ -21,6 +21,17 @@ import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weak
 /* ---------- Slots dieser Einheit sammeln ---------- */
 export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
 
+/** Stabiler Schlüssel einer Übungskarte (1.89, Reihenfolge per Ziehen): Slot-Ids, Bestien-Block, sonst Modul */
+export function itemKey(it: Item, i: number): string {
+  const b = it.block;
+  if (b.type === "single") return b.slot.id;
+  if (b.type === "superset") return b.slots.map((x) => x.id).join("+");
+  if (b.type === "contrast") return `${b.heavy.id}+${b.explosive.id}`;
+  if (b.type === "beast") return `beast:${b.id}`;
+  if (b.type === "module") return `mod:${b.module}:${b.variant ?? ""}:${i}`;
+  return `i${i}`;
+}
+
 /** Schwerpunkt-Slot oder „Mehr vom Ordensziel“ (beides module/sharpen) */
 export const isSlotBlock = (b: Block) => b.type === "module" && b.module === "sharpen";
 /** Für heute gelöscht (1.67): Teile dieser Einheit, die heute nicht kommen */

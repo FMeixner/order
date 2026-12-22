@@ -22,7 +22,6 @@
     "Rudern": {"Rücken": 1, "Bizeps": 0.5, "Schultern": 0.5},
     "Seitheben": {"Schultern": 1},
     "Hintere Schulter": {"Schultern": 1},
-    "Aufrechtes Rudern": {"Schultern": 1},
     "Bizeps": {"Bizeps": 1},
     "Trizeps": {"Trizeps": 1},
     "Rotation": {"Rumpf": 1},

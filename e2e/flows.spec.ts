@@ -596,3 +596,24 @@ test("Messpunkt: Mülleimer (früher „Nicht heute“) – bleibt weg, auch nac
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
   await expect(page.locator(".messpunkt")).toHaveCount(before - 1);
 });
+
+test("Training per Griff umsortieren gilt nur für diese Einheit (1.89)", async ({ page }) => {
+  await seed(page, fixture("kensei"));
+  await page.goto("./");
+  await page.locator(".day-btn").first().click();
+  const rows = page.locator(".drag-item");
+  await expect(rows.first()).toBeVisible();
+  const before = await rows.locator(".ex-row").allInnerTexts();
+  const grip = rows.nth(1).locator(".drag-grip");
+  await rows.first().scrollIntoViewIfNeeded();
+  const from = await grip.boundingBox();
+  const to = await rows.first().boundingBox();
+  await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from!.x + from!.width / 2, to!.y + 4, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => Object.keys((await stored(page)).dayOrder ?? {}).length).toBe(1);
+  const after = await rows.locator(".ex-row").allInnerTexts();
+  expect(after[0]).toBe(before[1]);
+  expect(after[1]).toBe(before[0]);
+});

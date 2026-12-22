@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.89.0] (2026-12-22)
+
+### Neu
+- **Übungen per Griff umsortieren:** Links an jeder Übung im Training sitzt ein Griff. Ziehen ändert die Reihenfolge, nur für diese Einheit.
+- **Ein Feld für die Wiederholungen:** Bei Körpergewichtsübungen gibt es wie beim Gewicht ein Feld je Übung statt eines je Satz. Leer bleibt das Ziel, eine Zahl gilt für alle Sätze. AMRAP behält das Feld je Satz.
+
+### Geändert
+- **Upright Rows tauschen mit Seitheben:** Die Upright Rows stehen jetzt in derselben Tauschgruppe wie die Seitheben-Varianten.
+- **Kensei, Pike/Handstand-Leiter:** Pause 105 statt 120 s (gilt nach „Übernehmen“ im Plan).
+
+### Behoben
+- Die Pausenuhr nannte bei Leitern die Ausgangsübung („Pause nach Pike Push-Up“) statt der Stufe, die du gerade machst.
+
 ## [1.88.0] (2026-12-22)
 
 ### Neu

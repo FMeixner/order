@@ -1,6 +1,6 @@
 # Pools – Entwurf zur Prüfung (Paket 1, Stand 22.12.2026)
 
-Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegruppe in Klammern. Hinweise am Pool kursiv.
+Bearbeiten am besten in der Tabelle „Order-Pools“; diese Datei ist der Stand im Repo. Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegruppe in Klammern.
 
 ## Kniebeuge (`squat`)
 1. BB Back Squat · D3 (barbell)
@@ -154,9 +154,13 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 ## Seitheben (`lateral_raise`)
 1. Cable Lateral Raise · D3 · E (cable)
 2. DB Lateral Raise · D2 (dumbbell)
-3. Band Lateral Raise · D1 (band)
+3. Cable Upright Row · D2 (cable)
+4. DB Upright Row · D2 (dumbbell)
+5. Band Lateral Raise · D1 (band)
+6. BB Upright Row · D1 (barbell)
+7. Band Upright Row · D1 (band)
 
-*Dehnung vor Beidseitigkeit: einarmig am Kabel auf Platz 1.*
+*Dehnung vor Beidseitigkeit: einarmig am Kabel auf Platz 1. Upright Rows gehören dazu (Friedrich, 22.12.2026): gleicher Hauptmuskel, weniger Dehnung, darum hinten.*
 
 ## Hintere Schulter (`rear_delt`)
 1. Cable Rear Delt Fly · D3 (cable)
@@ -165,12 +169,6 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 4. Cable Face Pull · D2 (cable)
 5. Band Face Pull · D1 (band)
 6. Band Pull-Apart · D1 (band)
-
-## Aufrechtes Rudern (`upright_row`)
-1. Cable Upright Row · D2 (cable)
-2. DB Upright Row · D2 (dumbbell)
-3. BB Upright Row · D1 (barbell)
-4. Band Upright Row · D1 (band)
 
 ## Bizeps (`biceps`)
 1. DB Biceps Curl (Incline) · D3 (dumbbell)

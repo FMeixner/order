@@ -587,6 +587,8 @@ export interface AppState {
   messLater?: Record<string, string>;
   /** Für heute gelöscht (1.67): Session-Id → Teile ("slot" = Schwerpunkt oder „Mehr vom Ordensziel“). Nur diese Einheit; dauerhaft über den Plan. */
   dropToday?: Record<string, string[]>;
+  /** Reihenfolge der Übungen im Trainingsteil, nur für diese Einheit (1.89, Ziehen am Griff): Sitzungs-Id → Übungsschlüssel */
+  dayOrder?: Record<string, string[]>;
   /** Bestie heute durch den Pulstest ersetzt (1.67): `${Session-Id}|${Block-Id}` → true */
   beastMess?: Record<string, boolean>;
   /** Ordensabschluss-Karten, die schon gesehen sind (Block-Ids, 1.60) */

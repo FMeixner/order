@@ -20,7 +20,8 @@ import { completeSpeedRotation } from "../engine/speed";
 import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { doseText, SlotCard, slotSuggestion, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
-import { collectItems, dropToday, hasTime, type Item, pinBeasts, pulseKey, withoutDrops } from "./session/items";
+import { collectItems, dropToday, hasTime, type Item, itemKey, pinBeasts, pulseKey, withoutDrops } from "./session/items";
+import { applyOrder, DragList } from "./session/DragList";
 import { useTrash } from "./session/Trash";
 import { PURPOSE_LABEL, slotsFor } from "../engine/sharpen";
 import { dayGear } from "./session/gear";
@@ -252,7 +253,13 @@ export function SessionView(ctx: SessionCtx) {
               meta={run.cat === "sword" ? swordMeta(run.idx) : `${run.idx.filter((i) => prog[i]?.done).length}/${run.idx.length}`}
               pen={train ? <Pen on={editPairs} onClick={() => { setEditPairs((o) => !o); setParts((m) => ({ ...m, [k]: true })); }} label="Supersets bearbeiten" /> : undefined}>
               {train && editPairs && <PairHead ctx={ctx} />}
-              {run.idx.map((i) => renderItem(i))}
+              {train ? (() => {
+                // Reihenfolge per Ziehen (1.89): gilt nur für diese Einheit
+                const byKey = new Map(run.idx.map((i) => [itemKey(items[i], i), i]));
+                const keys = applyOrder([...byKey.keys()], state.dayOrder?.[id]);
+                return <DragList keys={keys} render={(k) => renderItem(byKey.get(k)!)}
+                  onOrder={(next) => update((st) => ({ ...st, dayOrder: { ...(st.dayOrder ?? {}), [id]: next } }))} />;
+              })() : run.idx.map((i) => renderItem(i))}
             </Part>
           );
         })}
@@ -450,7 +457,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
   if (b.type === "module") {
     return <section className="card">{it.resolved.map((r) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} onSetDone={() => {}} />)}</section>;
   }
-  return <section className="card">{it.fill && <div className="block-label amber">{it.fill}</div>}{it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(last) => { if (!last) t.rest(`Pause nach ${r.name}`, r.rest); }} />)}<Dropped it={it} /></section>;
+  return <section className="card">{it.fill && <div className="block-label amber">{it.fill}</div>}{it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(last, shown) => { if (!last) t.rest(`Pause nach ${shown}`, r.rest); }} />)}<Dropped it={it} /></section>;
 }
 
 

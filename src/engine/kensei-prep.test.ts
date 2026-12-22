@@ -167,7 +167,7 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
       expect({ mod, ring: ids(drills).includes("wu-ring-pushup") }).toEqual({ mod, ring: false });
       if (kept) {
         expect(seconds(drills)).toBe(388);
-        expect(estimateRole(role, p, state.user, 1, false, mod === "intense").total).toBeCloseTo(49.15, 6);
+        expect(estimateRole(role, p, state.user, 1, false, mod === "intense").total).toBeCloseTo(48.65, 6);
       }
     }
   });
@@ -202,12 +202,12 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
 
   it("Duration: echte Engine-Fenster für Sword-Prep, klassische Kerne und Fallbacks", () => {
     const cases = [
-      { role: "druecken", p: withSword, min: 48.53333333333334, max: 49.650000000000006 },
-      { role: "druecken", p: withoutRings, min: 49.93333333333334, max: 51.050000000000004 },
+      { role: "druecken", p: withSword, min: 48.0333333333, max: 49.15 },
+      { role: "druecken", p: withoutRings, min: 49.4333333333, max: 50.55 },
       { role: "ziehen", p: withSword, min: 59.00000000000001, max: 60.116666666666674 },
       { role: "ziehen", p: withoutRings, min: 59.00000000000001, max: 60.116666666666674 },
-      { role: "druecken", p: withoutSword, min: 46.66666666666667, max: 46.66666666666667 },
-      { role: "druecken", p: withoutSwordOrRings, min: 48.81666666666667, max: 48.81666666666667 },
+      { role: "druecken", p: withoutSword, min: 46.1666666667, max: 46.1666666667 },
+      { role: "druecken", p: withoutSwordOrRings, min: 48.3166666667, max: 48.3166666667 },
       { role: "ziehen", p: withoutSword, min: 57.13333333333334, max: 57.13333333333334 },
       { role: "ziehen", p: withoutSwordOrRings, min: 57.38333333333334, max: 57.38333333333334 },
     ] as const;
@@ -215,8 +215,9 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
       const role = kensei().roles[c.role];
       const totals: number[] = [];
       for (let level = 0; level < 10; level++) for (const week of [1, 2]) totals.push(estimateRole(role, c.p, userAt(level), week).total);
-      expect({ role: c.role, min: Math.min(...totals) }).toEqual({ role: c.role, min: c.min });
-      expect({ role: c.role, max: Math.max(...totals) }).toEqual({ role: c.role, max: c.max });
+      const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
+      expect({ role: c.role, min: r6(Math.min(...totals)) }).toEqual({ role: c.role, min: r6(c.min) });
+      expect({ role: c.role, max: r6(Math.max(...totals)) }).toEqual({ role: c.role, max: r6(c.max) });
       for (const total of totals) {
         expect(total).toBeGreaterThanOrEqual(role.minutes - 8);
         expect(total).toBeLessThanOrEqual(role.minutes + 8);
