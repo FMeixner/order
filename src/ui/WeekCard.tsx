@@ -41,18 +41,7 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
   // Auswahl nur aus der Form der gewählten Tageszahl; eine eigene Verteilung bleibt wählbar
   const formKeys = focus ? [...new Set([...defaultRoles(focus, count), ...roles])].filter((k) => focus.roles[k]) : [];
 
-  // Schwerpunkt-Tage und Tages-Flags bleiben bewusst global, auch während der Vorplanung.
-  const allDays = trainingDays(state);
-  // Ohne explizite Liste sind alle Wochentage erlaubt. In der Vorplanung können andere Tage trainieren als global,
-  // deshalb wird dort gegen alle sieben Tage geschaltet statt gegen nur die gegenwärtigen globalen Trainingstage.
-  const sharpenUniverse = preview ? WEEKDAYS : allDays;
-  const shDays = state.sharpenDays ?? sharpenUniverse;
-  const toggleSharpen = (d: Weekday) => update((st) => {
-    const universe = preview ? WEEKDAYS : trainingDays(st);
-    const cur = st.sharpenDays ?? universe;
-    const next = cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d];
-    return { ...st, sharpenDays: universe.every((x) => next.includes(x)) ? undefined : next };
-  });
+  // Tages-Flags bleiben bewusst global, auch während der Vorplanung.
   const setPlace = (d: Weekday, pid: string) => block && edit((st) => setWeekPlace(st, block, win.current, d, pid));
   // Einheit eines Tages wählen: steht sie schon an einem anderen Tag, tauschen die beiden
   const setRole = (i: number, role: string) => block && edit((st) => {
@@ -94,9 +83,6 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
                   <option value="">kein Training</option>
                   {state.equipment.map((p) => <option key={p.id} value={p.id} disabled={!pid && full}>{p.name}</option>)}
                 </select>
-                {pid && (
-                  <button className={`mod-chip small ${shDays.includes(d) ? "on" : ""}`} aria-pressed={shDays.includes(d)} title="Schwerpunkt an diesem Tag erlaubt" onClick={() => toggleSharpen(d)}>Schwerpunkt</button>
-                )}
                 {pid && (flags[d]?.short || flags[d]?.quiet || flags[d]?.tight) && (
                   <span className="muted small week-fixed" title="Fixiert im Anpassen-Menü der Einheit">{[flags[d]?.short && "kurz", flags[d]?.quiet && "leise", flags[d]?.tight && "eng"].filter(Boolean).join(" · ")}</span>
                 )}
@@ -111,9 +97,9 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
         })}
         <p className="muted small">
           {count < 2 ? "Die Orden brauchen mindestens 2 Trainingstage. " : ""}
-          „Schwerpunkt“: an welchen Tagen Schwerpunkt-Karte und „Mehr vom Ordensziel“ landen dürfen (z. B. nicht am kurzen Tag). „kurz“, „leise“ und „eng“ (kein Platz) fixierst du im Anpassen-Menü der Einheit.
+          „kurz“, „leise“ und „eng“ (kein Platz) fixierst du im Anpassen-Menü der Einheit.
           {focus && block ? (preview ? ` Änderungen gelten nur für ${focusName(block.focusId)}.` : ` Einheiten gelten für ${focusName(focus.id)}; wählst du eine doppelt, tauschen die Tage.`) : ""}
-          {preview ? " Schwerpunkt-Tage und Tages-Flags gelten allgemein." : ""}
+          {preview ? " Tages-Flags gelten allgemein." : ""}
         </p>
         {block && own && (
           <button className="btn ghost small" onClick={clearSchedule}>Wie allgemeiner Wochenplan</button>

@@ -1,8 +1,7 @@
 /* Lenkung (Baustein „Wizard-Empfehlungen“): Rote Residual-Uhren fließen in die Vorschläge der
-   App ein — als Empfehlung, nie als Einplanung. Die Eskalationsleiter hat drei Stufen:
+   App ein — als Empfehlung, nie als Einplanung. Zwei Stufen (der Schwerpunkt-Slot entfiel mit 1.99):
    1. Blockfolge und Meso-Wizard ziehen Orden vor, deren Bereiche die roten Uhren halten.
-   2. Schwerpunkt 2 priorisiert die rote Domäne als Vertiefungs-Kandidatin (sharpen.ts).
-   3. Die Uhr-Karte empfiehlt eine Gelegenheit aus dem Bestand, etwa eine Bestie mit Sprintanteil.
+   2. Die Uhr-Karte empfiehlt eine Gelegenheit aus dem Bestand, etwa eine Bestie mit Sprintanteil.
    Die Uhr zeigt, der Wizard schlägt vor, du entscheidest — nichts wird gesperrt oder eingeplant. */
 import { BEASTS } from "../data";
 import type { AxisId } from "./balance";
@@ -18,19 +17,6 @@ export const CLOCK_AXES: Record<ClockId, AxisId[]> = {
   mobility: ["beweglichkeit"],
   sehnen: ["kraft"],
   kraft: ["kraft", "muskel"],
-};
-
-/** Uhr → Schwerpunkt-Bereiche mit Slot-Modul (Stufe 2). Kraft, Sehnen und Skill haben kein Modul:
-    Sie brauchen einen Orden mit eigenen Blöcken, keinen kleinen Slot. Seit 1.47 auch Kraftausdauer (trainiert fast jeder
-    Orden mit) und Beweglichkeit (Warm-up und Cool-down halten sie) nicht. */
-export const CLOCK_SHARPEN: Record<ClockId, string[]> = {
-  schnellkraft: ["speed", "power"],
-  ke: [],
-  anaerob: ["anaerob"],
-  aerob: ["aerob"],
-  mobility: [],
-  sehnen: [],
-  kraft: [],
 };
 
 /** Rote Uhren, dringendste zuerst: „noch nie“ zählt am längsten, sonst Tage über Budget. */

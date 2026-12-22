@@ -1,10 +1,8 @@
-import { Fragment } from "react";
 import { evaluateBlock } from "../engine/norms";
-import { focusName, isTestBlock, isoDate } from "../engine/plan";
-import { deficitsOf, domainName, PURPOSE_LABEL, slotsFor, type SlotsPlan } from "../engine/sharpen";
+import { focusName, isoDate } from "../engine/plan";
+import { deficitsOf } from "../engine/sharpen";
 import { residualClocks } from "../engine/residual";
 import { mesoBalance } from "../engine/bilanz";
-import { FOCUS_BY_ID, SHARPEN } from "../data";
 import type { AppState } from "../types";
 import { Collapse } from "./common";
 
@@ -21,23 +19,7 @@ export function Evaluation({ state, blockId, defaultOpen }: { state: AppState; b
   const ev = evaluateBlock(state, blockId);
   const withData = ev.domains.filter((d) => d.tests.length);
   if (!withData.length && ev.who5 == null) return null;
-  // Defizite und beide Schwerpunkte der nächsten Phase — auch für Spezialisten (die heilen seit 0.93 mit)
   const defs = deficitsOf(state, blockId);
-  const lastDate = Object.values(state.tests).flat().filter((r) => r.blockId === blockId).map((r) => r.date).sort().pop() ?? "";
-  const nextB = [...state.plan].filter((b) => !isTestBlock(b) && b.start > lastDate && FOCUS_BY_ID[b.focusId]).sort((a, b) => a.start.localeCompare(b.start))[0];
-  // Mesozyklus: alle Teile bekommen ihre Vorschläge aus derselben Testwoche (die Daten sind beim letzten Teil am ältesten)
-  const parts = nextB?.meso ? state.plan.filter((x) => x.meso === nextB.meso && x.id !== nextB.id && !isTestBlock(x) && FOCUS_BY_ID[x.focusId]).sort((a, b) => a.start.localeCompare(b.start)) : [];
-  const slots = nextB ? slotsFor(state, nextB) : null;
-  const slotsParts = parts.map((p) => ({ p, s: slotsFor(state, p) }));
-  const dayText = (dom: string): string => SHARPEN[dom].days === "all" ? "jeden Trainingstag" : SHARPEN[dom].days === 2 ? "zweimal pro Woche" : "einmal pro Woche";
-  const slotItems = (s: SlotsPlan) => (
-    <ul>
-      <li>Schwerpunkt{s.s1.purpose ? ` (${PURPOSE_LABEL[s.s1.purpose]})` : ""}: {s.s1.domain
-        ? <><strong>{domainName(s.s1.domain)}</strong>, {dayText(s.s1.domain)}. {s.s1.reason}</>
-        : s.s1.source === "off" ? "ausgeschaltet." : s.s1.reason}</li>
-
-    </ul>
-  );
   const sources = [...new Map(withData.flatMap((d) => d.tests).filter((t) => t.norm).map((t) => [t.norm!.src, t.norm!.tier])).entries()];
   return (
     <Collapse title="Auswertung" meta={ev.weakest ? `Baustelle: ${ev.weakest.name}` : `${withData.length} Bereiche`} tone="teal" defaultOpen={defaultOpen}>
@@ -78,24 +60,12 @@ export function Evaluation({ state, blockId, defaultOpen }: { state: AppState; b
           <div className="card note">
             <strong>Defizite:</strong> {defs.map((d) => `${d.name}${d.kind === "norm" ? ` (${d.score})` : d.kind === "estimate" ? ` (geschätzt ${d.score})` : " (Rückgang)"}`).join(", ")}.
             <ul className="slot-list small">
-              {slots && nextB && (
-                <li>
-                  {slotsParts.length ? `Nächster Fokus — ${focusName(nextB.focusId)}` : `Nächste Phase, ${focusName(nextB.focusId)}`}:{slotItems(slots)}
-                  {slotsParts.map((x, i) => <Fragment key={x.p.id}>Teil {i + 2}, {focusName(x.p.focusId)}:{slotItems(x.s)}</Fragment>)}
-                </li>
-              )}
-              {(() => {
-                const seen = new Set<string>();
-                for (const s of [slots, ...slotsParts.map((x) => x.s)]) if (s) for (const d of s.deferred) seen.add(d.name);
-                if (!seen.size) return null;
-                const names = [...seen];
-                return <li>{names.join(" und ")} {names.length > 1 ? "passen" : "passt"} {slotsParts.length ? "in keinen Orden des Fokus" : `nicht in ${focusName(nextB!.focusId)}`}. Das übernimmt die Wahl der Fokusse: Plan › Jahr planen, Richtung „Defizite zuerst“.</li>;
-              })()}
+              <li>„Jahr planen“ zieht Fokus und Orden, die das trainieren, vor.</li>
               {ev.suggestions.length > 0 && <li>{ev.who5 != null && ev.who5 < 52 ? "Wohlbefinden ist eingeschränkt, Orden mit Elan" : `Orden, die ${ev.weakest?.name ?? defs[0].name} direkt trainieren`}: {ev.suggestions.map((f) => focusName(f.id)).join(", ")}.</li>}
             </ul>
             {(() => {
               // Lenkung für den nächsten Fokus: rote Uhren und Bilanz-Lücken laufen ab hier
-              // in die Vorschläge mit ein — gleiche Anlaufstelle wie die Schwerpunkte darüber
+              // in die Vorschläge mit ein
               const hot = residualClocks(state, isoDate(new Date())).filter((c) => c.over);
               const gaps = mesoBalance(state.plan).gaps;
               if (!hot.length && !gaps.length) return null;
@@ -104,12 +74,10 @@ export function Evaluation({ state, blockId, defaultOpen }: { state: AppState; b
               if (gaps.length) parts.push(`Lücken der Domänen-Bilanz (${[...new Set(gaps.map((g) => g.name))].join(", ")})`);
               return (
                 <div className="small muted">
-                  <strong>Lenkung für den nächsten Fokus:</strong> {parts.join(" und ")} fließen ab jetzt in die Vorschläge ein —
-                  „Jahr planen“ zieht diese Bereiche vor, die Schwerpunkt-Auswahl priorisiert rote Uhren als Vertiefung.
+                  <strong>Lenkung für den nächsten Fokus:</strong> {parts.join(" und ")} fließen ab jetzt in die Vorschläge ein: „Jahr planen“ zieht diese Bereiche vor.
                 </div>
               );
             })()}
-            <div className="small muted">Steht der Schwerpunkt auf „Automatisch“ (Vorgabe), übernimmt die Phase das von selbst. Ändern kannst du ihn je Phase im Plan.</div>
           </div>
         )}
         {sources.length > 0 && (

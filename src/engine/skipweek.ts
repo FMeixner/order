@@ -71,7 +71,7 @@ export function skipDay(f: Focus, user: UserProfile, inp: SkipInput): Focus {
   // Kein Trainingstag mehr danach (1.72): ehrlich sagen statt „passt nirgends in die Zeit“
   if (!others.length) {
     const dropped = [...flat.map((x) => x.name), ...gone.blocks.filter((b) => b.type === "beast").map(() => "Bestie"), ...gone.blocks.filter((b) => b.type === "module").map((b) => (b.type === "module" ? MODULE[b.module] ?? b.module : ""))].filter(Boolean);
-    return { ...f, roles: { ...f.roles, [inp.role]: { ...gone, blocks: [], skipped: { moved: [], dropped, unresolved: ["Danach kommt diese Woche kein Trainingstag mehr. Für eine geplante kürzere Woche: „Diese Woche nur drei Tage“."] } } } };
+    return { ...f, roles: { ...f.roles, [inp.role]: { ...gone, blocks: [], skipped: { moved: [], dropped, unresolved: ["Danach kommt diese Woche kein Trainingstag mehr."] } } } };
   }
 
   // Bleibt nur eine Einheit: Ganzkörper aus den Kernübungen beider Tage, je zwei Sätze

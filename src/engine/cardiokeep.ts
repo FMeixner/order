@@ -2,7 +2,7 @@
    Jeder Orden erhält Ausdauer. Hat keine Einheit der Woche 30 Minuten Ausdauer/Kondition, wird an einem Tag die Bestie
    zur langen Fahrtspiel-Bestie (ruhiges Grundtempo, kurze Spitzen, ohne Bestzeit). Gibt es keine Bestie, kommt eine
    ans Ende des kürzesten geeigneten Tages. Kein zusätzlicher Trainingstag. */
-import type { Block, Focus } from "../types";
+import type { Block, EquipmentProfile, Focus } from "../types";
 import { BEASTS } from "../data";
 import { roleAxes } from "./axes";
 import { planMinutes } from "./slots";
@@ -22,17 +22,24 @@ const keepBlock = (b: BeastBlock, role: string): BeastBlock => ({ ...b, id: `kee
 export const cardioMinutes = (r: Focus["roles"][string]) => { const x = roleAxes(r); return x.ausdauer + x.kondition; };
 
 /** Tage der Woche: Rolle und ob sie den Erhalt tragen darf (offen, nicht Kurz, Leise, Schonend, ausgefallen) */
-export interface KeepDay { role: string; eligible: boolean }
+export interface KeepDay { role: string; eligible: boolean; /** Ort des Tages und Datum (1.99, Skill-Erhalt und Verdichtung) */ profile?: EquipmentProfile; date?: string }
 
-export function cardioKeepShape(f: Focus, days: KeepDay[]): Focus {
-  if (!FAHRTSPIEL_IDS.length) return f;
+/** Tage, die das Fahrtspiel tragen können, der voraussichtlich kürzeste zuerst (1.99); leer, wenn die Woche keins braucht.
+    An einem Tag mit Bestie ersetzt es sie (sie wandert), sonst kommt es ans Ende. Bis 1.98 gewann immer ein Tag mit Bestie,
+    das machte lange Tage noch länger. `focusFor` probiert die ersten drei durch und nimmt den, mit dem der längste Tag am kürzesten bleibt. */
+export function cardioTargets(f: Focus, days: KeepDay[]): string[] {
+  if (!FAHRTSPIEL_IDS.length) return [];
   const roles = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped);
-  if (!roles.length || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return f;
-  const ok = roles.filter((r) => days.some((d) => d.role === r && d.eligible));
-  if (!ok.length) return f;
+  if (!roles.length || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return [];
+  const own = (r: string) => f.roles[r].blocks.some((b) => b.type === "beast" && !b.rotation);
+  const rest = new Map(roles.map((r) => [r, planMinutes({ ...f.roles[r], blocks: f.roles[r].blocks.filter((b) => b.type !== "beast" || !!b.rotation) })]));
+  return roles.filter((r) => days.some((d) => d.role === r && d.eligible)).sort((a, b) => rest.get(a)! - rest.get(b)! || Number(own(b)) - Number(own(a)));
+}
+
+export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | undefined = cardioTargets(f, days)[0]): Focus {
+  if (!target) return f;
+  const ok = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped && days.some((d) => d.role === r && d.eligible));
   const len = (r: string) => planMinutes(f.roles[r]);
-  const withBeast = ok.filter((r) => f.roles[r].blocks.some((b) => b.type === "beast" && !b.rotation));
-  const target = (withBeast.length ? withBeast : ok).slice().sort((a, b) => len(a) - len(b))[0];
   const role = f.roles[target];
   const i = role.blocks.findIndex((b) => b.type === "beast" && !b.rotation);
   // Ohne Bestie: als letztes Trainingselement, vor einem Schwerpunkt-Platzhalter am Ende

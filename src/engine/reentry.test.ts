@@ -1,3 +1,4 @@
+import { blockSlots } from "./patterns";
 import { describe, expect, it } from "vitest";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import { focusFor } from "./weekplan";
@@ -24,7 +25,7 @@ describe("Wiedereinstieg (1.51.8)", () => {
     expect(sets(re, "home_hypertrophie")).toBeLessThan(sets(normal, "home_hypertrophie")); // Do 26.11. im Fenster
     expect(re.roles.home_hypertrophie.blocks.some((x) => x.type === "beast")).toBe(false);
     // Fr 27.11.: Tag 5, normal (Bestien verteilt die Woche: im Fenster trägt nur ein Tag danach den Cardio-Erhalt, 1.96)
-    const noBeast = (f: typeof normal) => f.roles.kraft_contrast.blocks.filter((x) => x.type !== "beast");
+    const noBeast = (f: typeof normal) => f.roles.kraft_contrast.blocks.flatMap(blockSlots).filter((s) => s.core).map((s) => [s.id, s.sets]);
     expect(noBeast(re)).toEqual(noBeast(normal));
   });
   it("fällt im Fenster etwas aus, wird nichts verschoben", () => {
@@ -32,6 +33,6 @@ describe("Wiedereinstieg (1.51.8)", () => {
     const f = focusFor(st, b as never, 2)!;
     expect(f.roles.arme_kurz.skipped?.moved).toEqual([]);
     const plain = focusFor({ ...base, reentry: { from: "2026-11-23" }, sessions: [done("kraft_a", "2026-11-23")] } as never, b as never, 2)!;
-    for (const rk of ["home_hypertrophie", "kraft_contrast"]) expect(f.roles[rk].blocks).toEqual(plain.roles[rk].blocks);
+    for (const rk of ["home_hypertrophie", "kraft_contrast"]) expect(f.roles[rk].blocks.flatMap(blockSlots).filter((s) => s.core).map((s) => s.id)).toEqual(plain.roles[rk].blocks.flatMap(blockSlots).filter((s) => s.core).map((s) => s.id));
   });
 });

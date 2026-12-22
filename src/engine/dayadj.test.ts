@@ -1,3 +1,4 @@
+import { blockSlots } from "./patterns";
 import { describe, expect, it } from "vitest";
 import { EQUIPMENT_PRESETS, emptyState, migrate } from "../store";
 import type { AppState, Block, Focus, Slot } from "../types";
@@ -77,8 +78,9 @@ describe("Leise: leise Bestie statt Wegfall", () => {
     expect(blk).toBeDefined();
     const beast = pickBeast(blk, { blockId: "b1", week: 2, profile: { ...gym, quiet: true }, state: s1, reduced: false, downgrade: false });
     expect(beast && quietBeast(beast)).toBe(true);
-    // nichts wandert, die übrigen Tage bleiben gleich
-    for (const d of days(s0).filter((x) => x.role !== q.role && !f1.roles[x.role].blocks.some((b) => b.type === "beast" && b.cardioKeep))) expect(JSON.stringify(f1.roles[d.role])).toBe(JSON.stringify(f0.roles[d.role]));
+    // nichts wandert, die übrigen Tage bleiben gleich (Kernübungen; Sockel und Ergänzungen gleicht die Woche aus, 1.99)
+    const own = (f: typeof f0, r: string) => JSON.stringify(f.roles[r].blocks.flatMap(blockSlots).filter((s) => s.core).map((s) => [s.id, s.sets]).sort());
+    for (const d of days(s0).filter((x) => x.role !== q.role && !f1.roles[x.role].blocks.some((b) => b.type === "beast" && b.cardioKeep))) expect(own(f1, d.role)).toBe(own(f0, d.role));
   });
   it("gibt es keine leise Fassung (Pool nur aus lauten Bestien), wandert die Bestie auf einen späteren Tag", async () => {
     const { BEASTS } = await import("../data");
@@ -136,7 +138,7 @@ describe("Festgehaltene Bestie und Kein Platz", () => {
     const d = days(s0).find((x) => f0.roles[x.role].blocks.some((b) => b.type === "beast"))!;
     const blk = f0.roles[d.role].blocks.find((b) => b.type === "beast")!;
     // Cooper-Test (1.95) nicht fällig, sonst ersetzt er an diesem Tag die Fahrtspiel-Bestie
-    const make = (sec: number | null) => ({ ...s0, checkpoints: { "t-cooper": [{ date: "2026-09-20", value: 2500 }] }, dayFlags: { [d.day]: { tight: true } }, sessions: [{ id: `b1:2:${d.role}`, blockId: "b1", week: 2, role: d.role, date: "2026-09-29", done: false, entries: {}, beastRuns: { [blk.type === "beast" ? blk.id : ""]: { beast: { id: "ng-borr", seconds: sec } } } }] } as unknown as AppState);
+    const make = (sec: number | null) => ({ ...s0, checkpoints: { "t-cooper": [{ date: "2026-09-20", value: 2500 }], "t-row500": [{ date: "2026-09-20", value: 100 }] }, dayFlags: { [d.day]: { tight: true } }, sessions: [{ id: `b1:2:${d.role}`, blockId: "b1", week: 2, role: d.role, date: "2026-09-29", done: false, entries: {}, beastRuns: { [blk.type === "beast" ? blk.id : ""]: { beast: { id: "ng-borr", seconds: sec } } } }] } as unknown as AppState);
     const show = (s: AppState) => {
       const f = focusFor(s, s.plan[0], 2)!;
       const items = collectItems({ state: s, block: s.plan[0], focus: f, week: 2, roleKey: d.role, profile: withDay(gym, dayMods(s, s.plan[0], 2, d.role, d.day)), date: "2026-09-29", reduced: false } as never);
@@ -155,7 +157,7 @@ describe("Festgehaltene Bestie und Equipment", () => {
     const { collectItems } = await import("../ui/session/items");
     const { beastFamily } = await import("./plan");
     const studio = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
-    const s0 = { ...emptyState(), equipment: [studio], plan: [{ id: "b1", focusId: "slayer", label: "x", start: "2026-11-16", end: "2027-01-24", load: "medium", travel: false }] } as AppState;
+    const s0 = { ...emptyState(), checkpoints: { "t-row500": [{ date: "2026-11-10", value: 100, blockId: "b1", raw: "100" }] }, equipment: [studio], plan: [{ id: "b1", focusId: "slayer", label: "x", start: "2026-11-16", end: "2027-01-24", load: "medium", travel: false }] } as AppState;
     const f = focusFor(s0, s0.plan[0], 1)!;
     const pinned = () => ({ ...s0, sessions: [{ id: "b1:1:wochenende_kondition", blockId: "b1", focusId: "slayer", profileId: "g", week: 1, role: "wochenende_kondition", date: "2026-11-21", done: false, entries: {}, drills: {}, beastRuns: { "w-sa-beast": { beast: { id: "ng-foresti~r4", seconds: null } } } }] } as AppState);
     const show = (s: AppState, p: typeof studio) => collectItems({ state: s, block: s.plan[0], focus: f, week: 1, roleKey: "wochenende_kondition", profile: p, date: "2026-11-21", reduced: false } as never).find((i) => i.beast)!.beast!;

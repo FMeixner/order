@@ -33,7 +33,7 @@ async function openWeek(page: Page) {
 
 const block = (s: AppState, id: string) => s.plan.find((b) => b.id === id);
 
-test("Setup: nächste Phase snapshotet die Woche, Rollen und Schwerpunkt bleiben an ihrem eigenen Ort", async ({ page }) => {
+test("Setup: nächste Phase snapshotet die Woche, Rollen bleiben an ihrem eigenen Ort", async ({ page }) => {
   await openAt(page, "2026-12-19", transitionFixture());
   await openWeek(page);
   await page.getByRole("radio", { name: /Kensei/ }).click();
@@ -45,16 +45,12 @@ test("Setup: nächste Phase snapshotet die Woche, Rollen und Schwerpunkt bleiben
   expect(block(s, "previous")?.schedule).toBeUndefined();
   expect(block(s, "next")?.schedule).toMatchObject({ Mo: "h", Di: "g", Do: "g", Fr: "g" });
 
-  // Ein zusätzlicher Tag nur in der Vorplanung darf die globale Schwerpunkt-Logik nicht still umstellen.
+  // Ein zusätzlicher Tag nur in der Vorplanung darf den allgemeinen Wochenplan nicht still umstellen.
   // Seit 1.88 führt das Band: erst fünf Tage wählen, dann ist ein weiterer Ort frei.
   await expect(page.getByLabel("Ort am Sa").locator("option[value=h]")).toBeDisabled();
   await page.getByRole("radio", { name: "5 Tage" }).click();
   await page.getByLabel("Ort am Sa").selectOption("h");
   await expect.poll(async () => block(await stored(page), "next")?.schedule?.Sa).toBe("h");
-  const saSharpen = page.getByLabel("Ort am Sa").locator("xpath=..").getByRole("button", { name: "Schwerpunkt", exact: true });
-  await expect(saSharpen).toHaveAttribute("aria-pressed", "true");
-  await saSharpen.click();
-  await expect.poll(async () => (await stored(page)).sharpenDays?.includes("Sa")).toBe(false);
   expect((await stored(page)).schedule.Sa).toBeUndefined();
 
   const role = page.getByLabel("Einheit am Mo");
@@ -67,11 +63,6 @@ test("Setup: nächste Phase snapshotet die Woche, Rollen und Schwerpunkt bleiben
   expect(s.roleOrder.previous).toBeUndefined();
   expect(block(s, "next")?.schedule?.Mo).toBe("h");
   expect(s.schedule.Mo).toBe("g");
-
-  // Schwerpunkt-Tage sind weiterhin genau ein globaler Speicher.
-  await page.getByRole("button", { name: "Schwerpunkt", exact: true }).first().click();
-  await expect.poll(async () => (await stored(page)).sharpenDays?.includes("Mo")).toBe(false);
-  expect((await stored(page)).schedule.Mo).toBe("g");
 
   await page.getByRole("button", { name: "Wie allgemeiner Wochenplan" }).click();
   await expect.poll(async () => block(await stored(page), "next")?.schedule).toBeUndefined();

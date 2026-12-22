@@ -172,21 +172,3 @@ export function saveDueLinkedCheckpoints(st: AppState, linked: LinkedCheckpointV
   }
   return next;
 }
-
-/** Wird der Schwerpunkt frei? Zwei Checkpoints der Phase in Folge besser als der Wert davor (Testwoche oder erster
-    Checkpoint), jeweils jenseits des Messfehlers. Dann hat der Bereich genug bekommen und der nächste rückt nach. */
-export function checkpointRelease(state: AppState, blockId: string, blockStart: string, domain: string): string | null {
-  const id = CHECKPOINT[domain];
-  const t = id ? TEST[id] : undefined;
-  if (!id || !t) return null;
-  // Checkpoints der Phase und freie Tests aus dem Almanach (1.49) in ihrem Zeitraum
-  const cps = (state.checkpoints?.[id] ?? []).filter((r) => r.blockId === blockId || (r.blockId === "frei" && r.date >= blockStart));
-  if (cps.length < 2) return null;
-  const before = (state.tests[id] ?? []).filter((r) => r.date <= blockStart).sort((a, b) => a.date.localeCompare(b.date)).pop();
-  const ref = before ?? cps[0];
-  const rest = before ? cps : cps.slice(1);
-  if (rest.length < 2) return null;
-  const better = (r: TestResult) => (t.better === "higher" ? r.value - ref.value : ref.value - r.value) > (t.swc ?? 0);
-  const [a, b] = rest.slice(-2);
-  return better(a) && better(b) ? `${t.name}: zweimal in Folge besser als ${String(ref.value).replace(".", ",")} – der Bereich hat genug bekommen.` : null;
-}

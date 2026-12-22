@@ -96,11 +96,12 @@ export type FinishKind = "myo" | "drop" | "mech";
 export interface Finish { kind: FinishKind; chain?: string[] }
 
 export type Block =
-  | { type: "single"; slot: Slot; rotation?: "A" | "B" }
+  | { type: "single"; slot: Slot; rotation?: "A" | "B"; /** Baustein des Sockels (1.99): Skill-Erhalt, Grundmuster oder Reps for Time */ keep?: "skill" | "base" | "rft" }
   | {
       type: "superset"; label?: string; slots: Slot[]; rest?: number; rotation?: "A" | "B";
       /** Selbst gekoppelt (1.59.1): bleibt zusammen, auch wenn die Weste es sonst auseinandernähme */
       own?: boolean;
+      keep?: "skill" | "base";
       /** Beide Übungen an derselben Kabelstation (gleiche Höhe, gleicher Griff): darf trotz zwei Kabeln ein Superset sein */
       sameStation?: boolean;
       /** Statt des Supersets eine Bestie aus diesem Pool, wenn eine zum Ort passt (sonst bleibt das Superset). only: nur in A- oder B-Wochen */
@@ -148,6 +149,8 @@ export interface Role {
   /** Fällt aus (Woche verdichten): was wohin gewandert ist */
   /** Fester Tag der Zwei-Tage-Form (1.88), wenn die Woche zwei Trainingstage hat */
   twoForm?: boolean;
+  /** Fassung aus der Wochenrechnung ab 1.99 (Sockel, Supersets, Ausgleich zwischen den Tagen) */
+  even?: true;
   skipped?: { moved: string[]; dropped: string[]; unresolved: string[]; /** Zwei-Tage-Woche: Hinweis und die Rolle, an der sie eingestellt ist */ note?: string; by?: string };
   /** Skill-Orden (1.68): Stern-Dimensionen dieses Tages für die Skill-Karte (höchstens zwei); fehlt: die schwächste */
   skillDims?: ("push" | "pull" | "legs" | "control")[];
@@ -212,6 +215,8 @@ export type Equip =
   | "band" | "bodyweight" | "cardio" | "skill" | "sandbag" | "other" | "none";
 
 export interface Exercise {
+  /** Für Reps for Time freigegeben (1.99): unter Ermüdung sicher und sinnvoll schnell */
+  forTime?: boolean;
   equip: Equip;
   /** Ohne Gewicht, aber mit Zusatzlast steigerbar: nach der Wiederholungsgrenze geht es mit Weste oder Gürtel weiter */
   weighted?: boolean;
@@ -492,6 +497,8 @@ export interface Session {
   /** Erste Eingabe und Abschluss (1.60): für die Dauer, auch wenn Schwert und Bestien keine Satzzeiten haben */
   startedAt?: string;
   finishedAt?: string;
+  /** Reps for Time dieser Einheit (1.99) */
+  rft?: { name: string; reps: number; sets: number; packet: number; muscle: string; seconds: number; clean: boolean };
   done: boolean;
 }
 
@@ -579,6 +586,12 @@ export interface AppState {
   tests: Record<string, TestResult[]>;
   /** Checkpoints (1.47): ein Versuch in der Schwerpunkt-Karte, alle vier Wochen; blockId = Phase */
   checkpoints?: Record<string, TestResult[]>;
+  /** Bestzeiten Reps for Time (1.99): „Übung:Wiederholungen“ → saubere Zeiten */
+  rftTimes?: Record<string, { date: string; seconds: number; session: string }[]>;
+  /** Ordenswechsel mittendrin (1.99) */
+  orderSwitches?: { date: string; from: string; to: string; why?: string }[];
+  /** Ruhe- und Maximalpuls (1.99), für die VO₂max-Schätzung zwischen den Tests */
+  pulse?: { date: string; rest: number; max: number }[];
   who5: { date: string; blockId: string; score: number; /** Woche im Orden (1.37: alle zwei Wochen) */ week?: number }[];
   feeling: { date: string; sessionId: string; value: number }[];
   /** Eigene Übungswahl: "slotId:Stufe" → Übungsname. Überlebt Updates der Orden-Dateien. */

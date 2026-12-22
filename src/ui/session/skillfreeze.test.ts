@@ -10,9 +10,9 @@ describe("Skill-Karte bleibt in der laufenden Einheit stehen (1.51.3)", () => {
     const b = { id: "b1", focusId: "slayer", label: "", start: "2026-11-16", end: "2027-01-24", load: "medium" as const, travel: false, sharpen: "skill" };
     const base = { ...emptyState(), equipment: [gym], plan: [b] };
     const F = focusFor(base as never, b as never, 1)!;
-    const roleOf = Object.keys(F.roles).find((rk) => collectItems({ state: base, block: b, focus: F, week: 1, roleKey: rk, profile: gym, date: "2026-11-16", reduced: false } as never).some((x) => x.fill?.startsWith("Schwerpunkt: Skill")))!;
+    const roleOf = Object.keys(F.roles).find((rk) => collectItems({ state: base, block: b, focus: F, week: 1, roleKey: rk, profile: gym, date: "2026-11-16", reduced: false } as never).some((x) => x.fill?.startsWith("Skill · ")))!;
     const ctx = (st: object) => ({ state: st, block: b, focus: F, week: 1, roleKey: roleOf, profile: gym, date: "2026-11-16", reduced: false }) as never;
-    const skill = (st: object) => collectItems(ctx(st)).find((x) => x.fill?.startsWith("Schwerpunkt: Skill"));
+    const skill = (st: object) => collectItems(ctx(st)).find((x) => x.fill?.startsWith("Skill · "));
     const before = skill(base);
     expect(before).toBeTruthy();
     const r = before!.resolved[0];
@@ -31,7 +31,7 @@ describe("Skill-Karten je Tag (1.68)", () => {
     const F = focusFor(base as never, b as never, 1)!;
     const skill = { type: "module", module: "sharpen", variant: "skill" };
     const withSkill = (rk: string) => ({ ...F, roles: { ...F.roles, [rk]: { ...F.roles[rk], blocks: [skill, ...F.roles[rk].blocks] } } });
-    const cards = (rk: string) => collectItems({ state: base, block: b, focus: withSkill(rk), week: 1, roleKey: rk, profile: gym, date: "2026-11-16", reduced: false } as never).filter((x) => x.fill?.startsWith("Schwerpunkt: Skill"));
+    const cards = (rk: string) => collectItems({ state: base, block: b, focus: withSkill(rk), week: 1, roleKey: rk, profile: gym, date: "2026-11-16", reduced: false } as never).filter((x) => x.fill?.startsWith("Skill · "));
     const zug = cards("skill_zug");
     expect(zug.length).toBe(2);
     expect(zug[0].fill).toContain("Ziehen");

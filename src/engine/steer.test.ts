@@ -1,37 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { BEASTS, FOCUS_BY_ID } from "../data";
-import { emptyState } from "../store";
-import type { AppState, Focus, PlanBlock, Session } from "../types";
+import type { PlanBlock } from "../types";
 import { balanceOf, goalVector } from "./balance";
-import { beastPowers, CLOCKS, residualClocks, type ClockId, type ResidualClock } from "./residual";
-import { yearSlots } from "./sharpen";
+import { beastPowers, CLOCKS, type ClockId, type ResidualClock } from "./residual";
 import { aimScore, fillMeso, rankFor, type DeficitWeights } from "./sequence";
 import { CLOCK_AXES, hotClocks, opportunities, steerWeights } from "./steer";
-
-const T = "2026-11-04"; // Mittwoch
 
 /** Synthetische Uhr: Tage (null = noch nie) über Budget heißt rot */
 const clk = (id: ClockId, days: number | null): ResidualClock => {
   const def = CLOCKS.find((c) => c.id === id)!;
   return { id, name: def.name, budget: def.budget, last: null, days, over: days === null || days > def.budget };
-};
-
-const base = (sessions: Session[], plan: PlanBlock[] = []): AppState => ({ ...emptyState(), sessions, plan });
-const sess = (over: Partial<Session>): Session => ({
-  id: "s1", date: T, blockId: "b1", focusId: "slayer", week: 1, role: "kraft_a", profileId: "g",
-  entries: {}, drills: {}, done: true, ...over,
-});
-
-/** Slayer (eingefroren für die Phase) mit Schwerpunkt-Modulen in der Kraft-Rolle,
-    damit Sessions über die Drill-Ids die Uhren füttern können */
-const slayerWithModules = (variants: string[]): { plan: PlanBlock[]; drillId: (v: string) => string } => {
-  const f0 = FOCUS_BY_ID.slayer;
-  const role = f0.roles.kraft_a;
-  const mods = variants.map((variant) => ({ type: "module", module: "sharpen", variant } as const));
-  const f: Focus = { ...f0, roles: { ...f0.roles, kraft_a: { ...role, blocks: [...role.blocks, ...mods] } } };
-  const plan: PlanBlock[] = [{ id: "b1", focusId: "slayer", start: "2026-10-05", end: "2026-11-16", label: "", load: "medium", travel: false, frozen: { at: "2026-10-05", foci: { slayer: f } } }];
-  const ids: Record<string, string> = { mobility: "sh-mo-1", aerob: "sh-ae-1", speed: "sh-sp-1" };
-  return { plan, drillId: (v) => ids[v] ?? "" };
 };
 
 /** Zwei leere Mesozyklus-Teile, wie „+ Mesozyklus anhängen“ sie anlegt */
@@ -103,34 +81,6 @@ describe("Lenkung: Blockfolge", () => {
     const filled = fillMeso(mesoParts(), "allround", [], [{ axis: "kondition", w: 1 }]);
     const f1 = FOCUS_BY_ID[filled.find((b) => b.id === "m1")!.focusId];
     expect(goalVector(f1).kondition).toBeGreaterThan(0);
-  });
-});
-
-describe("Lenkung: Der Schwerpunkt hält, was sonst verfällt (Jahresplan)", () => {
-  it("rote Beweglichkeits-Uhr: seit 1.47 kein Beweglichkeits-Slot (Warm-up und Cool-down halten sie)", () => {
-    const { plan, drillId } = slayerWithModules(["mobility"]);
-    const sMob = sess({ id: "a", date: "2026-09-01", drills: { [drillId("mobility")]: [true] } }); // 34/21 Tage: rot
-    const sBeast = sess({ id: "b", date: "2026-10-01", beast: { id: "ng-vidar", seconds: 600 } }); // Sprints: Sprungkraft, KE, Anaerob grün
-    const state = base([sMob, sBeast], plan);
-    expect(residualClocks(state, plan[0].start).find((c) => c.id === "mobility")!.over).toBe(true);
-    const y = yearSlots(state, plan[0].start).get(plan[0].id)!;
-    expect(y.domain).not.toBe("mobility");
-    expect(["speed", "power", "anaerob", "aerob", "skill", null]).toContain(y.domain);
-  });
-
-  it("Slayer (Muskel, dazu Athletik): Sprungkraft und Schnelligkeit trainiert er schon; seit 1.53 hält er rote Ausdauer warm", () => {
-    const { plan } = slayerWithModules(["mobility"]);
-    const y = yearSlots(base([], plan), plan[0].start).get(plan[0].id)!;
-    expect(y.domain).toBe("aerob");
-  });
-
-  it("rote Ausdauer stört Muskelaufbau nicht mehr (1.53) und bekommt den Slot", () => {
-    const { plan, drillId } = slayerWithModules(["mobility", "aerob"]);
-    const sMob = sess({ id: "b", date: "2026-10-01", drills: { [drillId("mobility")]: [true] } });
-    const sBeast = sess({ id: "c", date: "2026-10-01", beast: { id: "ng-vidar", seconds: 600 } });
-    const sAerob = sess({ id: "d", date: "2026-08-01", drills: { [drillId("aerob")]: [true] } });
-    const y = yearSlots(base([sAerob, sMob, sBeast], plan), plan[0].start).get(plan[0].id)!;
-    expect(y.domain).toBe("aerob");
   });
 });
 

@@ -244,12 +244,19 @@ export function resolveSlot(slot: Slot, p: EquipmentProfile, reduced = false, sw
   };
 }
 
-function collectEmergencyNames(name: string, out: Set<string>, seen: Set<string> = new Set()): void {
+const emergencyMemo = new Map<string, string[]>();
+/** Notfallnamen einer Übung (Katalog ist fest, daher gemerkt) */
+function collectEmergencyNames(name: string, out: Set<string>): void {
+  let hit = emergencyMemo.get(name);
+  if (!hit) { const x = new Set<string>(); walkEmergency(name, x); emergencyMemo.set(name, (hit = [...x])); }
+  for (const n of hit) out.add(n);
+}
+function walkEmergency(name: string, out: Set<string>, seen: Set<string> = new Set()): void {
   if (seen.has(name)) return;
   seen.add(name);
   for (const alt of EXERCISES[name]?.instead ?? []) {
     if (alt.emergency) out.add(alt.name);
-    collectEmergencyNames(alt.name, out, seen);
+    walkEmergency(alt.name, out, seen);
   }
 }
 

@@ -27,6 +27,7 @@ import { NutritionList } from "./Nutrition";
 import { orderTips } from "../engine/nutrition";
 import { bodyweightOf } from "../engine/progression";
 import { slotEligible } from "../engine/sharpen";
+import { dayOptions, setOffDays, setWeekDays, weekDays } from "../engine/weekdays";
 import { RavenBadge, ravenOn } from "./Raven";
 
 type Update = (fn: (s: AppState) => AppState) => void;
@@ -134,10 +135,12 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const remember = (k: FixKey, on: boolean) => sel && update((st) => unpinBeasts(rememberMod(st, block, week, sel.role, sel.day, k, on), weekMatch));
   const mem = sel ? remembered(state, block, sel.role, sel.day) : { short: false, quiet: false, tight: false, gentle: false };
   const skipped = role0?.skipped;
-  const lastOpen = sel ? days.slice(days.findIndex((d) => d.day === sel.day) + 1).filter((d) => !doneRoles.has(d.role) && !focus.roles[d.role]?.skipped).length : 0;
-  const skip = (on: boolean, grow = false, three = false, two = false) => sel && update((st) => unpinBeasts(setSkip(st, block, week, sel.role, on, grow, three, two), weekMatch));
-  // Zwei-Tage-Woche (1.73): nur, solange in der Woche nichts erledigt ist und es noch zwei andere Tage gibt
-  const canTwo = !!sel && focus.two_day?.length === 2 && doneRoles.size === 0 && days.filter((d) => d.role !== sel.role && focus.roles[d.role] && !focus.roles[d.role].optional).length >= 2;
+    // Diese Woche: 2 · 3 · 4 Tage (1.99)
+  const wdays = weekDays(state, block, focus, week);
+  const wcount = wdays.filter((d) => !d.off).length;
+  const wopts = dayOptions(wdays);
+  const setCount = (n: number) => sel && update((st) => unpinBeasts(setWeekDays(st, block, focus, week, n, sel.role), weekMatch));
+  const setOff = (role: string, off: boolean) => update((st) => unpinBeasts(setOffDays(st, block, focus, week, [...wdays.filter((d) => d.off && d.role !== role).map((d) => d.role), ...(off ? [role] : [])]), weekMatch));
   // 4.7 (1.74): aktive Anpassungen klein unter dem Titel, z. B. „Kurz · Rudergerät statt Laufen“
   const modsLabel = [...chips.filter((c) => c.on).map((c) => c.label), ...((hasRun || hasBeast) && runSub ? [`${SUB_LABEL[runSub]} statt Laufen`] : [])].join(" · ");
   const moreActive = sel ? [mods?.skip, profile0 && profile0.id !== sel.profileId, (hasRun || hasBeast) && !!runSub, ...chips.map((c) => c.on)].filter(Boolean).length : 0;
@@ -167,7 +170,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   ) : null;
   // 4.7 (1.74): alles für den Tag in einem Blatt — Heute, Woche, Zurücksetzen
   const heute = canAdjust || state.equipment.length > 1 || hasRun || hasBeast;
-  const woche = canAdjust && !doneRoles.has(sel?.role ?? "");
+  const woche = canAdjust && wopts.length > 1;
   const adjustPanel = adjust && sel ? (
     <div className="card stack adjust-panel" role="region" aria-label="Tag bearbeiten">
       {heute && (
@@ -202,30 +205,14 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
       )}
       {woche && (
         <section className="stack adjust-sec">
-          <span className="field-label">Woche</span>
-          {!doneRoles.has(sel.role) && <div className="day-mods" role="group" aria-label="Ausfall"><button className={`mod-chip ${mods?.skip ? "on" : ""}`} aria-pressed={!!mods?.skip} onClick={() => skip(!mods?.skip, mods?.grow)}>Fällt aus</button></div>}
-          {mods?.skip && (days.length === 4 || mods.two || canTwo) && (
-            <div className="stack">
-              <span className="field-label">Ausgleich</span>
-              <Seg value={mods.two ? "two" : mods.three ? "three" : "dense"} options={[
-                { value: "dense", label: "Wichtigstes verteilen" },
-                ...(days.length === 4 ? [{ value: "three", label: "Diese Woche nur drei Tage" }] : []),
-                ...(canTwo || mods.two ? [{ value: "two", label: "Diese Woche nur zwei Tage" }] : []),
-              ]}
-                onChange={(v) => skip(true, false, v === "three", v === "two")} />
-              <span className="muted small">{mods.two
-                ? "Die Zwei-Tage-Form des Ordens: Alle vier Tage sind zu zwei verdichtet, nur halten, nicht aufbauen. Sie liegt auf den zwei offenen Tagen mit dem größten Abstand, je Tag 45 bis 75 Minuten. Die übrigen Tage fallen aus."
-                : mods.three
-                ? "Wie die Drei-Tage-Form des Ordens: Die Inhalte dieses Tages werden auf die offenen Tage der Woche eingearbeitet, mit Supersets und kürzeren Pausen; bis eine Stunde je Tag, darüber höchstens eine Viertelstunde länger."
-                : "Notfall: Kernübungen wandern auf die Tage danach, jeder Muskel bleibt über der Erhaltung, der Rest entfällt."}</span>
-            </div>
-          )}
-          {mods?.skip && !mods.three && !mods.two && lastOpen > 0 && (
-            <label className="check small">
-              <input type="checkbox" checked={!!mods.grow} onChange={(e) => skip(true, e.target.checked)} />
-              <span>Andere Tage bis +15 Min</span>
-            </label>
-          )}
+          <span className="field-label">Diese Woche</span>
+          <Seg value={String(wcount)} options={wopts.map((n) => ({ value: String(n), label: `${n} ${n === 1 ? "Tag" : "Tage"}` }))} onChange={(v) => setCount(Number(v))} />
+          <div className="day-pick" role="group" aria-label="Trainingstage dieser Woche">
+            {wdays.map((d) => (
+              <button key={d.role} className={`mod-chip ${d.off ? "" : "on"}`} aria-pressed={!d.off} disabled={d.done || (!d.off && wcount <= wopts[0])} title={focus.roles[d.role].name} onClick={() => setOff(d.role, !d.off)}>{d.day}{d.done ? " ✓" : ""}</button>
+            ))}
+          </div>
+          <span className="muted small">{wcount === wdays.length ? "Weniger Zeit? Wähl die Zahl der Tage. Was wegfällt, wird auf die übrigen eingearbeitet." : "Gilt nur für diese Woche. Die Inhalte der freien Tage sind auf die übrigen eingearbeitet, dichter mit Supersets."}</span>
         </section>
       )}
       {changedToday && (
@@ -398,7 +385,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
                 {skipped.note && <div className="muted small">{skipped.note}</div>}
                 {skipped.by && skipped.by !== sel.role
                   ? <button className="btn small" onClick={() => update((st) => unpinBeasts(setSkip(st, block, week, skipped.by!, false), weekMatch))}>Wieder die normale Woche</button>
-                  : <button className="btn small" onClick={() => skip(false)}>Doch trainieren</button>}
+                  : <button className="btn small" onClick={() => setOff(sel.role, false)}>Doch trainieren</button>}
               </div>
             </div>
           ) : sel && profile && future ? (

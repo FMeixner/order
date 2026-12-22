@@ -26,6 +26,8 @@ export interface PerfRow {
   band: Band | null;
   /** Warum keine Norm oder kein Wert */
   why: string | null;
+  /** Schätzung aus dem Puls (1.99, nur VO₂max): Verlauf zwischen den Tests */
+  pulse?: { value: number; date: string; prev: number | null } | null;
   /** Nächster Messpunkt, wenn der Test einer ist */
   due: string | null;
 }
@@ -51,6 +53,15 @@ export const PERF_TESTS: { test: string; name: string; axis: AxisId }[] = [
 
 /** Cooper (1968): VO₂max ≈ (Strecke in m − 504,9) ÷ 44,73 */
 export const vo2FromCooper = (m: number) => (m - 504.9) / 44.73;
+
+/** Pulsverhältnis (Uth et al., 2004): VO₂max ≈ 15,3 × Maximalpuls ÷ Ruhepuls. Der Faktor stammt von gut trainierten Männern,
+    die Schätzung taugt deshalb als Verlauf, nicht als Ersatz für den Test. */
+export const vo2FromPulse = (rest: number, max: number): number | null => (rest >= 30 && rest <= 110 && max >= 120 && max <= 230 && max > rest ? Math.round(15.3 * (max / rest) * 10) / 10 : null);
+export function pulseTrend(state: AppState, today: string): { value: number; date: string; prev: number | null } | null {
+  const xs = (state.pulse ?? []).filter((x) => x.date <= today).sort((a, b) => a.date.localeCompare(b.date)).flatMap((x) => { const v = vo2FromPulse(x.rest, x.max); return v == null ? [] : [{ v, date: x.date }]; });
+  const l = xs[xs.length - 1];
+  return l ? { value: l.v, date: l.date, prev: xs[xs.length - 2]?.v ?? null } : null;
+}
 
 interface Raw { v: number; shown: string; date: string; from: string }
 const last = (state: AppState, id: string, today: string) => valuesOf(state, id).filter((r) => r.date <= today).pop() ?? null;
@@ -130,7 +141,7 @@ export function performanceRows(state: AppState, today: string): { rows: PerfRow
     else if (!raw) why = dueOf(state, test, today) ? "kommt mit dem nächsten Messpunkt" : test === "t-5rm-squat" || test === "t-5rm-push" ? "kommt aus dem Log, sobald die Übung dran war" : test === "t-pushups" || test === "t-pullups" ? "kommt aus dem Log" : "noch kein Messpunkt im Orden";
     const norm = n && raw ? normScore(n, raw.v, bw) : null;
     if (n && raw && !norm) why = "Körpergewicht im Setup eintragen";
-    return { test, name, axis, value: raw?.shown ?? null, date: raw?.date ?? null, from: raw?.from ?? null, norm, band: norm && !norm.noScore ? bandOf(norm.score) : null, why, due: dueOf(state, test, today) };
+    return { test, name, axis, value: raw?.shown ?? null, date: raw?.date ?? null, from: raw?.from ?? null, norm, band: norm && !norm.noScore ? bandOf(norm.score) : null, why, due: dueOf(state, test, today), ...(test === "t-vo2max" ? { pulse: pulseTrend(state, today) } : {}) };
   });
   return { rows, missingProfile: !sex || age == null };
 }

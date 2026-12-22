@@ -23,7 +23,7 @@ function readWatch(k?: string): Watch {
   try { const v = k ? localStorage.getItem(WATCH_KEY(k)) : null; if (v) return JSON.parse(v) as Watch; } catch { /* egal */ }
   return { startedAt: null, done: 0, last: null };
 }
-function BeastTimer({ times, label, saved, steps, rounds, watchKey, title, onSave, onStart }: { times: { seconds: number }[]; label?: string; saved: number | null; steps: BeastStep[]; rounds: number; watchKey?: string; title: string; onSave: (sec: number) => void; onStart?: () => void }) {
+export function BeastTimer({ times, label, saved, steps, rounds, watchKey, title, onSave, onStart }: { times: { seconds: number }[]; label?: string; saved: number | null; steps: BeastStep[]; rounds: number; watchKey?: string; title: string; onSave: (sec: number) => void; onStart?: () => void }) {
   const t = useTimer();
   const [w, setW] = useState<Watch>(() => readWatch(watchKey));
   const put = (nw: Watch) => {

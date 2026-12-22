@@ -39,6 +39,8 @@ Reihenfolge nach Wirkung: A (Cardio-Erhalt) betrifft fast jeden Orden; F (Freela
 
 ## C. Reps for Time
 
+✓ 1.99.0 (`rft.ts`). Freigegeben: Jackknife, Sit-Up, Push-Up, Push-Up (Kneeling), Ring Row, Bodyweight Squat, KB Swing (Vorschlag, Liste prüft Friedrich).
+
 **Zweck:** offene Sätze der Woche ausgleichen; zugleich ein Schnelligkeits-Touchpoint (zwei Speed-Elemente pro Woche sind erwünscht).
 
 - Menge aus den offenen Päckchen der Woche, aufgerundet auf 25 / 50 / 75 / 100 … (Setzung). Beispiel: 4 offene Rumpf-Sätze → „50 Jackknives for time“.
@@ -71,6 +73,8 @@ Rangregel für Pools (ergänzt `docs/POOL-SLOTS.md`): tiefe Dehnung → beidseit
 
 ## G. Orden mittendrin wechseln
 
+✓ 1.99.0 (`switchorder.ts`). Entschieden: Der neue Orden ordnet sich in den laufenden Fokus ein; Wochenzahl und Folgeorden rechnet die App neu, trägt er das Ziel nicht, geht der Fokus mit.
+
 Gegen Program Hopping schützt das Jahresbild; trotzdem kommt das Leben dazwischen, und Ziele ändern sich.
 
 - Im Plan an der laufenden Phase: „Orden wechseln“ mit zwei Wegen:
@@ -79,9 +83,9 @@ Gegen Program Hopping schützt das Jahresbild; trotzdem kommt das Leben dazwisch
 - Technisch: Phase am Stichtag teilen (`stack.ts` kann teilen), zweiter Teil bekommt den neuen Orden.
 - Ein Schritt Reibung statt Sperre: kurze Begründung (Freitext, optional) und ein Hinweis, wie oft im Jahr schon gewechselt wurde. Kein Verbot.
 
-**Offen:** Endet der neue Orden zum alten Enddatum (Rest der Phase, Jahresplan bleibt), oder läuft er seine volle Länge und schiebt die folgenden Phasen?
-
 ## H. Fällt aus und Band zusammenlegen (entschieden, 22.12.2026)
+
+✓ 1.99.0 (`weekdays.ts`).
 
 Das Anpassen-Blatt bekommt „Diese Woche: 2 · 3 · 4 Tage“ (wirkt sofort, verdichtet die offenen Tage nach den bestehenden Regeln); „Fällt aus“ und „Diese Woche nur zwei/drei Tage“ entfallen. Das Band im Setup gilt ab der nächsten Woche (1.88).
 
@@ -90,6 +94,8 @@ Das Anpassen-Blatt bekommt „Diese Woche: 2 · 3 · 4 Tage“ (wirkt sofort, ve
 Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil, Olympic Lifts, Double KB, Anti-Rotation, Sprünge, Push Press, Good Morning, Back Extension). Katalogeinträge erst nach Freigabe.
 
 ## I. Gedankenexperiment Sockel + Fokus (Friedrich, 22.12.2026, offen)
+
+✓ 1.99.0: Skill-Erhalt, Grundmuster, Verdichtung mit Ausgleich der Tage, Sätze je Bewegungsmuster, Schwerpunkt entfernt. Offen: Freelancer (F) und Pool-Slots nach Durchsicht der Tabelle.
 
 **Idee:** Ein Sockel hält alle Fitness-Komponenten auf Erhaltungsniveau. Die übrige Zeit (1–2 Stunden pro Woche) füllt der Fokus der Saison: ein Ziel, bei Hybriden höchstens zwei. Das bisherige Schwerpunkt-Konzept entfällt.
 
@@ -125,7 +131,7 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 
 ## J. Testen, ohne zu testen (Friedrich, 22.12.2026)
 
-✓ 1.97.0: Weitsprung (Trägerübung in 21 von 25 Orden), Crunches, Medizinball als erster Satz einer verwandten Übung (`messkin.ts`). Offen: 500 m Rudern in die kurze harte Einheit des Sockels, Sprint, VO₂max aus dem Puls; Rumpfbeugung im Sockel erhöht die Abdeckung für Crunches.
+✓ 1.97.0: Weitsprung (Trägerübung in 21 von 25 Orden), Crunches, Medizinball als erster Satz einer verwandten Übung (`messkin.ts`). ✓ 1.99.0: 500 m Rudern in der harten Einheit, VO₂max aus dem Puls. Offen: Sprint. Rumpfbeugung im Sockel erhöht die Abdeckung für Crunches.
 
 
 Ziel: Werte aus dem lesen, was ohnehin trainiert wird; eigene Testkarten nur, wo es nicht anders geht.

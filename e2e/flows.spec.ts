@@ -64,19 +64,23 @@ test("Kurz: spontan für heute, als Wochentag merken, kurze Einheit", async ({ p
   expect(Object.values(st.dayFlags ?? {}).filter((f) => f?.short).length).toBe(1);
 });
 
-test("Fällt aus: Woche verdichten, Bericht, doch trainieren", async ({ page }) => {
+test("Diese Woche: 3 Tage, Bericht, Tage antippen, doch trainieren (1.99)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").first().click();
   await page.getByRole("button", { name: "Tag bearbeiten" }).click();
-  await page.getByRole("button", { name: "Fällt aus", exact: true }).click();
+  await page.getByRole("radio", { name: "3 Tage", exact: true }).click();
   await expect(page.getByRole("heading", { name: /fällt aus$/ })).toBeVisible();
   await expect(page.locator(".day-btn").first()).toContainText("fällt aus");
-  await expect(page.getByText("Andere Tage bis +15 Min")).toBeVisible();
+  const chips = page.getByRole("group", { name: "Trainingstage dieser Woche" });
+  const all = await chips.locator("button").count();
+  await expect(chips.locator("button[aria-pressed=false]")).toHaveCount(all - 3);
+  await page.screenshot({ path: "test-results/tage.png", fullPage: true });
   let st = await stored(page);
   expect(Object.values(st.dayAdj ?? {}).some((x) => (x as { skip?: boolean }).skip)).toBe(true);
   await page.getByRole("button", { name: "Doch trainieren" }).click();
   await expect(page.locator(".ex-row").first()).toBeVisible();
+  await page.getByRole("radio", { name: `${all} Tage`, exact: true }).click();
   st = await stored(page);
   expect(Object.values(st.dayAdj ?? {}).some((x) => (x as { skip?: boolean }).skip)).toBe(false);
 });
@@ -542,32 +546,72 @@ test("Hilfe: Abschnitte zu, Suche öffnet Treffer und blendet den Rest aus", asy
   await expect(dlg.locator("details.help-sec[hidden]")).toHaveCount(0);
 });
 
-test("Schwerpunkt: Mülleimer löscht ihn nach Rückfrage nur für heute, der Stift holt ihn zurück (1.67)", async ({ page }) => {
-  await seed(page);
+test("Skill-Karte im Kensei: Mülleimer löscht sie nach Rückfrage nur für heute, der Stift holt sie zurück (1.67, 1.99)", async ({ page }) => {
+  await seed(page, fixture("kensei"));
   await page.goto("./");
-  // Seit 1.71.3 sieht die Schwerpunkt-Karte aus wie ein Messpunkt (kurzer Name, Klasse focus-mod)
-  const cards = page.locator(".focus-mod");
-  let found = false;
-  for (const d of await page.locator(".day-btn").all()) {
-    await d.click();
-    const card = cards.first();
-    if (await card.count()) { await card.click(); found = true; break; }
-  }
-  expect(found).toBe(true);
+  await page.locator(".day-btn").first().click();
+  const part = page.locator(".part", { hasText: "Skill" });
+  await expect(part.first()).toBeVisible();
+  await part.first().locator(".ex-row").first().click();
   await page.getByRole("button", { name: "Für heute löschen", exact: true }).first().click();
-  await expect(page.getByText("Sicher, dass du dieses Element aus dem heutigen Training löschen willst?")).toBeVisible();
   await page.getByRole("button", { name: "Ja", exact: true }).click();
-  await expect(cards).toHaveCount(0);
   const st = await stored(page);
-  expect(st.plan.some((b: { sharpen?: string }) => b.sharpen === "off")).toBe(false);
   expect(Object.values(st.dropToday ?? {}).flat()).toContain("slot");
-  // Grüner Punkt am Stift (1.74), dort wiederherstellen
   await expect(page.locator(".adjust-btn .dot-changed")).toBeVisible();
   await page.locator(".adjust-btn").click();
   await page.getByRole("button", { name: /Heutigen Trainingstag wiederherstellen/ }).click();
-  await expect(cards.first()).toBeVisible();
   await expect(page.locator(".adjust-btn .dot-changed")).toHaveCount(0);
 });
+
+test("Orden wechseln: Vorschau alt und neu, erst Übernehmen ändert den Plan (1.99)", async ({ page }) => {
+  const st = fixture("slayer");
+  await seed(page, st);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Jahr", exact: true }).click();
+  await page.locator(".sc-name").first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Orden wechseln" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.locator(".sc-alt").first().click();
+  await expect(dlg.getByText("Neu", { exact: true })).toBeVisible();
+  expect((await stored(page)).plan.length).toBe(1);
+  await page.screenshot({ path: "test-results/switch.png", fullPage: true });
+  await dlg.getByRole("button", { name: "Übernehmen" }).click();
+  const s = await stored(page);
+  expect(s.plan.length).toBeGreaterThan(1);
+  expect(s.orderSwitches?.length).toBe(1);
+  expect(s.plan[0].focusId).toBe("slayer");
+});
+
+test("Reps for Time: Uhr, Zeit eintragen, unsauber zählt nicht als Bestzeit; Stand zeigt Muster und Puls (1.99)", async ({ page }) => {
+  const st = fixture("slayer");
+  await seed(page, st);
+  await page.goto("./");
+  let found = false;
+  for (const d of await page.locator(".day-btn").all()) {
+    await d.click();
+    const row = page.locator(".ex-row", { hasText: "auf Zeit" });
+    if (await row.count()) { await row.first().click(); found = true; break; }
+  }
+  expect(found).toBe(true);
+  await page.locator(".card", { hasText: "Reps for Time" }).getByPlaceholder("oder mm.ss").fill("3.10");
+  await page.locator(".card", { hasText: "Reps for Time" }).getByPlaceholder("oder mm.ss").press("Enter");
+  await page.screenshot({ path: "test-results/rft.png", fullPage: true });
+  let s = await stored(page);
+  expect(Object.values(s.rftTimes ?? {}).flat()[0]?.seconds).toBe(190);
+  await page.locator(".card", { hasText: "Reps for Time" }).getByRole("radio", { name: "Nein", exact: true }).click();
+  s = await stored(page);
+  expect(Object.values(s.rftTimes ?? {}).flat()).toHaveLength(0);
+  await page.getByRole("button", { name: "Stand", exact: true }).click();
+  await page.getByRole("button", { name: /Sätze diese Woche/ }).click();
+  await expect(page.getByText("Drücken waagerecht")).toBeVisible();
+  await page.getByText("Verlauf aus dem Puls schätzen").click();
+  await page.getByLabel("Ruhepuls").fill("52");
+  await page.getByLabel("Maximalpuls").fill("186");
+  await page.getByLabel("Maximalpuls").locator("xpath=..").getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByText(/Aus dem Puls ≈ 54,7/)).toBeVisible();
+  await page.screenshot({ path: "test-results/stand.png", fullPage: true });
+});
+
 test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile mit //", async ({ page }) => {
   const f = fixture("slayer");
   await seed(page, { ...f, user: { ...f.user, bodyweight: 85 }, swaps: { "w-do-6a:g": "Side Hyperextension" },
@@ -610,7 +654,7 @@ test("Training per Griff umsortieren gilt nur für diese Einheit (1.89)", async 
   await expect(rows.first()).toBeVisible();
   const before = await rows.locator(".ex-row").allInnerTexts();
   const grip = rows.nth(1).locator(".drag-grip");
-  await rows.first().scrollIntoViewIfNeeded();
+  await rows.nth(1).evaluate((e) => e.scrollIntoView({ block: "center" }));
   const from = await grip.boundingBox();
   const to = await rows.first().boundingBox();
   await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);

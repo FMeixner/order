@@ -12,7 +12,7 @@ describe("Superset aus zwei festen Geräten", () => {
     const base: AppState = { ...emptyState(), onboarded: true, equipment: [gym], schedule: { Mo: "g", Di: "g", Do: "g", Fr: "g" },
       plan: [{ id: "b1", focusId: "assassin", label: "", start: "2026-09-28", end: "2026-12-06", load: "medium", travel: false }] };
     const items = (st: AppState) => collectItems({ state: st, block: st.plan[0], focus: focusFor(st, st.plan[0], 1)!, week: 1, roleKey: "kraft_a", profile: gym, date: "2026-10-19", reduced: false } as never);
-    const sup = (st: AppState) => items(st).filter((i) => i.block.type === "superset").length;
+    const sup = (st: AppState) => items(st).filter((i) => i.block.type === "superset" && !i.block.keep).length;
     expect(FOCUS_BY_ID.assassin.roles.kraft_a.blocks.some((b) => b.type === "superset")).toBe(true);
     expect(sup(base)).toBe(1);
     const swapped: AppState = { ...base, swaps: { [swapKey("kb-2c", "g")]: "Leg Extension" } };

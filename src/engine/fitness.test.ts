@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { EQUIPMENT_PRESETS, emptyState } from "../store";
+import { emptyState } from "../store";
 import type { AppState, Feedback, PlanBlock, Session } from "../types";
-import { checkpointDue, checkpointRelease, liftStand, loggedPacket, repEquivalent, repStand, saveCheckpoint } from "./fitness";
+import { checkpointDue, liftStand, loggedPacket, repEquivalent, repStand, saveCheckpoint } from "./fitness";
 import { packetSize } from "./dose";
-import { pinAutoSlots, slotsFor } from "./sharpen";
 
 const sess = (date: string, entries: [string, { reps: number; weight?: number }[], Feedback?][]): Session => ({
   id: date, date, blockId: "b", focusId: "slayer", week: 1, role: "kraft_a", profileId: "g", done: true, drills: {},
@@ -45,7 +44,7 @@ describe("Laufender Stand aus dem Log (1.47)", () => {
   });
 });
 
-describe("Checkpoints und Freigabe des Schwerpunkts (1.47)", () => {
+describe("Checkpoints (1.47)", () => {
   const b: PlanBlock = { id: "b1", focusId: "knight", label: "", start: "2026-09-01", end: "2026-12-31", load: "medium", travel: false };
   it("fällig ab vier Wochen in der Phase, dann alle vier Wochen", () => {
     const st = base([]);
@@ -55,23 +54,5 @@ describe("Checkpoints und Freigabe des Schwerpunkts (1.47)", () => {
     expect(checkpointDue(st2, b.start, "power", "2026-10-10")).toBe(false);
     expect(checkpointDue(st2, b.start, "power", "2026-10-27")).toBe(true);
     expect(checkpointDue(st, b.start, "aerob", "2026-12-01")).toBe(false);
-  });
-  it("zweimal in Folge besser als die Testwoche: Bereich frei, der nächste rückt nach", () => {
-    const g = { ...EQUIPMENT_PRESETS[0].make(), id: "g" };
-    let st: AppState = { ...base([]), equipment: [g], schedule: { Mo: "g", Di: "g", Do: "g", Fr: "g" } as AppState["schedule"], plan: [{ ...b, sharpenAuto: { domain: "power", purpose: "defizit", reason: "x" } }],
-      tests: { "t-broad": [{ date: "2026-08-25", blockId: "t", value: 200, raw: "200" }] } };
-    expect(slotsFor(st, st.plan[0]).s1.domain).toBe("power");
-    st = saveCheckpoint(st, "t-broad", b.id, 210, "210", "2026-09-29");
-    expect(checkpointRelease(st, b.id, b.start, "power")).toBeNull();
-    st = saveCheckpoint(st, "t-broad", b.id, 214, "214", "2026-10-27");
-    expect(checkpointRelease(st, b.id, b.start, "power")).toMatch(/zweimal in Folge/);
-    const next = pinAutoSlots(st, "2026-10-28")!;
-    expect(next.plan[0].sharpenReleased).toEqual(["power"]);
-    expect(next.plan[0].sharpenAuto?.domain).not.toBe("power");
-    expect(slotsFor(next, next.plan[0]).s1.domain).not.toBe("power");
-    // innerhalb des Messfehlers: bleibt
-    let flat = saveCheckpoint({ ...st, checkpoints: {} }, "t-broad", b.id, 203, "203", "2026-09-29");
-    flat = saveCheckpoint(flat, "t-broad", b.id, 204, "204", "2026-10-27");
-    expect(checkpointRelease(flat, b.id, b.start, "power")).toBeNull();
   });
 });

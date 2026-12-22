@@ -32,11 +32,11 @@ describe("Phase einfrieren", () => {
     const b = { ...p[0], sharpen: "off", frozen: { at: "2026-09-28", foci: { assassin: old } } };
     const f = focusFor({ ...s, plan: [b, p[1]] }, b, 2)!;
     // Bestien setzt die Woche (Cardio-Erhalt und zweite Bestie, 1.96); gezählt wird der Orden selbst
-    expect(f.roles.arme_schultern.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(3);
+    expect(f.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(3);
     expect(newerFocus(b)).toBe(true);
     const nb = refreeze(b, "2026-10-07");
     expect(newerFocus(nb)).toBe(false);
-    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(FOCUS_BY_ID.assassin.roles.arme_schultern.blocks.filter((x) => x.type !== "beast").length);
+    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(FOCUS_BY_ID.assassin.roles.arme_schultern.blocks.filter((x) => x.type !== "beast").length);
   });
   it("Medley: die Orden der Rotation werden mit eingefroren", () => {
     const s = state();

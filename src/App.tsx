@@ -1,5 +1,5 @@
+import { SwitchOrder } from "./ui/SwitchOrder";
 import { skillsToAdd } from "./engine/stars";
-import { pinAutoSlots, unpinAutoSlots } from "./engine/sharpen";
 import { fillKlammern, gymDaysOf } from "./engine/klammer";
 import { useEffect, useRef, useState } from "react";
 import { autoBackup } from "./backup";
@@ -14,7 +14,7 @@ import { PlanList } from "./ui/PlanEditor";
 import { yearAimOf } from "./ui/SectionsCard";
 import { YearWizard } from "./ui/YearWizard";
 import { addDays, freezePlan, setOrderNames, trainingDays } from "./engine/plan";
-import { deficitsBefore, deficitWeights, slotsFor } from "./engine/sharpen";
+import { deficitsBefore, deficitWeights } from "./engine/sharpen";
 import { residualClocks } from "./engine/residual";
 import { steerWeights } from "./engine/steer";
 import { Setup } from "./ui/Setup";
@@ -43,10 +43,6 @@ export default function App() {
   // Jahreszeit des Designs (1.69): Winter oder Sommer, Wechsel an der Ordensgrenze nahe Frühlings- und Herbstanfang
   const season = seasonOf(state.plan, isoDate(new Date()));
   useEffect(() => { document.documentElement.dataset.season = season; }, [season]);
-  // Einmalig: festgeschriebene Schwerpunkte, die „Automatisch“ entsprechen, wieder automatisch
-  useEffect(() => { if (!state.autoSlots) update((s) => unpinAutoSlots(s)); }, [state.autoSlots]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Laufende Phase: automatische Schwerpunkt-Wahl festhalten (1.47), damit sie nicht mitten in der Phase springt
-  useEffect(() => { const next = pinAutoSlots(state); if (next) update((s) => pinAutoSlots(s) ?? s); }, [state.plan, state.checkpoints]);
   // Phasen ohne Fokus bekommen ihn aus der Hauptachse ihres Ordens (1.71.4)
   useEffect(() => { if (fillKlammern(state.plan)) update((s) => { const p = fillKlammern(s.plan); return p ? { ...s, plan: p } : s; }); }, [state.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   // Skill-Sterne (1.51): Was das Log neu verdient, setzt die passenden Können-Häkchen (nie entfernt)
@@ -80,7 +76,7 @@ export default function App() {
   const today = isoDate(new Date());
   const transition = pendingTransition(state, today);
   const [transitionDismissed, setTransitionDismissed] = useState<string | null>(null);
-  // Allrounder: Defizite der letzten Testwoche für Blockfolge und Schwerpunkt-Slot
+  // Allrounder: Defizite der letzten Testwoche für die Blockfolge
   const src = deficitsBefore(state, addDays(today, 1)); // 1.76: Allrounder/Spezialist entfällt, Testdefizite zählen immer
   const deficits = src ? deficitWeights(src.list) : [];
   const deficitNames = src?.list.map((d) => d.name) ?? [];
@@ -112,10 +108,11 @@ export default function App() {
                 <button className="btn primary" onClick={() => setWizard(0)}>Jahr planen</button>
               </div>
               <PlanList plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
-                deficits={deficits} deficitNames={deficitNames} slotInfo={(b) => slotsFor(state, b)} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
+                deficits={deficits} deficitNames={deficitNames} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
                 net={<YearNetCard state={state} today={today} compact />}
                 onKlammer={() => setWizard(2)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}
                 ideas={state.ideas ?? []} onIdeas={(ideas) => update((s) => ({ ...s, ideas }))}
+                switcher={(b, close) => <SwitchOrder state={state} update={update} block={b} today={today} opts={{ aim: yearAimOf(state, deficits), deficits, steer }} onClose={close} />}
                 onChange={(plan) => update((s) => ({ ...s, plan }))} />
             </div>
           )}

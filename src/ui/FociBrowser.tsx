@@ -1,3 +1,5 @@
+import { plannedSets } from "../engine/patterns";
+import { PatternRows } from "./Patterns";
 import { ORDER_CLASS_LABEL } from "../types";
 import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
@@ -105,6 +107,10 @@ export function FocusDetail({ f, profile, skills, days }: { f: Focus; profile?: 
           </Collapse>
         );
       })}
+      {!f.medley && <Collapse title="Sätze je Bewegungsmuster" meta="pro Woche">
+        <div className="stack"><PatternRows planned={plannedSets(roles.flatMap((rk) => sf.roles[rk].blocks.filter((b) => !b.rotation || b.rotation === "A")))} />
+          <p className="muted small">Nur der Orden selbst. Fehlt ein Grundmuster, ergänzt es die App in deiner Woche mit zwei Sätzen.</p></div>
+      </Collapse>}
       <Collapse title="Mehr zum Orden">
         <div className="stack">
           <p>{f.description}</p>

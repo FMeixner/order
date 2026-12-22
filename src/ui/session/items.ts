@@ -6,8 +6,8 @@ import { speedCardView, type SpeedCardView } from "../../engine/speed";
 import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
-import { blockSeconds } from "../../engine/duration";
-import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isRaised, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills, weekdayOf } from "../../engine/plan";
+import { blockSeconds, estimateRole } from "../../engine/duration";
+import { affectDowngrade, asWeaponBlock, CLASS_ORDER, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isRaised, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills, weekdayOf } from "../../engine/plan";
 import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
 import { loadScale } from "../../engine/loads";
 import { specialMessDue } from "../../engine/messpunkte";
@@ -17,12 +17,12 @@ import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, 
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
 import { focusForCached, guidedLevel } from "../../engine/weekplan";
 import { boostOf, runSubOf, type SessionCtx, sessionId, skillSet } from "./ctx";
+import { RFT_MAX_DAY, rftDay, rftFor, type Rft } from "../../engine/rft";
 import { type CardioSub, SUB_EXERCISE } from "../../engine/cardio";
-import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string; /** Der Messpunkt ersetzt den ersten Satz dieser Übung (1.97) */ messFor?: string; /** Er steht als einzelner Satz davor, die Übung bleibt vollständig (Kontrastpaar, 1.98) */ messFree?: boolean }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string; /** Der Messpunkt ersetzt den ersten Satz dieser Übung (1.97) */ messFor?: string; /** Er steht als einzelner Satz davor, die Übung bleibt vollständig (Kontrastpaar, 1.98) */ messFree?: boolean; /** Reps for Time (1.99): letztes Element des Tages */ rft?: Rft }
 
 /** Stabiler Schlüssel einer Übungskarte (1.89, Reihenfolge per Ziehen): Slot-Ids, Bestien-Block, sonst Modul */
 export function itemKey(it: Item, i: number): string {
@@ -37,7 +37,7 @@ export function itemKey(it: Item, i: number): string {
   return `i${i}`;
 }
 
-/** Schwerpunkt-Slot oder „Mehr vom Ordensziel“ (beides module/sharpen) */
+/** Skill-Karte des Ordens oder auslaufender Schwerpunkt (module/sharpen) */
 export const isSlotBlock = (b: Block) => b.type === "module" && b.module === "sharpen";
 /** Für heute gelöscht (1.67): Teile dieser Einheit, die heute nicht kommen */
 export const dropsOf = (state: Pick<AppState, "dropToday">, sid: string): Set<string> => new Set(state.dropToday?.[sid] ?? []);
@@ -56,8 +56,14 @@ const kinIndex = (it: Item, test: string): number => it.mess ? -1 : it.resolved.
 /** Grundlageneinheit, die der Cooper-Test in der Messwoche ersetzen darf (1.95): Fahrtspiel des Cardio-Erhalts, ruhige Bestie, ruhiger oder langer Lauf */
 export const isEnduranceUnit = (b: Block): boolean =>
   (b.type === "beast" && (!!b.cardioKeep || b.pace === "easy")) || (b.type === "module" && b.module === "run" && ["ruhig", "grundlage", "lang"].includes(b.variant));
+/** Platz für den Ausdauer-Messpunkt ohne Grundlageneinheit (1.99, King, Conqueror, Gladiator): ein längerer Intervall- oder
+    Laufblock. Der Test steht davor, der Block läuft halb. */
+export const isEnduranceSpare = (b: Block): boolean =>
+  b.type === "single" && ((b.slot.kind === "interval" && !!b.slot.interval && (b.slot.interval.rounds * (b.slot.interval.work + b.slot.interval.rest)) / 60 >= 10) || (b.slot.kind === "timer" && (b.slot.minutes ?? 0) >= 15));
+const halfSpare = (b: Block): Block => (b.type !== "single" ? b : b.slot.kind === "timer" ? { ...b, slot: { ...b.slot, minutes: Math.max(5, Math.round((b.slot.minutes ?? 15) / 2 / 5) * 5), note: "Heute kürzer, der Test davor zählt mit." } }
+  : { ...b, slot: { ...b.slot, interval: { ...b.slot.interval!, rounds: Math.max(2, Math.ceil(b.slot.interval!.rounds / 2)) }, name: b.slot.name, note: `Heute nur ${Math.max(2, Math.ceil(b.slot.interval!.rounds / 2))} Runden, der Test davor zählt mit.` } });
 /** „Doch die Grundlage“ (1.95): abgewählter Cooper-Test für diesen Block und diese Einheit */
-export const cooperKey = (sid: string, b: Block) => `${sid}|${b.type === "beast" ? b.id : b.type === "module" ? `run:${b.variant}` : "x"}|cooper`;
+export const cooperKey = (sid: string, b: Block) => `${sid}|${b.type === "beast" ? b.id : b.type === "module" ? `run:${b.variant}` : b.type === "single" ? b.slot.id : "x"}|cooper`;
 
 /** Isolationsübung (1.49): höchstens ein Muskel — wie halfOf in warmup.ts, nur andersherum */
 export const isIsolation = (name: string) => Object.keys(musclesOf(name)).length < 2;
@@ -76,6 +82,7 @@ function slotsOf(b: Block, ctx: SessionCtx, dropped: string[] = []): Resolved[] 
     // Kataloglücke sichtbar machen, aber niemals eine nicht verfügbare Übung als aktive Karte zeigen.
     if (!res) { if ((s.kind ?? "strength") === "strength") dropped.push(s.name); return null; }
     if (res.missingEquipment && (res.kind ?? "strength") === "strength" && isIsolation(res.name)) { dropped.push(res.name); return null; }
+    if ("keep" in b && b.keep === "skill") return res;
     // Grenze erreicht: dieselbe Übung mit Zusatzlast
     return loadPhase(res, ctx.state.slots[res.key], ctx.profile);
   };
@@ -150,8 +157,6 @@ export function collectItems(ctx: SessionCtx): Item[] {
     return { block: b, resolved: [], beast: pickBeast(b, { blockId: ctx.block.id, week: ctx.week, profile: ctx.profile, state: ctx.state, reduced: ctx.reduced, downgrade: !!ctx.focus.affect_rule && affectDowngrade(ctx.state), boost: boostOf(ctx) }) };
   };
   const otherItem = (b: Block): Item => {
-    // Mehr vom Ordensziel: nur, wenn es kein Junk-Volumen wäre (sonst fällt der Platzhalter weg)
-    if (isFillMarker(b)) { const g = goalFill(ctx, b); return g ? { ...g.item, fill: g.title } : { block: b, resolved: [] }; }
     // Kensei-Speed-Pilot (1.83): Domäne und Fallback werden erst hier gegen das echte Tagesprofil aufgelöst.
     if (b.type === "module" && b.module === "sharpen" && b.variant === "speed" && b.speedDomain) {
       const speed = speedCardView(ctx.state, ctx.block, ctx.week, ctx.roleKey, b, ctx.profile, ctx.reduced || !!b.short);
@@ -206,11 +211,16 @@ export function collectItems(ctx: SessionCtx): Item[] {
   const coop = specialMessDue(ctx.state, ctx.profile, ctx.date, "endurance", { sid: sid0 });
   if (coop) {
     // Test plus Grundlage (1.96): der Messpunkt steht davor, die Grundlage wird kürzer, das Wochenvolumen bleibt
-    const i = all.findIndex((it) => isEnduranceUnit(it.block) && !ctx.state.beastMess?.[cooperKey(sid0, it.block)]);
+    // Ohne Grundlage in der ganzen Woche: der längste Intervall- oder Laufblock macht Platz (1.99)
+    const open = (it: Item) => !ctx.state.beastMess?.[cooperKey(sid0, it.block)];
+    const none = !dayRoleMap(ctx.state, ctx.block, ctx.focus, ctx.week).some((d) => ctx.focus.roles[d.role]?.blocks.some(isEnduranceUnit));
+    const spare = none ? all.map((it, k) => ({ k, it })).filter(({ it }) => isEnduranceSpare(it.block) && open(it)).sort((a, b) => blockSeconds(b.it.block, ctx.profile) - blockSeconds(a.it.block, ctx.profile))[0]?.k ?? -1 : -1;
+    const own = all.findIndex((it) => isEnduranceUnit(it.block) && open(it));
+    const i = own >= 0 ? own : spare;
     if (i >= 0) {
       const b = all[i].block;
       const short: Block | null = b.type === "beast" ? { ...b, id: `${b.id}-test`, classes: ["bestie"], testShort: true, cardioKeep: b.cardioKeep ?? true }
-        : b.type === "module" ? { ...b, short: true } : null;
+        : b.type === "module" ? { ...b, short: true } : b.type === "single" ? halfSpare(b) : null;
       const rest = short ? (short.type === "beast" ? { ...beastItem(short), ...(cardio ? { cardio } : {}) } : otherItem(short)) : all[i];
       all.splice(i, 1, { block: b, resolved: [], mess: coop.id }, rest);
     }
@@ -218,7 +228,14 @@ export function collectItems(ctx: SessionCtx): Item[] {
   const row = specialMessDue(ctx.state, ctx.profile, ctx.date, "beast", { sid: sid0 });
   if (row && ctx.state.messLater?.[row.id] !== ctx.date) {
     const i = all.findIndex((it) => it.block.type === "beast" && !it.block.cardioKeep && !it.pulse && !it.mess && it.beast);
-    if (i >= 0) all.splice(i, 0, { block: all[i].block, resolved: [], mess: row.id });
+    if (i >= 0) {
+      // Teil der harten Einheit (1.99): Der Test zählt mit, die Bestie danach ist eine Klasse kürzer (eine Plage bleibt, wie sie ist)
+      const b = all[i].block as Extract<Block, { type: "beast" }>;
+      const lower = CLASS_ORDER[Math.max(0, Math.min(...(b.classes?.length ? b.classes : (["bestie"] as BeastClass[])).map((c) => CLASS_ORDER.indexOf(c))) - 1)];
+      const long = (all[i].beast?.minutes ?? 0) > 10.5 && !b.pool?.length;
+      const after = long ? { ...beastItem({ ...b, id: `${b.id}-row`, classes: [lower], hardKeep: true }), ...(cardio ? { cardio } : {}) } : all[i];
+      all.splice(i, 1, { block: b, resolved: [], mess: row.id }, after.beast ? after : all[i]);
+    }
   }
   // Erst geführt tauschen, dann Supersets prüfen (1.51.7): sonst landeten zwei Maschinen im Superset
   // Phase mit hoher Alltagslast: etwa die Hälfte aller Übungen geführt (schon geführte zählen mit), sofern das Profil Maschinen oder Kabel hat
@@ -246,7 +263,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     // Gemeinsame Weste (1.52): Laufen alle Teile noch ohne Weste, kommt sie für alle, sobald jeder mit ihr auf seiner
     // Mindestzahl landet (Kraft 4, Hypertrophie 6, kleine Muskeln 8) — sonst für keinen. Gewicht aus der Ausrüstung.
     const bw = bodyweightOf(ctx.state);
-    if (b.type === "superset" && vest === 0 && bw && loadScale(ctx.profile, "plate") && it.resolved.every((r) => r.kind === "strength" && EXERCISES[r.name]?.weighted && EXERCISES[r.name]?.equip === "bodyweight")) {
+    if (b.type === "superset" && !b.keep && vest === 0 && bw && loadScale(ctx.profile, "plate") && it.resolved.every((r) => r.kind === "strength" && EXERCISES[r.name]?.weighted && EXERCISES[r.name]?.equip === "bodyweight")) {
       const kg = vestKg(ctx.profile);
       const plan = it.resolved.map((r) => {
         const st = ctx.state.slots[r.key];
@@ -300,7 +317,13 @@ export function collectItems(ctx: SessionCtx): Item[] {
     split.splice(i, 0, { block: it.block, resolved: [], mess: d.id, messFor: name, ...(free ? { messFree: true } : {}) });
     break;
   }
-  const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);
+  // Reps for Time (1.99): offene Sätze der Woche, immer zuletzt. Angefangenes bleibt, wie es war.
+  const rft = cur?.rft ?? (!done && !dropsOf(ctx.state, sid0).has("rft") && !ctx.reduced && !mods.short && !mods.gentle && !mods.skip && !isDeloaded(ctx.state, ctx.block, ctx.week) && !ctx.focus.medley
+    && !(ctx.dayDate && ctx.dayDate > ctx.date)
+    && rftDay(ctx.state, ctx.block, ctx.week, (r, day) => { const m = dayMods(ctx.state, ctx.block, ctx.week, r, day); return m.short || m.gentle || m.skip; }) === ctx.roleKey
+    && estimateRole(role, ctx.profile, ctx.state.user, ctx.week).total <= RFT_MAX_DAY ? rftFor(ctx.state, ctx.block, ctx.week, ctx.roleKey, ctx.profile, at) : null);
+  if (rft) split.push({ block: { type: "single", slot: { id: "rft", name: rft.name } as Slot, keep: "rft" }, resolved: [], rft });
+  const items: Item[] = split.filter((it) => it.rft || it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);
   return items;
 }
 
@@ -376,7 +399,7 @@ function skillItems(ctx: SessionCtx, b: Block, dayDims?: StarDim[]): Item[] {
     // Kurz (1.51.7): ein Satz statt zwei. Manuell vertieft (1.82): drei statt zwei, kein Zusatzblock.
     return x && sl ? { d, x, s: short ? { ...sl, sets: 1 } : deep ? { ...sl, sets: 3 } : sl } : null;
   };
-  const title = (ps: { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>> }[]) => `Schwerpunkt: Skill · ${ps.map(({ d, x }) => `${starLine(d, lv[d])} → ${x.crit.name}`).join(" · ")}`;
+  const title = (ps: { d: StarDim; x: NonNullable<ReturnType<typeof practiceFor>> }[]) => `Skill · ${ps.map(({ d, x }) => `${starLine(d, lv[d])} → ${x.crit.name}`).join(" · ")}`;
   const day = (dayDims ?? []).filter((d) => lv[d] < maxStar(d)).slice(0, 2);
   if (day.length) {
     return day.map(pick).filter((p): p is NonNullable<ReturnType<typeof pick>> => !!p).flatMap((p) => {

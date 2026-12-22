@@ -600,7 +600,8 @@
     "equip": "skill"
   },
   "Bodyweight Squat": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "forTime": true
   },
   "Box Jump": {
     "equip": "bodyweight",
@@ -1428,6 +1429,7 @@
   },
   "Jackknife": {
     "equip": "bodyweight",
+    "forTime": true,
     "desc": "Rückenlage, Arme über den Kopf und Beine gestreckt; beide gleichzeitig anheben und in der Mitte treffen, kontrolliert zurücklegen."
   },
   "BB Bench Press (Incline)": {
@@ -1684,6 +1686,7 @@
   },
   "KB Swing": {
     "equip": "kettlebell",
+    "forTime": true,
     "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen.",
     "axes": {
       "schnellkraft": 0.5,
@@ -1792,7 +1795,8 @@
     "desc": "Oberarm am Körper, Ellbogen 90°, Schwert oder Stock waagerecht in der Hand. Den Unterarm nach außen drehen, Ellbogen bleibt am Körper, langsam zurück. Für die Rotatorenmanschette; mit Handgelenkgewicht schwerer."
   },
   "Push-Up (Kneeling)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "forTime": true
   },
   "L-Sit": {
     "equip": "bodyweight"
@@ -2141,6 +2145,7 @@
   },
   "Push-Up": {
     "equip": "bodyweight",
+    "forTime": true,
     "weighted": true
   },
   "Push-Up und Pull-Up Leiter": {
@@ -2216,6 +2221,7 @@
   },
   "Ring Row": {
     "equip": "bodyweight",
+    "forTime": true,
     "weighted": true,
     "needs": [
       "sling"
@@ -2587,7 +2593,8 @@
     }
   },
   "Sit-Up": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "forTime": true
   },
   "Skin the Cat": {
     "equip": "bodyweight",

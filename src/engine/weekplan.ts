@@ -16,12 +16,15 @@ import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, block
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
-import { dayMods, remembered } from "./dayadj";
+import { dayMods, remembered, withDay } from "./dayadj";
 import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
-import { cardioKeepShape } from "./cardiokeep";
+import { cardioKeepShape, cardioTargets } from "./cardiokeep";
 import { powerKeepShape } from "./powerkeep";
 import { hardKeepShape } from "./hardkeep";
+import { skillKeepShape } from "./skillkeep";
+import { baseKeepShape } from "./basekeep";
+import { condenseShape, longestDay, type DenseDay } from "./condense";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
 const est = (r: Role) => planMinutes(r) - 2;
@@ -239,6 +242,8 @@ function reentryShape(state: AppState, b: PlanBlock, week: number, f: Focus): Fo
   return { ...f, roles: { ...f.roles, ...half.roles } };
 }
 
+/** Lief diese Einheit in der Zwei-Tage-Form? */
+const ranTwo = (s: { plan?: Role }) => !!s.plan?.note?.startsWith("Diese Woche nur zwei Tage");
 /** Ist in Woche `week` „Diese Woche nur zwei Tage“ eingestellt? Liefert die Rolle, an der es hängt. */
 export function twoDayBy(state: Pick<AppState, "dayAdj">, b: PlanBlock, week: number): string | null {
   const pre = `${b.id}:${week}:`;
@@ -251,13 +256,16 @@ export function twoDayBy(state: Pick<AppState, "dayAdj">, b: PlanBlock, week: nu
     zwei bleiben. */
 export function twoDayPick(state: AppState, b: PlanBlock, week: number, f: Focus, by: string, today = isoDate(new Date())): { role: string; day: Weekday }[] {
   const days = dayRoleMap(state, b, f, week);
-  const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+  // Der erste der zwei Tage, schon erledigt (1.99), bleibt einer der zwei
+  const ran = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && ranTwo(x)).map((x) => x.role));
+  const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !ranTwo(x)).map((x) => x.role));
   const open = days.filter((d) => d.role !== by && f.roles[d.role] && !f.roles[d.role].optional && !done.has(d.role)
     && !(state.dayAdj?.[`${b.id}:${week}:${d.role}`]?.skip) && !inReentry(state, dayDate(b, week, d.day)));
   const ahead = open.filter((d) => dayDate(b, week, d.day) >= today);
-  const pool = ahead.length >= 2 ? ahead : open;
+  const pool = ran.size ? open : ahead.length >= 2 ? ahead : open;
   let best: [number, number] | null = null;
   for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) {
+    if ([...ran].some((r) => r !== pool[i].role && r !== pool[j].role)) continue;
     const gap = WEEKDAYS.indexOf(pool[j].day) - WEEKDAYS.indexOf(pool[i].day);
     if (!best || gap > WEEKDAYS.indexOf(pool[best[1]].day) - WEEKDAYS.indexOf(pool[best[0]].day)) best = [i, j];
   }
@@ -270,7 +278,7 @@ export function twoDayPick(state: AppState, b: PlanBlock, week: number, f: Focus
 function twoDayWeek(state: AppState, b: PlanBlock, week: number, f: Focus, two: Role[]): Focus | null {
   const by = twoDayBy(state, b, week);
   if (!by || two.length !== 2 || !f.roles[by]) return null;
-  if (state.sessions.some((x) => x.blockId === b.id && x.week === week && x.done)) return null;
+  if (state.sessions.some((x) => x.blockId === b.id && x.week === week && x.done && !ranTwo(x))) return null;
   const pick = twoDayPick(state, b, week, f, by);
   if (pick.length !== 2) return null;
   const days = dayRoleMap(state, b, f, week);
@@ -574,19 +582,47 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Läuft nach der Verdichtung, damit der Schonend-Tag nichts aufnimmt; Entlastung und Wiedereinstieg laufen vorher.
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
+  // Tage für Supersets und Ausgleich (1.99); Kurz, Leise, Schonend, Wiedereinstieg und Erledigtes aus älteren Fassungen bleiben fest
+  const ranOld = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !x.plan?.even).map((x) => x.role));
+  const denseDays = (x: Focus): DenseDay[] => dayRoleMap(state, b, x, week).flatMap((d) => {
+    const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
+    const m = dayMods(state, b, week, d.role, d.day);
+    return p0 ? [{ role: d.role, day: d.day, profile: withDay(p0, m), fixed: ranOld.has(d.role) || m.short || m.quiet || m.gentle || m.skip || inReentry(state, dayDate(b, week, d.day)) }] : [];
+  });
+  const evenWeek = !isDeloaded(state, b, week) && !(week === 1 && b.start !== mondayOf(b.start));
   // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
   // Nicht in Entlastungs- und Zwei-Tage-Wochen; nur offene Tage ohne Kurz, Leise, Schonend oder Ausfall.
   if (!twoWeek && !isDeloaded(state, b, week)) {
-    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
+    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !x.plan?.even).map((x) => x.role));
+    // Ein erledigter Tag aus dieser Rechnung zählt, als stünde er noch an (1.99): Die Woche bleibt, wie sie geplant war, und
+    // Fahrtspiel, Sprünge oder Grundmuster kommen nicht an einem anderen Tag noch einmal. Ältere Fassungen (ohne `even`)
+    // zählen so, wie sie liefen.
+    const older = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan && !x.plan.even && shaped.roles[x.role]);
+    if (older.length) shaped = { ...shaped, roles: { ...shaped.roles, ...Object.fromEntries(older.map((x) => [x.role, x.plan!])) } };
     const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
-      return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
+      const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
+      return { role: d.role, date: dayDate(b, week, d.day), profile: p0 && withDay(p0, m), eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
     });
-    shaped = cardioKeepShape(shaped, keepDays);
-    // Harte Einheit (1.98): mindestens fünf Minuten Kondition auf Zeit
-    shaped = hardKeepShape(shaped, keepDays);
-    // Schnellkraft-Erhalt (1.97): einmal pro Woche frische Sprünge, wenn die Woche keinen Schnellkraft-Reiz hat
-    shaped = powerKeepShape(shaped, keepDays, week);
+    const sockel = (x: Focus, target?: string): Focus => {
+      let y = cardioKeepShape(x, keepDays, target);
+      // Harte Einheit (1.98): mindestens fünf Minuten Kondition auf Zeit
+      y = hardKeepShape(y, keepDays);
+      // Schnellkraft-Erhalt (1.97): einmal pro Woche frische Sprünge, wenn die Woche keinen Schnellkraft-Reiz hat
+      y = powerKeepShape(y, keepDays, week);
+      // Skill-Erhalt (1.99): je Stern-Domäne ein Satz, frisch am Anfang; danach die Grundmuster, die sonst fehlen
+      y = skillKeepShape(state, b, week, y, keepDays);
+      return baseKeepShape(y, keepDays);
+    };
+    // Der Tag für das Fahrtspiel entscheidet am stärksten über die Länge der Tage (1.99): die ersten drei Möglichkeiten
+    // durchrechnen, mit Supersets und Ausgleich, und die mit dem kürzesten längsten Tag nehmen
+    const targets = cardioTargets(shaped, keepDays).slice(0, 3);
+    if (targets.length < 2) shaped = sockel(shaped, targets[0]);
+    else {
+      const dd = denseDays(shaped);
+      const tries = targets.map((t) => { const x = sockel(shaped, t); return { x, max: longestDay(state, condenseShape(state, b, x, dd, week, { even: evenWeek }), dd, week) }; });
+      shaped = tries.reduce((best, t) => (t.max < best.max - 1 ? t : best)).x;
+    }
   }
   // Kensei Sword-Prep an beiden verankerten Rollen Drücken und Ziehen, jeweils nur an geeigneten Tagen;
   // Intensiv und Kein Platz bleiben ausdrücklich eligible, der Prep wandert nicht auf andere Rollen.
@@ -604,7 +640,10 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Zwei-Tage-Woche: nur halten — der Schwerpunkt (Schwachstelle aufbauen) ruht diese Woche
   if (twoWeek) slotted = { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, { ...r, blocks: r.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")) }])) };
   const out = shortRoles.size ? { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, shortRoles.has(rk) ? { ...r, blocks: r.blocks.map((x) => (x.type === "module" && x.module === "sharpen" ? { ...x, short: true as const } : x)) } : r])) } : slotted;
-  const edited = applyPairEdits(applyDrillEdits(out, state.drillEdits), state.pairEdits);
+  // Zeit gewinnen (1.99): Supersets und ausgeglichene Tage; eigene Supersets gehen vor
+  const packed = condenseShape(state, b, out, denseDays(out), week, { even: evenWeek && !twoWeek });
+  const dense = { ...packed, roles: Object.fromEntries(Object.entries(packed.roles).map(([rk, r]) => [rk, { ...r, even: true as const }])) };
+  const edited = applyPairEdits(applyDrillEdits(dense, state.drillEdits), state.pairEdits);
   const windowed = expandKenseiManualWindows(state, b, week, edited);
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für
   // ausgefallene Tage nach dem Abschließen wieder heraus (erledigte Tage nehmen nichts mehr auf), und Langschwert

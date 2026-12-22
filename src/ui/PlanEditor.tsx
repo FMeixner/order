@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
-import { FOCI, FOCUS_BY_ID, SHARPEN } from "../data";
-import { coveredBy, domainName, interferes, PURPOSE_LABEL, s2Allowed, slotEligible, type DomainId, type SlotPlan, type SlotsPlan } from "../engine/sharpen";
+import { FOCI, FOCUS_BY_ID } from "../data";
 import type { DeficitWeights } from "../engine/sequence";
 import { timeBias } from "../engine/sequence";
 import { KCAL_LABEL } from "../engine/kcal";
@@ -96,9 +95,9 @@ export function FocusPicker({ load, value, onPick, profile, days, restrict, klam
 }
 
 /** Bearbeitungsseite einer Phase: erst die Phase (Name, Last), dann der Orden (Empfehlung zuerst),
-    dann Aufteilen (Teilen, Verbinden), zuletzt Feinheiten (Zeitraum, eigener Wochenplan, Schwerpunkt-Slot). */
-export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCancel, onDelete, plan, aim = "allround", deficits = [], steer = [], onStructure, today, aims, gymDays }: {
-  block: PlanBlock; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; slotInfo?: (b: PlanBlock) => SlotsPlan;
+    dann Aufteilen (Teilen, Verbinden), zuletzt Feinheiten (Zeitraum, eigener Wochenplan). */
+export function BlockForm({ block, profiles, days, user, onSave, onCancel, onDelete, plan, aim = "allround", deficits = [], steer = [], onStructure, today, aims, gymDays }: {
+  block: PlanBlock; profiles: EquipmentProfile[]; days?: number; user?: UserProfile;
   onSave: (b: PlanBlock, opts?: { test?: boolean }) => void; onCancel: () => void; onDelete?: () => void;
   plan?: PlanBlock[]; aim?: Aim; deficits?: DeficitWeights; steer?: DeficitWeights; onStructure?: (p: PlanBlock[]) => void; today?: string; aims?: AimPrio[]; gymDays?: number;
 }) {
@@ -157,7 +156,7 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
         </div>
       )}
       {locked ? (
-        <p className="muted small">{f ? focusName(f.id) : "–"} läuft schon. Einen anderen Orden wählst du für die nächste Phase.</p>
+        <p className="muted small">{f ? focusName(f.id) : "–"} läuft schon. Einen anderen Orden wählst du im Jahr: Phase antippen, „Orden wechseln“.</p>
       ) : (
         <div className="sc-alts">
           {ranked.map((r, i) => (
@@ -183,16 +182,6 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
       )}
 
       {f && !f.medley?.length && b.end >= day && (<>
-        <SlotField f={f} label="Schwerpunkt" value={b.sharpen} auto={slotInfo?.({ ...b, sharpen: undefined }).s1} hint="Ein Slot je Orden, im Jahr verteilt: Testdefizit, Erhalt, Double down oder Sekundärziel." onChange={(sharpen) => setB({ ...b, sharpen })} />
-        {slotEligible(f) && b.sharpen !== "off" && (
-          <Field label="Schwerpunkt 2" hint={b.sharpenS2 === "off" ? "Nur ein Schwerpunkt." : "Kürzer als Schwerpunkt 1 (etwa 8–10 statt 12–15 Minuten), an einem eigenen Tag. Nicht bei Skill-Orden; Explosiv ohne Ausdauer, Erneuerung nur Leichtes."}>
-            <select value={b.sharpenS2 ?? ""} onChange={(e) => setB({ ...b, sharpenS2: e.target.value || undefined })}>
-              <option value="">Automatisch{(() => { const s2 = slotInfo?.({ ...b, sharpenS2: undefined }).s2; return s2?.domain ? `: ${domainName(s2.domain)}${s2.purpose ? ` · ${PURPOSE_LABEL[s2.purpose]}` : ""}` : " (derzeit keiner)"; })()}</option>
-              {Object.keys(SHARPEN).filter((d) => !interferes(f, d as DomainId) && s2Allowed(f, b, d as DomainId) && d !== b.sharpen).map((d) => <option key={d} value={d}>{domainName(d as DomainId)}</option>)}
-              <option value="off">Aus</option>
-            </select>
-          </Field>
-        )}
         <label className="row small" style={{ gap: 8 }}><input type="checkbox" checked={!!b.unilateral} onChange={(e) => setB({ ...b, unilateral: e.target.checked || undefined })} /> Seiten ausgleichen: je Einheit eine Nebenübung für Oberkörper und Beine einseitig</label>
       </>)}
 
@@ -232,32 +221,19 @@ export function BlockForm({ block, profiles, days, user, slotInfo, onSave, onCan
   );
 }
 
-/** Schwerpunkt-Slot einer Phase: automatisch (Testwoche bzw. Sekundärziel), fester Bereich oder aus */
-function SlotField({ f, label, hint, value, auto, onChange }: { f: Focus; label: string; hint: string; value?: string; auto?: SlotPlan; onChange: (v: string | undefined) => void }) {
-  return (
-    <Field label={label} hint={value ? (value === "off" ? "Kein Schwerpunkt; an einem Tag mehr vom Ordensziel, wenn es kein Junk-Volumen wäre." : SHARPEN[value]?.why) : !slotEligible(f) ? "Kurzer Orden ohne Slot: an einem Tag mehr vom Ordensziel, wenn es kein Junk-Volumen wäre." : auto?.reason || hint}>
-      <select value={value ?? ""} onChange={(e) => onChange(e.target.value || undefined)}>
-        <option value="">Automatisch{auto?.domain ? `: ${domainName(auto.domain)}${auto.purpose ? ` · ${PURPOSE_LABEL[auto.purpose]}` : ""}` : slotEligible(f) ? ": mehr vom Ordensziel" : " (derzeit keiner)"}</option>
-        {/* Kurze Orden (unter 45 Min) haben keinen Slot: nur Automatisch (mehr vom Ordensziel) oder Aus */}
-        {slotEligible(f) && Object.entries(SHARPEN).map(([id, d]) => <option key={id} value={id} disabled={interferes(f, id as DomainId)}>{d.name}{interferes(f, id as DomainId) ? " (widerspricht dem Ziel des Ordens)" : coveredBy(f, id as DomainId) ? " (vorhandenen Reiz vertiefen)" : ""}</option>)}
-        <option value="off">Aus</option>
-      </select>
-    </Field>
-  );
-}
-
 export function newBlock(plan: PlanBlock[]): PlanBlock {
   const last = [...plan].sort((a, c) => a.end.localeCompare(c.end)).pop();
   const start = last ? addDays(last.end, 1) : mondayOf(isoDate(new Date()));
   return { id: uid("b"), focusId: "", label: "", start, end: addDays(start, 7 * 10 - 1), load: "medium", travel: false };
 }
 
-export function PlanList({ net, plan, profiles, days, user, sections, deficits, slotInfo, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; slotInfo?: (b: PlanBlock) => SlotsPlan; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number }) {
+export function PlanList({ switcher, net, plan, profiles, days, user, sections, deficits, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number; /** Orden mittendrin wechseln (1.99) */ switcher?: (b: PlanBlock, close: () => void) => React.ReactNode }) {
   const aim: Aim = aimIn ?? (deficits?.length ? "deficits" : "allround");
   const [edit, setEdit] = useState<PlanBlock | null>(null);
   // Antippen zeigt erst, was der Orden abbildet; Bearbeiten ist der zweite Schritt
   const [view, setView] = useState<PlanBlock | null>(null);
   const [testView, setTestView] = useState<PlanBlock | null>(null);
+  const [swap, setSwap] = useState<PlanBlock | null>(null);
   const sorted = [...plan].sort((a, b) => a.start.localeCompare(b.start));
   const open = (b: PlanBlock) => (blockFocus(b) ? setView(b) : setEdit(b));
   // Zeitstrahl › Detailstreifen: zur Karte der Phase springen und sie kurz hervorheben (die Liste bleibt der Ort zum Bearbeiten)
@@ -290,15 +266,19 @@ export function PlanList({ net, plan, profiles, days, user, sections, deficits, 
           <div className="stack">
             <div className="row between wrap">
               <span className="muted small">{fmtDate(view.start)} – {fmtDate(view.end)} · {view.label || "–"} · Last {LOAD_LABEL[view.load]} · {blockWeeks(view)} Wochen</span>
-              <button className="btn small" onClick={() => { setEdit(view); setView(null); }}>Phase bearbeiten</button>
+              <span className="row">
+                {switcher && view.start <= today && view.end >= today && <button className="btn ghost small" onClick={() => { setSwap(view); setView(null); }}>Orden wechseln</button>}
+                <button className="btn small" onClick={() => { setEdit(view); setView(null); }}>Phase bearbeiten</button>
+              </span>
             </div>
             <FocusDetail f={blockFocus(view)!} profile={profiles[0]} days={days} skills={user?.skills ? new Set(user.skills) : null} />
           </div>
         </Modal>
       )}
+      {swap && switcher && <Modal title="Orden wechseln" onClose={() => setSwap(null)} wide>{switcher(swap, () => setSwap(null))}</Modal>}
       {edit && (
         <Modal title={plan.some((x) => x.id === edit.id) ? "Phase bearbeiten" : "Neue Phase"} onClose={() => setEdit(null)} wide>
-          <BlockForm block={edit} profiles={profiles} days={days} user={user} slotInfo={slotInfo} plan={plan} today={today}
+          <BlockForm block={edit} profiles={profiles} days={days} user={user} plan={plan} today={today}
             aim={aim} aims={aims} gymDays={gymDays} deficits={deficits ?? []} steer={steer} onStructure={(p) => { onChange(p); setEdit(null); }}
             onCancel={() => setEdit(null)}
             onDelete={plan.some((x) => x.id === edit.id) ? () => { if (!confirm(`Phase ${fmtDate(edit.start)}–${fmtDate(edit.end)} löschen? Einträge im Log bleiben erhalten.`)) return; onChange(plan.filter((x) => x.id !== edit.id)); setEdit(null); } : undefined}

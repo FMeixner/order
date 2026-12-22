@@ -42,7 +42,7 @@ describe("Volumen Soll-Ist", () => {
       const entries: Session["entries"] = {};
       for (const r of roleSlots(role.blocks.filter((x) => !x.rotation || x.rotation === "A"), st.equipment[0]))
         if (r.kind === "strength" || r.kind === "hold") entries[r.key] = { key: r.key, slotId: r.slotId, name: r.name, prog: r.prog, sets: Array.from({ length: r.sets }, () => ({ done: true, reps: 10 })) };
-      return { id: `s${i}`, date: addDays("2026-11-09", i), blockId: "b1", focusId: "knight", week: 1, role: d.role, profileId: "g", entries, drills: {}, done: true };
+      return { id: `s${i}`, date: addDays("2026-11-09", i), blockId: "b1", focusId: "knight", week: 1, role: d.role, profileId: "g", entries, drills: {}, done: true, plan: f.roles[d.role] };
     });
     const done = { ...st, sessions };
     const planned = plannedVolume(done, b, 1)!;

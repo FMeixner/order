@@ -122,7 +122,8 @@ describe("Welle und Trajektorie", () => {
 describe("Wahl und feste Konditionsslots", () => {
   it("die Bestien einer Woche schieben keine Gruppe über die Obergrenze, wenn es anders geht (Stichprobe King, Gladiator, Knight)", () => {
     for (const fid of ["king", "gladiator", "knight"]) {
-      const st = state(fid);
+      // Ohne fällige Messpunkte: In einer Messwoche läuft eine kürzere Bestie nach dem Test (1.99)
+      const st = { ...state(fid), checkpoints: { "t-row500": [{ date: "2026-09-28", value: 100, blockId: "x", raw: "100" }], "t-cooper": [{ date: "2026-09-28", value: 2500, blockId: "x", raw: "2500" }] } };
       const b = st.plan[0];
       let over = 0, n = 0;
       for (let w = 1; w <= 12; w++) {

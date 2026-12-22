@@ -1,26 +1,15 @@
-/* Zwei Schwerpunkt-Slots: Slot 1 (Schwachstelle) heilt den Bereich, der nach der letzten Testwoche am
-   meisten fehlt; Slot 2 (Vertiefung) vertieft das Sekundärziel des Ordens — beim Allrounder stattdessen
-   das zweite slotfähige Defizit, beim Spezialisten immer die Vertiefung. Regeln:
-   1. Klein: die Dosis kommt aus data/modules/sharpen.json; beide Slots zusammen höchstens SLOT_BUDGET
-      (25 %) der geschätzten Wochenzeit. Bei Überschreitung kürzt zuerst Slot 2 seine Tage (auf einen,
-      dann ganz), erst danach Slot 1 — die Schwachstelle ist messungsgetrieben und fällt nie zuerst.
-   2. Ein Slot pro Tag: Slot 1 belegt seine Tage zuerst, Slot 2 füllt die übrigen (nie am selben Tag).
-   3. Passend: Bereiche, die der Orden selbst trainiert, überspringt der Slot. Bereiche, die das Ziel
-      stören (Interferenz) oder einen eigenen Block brauchen (Maximalkraft, Skill), kommen in den
-      Vorschlag für die Blockfolge. Slot 1 und Slot 2 liegen nie auf derselben Achse der Jahresbalance.
-   4. Kein Nachlaufen: Defizit nur deutlich unter der Norm (≤ 40 Punkte bei mehreren Tests, ≤ 30 bei einem)
-      oder, ohne Norm, wenn Tests jenseits des Messfehlers schlechter wurden und keiner besser.
-   Seit 0.93 heilt auch der Spezialist mit (Slot 1); die Allrounder/Spezialist-Wahl steuert nur Slot 2.
-   Laufende Phasen bekommen Slot 1 nur, wenn vor ihrem Start getestet wurde; Slot 2 läuft auch ohne Testwoche. */
-import { DOMAINS, SHARPEN, FOCUS_BY_ID } from "../data";
+/* Defizite aus den Tests (für die Jahresplanung) und auslaufende Schwerpunkte.
+   1.99 (Friedrich, 22.12.2026, docs/UMBAU-2027.md I): Das Schwerpunkt-Konzept entfällt — kein automatischer Slot, keine Wahl,
+   kein „Mehr vom Ordensziel“. Was früher ein Slot hielt, trägt der Sockel (cardiokeep, hardkeep, powerkeep, basekeep, skillkeep).
+   Übergang: Eine Phase, die vor 1.99 begonnen hat, behält ihren von Hand gewählten Schwerpunkt bis zum Ende (`slotRuns`);
+   gespeicherte Wahlen späterer Phasen werden ignoriert, nicht gelöscht. `applySlots` kann weg, sobald keine solche Phase mehr läuft. */
+import { DOMAINS, SHARPEN } from "../data";
 import type { AppState, Block, Focus, Goal, PlanBlock, SpeedDomain } from "../types";
 import type { AxisId } from "./balance";
 import { estimateRole } from "./duration";
-import { addDays, blockFocus, dayRoleMap, daysBetween, focusName, isTestBlock, isoDate, rolesFor, placeOf } from "./plan";
+import { blockFocus, dayRoleMap, rolesFor, placeOf } from "./plan";
 import { WEEKDAYS } from "../types";
 import { evaluateBlock } from "./norms";
-import { CLOCKS, residualClocks, type ClockId } from "./residual";
-import { checkpointRelease } from "./fitness";
 import { isDeloaded } from "./deload";
 import { dayMods } from "./dayadj";
 import { speedDomainFor, speedWeekKey } from "./speed";
@@ -39,7 +28,6 @@ export const DOMAIN_AXIS: Record<DomainId, AxisId> = {
   speed: "schnellkraft", power: "schnellkraft", strength: "kraft", ke: "kondition", anaerob: "kondition",
   aerob: "ausdauer", skill: "skill", mobility: "beweglichkeit",
 };
-const INTERFERE_GOALS: Goal[] = ["hypertrophy", "strength", "power", "speed"];
 const domainName = (id: string) => SHARPEN[id]?.name ?? DOMAINS.find((d) => d.id === id)?.name ?? id;
 
 /** Anteil der geschätzten Wochenzeit, den beide Slots zusammen höchstens einnehmen dürfen */
@@ -49,20 +37,6 @@ export const SLOT_BUDGET = 0.25;
 export function slotEligible(f: Focus): boolean {
   return f.session_min >= 45 && !f.medley?.length;
 }
-/** Interferenz (1.53): Lockere Ausdauer stört Muskelaufbau und Maximalkraft im Mittel kaum (Schumann et al., 2022), nur die Schnellkraft —
-    sie bleibt in Bär und Stier wählbar, im Falke nicht. Harte Intervalle bleiben in allen Kraftorden außen vor. */
-export const interferes = (f: Focus, d: DomainId) => (d === "anaerob" && INTERFERE_GOALS.includes(f.goals.primary)) || (d === "aerob" && (f.goals.primary === "power" || f.goals.primary === "speed"));
-/** Schwerpunkte, die eine Ordensklasse schon abdeckt (1.50): Athletik = Sprungkraft und Schnelligkeit usw. */
-const CLASS_DOMAINS: Partial<Record<string, DomainId[]>> = { athletik: ["speed", "power"], kondition: ["anaerob"], ausdauer: ["aerob"], skill: ["skill"] };
-/** Trainiert der Orden diesen Bereich schon als Sekundärziel? Dann ist der Slot dafür ausgegraut und wird nicht gewählt. */
-export const coveredBy = (f: Focus, d: DomainId) => {
-  // Eingefrorene Fassungen laufender Phasen kennen die Klassifikation noch nicht: dann gilt die aktuelle Ordensdatei
-  const sec = (f.class ?? FOCUS_BY_ID[f.id]?.class)?.secondary;
-  return !!sec && !!CLASS_DOMAINS[sec]?.includes(d);
-};
-/** Für den Slot gesperrt: stört das Ziel oder ist schon abgedeckt */
-export const blockedFor = (f: Focus, d: DomainId) => interferes(f, d) || coveredBy(f, d);
-
 /** Defizite aus einer Testauswertung, schwächstes zuerst */
 export function deficitsOf(state: AppState, blockId: string): Deficit[] {
   const ev = evaluateBlock(state, blockId);
@@ -98,169 +72,19 @@ export function deficitsBefore(state: AppState, date: string): { blockId: string
   return t ? { blockId: t.blockId, list: deficitsOf(state, t.blockId) } : null;
 }
 
-export interface SlotPlan {
-  domain: DomainId | null;
-  /** Zweck aus dem Jahresplan (1.3) */
-  purpose?: SlotPurpose;
-  source: "auto" | "manual" | "off" | "none";
-  /** Klartext, warum dieser Bereich (oder keiner) */
-  reason: string;
-}
-export interface SlotsPlan {
-  /** Slot 1: Schwachstelle aus der letzten Testwoche */
-  s1: SlotPlan;
-  /** Slot 2: Vertiefung des Sekundärziels — beim Allrounder stattdessen das zweite Defizit */
-  s2: SlotPlan;
-  /** Defizite, die in keinen Slot passen: Kandidaten für die Blockfolge */
-  deferred: Deficit[];
-}
+export interface SlotPlan { domain: DomainId | null; source: "manual" | "none" }
+export interface SlotsPlan { s1: SlotPlan; s2: SlotPlan }
 
-/* ---------- Jahresplan der Schwerpunkte (1.3) ----------
-   Jeder Orden hat einen Schwerpunkt-Slot. Befüllt wird er in der Jahresgesamtschau, Phase für Phase in Zeitfolge,
-   mit genau einem von vier Zwecken — nicht jede Phase muss alles schaffen, das Jahr muss stimmen:
-   - Testdefizit: Bereich deutlich unter der Norm (oder schlechter geworden) in der letzten Testwoche.
-   - Erhalt: Bereich, den der Plan sonst verfallen ließe — die Hochrechnung der Uhren (letzter Reiz durch Orden,
-     Bestien oder einen früheren Slot) liegt zur Phasenmitte über 70 % seines Haltefensters.
-   - Double down: der Orden trainiert den Bereich selbst und hat ein Modul dafür — der Slot legt nach.
-   - Sekundärziel: ein Nebenziel des Ordens mit Modul.
-   Nie gegen den Orden: Bereiche, die das Ordensziel stören (Interferenz), bekommen keinen Slot. Derselbe Bereich
-   zweimal in Folge kostet (außer bei einem Testdefizit). Eigene Wahl und „aus“ im Phasenblatt gehen immer vor. */
-export type SlotPurpose = "defizit" | "erhalt" | "double" | "sekundaer";
-export const PURPOSE_LABEL: Record<SlotPurpose, string> = { defizit: "Testdefizit", erhalt: "Erhalt", double: "Double down", sekundaer: "Sekundärziel" };
-export interface YearSlot { domain: DomainId | null; purpose?: SlotPurpose; reason: string; /** Schwerpunkt 2 (1.68), kürzer */ domain2?: DomainId | null; purpose2?: SlotPurpose; reason2?: string }
+/** Letzter Tag, an dem eine Phase begonnen haben darf, um ihren handgewählten Schwerpunkt zu behalten */
+export const SLOTS_UNTIL = "2026-12-22";
+export const slotRuns = (b: PlanBlock) => b.start <= SLOTS_UNTIL;
 
-/** Schwerpunkt 2 (1.68): nur bei Orden, die es vertragen. Skill gibt nichts ab; Explosiv nimmt keine Ausdauer; die
-    Erneuerung nur Leichtes (Beweglichkeit, lockere Grundlage); Ausdauer-Orden profitieren von Kraft (günstig, +1). */
-export function s2Allowed(f: Focus, b: PlanBlock, d: DomainId): boolean {
-  const g = f.goals.primary;
-  if (g === "skill") return false;
-  if ((g === "power" || g === "speed") && d === "aerob") return false;
-  if (b.klammer === "regeneration" || g === "mobility" || g === "wellbeing") return d === "mobility" || d === "aerob";
-  return true;
-}
-const s2Bonus = (f: Focus, d: DomainId) => ((f.goals.primary === "endurance" || f.goals.primary === "conditioning") && d === "strength" ? 1 : 0);
-
-const clockOfDomain = (d: DomainId): ClockId | null => (d === "speed" || d === "power" ? "schnellkraft" : (["ke", "anaerob", "aerob", "mobility"] as string[]).includes(d) ? (d as ClockId) : null);
-const budgetOf = (c: ClockId) => CLOCKS.find((x) => x.id === c)?.budget ?? 21;
-/** Bereiche, die ein Orden ohne Slot reizt: Haupt- und Nebenziele, Bestien halten Kraftausdauer und Intervalle */
-function orderTouches(f: Focus): Set<DomainId> {
-  const out = new Set<DomainId>([...GOAL_DOMAINS[f.goals.primary], ...f.goals.secondary.flatMap((g) => GOAL_DOMAINS[g])]);
-  if (Object.values(f.roles).some((r) => r.blocks.some((x) => x.type === "beast"))) { out.add("ke"); out.add("anaerob"); }
-  return out;
-}
-
-const yearCache = new WeakMap<AppState, Map<string, YearSlot>>();
-/** Schwerpunkte aller laufenden und künftigen Phasen, in der Jahresgesamtschau befüllt */
-export function yearSlots(state: AppState, today: string = isoDate(new Date())): Map<string, YearSlot> {
-  const hit = yearCache.get(state);
-  if (hit) return hit;
-  const out = new Map<string, YearSlot>();
-  const blocks = [...state.plan].filter((b) => !isTestBlock(b)).sort((a, b) => a.start.localeCompare(b.start));
-  const first = blocks.find((b) => b.end >= today);
-  // Hochrechnung startet mit den echten Uhren zum Beginn der laufenden Phase — so bleibt deren Slot stabil
-  const last = new Map<ClockId, string | null>();
-  if (first) for (const c of residualClocks(state, first.start)) last.set(c.id, c.last);
-  const aim1 = state.yearAims?.find((a) => a.prio === 1)?.aim;
-  let prev: DomainId | null = null;
-  for (const b of blocks) {
-    if (b.end < today) continue;
-    const f = blockFocus(b);
-    if (!f || !slotEligible(f)) { out.set(b.id, { domain: null, reason: f ? `${focusName(f.id)} hat keinen Schwerpunkt-Slot.` : "" }); continue; }
-    const mid = addDays(b.start, Math.floor(daysBetween(b.start, b.end) / 2));
-    const own = new Set(GOAL_DOMAINS[f.goals.primary]);
-    const sec = new Set(f.goals.secondary.flatMap((g) => GOAL_DOMAINS[g]));
-    const touches = orderTouches(f);
-    const defs = deficitsBefore(state, b.start)?.list ?? [];
-    let best: { d: DomainId; s: number; purpose: SlotPurpose; reason: string } | null = null;
-    const all: { d: DomainId; s: number; purpose: SlotPurpose; reason: string }[] = [];
-    for (const d of Object.keys(SHARPEN) as DomainId[]) {
-      if (blockedFor(f, d) || b.sharpenReleased?.includes(d)) continue;
-      let sc = 0, purpose: SlotPurpose = "sekundaer", reason = "";
-      const def = defs.find((x) => x.id === d);
-      const c = clockOfDomain(d);
-      const ago = c ? (last.get(c) ? daysBetween(last.get(c)!, mid) : Infinity) : 0;
-      if (def && !own.has(d)) { sc = def.kind === "norm" ? 5 : def.kind === "estimate" ? 3 : 4; purpose = "defizit"; reason = `Testdefizit: ${def.kind === "norm" ? `${def.score} Punkte` : def.kind === "estimate" ? `geschätzt ${def.score} Punkte` : "schlechter als beim letzten Test"}.`; }
-      // Erhalt: länger vernachlässigt zählt mehr — absolut, sonst gewinnt das kürzeste Haltefenster immer
-      else if (c && !touches.has(d) && ago >= 0.7 * budgetOf(c)) { sc = 3 + Math.min(0.5, Math.max(0, ago - budgetOf(c)) / 60); purpose = "erhalt";  reason = `Erhalt: ohne Slot läge der letzte Reiz zur Phasenmitte ${ago === Infinity ? "nie" : `${ago} Tage`} zurück (hält etwa ${budgetOf(c)}).`; }
-      // Hauptziel des Jahres: Double down vor Erhalt (Spezialist entfällt seit 1.76)
-      if (own.has(d)) { const x = aim1 && DOMAIN_AXIS[d] === aim1 ? 3.6 : 2.2; if (x > sc) { sc = x; purpose = "double"; reason = `Double down: ${focusName(f.id)} trainiert ${domainName(d)} selbst, der Slot legt nach.`; } }
-      // Hirsch: Der Slot hält dein wichtigstes Jahresziel warm, damit die Atempause nichts kostet
-      if (b.klammer === "regeneration" && aim1 && DOMAIN_AXIS[d] === aim1 && !own.has(d) && 4.5 > sc) { sc = 4.5; purpose = "erhalt"; reason = `Erhalt in der Erneuerung: ${domainName(d)} ist dein wichtigstes Ziel und bleibt in der Atempause warm.`; }
-      if (sec.has(d) && !own.has(d) && 1.8 > sc) { sc = 1.8; purpose = "sekundaer"; reason = `Sekundärziel: ${domainName(d)} vertieft das Nebenziel von ${focusName(f.id)}.`; }
-      if (sc > 0 && prev === d && purpose !== "defizit") sc -= 0.8;
-      if (sc > 0) all.push({ d, s: sc, purpose, reason });
-      if (sc > 0 && (!best || sc > best.s)) best = { d, s: sc, purpose, reason };
-    }
-    let chosen: DomainId | null = best?.d ?? null;
-    // Laufende Phase: die automatische Wahl ist festgehalten (sharpenAuto) und springt nicht mehr
-    // Ein festgehaltener Bereich, den es als Schwerpunkt nicht mehr gibt (Kraftausdauer, Beweglichkeit seit 1.47), gilt nicht
-    const pinned = b.sharpenAuto && !(b.sharpen && b.sharpen !== "off" && SHARPEN[b.sharpen]) && b.sharpen !== "off" && pinOk(b.sharpenAuto, b) ? b.sharpenAuto : null;
-    if (pinned) { chosen = (pinned.domain as DomainId | null) ?? null; out.set(b.id, { domain: chosen, purpose: pinned.purpose as SlotPurpose | undefined, reason: pinned.reason }); }
-    else if (b.sharpen === "off") { chosen = null; out.set(b.id, { domain: null, reason: "Für diese Phase ausgeschaltet." }); }
-    else if (b.sharpen && SHARPEN[b.sharpen]) { chosen = b.sharpen as DomainId; out.set(b.id, { domain: chosen, reason: "Selbst gewählt." }); }
-    else out.set(b.id, best ? { domain: best.d, purpose: best.purpose, reason: best.reason } : { domain: null, reason: "Kein Bereich braucht hier einen Slot." });
-    // Schwerpunkt 2 (1.68): der nächstbeste Bereich auf einer anderen Achse, wenn der Orden es verträgt; eigene Wahl oder „Aus“ gehen vor
-    let chosen2: DomainId | null = null;
-    if (chosen) {
-      const cur = out.get(b.id)!;
-      const ok2 = (d: DomainId) => d !== chosen && DOMAIN_AXIS[d] !== DOMAIN_AXIS[chosen!] && s2Allowed(f, b, d) && !blockedFor(f, d);
-      if (b.sharpenS2 === "off") out.set(b.id, { ...cur, domain2: null, reason2: "Für diese Phase ausgeschaltet." });
-      else if (b.sharpenS2 && SHARPEN[b.sharpenS2] && b.sharpenS2 !== chosen) { chosen2 = b.sharpenS2 as DomainId; out.set(b.id, { ...cur, domain2: chosen2, reason2: "Selbst gewählt." }); }
-      else {
-        const b2 = all.filter((x) => ok2(x.d)).sort((x, y) => y.s + s2Bonus(f, y.d) - (x.s + s2Bonus(f, x.d)))[0];
-        if (b2) { chosen2 = b2.d; out.set(b.id, { ...cur, domain2: b2.d, purpose2: b2.purpose, reason2: b2.reason }); }
-        else out.set(b.id, { ...cur, domain2: null, reason2: s2Allowed(f, b, chosen) || f.goals.primary !== "skill" ? "Kein zweiter Bereich braucht hier einen Slot." : "Skill-Orden geben keine Zeit an einen zweiten Schwerpunkt ab." });
-      }
-    }
-    // Hochrechnung fortschreiben: Was Orden und Slot in dieser Phase reizen, ist zum Phasenende frisch
-    for (const d of [...touches, ...(chosen ? [chosen] : []), ...(chosen2 ? [chosen2] : [])]) { const c = clockOfDomain(d); if (c) last.set(c, b.end); }
-    prev = chosen;
-  }
-  yearCache.set(state, out);
-  return out;
-}
-
-export function slotsFor(state: AppState, b: PlanBlock): SlotsPlan {
+/** Handgewählte Schwerpunkte einer Phase, die vor 1.99 begonnen hat; sonst keine */
+export function slotsFor(b: PlanBlock): SlotsPlan {
   const f = blockFocus(b);
-  const none = (reason: string): SlotPlan => ({ domain: null, source: "none", reason });
-  if (!f) return { s1: none(""), s2: none(""), deferred: [] };
-  if (!slotEligible(f)) return { s1: none(`${focusName(f.id)} hat keinen Schwerpunkt-Slot.`), s2: none(""), deferred: [] };
-  const deferred: Deficit[] = [];
-  const src = deficitsBefore(state, b.start);
-  const list = src?.list ?? [];
-  const own = new Set(GOAL_DOMAINS[f.goals.primary]);
-  for (const d of list) if (!own.has(d.id) && (!SHARPEN[d.id] || blockedFor(f, d.id)) && !deferred.includes(d)) deferred.push(d);
-
-  // --- Slot 1: Schwachstelle (auch für Spezialisten), manuell übersteuerbar, abschaltbar
-  const s1: SlotPlan = (() => {
-    if (b.sharpen === "off") return { domain: null, source: "off", reason: "Für diese Phase ausgeschaltet." };
-    if (b.sharpen && SHARPEN[b.sharpen]) return { domain: b.sharpen as DomainId, source: "manual", reason: "Selbst gewählt." };
-    if (!src) return none("Noch keine Testwoche vor dieser Phase.");
-    if (!list.length) return none("Keine klaren Defizite in der letzten Testwoche.");
-    const skipped: string[] = [];
-    for (const d of list) {
-      if (own.has(d.id)) { skipped.push(`${d.name} trainiert ${focusName(f.id)} selbst`); continue; }
-      if (deferred.includes(d)) continue;
-      const basis = d.kind === "norm" ? `${d.score} Punkte in der letzten Testwoche` : d.kind === "estimate" ? `geschätzt ${d.score} Punkte in der letzten Testwoche` : "schlechter als beim letzten Test";
-      return { domain: d.id, source: "auto", reason: `${basis[0].toUpperCase()}${basis.slice(1)}.${skipped.length ? ` ${skipped.join(", ")}, deshalb der nächste Bereich.` : ""}` };
-    }
-    return none(skipped.length ? `${skipped.join(", ")}. Die übrigen Defizite passen nicht in einen Slot.` : "Die Defizite passen nicht in einen Slot, sie gehen in den Vorschlag für die Blockfolge.");
-  })();
-
-  // --- Seit 1.3 ein Schwerpunkt je Orden: Laufende und künftige Phasen befüllt der Jahresplan (yearSlots),
-  //     vergangene behalten die alte Regel (Schwachstelle aus der Testwoche). Slot 2 gibt es nicht mehr.
-  const ys = yearSlots(state).get(b.id);
-  // Eigene Wahl und „aus“ der übergebenen Phase gehen vor (auch wenn sie noch nicht im Plan gespeichert ist)
-  const s1y: SlotPlan = b.sharpen === "off" || (b.sharpen && SHARPEN[b.sharpen]) ? s1
-    : ys ? { domain: ys.domain, source: ys.domain ? "auto" : "none", reason: ys.reason, purpose: ys.purpose } : s1;
-  // Schwerpunkt 2 (1.68): aus dem Jahresplan; eigene Wahl und „Aus“ der übergebenen Phase gehen vor
-  const s2: SlotPlan = !s1y.domain ? none("Ohne Schwerpunkt 1 kein zweiter.")
-    : b.sharpenS2 === "off" ? { domain: null, source: "off", reason: "Für diese Phase ausgeschaltet." }
-    : b.sharpenS2 && SHARPEN[b.sharpenS2] && b.sharpenS2 !== s1y.domain ? { domain: b.sharpenS2 as DomainId, source: "manual", reason: "Selbst gewählt." }
-    : ys?.domain2 && ys.domain2 !== s1y.domain && s2Allowed(f, b, ys.domain2) ? { domain: ys.domain2, source: "auto", reason: ys.reason2 ?? "", purpose: ys.purpose2 }
-    : none(ys?.reason2 ?? "Kein zweiter Bereich.");
-  return { s1: s1y, s2, deferred };
-
+  const pick = (d: string | undefined): SlotPlan => (f && slotRuns(b) && slotEligible(f) && d && d !== "off" && SHARPEN[d] ? { domain: d as DomainId, source: "manual" } : { domain: null, source: "none" });
+  const s1 = pick(b.sharpen);
+  return { s1, s2: s1.domain && b.sharpenS2 !== b.sharpen ? pick(b.sharpenS2) : { domain: null, source: "none" } };
 }
 
 /** Orden dieser Phase mit eingebauten Slots. Ändert nichts, wenn kein Slot aktiv ist.
@@ -268,7 +92,8 @@ export function slotsFor(state: AppState, b: PlanBlock): SlotsPlan {
     Beide Slots zusammen dürfen SLOT_BUDGET der geschätzten Wochenzeit nicht übersteigen;
     sonst kürzt die Leiter erst die Tage von Slot 2, dann Slot 2 selbst, dann die Tage von Slot 1. */
 export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: number): Focus {
-  const original = slotsFor(state, b);
+  const original = slotsFor(b);
+  if (!original.s1.domain) return f;
   const manualSkill = [original.s1, original.s2].some((s) => s.source === "manual" && s.domain === "skill");
   const manualAerob = [original.s1, original.s2].some((s) => s.source === "manual" && s.domain === "aerob");
   const rest = week != null && isDeloaded(state, b, week);
@@ -287,7 +112,6 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
     ...s,
     domain: (skillAsDeepening && s.domain === "skill") || (manualAerob && rest && s.domain === "aerob") ? null : s.domain,
     source: (skillAsDeepening && s.domain === "skill") || (manualAerob && rest && s.domain === "aerob") ? "none" : s.source,
-    reason: skillAsDeepening && s.domain === "skill" ? "Vorhandene Skill-Module werden vertieft, kein Zusatzblock." : s.reason,
   });
   const plan: SlotsPlan = { ...original, s1: strip(original.s1), s2: strip(original.s2) };
   // Nur ein ausdrücklich manuell aktiver Kensei-Speed-Slot wird rotierend umgebaut. Die Automatik soll dadurch
@@ -301,13 +125,7 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
     } : r])),
   } : f;
 
-  // Kein Schwerpunkt, obwohl automatisch (auch kurze Orden ohne Slot): an einem Tag „Mehr vom Ordensziel“.
-  // Eine manuelle Vertiefung oder ein ruhtender manueller Slot erzeugt dagegen keinen Füllblock.
-  const free = plan.s1.source === "off" || (plan.s1.source === "none" && (!b.sharpen || b.sharpen === "off"));
-  if (!plan.s1.domain && !plan.s2.domain && !deepSkill && !activeAerob) {
-    if (manualSkill || manualAerob) return f;
-    return free && !(blockFocus(b) ?? f).medley?.length ? withFill(f, state, b) : f;
-  }
+  if (!plan.s1.domain && !plan.s2.domain && !deepSkill && !activeAerob) return f;
 
   const p = state.equipment[0];
   const weekOf = (ff: Focus): number =>
@@ -424,7 +242,7 @@ export function applySlots(f: Focus, state: AppState, b: PlanBlock, week?: numbe
     Nur Rollen mit tatsächlich wirksamer manueller Vertiefung oder Ausdauer bekommen ein höheres cap, auf volle
     fünf Minuten aufgerundet. Automatik und andere Orden behalten ihre bisherigen Fenster. */
 export function expandKenseiManualWindows(state: AppState, b: PlanBlock, week: number, f: Focus): Focus {
-  const slots = slotsFor(state, b);
+  const slots = slotsFor(b);
   const manualSkill = [slots.s1, slots.s2].some((s) => s.source === "manual" && s.domain === "skill");
   const manualAerob = [slots.s1, slots.s2].some((s) => s.source === "manual" && s.domain === "aerob");
   if ((!manualSkill && !manualAerob) || f.id !== "kensei" || !state.equipment.length) return f;
@@ -448,54 +266,6 @@ export function expandKenseiManualWindows(state: AppState, b: PlanBlock, week: n
   return changed ? { ...f, roles } : f;
 }
 
-/** 1.47: Sobald eine Phase läuft, wird ihre automatische Wahl festgehalten. Testwerte, Training und Schwerpunkt-Einheiten
-    verschieben die Uhren; ohne Festhalten sprang „Automatisch“ dadurch mitten in der Phase (Schnelligkeit → Beweglichkeit). */
-const pinOk = (p: { domain: string | null; v?: number }, b?: PlanBlock) => {
-  // „Kein Bereich“ von vor 1.51 neu prüfen: Seitdem gibt es den Schwerpunkt Skill
-  if (p.domain == null) return (p.v ?? 0) >= 2;
-  if (!SHARPEN[p.domain]) return false;
-  const f = b ? FOCUS_BY_ID[b.focusId] : undefined;
-  return !f || !coveredBy(f, p.domain as DomainId);
-};
-export function pinAutoSlots(state: AppState, today: string = isoDate(new Date())): AppState | null {
-  // Ungültige Festlegungen (Bereich ohne Schwerpunkt-Modul) erst lösen, dann neu festhalten
-  if (state.plan.some((b) => b.sharpenAuto && !pinOk(b.sharpenAuto, b))) state = { ...state, plan: state.plan.map((b) => (b.sharpenAuto && !pinOk(b.sharpenAuto, b) ? { ...b, sharpenAuto: undefined } : b)) };
-  const ys = yearSlots(state, today);
-  let changed = false;
-  const plan = state.plan.map((b) => {
-    if (isTestBlock(b) || b.start > today || b.end < today) return b;
-    // Checkpoint (1.47): Ist der festgehaltene Bereich zweimal in Folge besser geworden, wird er frei und der nächste rückt nach
-    const dom = b.sharpenAuto?.domain;
-    const why = dom ? checkpointRelease(state, b.id, b.start, dom) : null;
-    if (b.sharpenAuto && dom && why) {
-      const released = [...(b.sharpenReleased ?? []), dom];
-      const tmp = { ...b, sharpen: undefined, sharpenAuto: undefined, sharpenReleased: released };
-      const y = yearSlots({ ...state, plan: state.plan.map((x) => (x.id === b.id ? tmp : x)) }, today).get(b.id);
-      changed = true;
-      return { ...b, sharpenReleased: released, sharpenAuto: { v: 2, domain: y?.domain ?? null, ...(y?.purpose ? { purpose: y.purpose } : {}), reason: `${why} ${y?.reason ?? ""}`.trim() } };
-    }
-    if (b.sharpenAuto) return b;
-    // Echte automatische Wahl, auch wenn gerade eine eigene Wahl oder „Aus“ gilt (für den Fall, dass du zurückschaltest)
-    const y = b.sharpen ? yearSlots({ ...state, plan: state.plan.map((x) => (x.id === b.id ? { ...x, sharpen: undefined } : x)) }, today).get(b.id) : ys.get(b.id);
-    if (!y) return b;
-    changed = true;
-    return { ...b, sharpenAuto: { v: 2, domain: y.domain, ...(y.purpose ? { purpose: y.purpose } : {}), reason: y.reason } };
-  });
-  return changed ? { ...state, plan } : null;
-}
-
-/** Einmalig (1.35): Phasen, deren Schwerpunkt fest auf genau dem steht, was „Automatisch“ ohnehin wählen würde (früher
-    per „Übernehmen“ in der Auswertung festgeschrieben), wieder auf „Automatisch“ – die Vorgabe ist immer automatisch. */
-export function unpinAutoSlots(state: AppState): AppState {
-  const today = isoDate(new Date());
-  const plan = state.plan.map((b) => {
-    if (!b.sharpen || b.sharpen === "off" || b.end < today) return b;
-    const auto = slotsFor(state, { ...b, sharpen: undefined }).s1.domain;
-    return auto === b.sharpen ? { ...b, sharpen: undefined } : b;
-  });
-  return { ...state, plan, autoSlots: true };
-}
-
 /** Rollen, an denen ein Schwerpunkt landen darf: nach Wochentag sortiert (erster und mittlerer Tag sind echte
     Wochentage), nur an den Tagen aus Setup › Deine Woche (sharpenDays; fehlt: alle Trainingstage). */
 function slotRoles(state: AppState, b: PlanBlock, f: Focus, roles: string[]): string[] {
@@ -506,17 +276,6 @@ function slotRoles(state: AppState, b: PlanBlock, f: Focus, roles: string[]): st
   // Freiwillige Tage (z. B. Slayer am Samstag) tragen keinen Schwerpunkt, sonst fiele er mit dem Tag aus (1.51)
   const fixed = roles.filter((rk) => !f.roles[rk]?.optional);
   return (fixed.length ? fixed : roles).filter(ok).sort((x, y) => ix(x) - ix(y));
-}
-
-/** Platzhalter „Mehr vom Ordensziel“ am kürzesten Trainingstag; bei Schnellkraft und Schnelligkeit frisch am Anfang */
-function withFill(f: Focus, state: AppState, b: PlanBlock): Focus {
-  const roles = slotRoles(state, b, f, rolesFor(state, b, f).filter((rk) => f.roles[rk]));
-  if (!roles.length) return f;
-  const rk = roles.reduce((best, x) => ((f.roles[x].minutes ?? 99) < (f.roles[best].minutes ?? 99) ? x : best), roles[0]);
-  const blk: Block = { type: "module", module: "sharpen", variant: "ordensziel" };
-  const start = f.goals.primary === "power" || f.goals.primary === "speed";
-  const r = f.roles[rk];
-  return { ...f, roles: { ...f.roles, [rk]: { ...r, blocks: start ? [blk, ...r.blocks] : [...r.blocks, blk] } } };
 }
 
 /** Defizite als Gewichte für die Blockfolge: schwächster Bereich zählt am meisten */

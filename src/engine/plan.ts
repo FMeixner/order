@@ -552,7 +552,20 @@ export function pickBeast(block: Extract<Block, { type: "beast" }>, opts: BeastO
   if (!m) beastMemo.set(opts.state, (m = new Map()));
   const key = JSON.stringify([opts.blockId, block, opts.week, opts.profile, opts.reduced, opts.downgrade, !!opts.boost]);
   if (m.has(key)) return m.get(key)!;
-  const r = pickWith(block, opts, lastWeekBeasts(block, opts));
+  const avoid = lastWeekBeasts(block, opts);
+  // Gleiche Bestie nur einmal pro Woche (1.99): Was die Woche davor schon verplant, auch als Fahrtspiel, ist hier nicht frisch
+  const pb = opts.state.plan.find((p) => p.id === opts.blockId);
+  // Bestien auf Zeit meiden einander schon über die Abwechslung (`age`); hart ausgeschlossen wird nur fürs Fahrtspiel, sein Pool ist klein
+  if (pb && block.cardioKeep) {
+    const targets = weekBeastBlocks(opts.state, pb, opts.week);
+    const own = block.id.replace(/-test$/, "");
+    const upto = targets.findIndex(([b]) => b.id === own);
+    for (let i = 0; i < upto; i++) {
+      const x = pickBeast(targets[i][0], { ...opts, boost: false, profile: targets[i][1], reduced: false });
+      if (x) beastFamily(x.id).forEach((f) => avoid.add(f));
+    }
+  }
+  const r = pickWith(block, opts, avoid);
   m.set(key, r);
   return r;
 }
@@ -609,7 +622,8 @@ function plannedWeekSets(state: AppState, pb: PlanBlock, week: number): Share {
     const role = f.roles[d.role] && roleAt(f.roles[d.role], prof);
     if (!prof || !role) continue;
     const ab = isAWeek(week) ? "A" : "B";
-    for (const r of roleSlots(role.blocks.filter((b) => !b.rotation || b.rotation === ab), prof)) if (r.kind === "strength" || r.kind === "hold") addTo(out, musclesOf(r.name), r.sets);
+    // Der Sockel (Skill-Satz, Grundmuster, 1.99) steht wie der Cardio-Erhalt außerhalb der Dosis: Er nimmt den Bestien keinen Platz
+    for (const r of roleSlots(role.blocks.filter((b) => (!b.rotation || b.rotation === ab) && !("keep" in b && b.keep)), prof)) if (r.kind === "strength" || r.kind === "hold") addTo(out, musclesOf(r.name), r.sets);
   }
   m.set(key, out);
   return out;

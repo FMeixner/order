@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { EXERCISES } from "../data";
 import { beastById, fmtDate } from "../engine/plan";
 import { isLoadable } from "../engine/loads";
-import { maintenanceVolume, MUSCLES, volumeRange, weeklyVolume } from "../engine/volume";
 import type { AppState } from "../types";
 import { Collapse } from "./common";
 import { fmt } from "./Timer";
@@ -92,47 +91,6 @@ export function ProgressView({ state, note }: { state: AppState; note?: string }
         </select>
         {pts.length >= 1 && <LineChart points={pts} unit={isBeast ? "s" : k === "hold" ? "" : ""} lowerBetter={isBeast} />}
         <div className="muted small">{isBeast ? "Zeit pro Durchgang." : k === "e1rm" ? "Bester Satz der Einheit als geschätztes Maximalgewicht (Epley). So werden Einheiten mit unterschiedlichen Wiederholungen vergleichbar." : k === "hold" ? "Längste Haltezeit der Einheit." : "Meiste Wiederholungen in einem Satz."}</div>
-      </div>
-    </Collapse>
-  );
-}
-
-/** Sätze pro Muskel je Woche. Wertneutral: Richtwert als Orientierung, ohne Ampel. */
-export function VolumeView({ state, today }: { state: AppState; today: string }) {
-  const weeks = weeklyVolume(state, today);
-  // Standard: die letzte abgeschlossene Woche; die laufende ist einen Klick entfernt
-  const [i, setI] = useState(weeks[0]?.running && weeks.length > 1 ? 1 : 0);
-  if (!weeks.length) return null;
-  const w = weeks[Math.min(i, weeks.length - 1)];
-  const [lo, hi] = volumeRange(state.user);
-  const maint = maintenanceVolume(state.user);
-  const max = Math.max(hi + 4, ...Object.values(w.sets));
-  const shown = MUSCLES.filter((m) => (w.sets[m] ?? 0) > 0 || !["Unterarme", "Nacken"].includes(m));
-  return (
-    <Collapse title="Wochenüberblick" meta={w.running ? "Woche läuft" : `${w.sessions} Einheiten`}>
-      <div className="stack">
-        <div className="row between">
-          <button className="btn ghost small" disabled={i >= weeks.length - 1} onClick={() => setI(i + 1)} aria-label="Frühere Woche">‹</button>
-          <span className="small">Woche ab {fmtDate(w.monday)}{w.running ? " (läuft noch)" : ""} · {w.sessions} {w.sessions === 1 ? "Einheit" : "Einheiten"}</span>
-          <button className="btn ghost small" disabled={i === 0} onClick={() => setI(i - 1)} aria-label="Spätere Woche">›</button>
-        </div>
-        <div className="vol-list">
-          {shown.map((m) => {
-            const v = Math.round((w.sets[m] ?? 0) * 2) / 2;
-            return (
-              <div key={m} className="vol-row">
-                <span className="small">{m}</span>
-                <div className="vol-track" aria-hidden>
-                  <div className="vol-band" style={{ left: `${(lo / max) * 100}%`, width: `${((hi - lo) / max) * 100}%` }} />
-                  <div className="vol-fill" style={{ width: `${(v / max) * 100}%` }} />
-                  <div className="vol-maint" style={{ left: `${(maint / max) * 100}%` }} />
-                </div>
-                <span className="small mono">{String(v).replace(".", ",")}</span>
-              </div>
-            );
-          })}
-        </div>
-        <p className="muted small">Harte Sätze pro Muskel, mitbeteiligte Muskeln zählen halb. Bestien zählen nach Päckchen: so viele Wiederholungen, wie du am Stück schaffst, sind ein halber Satz (Setup › Päckchen); Laufen und Rudern nicht. Das helle Feld ist der Wachstumsbereich ({lo}–{hi}), kein Soll: Wie viele Tage in eine Woche passen, entscheidet der Alltag, und jede Woche, die stattfindet, bringt dich weiter. Die schmale Linie bei {String(maint).replace(".", ",")} zeigt, wo in etwa die Erhaltung von Kraft und Masse beginnt: Darunter wird es meist knapp, zwischen Linie und Feld reicht es zum Halten. Den Richtwert kannst du unter Setup › Profil anpassen.</p>
       </div>
     </Collapse>
   );

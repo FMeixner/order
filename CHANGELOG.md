@@ -2,6 +2,27 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.99.0] (2026-12-22)
+
+Der große Umbau: Der Orden ist dein Fokus, ein Sockel hält alles andere, und die Einheiten werden kürzer, ohne dass etwas wegfällt.
+
+### Neu
+- **Supersets, die Zeit sparen:** An jedem Tag laufen Ergänzungsübungen im Wechsel, wenn sie sich nicht in die Quere kommen: Gegenspieler, Ober- und Unterkörper oder zwei Kabelübungen an derselben Station. Ab 70 Minuten bekommt auch eine Hauptübung eine kleine Übung in ihre Pause. Kein Satz, keine Wiederholung und keine Pause vor schweren Sätzen fällt weg.
+- **Ausgeglichene Tage:** Ist ein Tag deutlich länger als ein anderer, wandern bis zu zwei Ergänzungen auf den kürzeren, nur innerhalb des Splits und nur dorthin, wo dieselbe Übung geht.
+- **Skill-Erhalt:** Einmal pro Woche ein Satz je Stern-Domäne auf deiner aktuellen Stufe, zusammen etwa fünf Minuten. Was der Orden oder eine Bestie schon übt, fällt weg.
+- **Grundmuster:** Acht Bewegungsmuster von Kniebeuge bis Tragen haben in jeder Woche einen Platz. Fehlt eines, kommen zwei Sätze dazu, zwei Lücken als Superset.
+- **Diese Woche: 2 · 3 · 4 Tage:** Unter Anpassen wählst du, wie viele Tage es diese Woche werden, oder tippst einzelne Tage an und ab. Wirkt sofort, Erledigtes bleibt. Ersetzt „Fällt aus“ und „Diese Woche nur zwei/drei Tage“.
+- **Orden wechseln:** Jahr › laufende Phase › „Orden wechseln“, ab nächster Woche oder sofort. Der neue Orden ordnet sich in den Fokus ein, sonst geht der Fokus mit. Wochenzahl und folgende Orden werden neu gerechnet; du siehst vorher, was sich ändert.
+- **Reps for Time:** Sind am letzten Tag der Woche noch Sätze offen, endet er mit 25 oder 50 Wiederholungen auf Zeit, nach verpassten Tagen bis 100. Nur mit Übungen, die auch müde sicher schnell gehen, nie nach einer Bestie auf Zeit.
+- **Sätze je Bewegungsmuster:** Im Stand und bei jedem Orden im Almanach. Ersetzt die Muskelbalken; je Muskel rechnet die App im Hintergrund weiter.
+- **VO₂max aus dem Puls:** Ruhepuls und Maximalpuls ergeben im Stand einen Schätzwert für den Verlauf (Uth et al., 2004).
+
+### Geändert
+- **Schwerpunkt entfällt:** Kein automatischer Zusatz mehr, keine Wahl im Plan. Ein von Hand gewählter Schwerpunkt in einer laufenden Phase bleibt bis zu ihrem Ende.
+- **Dieselbe Bestie höchstens einmal pro Woche**, auch zwischen Fahrtspiel und harter Einheit.
+- **500 m Rudern** läuft in der harten Einheit mit; die Bestie danach ist eine Klasse kürzer.
+- **Ausdauertest auch in Ausdauer-Orden:** King, Conqueror und Gladiator haben jetzt einen festen Platz für Cooper oder 2k Rudern. Die Einheit wird an dem Tag kürzer, nicht länger.
+
 ## [1.98.1] (2026-12-22)
 
 ### Behoben

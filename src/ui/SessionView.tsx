@@ -23,7 +23,6 @@ import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
 import { collectItems, cooperKey, dropToday, hasTime, type Item, itemKey, pinBeasts, pulseKey, withoutDrops } from "./session/items";
 import { applyOrder, DragList } from "./session/DragList";
 import { useTrash } from "./session/Trash";
-import { PURPOSE_LABEL, slotsFor } from "../engine/sharpen";
 import { dayGear } from "./session/gear";
 import { Messpunkt } from "./session/Messpunkt";
 import { AxisChips } from "./Axes";
@@ -36,8 +35,9 @@ import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
 import { addPairEdit, pairKey } from "../engine/pairs";
 import { mobilityState } from "../engine/mobility";
-import { messMinutes, valuesOf } from "../engine/messpunkte";
+import { messMinutes } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
+import { RftCard } from "./session/RftCard";
 import { TechRate } from "./session/TechRate";
 import { blockReady, levelUps } from "../engine/technique";
 import { MobilityCheck } from "./session/MobilityCheck";
@@ -70,7 +70,7 @@ function sessionMess(ctx: SessionCtx, skip?: string[]) {
   return m;
 }
 /** Dauer (1.60.1): Übungen, Warm-up und Cool-down wie gezeigt (eigene Änderungen, engere Seite) plus fällige Messpunkte */
-const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(withoutDrops(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.state, sessionId(ctx.block.id, ctx.week, ctx.roleKey)), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx))) / 5) * 5);
+const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(withoutDrops(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.state, sessionId(ctx.block.id, ctx.week, ctx.roleKey)), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx)) + (collectItems(ctx).some((it) => it.rft) ? 4 : 0)) / 5) * 5);
 
 /* ---------- Hauptansicht ---------- */
 export function SessionView(ctx: SessionCtx) {
@@ -78,26 +78,8 @@ export function SessionView(ctx: SessionCtx) {
   const role = roleAt(focus.roles[roleKey], ctx.profile);
   const id = sessionId(block.id, week, roleKey);
   const session = state.sessions.find((s) => s.id === id);
-  const items0 = useMemo(() => collectItems(ctx).filter((it) => !it.sword || it.drills || it.resolved.length), [ctx]);
+  const items = useMemo(() => collectItems(ctx).filter((it) => !it.sword || it.drills || it.resolved.length), [ctx]);
   const mess = useMemo(() => sessionMess(ctx), [ctx]);
-  // Ausdauer-Schwerpunkt und Ruder-Messpunkt am selben Tag (1.70): ein Element — erst der Test, dann ruhig weiterrudern,
-  // bis die Schwerpunkt-Zeit voll ist. Der Test zählt mit.
-  const rowJoin = useMemo(() => {
-    if (mess.end?.id !== "t-row2k") return null;
-    const i = items0.findIndex((it) => it.block.type === "module" && it.block.module === "sharpen" && it.block.variant === "aerob");
-    return i < 0 ? null : i;
-  }, [mess, items0]);
-  // Ausdauer sammeln (1.70.2, Friedrich): 20 Minuten insgesamt. Der Rest hängt an deiner Testzeit — heute eingetragen,
-  // sonst die letzte, sonst geschätzt — auf die volle Minute aufgerundet.
-  const rowTest = useMemo(() => {
-    const all = valuesOf(state, "t-row2k");
-    const today = all.find((r) => r.date === ctx.date);
-    return { sec: today?.value ?? all.filter((r) => r.date < ctx.date).pop()?.value ?? ROW_TEST_SEC, exact: !!today };
-  }, [state, ctx.date]);
-  const rowRest = Math.max(60, Math.ceil((ROW_CARDIO_SEC - rowTest.sec) / 60) * 60);
-  const items = useMemo(() => rowJoin == null ? items0 : items0.map((it, i) => i !== rowJoin ? it : {
-    ...it, drills: it.drills?.map((d) => d.mode === "hold" ? { ...d, name: "Ruhig weiterrudern, Sprechtempo", value: rowRest, groups: d.groups.map((g, k) => ({ ...g, sets: k ? 0 : 1, value: rowRest })).filter((g) => g.sets) } : d),
-  }), [items0, rowJoin, rowRest]);
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
   const warmMap = useMemo(() => warmupKeys(items.flatMap((it) => it.resolved), (r) => { const x = r as Resolved; return suggest(x, sharedState(state.slots, x, env), week, ctx.profile).weight ?? null; }), [items, state.slots, week, ctx.profile, env]);
@@ -119,7 +101,7 @@ export function SessionView(ctx: SessionCtx) {
   // Training sind eigene Teile in der Reihenfolge des Ordens.
   const [parts, setParts] = useState<Record<string, boolean>>({});
   const flip = (k: string, defOpen = false) => setParts((m) => ({ ...m, [k]: !(m[k] ?? defOpen) }));
-  const runs = useMemo(() => partRuns(items).map((r) => ({ ...r, idx: r.idx.filter((i) => i !== rowJoin) })).filter((r) => r.idx.length), [items, rowJoin]);
+  const runs = useMemo(() => partRuns(items), [items]);
   const swordMeta = (idx: number[]) => {
     const ds = idx.flatMap((i) => (items[i].drills ?? []).map((d) => ({ d, p: items[i].block.type === "module" && (items[i].block as { module: string }).module === "longsword" ? "ls" : (items[i].block as { module: string }).module === "stab" ? "sb" : "dm" })));
     return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length}/${ds.length}` : `${idx.length}`;
@@ -179,7 +161,7 @@ export function SessionView(ctx: SessionCtx) {
       ));
     }
     // Skill-Schwerpunkt (1.61): Technikabfrage je Übung unter der Karte
-    const skill = !!it.fill?.startsWith("Schwerpunkt: Skill");
+    const skill = !!it.fill?.startsWith("Skill · ");
     // 1.67: die Technikabfrage steht in der Karte, direkt unter den Sätzen
     const card = skill ? (
       <ItemCard it={it} ctx={ctx} session={session} mut={mut} tech={(r) => <TechRate k={`slot:${r.key}`} ctx={ctx} regress="eine Stufe leichter oder weniger Wiederholungen, dafür sauber." />} />
@@ -288,16 +270,7 @@ export function SessionView(ctx: SessionCtx) {
       {/* Späte Messpunkte (1.70): Test und Beweglichkeit gemeinsam vor dem Cool-down — warm, aber noch nicht gedehnt */}
       {(mess.end || mess.close) && (
         <Part title="Messpunkt" tone="mess" open={parts.me !== false} onToggle={() => flip("me", true)}>
-          {mess.end && <Messpunkt ctx={ctx} def={mess.end} follow={rowJoin != null ? (() => {
-            const ds = items[rowJoin].drills ?? [];
-            const sec = ds.reduce((a, d) => a + (d.mode === "hold" ? d.groups.reduce((b, g) => b + g.value * g.sets, 0) : 0), 0);
-            return {
-              label: `dann ${Math.round(sec / 60)} Min ruhig${rowTest.exact ? "" : " (ca.)"}`,
-              done: allDrillsDone(ds, session?.drills ?? {}, "sh"),
-              node: <><div className="muted small">Danach ohne Pause weiter, ruhig im Sprechtempo, bis 20 Minuten Ausdauer voll sind: Der Test zählt mit. {rowTest.exact ? "Rest nach deiner Testzeit." : "Die Restzeit passt sich an, sobald du deine Testzeit einträgst."}</div>
-                <DrillList drills={ds} done={session?.drills ?? {}} prefix="sh" onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))} /></>,
-            };
-          })() : undefined} />}
+          {mess.end && <Messpunkt ctx={ctx} def={mess.end} />}
           {mess.close && <MobilityCheck ctx={ctx} />}
         </Part>
       )}
@@ -342,15 +315,10 @@ function PathLevel({ module, skills }: { module: WeaponModule; skills: string[] 
 
 /** Schwerpunkt oder „Mehr vom Ordensziel“ für heute löschen (1.67): nur diese Einheit. Dauerhaft: Plan › Phase › Schwerpunkt. */
 const dropSlot = (ctx: SessionCtx) => () => ctx.update((st) => dropToday(st, sessionId(ctx.block.id, ctx.week, ctx.roleKey), "slot"));
-const SLOT_HINT = "Dauerhaft geht das im Plan unter Schwerpunkt.";
+const SLOT_HINT = "Nur heute; nächste Woche steht es wieder da.";
 
-/** Überschrift der Schwerpunkt-Karte mit dem echten Zweck (Testdefizit, Erhalt, Double down, Sekundärziel, selbst gewählt) */
-function sharpenTitle(ctx: SessionCtx, variant: string): string {
-  const { s1, s2 } = slotsFor(ctx.state, ctx.block);
-  if (s2.domain === variant && s1.domain !== variant) return `Schwerpunkt 2: ${SHARPEN[variant]?.name ?? variant}`;
-  const why = s1.domain === variant ? (s1.purpose ? PURPOSE_LABEL[s1.purpose] : s1.source === "manual" ? "selbst gewählt" : "") : "";
-  return `Schwerpunkt: ${SHARPEN[variant]?.name ?? variant}${why ? ` · ${why}` : ""}`;
-}
+/** Überschrift eines auslaufenden Schwerpunkts (1.99) */
+const sharpenTitle = (variant: string) => `Schwerpunkt: ${SHARPEN[variant]?.name ?? variant}`;
 
 /** Schwert-, Flow- und Schwerpunkt-Block: aufklappbare Karte wie das Warm-up —
     ist alles abgehakt, klappt sie nach kurzer Zeit ein wie eine Übungskarte */
@@ -360,7 +328,7 @@ function ModuleCard({ it, ctx, session, mut }: { it: Item; ctx: SessionCtx; sess
   const drills = it.drills ?? [];
   const prefix = b.module === "run" ? "rn" : b.module === "flow" ? "fl" : b.module === "sharpen" ? "sh" : b.module === "longsword" ? "ls" : b.module === "stab" ? "sb" : "dm";
   const run = b.module === "run" ? runFormat(b.variant, ctx.week) : null;
-  const title = it.fill ?? (run ? `Lauf · ${run.f.name}` : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? sharpenTitle(ctx, b.variant) : isWeaponModule(b.module) ? MODULE_LABEL[b.module] : "");
+  const title = it.fill ?? (run ? `Lauf · ${run.f.name}` : b.module === "flow" ? FLOWS[b.variant]?.name ?? "Flow" : b.module === "sharpen" ? sharpenTitle(b.variant) : isWeaponModule(b.module) ? MODULE_LABEL[b.module] : "");
   const allDone = allDrillsDone(drills, session?.drills ?? {}, prefix);
   const [open, setOpen] = useState(false);
   const slot = b.module === "sharpen" || !!it.fill;
@@ -442,6 +410,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
       <ItemCard it={{ ...it, alt: undefined }} ctx={ctx} session={session} mut={mut} nextBeast={nextBeast} />
     </>
   );
+  if (it.rft) return <RftCard rft={it.rft} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "beast") return (
     <>
       <BeastCard blockId={b.id} beast={it.beast ?? null} cardio={it.cardio} ctx={ctx} session={session} mut={mut} note={b.note || undefined} easy={b.pace === "easy"} keep={!!b.cardioKeep} nextBeast={nextBeast} watchBase={sessionId(ctx.block.id, ctx.week, ctx.roleKey)} />
@@ -468,7 +437,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
     return (
       <section className="card superset">
         {it.fill && <div className="block-label amber">{it.fill}</div>}
-        <div className="block-label teal">Im Wechsel{b.sameStation && b.label && it.resolved.every((r) => r.equip === "cable") ? ` · ${b.label}` : ""}</div>
+        <div className="block-label teal">{b.keep === "skill" ? "Skill-Erhalt · je ein Satz" : b.keep === "base" ? "Grundmuster · im Wechsel" : "Im Wechsel"}{b.sameStation && b.label && it.resolved.every((r) => r.equip === "cable") ? ` · ${b.label}` : ""}</div>
         {it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(lastSet) => { if (r === last && !lastSet) t.rest("Pause, dann nächste Runde", b.rest ?? 60); }} />)}
         <Dropped it={it} />
       </section>
@@ -494,6 +463,7 @@ function messProgress(test: string, state: SessionCtx["state"], date: string): {
 }
 
 function itemProgress(it: Item, session?: Session): { n: number; of: number; done: boolean } {
+  if (it.rft) return { n: session?.rft ? 1 : 0, of: 1, done: !!session?.rft };
   if (it.block.type === "beast") {
     const run = session?.beastRuns?.[it.block.id];
     const ok = !!(run?.beast?.seconds || run?.parts?.some((x) => x.seconds));
@@ -507,10 +477,6 @@ function itemProgress(it: Item, session?: Session): { n: number; of: number; don
 /** Eingeklappte Zeile (1.69.1): das heutige Ziel wie in der offenen Karte („3 × 11 · 40 kg“), im Superset je Zeile.
     Wird eine Zeile zu lang, fällt das Gewicht weg, die Wiederholungen bleiben. */
 const ROW_MAX = 34;
-/** Geschätzte Dauer eines 2000-m-Tests (1.70), so viel kürzer wird das ruhige Rudern danach */
-const ROW_TEST_SEC = 480;
-/** Ausdauer insgesamt an diesem Tag, Test eingerechnet (1.70.2) */
-const ROW_CARDIO_SEC = 20 * 60;
 function rowDose(r: Resolved, ctx: SessionCtx): { name: string; dose: string } {
   const { sug, band } = slotSuggestion(r, ctx);
   const name = sug.name || r.name;
@@ -520,9 +486,9 @@ function rowDose(r: Resolved, ctx: SessionCtx): { name: string; dose: string } {
 function ExFold({ it, ctx, p, open, onToggle, children }: { it: Item; ctx: SessionCtx; p: { n: number; of: number; done: boolean }; open: boolean; onToggle: () => void; children: React.ReactNode }) {
   const exact = it.block.type !== "beast" && it.block.type !== "contrast" && it.resolved.length > 0;
   const rows = exact ? it.resolved.map((r) => rowDose(r, ctx)) : [];
-  const list = it.block.type === "beast" ? [it.beast ? `${it.beast.name}` : "Bestie"] : exact ? rows.map((x) => x.name) : it.resolved.map((r) => r.name);
+  const list = it.rft ? [`${it.rft.reps} ${it.rft.name}`] : it.block.type === "beast" ? [it.beast ? `${it.beast.name}` : "Bestie"] : exact ? rows.map((x) => x.name) : it.resolved.map((r) => r.name);
   const names = list.join(" // ");
-  const dose = it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? rows[0]?.dose ?? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "";
+  const dose = it.rft ? "auf Zeit" : it.block.type === "beast" ? "Bestie" : it.resolved.length === 1 ? rows[0]?.dose ?? previewDose(it.resolved[0]) : it.block.type === "contrast" ? "Kontrast" : "";
   if (open) return p.done ? <>{children}</> : (
     // Einklappen (1.61.1): Antippen des Titels in der offenen Karte, kein eigener Pfeil (die Karte springt sonst)
     <div className="ex-open" onClick={(e) => { if ((e.target as HTMLElement).closest(FOLD_TITLE)) onToggle(); }}>
@@ -558,7 +524,8 @@ function partRuns(items: Item[]): { cat: RunCat; title: string; idx: number[] }[
   const catOf = (it: Item): [RunCat, string] => {
     const b = it.block;
     if (b.type === "module" && isWeaponModule(b.module)) return ["sword", MODULE_LABEL[b.module] ?? "Schwert"];
-    if ((b.type === "module" && b.module === "sharpen") || it.fill) return ["sharpen", "Schwerpunkt"];
+    if (it.fill) return ["sharpen", "Skill"];
+    if (b.type === "module" && b.module === "sharpen") return ["sharpen", "Schwerpunkt"];
     return ["train", "Training"];
   };
   const out: { cat: RunCat; title: string; idx: number[] }[] = [];
@@ -575,9 +542,9 @@ function partRuns(items: Item[]): { cat: RunCat; title: string; idx: number[] }[
 const pairSlots = (b: Block) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : null);
 function PairBar({ it, next, ctx }: { it: Item; next?: Item; ctx: SessionCtx }) {
   const own = pairSlots(it.block);
-  if (!own || it.fill || it.alt) return null;
+  if (!own || it.fill || it.alt || it.rft) return null;
   const key = pairKey(ctx.focus.id, ctx.roleKey);
-  const nextSlots = next && !next.fill && !next.alt ? pairSlots(next.block) : null;
+  const nextSlots = next && !next.fill && !next.alt && !next.rft ? pairSlots(next.block) : null;
   const canJoin = !!nextSlots && (it.block.rotation ?? null) === (next!.block.rotation ?? null);
   const push = (e: Parameters<typeof addPairEdit>[1]) => ctx.update((st) => ({ ...st, pairEdits: { ...(st.pairEdits ?? {}), [key]: addPairEdit(st.pairEdits?.[key], e) } }));
   const nameOf = (id: string) => it.resolved.find((r) => r.slotId === id)?.name ?? own.find((x) => x.id === id)?.name ?? id;
@@ -644,6 +611,7 @@ export function SessionPreview(ctx: SessionCtx) {
               </div>
             );
           }
+          if (it.rft) return <div key={i} className="preview-row"><span>{it.rft.reps} {it.rft.name}</span><span className="mono muted">auf Zeit</span></div>;
           if (it.speed) return (
             <div key={i} className="preview-group">
               <div className="block-label amber">Schnelligkeit · {it.speed.title}</div>
@@ -674,7 +642,7 @@ export function SessionPreview(ctx: SessionCtx) {
           if (it.drills) {
             if (it.block.type === "module" && !isWeaponModule(it.block.module)) return (
               <div key={i} className="preview-group">
-                <div className="block-label amber">{it.fill ?? (it.block.module === "run" ? `Lauf · ${runFormat(it.block.variant, ctx.week)?.f.name ?? ""}` : it.block.module === "flow" ? FLOWS[it.block.variant]?.name : sharpenTitle(ctx, it.block.variant))}</div>
+                <div className="block-label amber">{it.fill ?? (it.block.module === "run" ? `Lauf · ${runFormat(it.block.variant, ctx.week)?.f.name ?? ""}` : it.block.module === "flow" ? FLOWS[it.block.variant]?.name : sharpenTitle(it.block.variant))}</div>
                 {it.drills.map((d) => <div key={d.id} className="preview-row"><span>{d.name}</span><span className="mono muted">{drillDose(d, it.block.type === "module" && it.block.module === "run")}</span></div>)}
               </div>
             );

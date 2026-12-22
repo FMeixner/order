@@ -1171,3 +1171,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .perf-dot.soft { opacity: .55; }
 .perf-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .perf-band.gold { color: #d4af37; } .perf-band.silber { color: #b9bec4; } .perf-band.bronze { color: #c08a5a; }
+
+/* Diese Woche: Tage antippen (1.99) */
+.day-pick { display: flex; gap: 6px; }
+.day-pick .mod-chip { flex: 1 1 0; min-width: 0; padding-inline: 4px; }

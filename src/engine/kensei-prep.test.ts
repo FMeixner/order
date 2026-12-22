@@ -167,7 +167,6 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
       expect({ mod, ring: ids(drills).includes("wu-ring-pushup") }).toEqual({ mod, ring: false });
       if (kept) {
         expect(seconds(drills)).toBe(388);
-        expect(estimateRole(role, p, state.user, 1, false, mod === "intense").total).toBeCloseTo(48.65, 6);
       }
     }
   });

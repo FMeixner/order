@@ -2,7 +2,7 @@
    - Test: Wo stehe ich? (Punkte ≈ Perzentil aus der letzten Testwoche; Schätzung gestrichelt; ohne Test leer)
    - Zustand: Hält der Bereich? (gut · bald · fehlt — aus Frische im Log und Abdeckung im Plan, bereiche.ts)
    - Schwachstelle: Ist er ein Defizit aus den Tests (sharpen.ts)?
-   Dazu: woran die laufende Phase im Schwerpunkt-Slot arbeitet, und die Bilanz der letzten Testwoche.
+   Dazu die Bilanz der letzten Testwoche.
    Hier wird nur zusammengeführt; gerechnet wird in norms.ts, bereiche.ts, sharpen.ts. */
 import { DOMAINS, TESTWEEK } from "../data";
 import type { AppState, PlanBlock } from "../types";
@@ -10,7 +10,7 @@ import { bereiche, type BereichRow } from "./bereiche";
 import { evaluateBlock } from "./norms";
 import { isTestBlock } from "./plan";
 import type { ResidualClock } from "./residual";
-import { deficitsOf, domainName, latestTest, PURPOSE_LABEL, yearSlots } from "./sharpen";
+import { deficitsOf, latestTest } from "./sharpen";
 import { liftStand, repStand } from "./fitness";
 import { maxStar, STAR_DIMS, starLevels, starLine } from "./stars";
 
@@ -35,8 +35,6 @@ export interface Stand {
   test: { blockId: string; date: string; tests: number; better: number; worse: number } | null;
   /** Nächste Testwoche im Plan */
   nextTest: PlanBlock | null;
-  /** Schwerpunkt-Slot der laufenden Phase */
-  slot: { name: string; purpose: string } | null;
   weak: string[];
 }
 
@@ -87,13 +85,10 @@ export function standOf(state: AppState, today: string, clocks?: ResidualClock[]
     }
   }
   const all = (ev?.domains ?? []).flatMap((d) => d.tests);
-  const cur = state.plan.find((b) => b.start <= today && today <= b.end && !isTestBlock(b));
-  const ys = cur ? yearSlots(state, today).get(cur.id) : undefined;
   return {
     rows,
     test: lt && ev ? { blockId: lt.blockId, date: lt.date, tests: all.length, better: all.filter((t) => t.change === "better").length, worse: all.filter((t) => t.change === "worse").length } : null,
     nextTest: [...state.plan].filter((b) => isTestBlock(b) && b.end >= today).sort((a, b) => a.start.localeCompare(b.start))[0] ?? null,
-    slot: ys?.domain ? { name: domainName(ys.domain), purpose: ys.purpose ? PURPOSE_LABEL[ys.purpose] : "" } : null,
     weak: rows.filter((r) => r.weak).map((r) => r.def.name),
   };
 }

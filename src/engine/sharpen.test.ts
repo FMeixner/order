@@ -18,68 +18,21 @@ function base(tests: Record<string, TestResult[]>, extra: PlanBlock[] = []): App
 }
 // Seit 1.47 nur noch Tests, die das Training nicht selbst misst: Sprungkraft und Ausdauer als Defizite
 const mobKe = { "t-broad": r(170), "t-highjump": r(30), "t-medball": r(5), "t-cooper": r(1500) };
-const aerobKe = { "t-cooper": r(1300), "t-broad": r(170), "t-highjump": r(30), "t-medball": r(5) };
 
-describe("Schwerpunkt-Slot", () => {
+describe("Defizite und auslaufende Schwerpunkte", () => {
   it("findet Defizite nur deutlich unter der Norm, schwächstes zuerst", () => {
     const d = deficitsBefore(base(mobKe), "2026-12-07")!;
     expect(d.list.map((x) => x.id)).toEqual(["power", "aerob"]);
     // ohne Testwoche vor der Phase: nichts
     expect(deficitsBefore(base(mobKe), "2026-12-01")).toBeNull();
   });
-  it("ohne Testwoche greift der Jahresplan (Erhalt oder Ziel); Schwerpunkt 2 (1.68) auf einer anderen Achse, abschaltbar", () => {
-    const s = base({}, [blk("assassin")]);
-    const p = slotsFor(s, s.plan[1]);
-    expect(p.s1.domain).not.toBeNull();
-    expect(["erhalt", "double", "sekundaer"]).toContain(p.s1.purpose);
-    expect(p.s2.domain).not.toBeNull();
-    expect(p.s2.domain).not.toBe(p.s1.domain);
-    expect(slotsFor(s, { ...s.plan[1], sharpenS2: "off" }).s2.domain).toBeNull();
-    expect(slotsFor(s, { ...s.plan[1], sharpen: "off" }).s2.domain).toBeNull();
-  });
-  it("Schwerpunkt 2 nur, wo der Orden es verträgt: Skill gibt nichts ab, Explosiv keine Ausdauer, Erneuerung nur Leichtes", async () => {
-    const { s2Allowed } = await import("./sharpen");
-    const b0 = blk("acrobat") as never;
-    expect(s2Allowed(FOCUS_BY_ID.acrobat, b0, "mobility")).toBe(false);
-    expect(s2Allowed(FOCUS_BY_ID.skirmisher, b0, "aerob")).toBe(false);
-    expect(s2Allowed(FOCUS_BY_ID.skirmisher, b0, "strength")).toBe(true);
-    expect(s2Allowed(FOCUS_BY_ID.knight, { ...(b0 as object), klammer: "regeneration" } as never, "strength")).toBe(false);
-    expect(s2Allowed(FOCUS_BY_ID.knight, { ...(b0 as object), klammer: "regeneration" } as never, "mobility")).toBe(true);
-  });
-  it("Testdefizit geht vor: schwächster Bereich, den der Orden nicht selbst trainiert", () => {
+  it("1.99: kein automatischer Schwerpunkt; die eigene Wahl läuft nur in Phasen aus, die schon begonnen haben", () => {
     const s = base(mobKe, [blk("knight")]);
-    const p = slotsFor(s, s.plan[1]);
-    expect(p.s1.domain).toBe("power");
-    expect(p.s1.purpose).toBe("defizit");
-    const s2 = base(aerobKe, [blk("pilgrim")]);
-    const p2 = slotsFor(s2, s2.plan[1]);
-    expect(p2.s1.domain).toBe("power"); // Pilgrim trainiert Ausdauer selbst
-  });
-  it("Nie gegen den Orden: Ausdauer stört Schnellkraft und geht in die Blockfolge", () => {
-    const s = base(aerobKe, [blk("olympian")]);
-    const p = slotsFor(s, s.plan[1]);
-    expect(p.s1.domain).not.toBe("aerob");
-    expect(p.deferred.map((d) => d.id)).toContain("aerob");
-  });
-  it("Lockere Ausdauer ist im Muskelaufbau frei (1.53, Schumann et al., 2022)", async () => {
-    const { interferes } = await import("./sharpen");
-    expect(interferes(FOCUS_BY_ID.knight, "aerob")).toBe(false);
-    expect(interferes(FOCUS_BY_ID.knight, "anaerob")).toBe(true);
-    expect(interferes(FOCUS_BY_ID.olympian, "aerob")).toBe(true);
-  });
-  it("Jahresgesamtschau: Folgephasen wechseln den Bereich, wenn kein Testdefizit drängt", () => {
-    const b1: PlanBlock = { id: "p1", focusId: "smith", label: "", start: "2026-12-07", end: "2027-01-17", load: "medium", travel: false };
-    const b2: PlanBlock = { id: "p2", focusId: "knight", label: "", start: "2027-01-18", end: "2027-02-28", load: "medium", travel: false };
-    const s = base({}, [b1, b2]);
-    const x = slotsFor(s, b1).s1, y = slotsFor(s, b2).s1;
-    expect(x.domain).not.toBeNull();
-    expect(y.domain).not.toBeNull();
-    expect(y.domain).not.toBe(x.domain);
-  });
-  it("Aus und eigene Wahl", () => {
-    const s = base(mobKe, [blk("knight")]);
-    expect(slotsFor(s, { ...s.plan[1], sharpen: "off" }).s1.source).toBe("off");
-    expect(slotsFor(s, { ...s.plan[1], sharpen: "power" }).s1.domain).toBe("power");
+    const auto = applySlots(FOCUS_BY_ID.knight, s, s.plan[1]);
+    expect(auto).toBe(FOCUS_BY_ID.knight);
+    expect(slotsFor({ ...s.plan[1], sharpen: "power" }).s1.domain).toBe("power");
+    expect(slotsFor({ ...s.plan[1], sharpen: "off" }).s1.domain).toBeNull();
+    expect(slotsFor({ ...s.plan[1], start: "2027-01-04", sharpen: "power" }).s1.domain).toBeNull();
   });
   it("Kurzorden und Harlequin haben keinen Slot", () => {
     for (const id of ["herald", "harlequin"]) expect(slotEligible(FOCUS_BY_ID[id]), id).toBe(false);

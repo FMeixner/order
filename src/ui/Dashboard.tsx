@@ -11,6 +11,7 @@ import { AXIS_META } from "./Axes";
 import type { ResidualClock } from "../engine/residual";
 import type { AppState } from "../types";
 import { ProgressView } from "./Progress";
+import { PatternCard } from "./Patterns";
 import { PerformanceCard } from "./Performance";
 
 export function Dashboard({ state, update, today }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks?: ResidualClock[] }) {
@@ -21,9 +22,11 @@ export function Dashboard({ state, update, today }: { state: AppState; update: (
       {/* Stand (1.94, Friedrich): oben das Jahresnetz, darunter Leistung gegen Normen, dann die Woche */}
       <YearNetCard state={state} today={today} />
 
-      <PerformanceCard state={state} today={today} />
+      <PerformanceCard state={state} update={update} today={today} />
 
       <WeekCard state={state} today={today} />
+
+      <PatternCard state={state} today={today} />
 
       <ProgressView state={state} note={blockAt(state.plan, today)?.kcal === "deficit" ? "Defizit-Phase: Halten ist das Ziel." : undefined} />
     </div>
