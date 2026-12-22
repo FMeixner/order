@@ -2,7 +2,7 @@
 import { EXERCISES, GUIDED, GUIDED_HEAVY, SWAP_GROUPS } from "../data";
 import type { Choice, Equip, EquipmentProfile, Finish, Prog, Slot, SlotKind, Tier } from "../types";
 import { hasBands } from "../types";
-import { isLoadable, loadScale } from "./loads";
+import { isLoadable, loadScale, kbPairs } from "./loads";
 import { ladderStart, regressions, skillOk, type SkillSet } from "./skills";
 
 export interface Resolved {
@@ -135,6 +135,8 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
     if (n === "bike" && !p.has.bike) return false;
     if (n === "medball" && !p.has.medball) return false;
     if (n === "box" && !p.has.box) return false;
+    // Kettlebell-Paar (1.91): ein Gewicht zweimal in der Liste
+    if (n === "kbpair" && !kbPairs(p).length) return false;
     // Freie Wand (1.87): Handstand an der Wand; fehlt die Angabe, ist eine da
     if (n === "wall" && p.has.wall === false) return false;
     if (n === "dip" && !p.has.dip) return false;

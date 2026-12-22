@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatWeightList, parseWeightList } from "../engine/loads";
+import { formatWeightList, parseWeightList, kbPairs } from "../engine/loads";
 import { EQUIPMENT_PRESETS } from "../store";
 import type { EquipmentProfile } from "../types";
 import { hasBands } from "../types";
@@ -11,13 +11,14 @@ const HAS_LABEL: Record<keyof EquipmentProfile["has"], string> = {
   run: "Laufen möglich", sprint: "Sprints möglich", turns: "Sichere, rutschfeste Wendestrecke (5-10-5/Shuttle)", rope: "Springseil", bands: "Widerstandsbänder", hrStrap: "Brustgurt (Pulsmessung)",
 };
 
-function ListInput({ value, onChange, placeholder }: { value: number[]; onChange: (v: number[]) => void; placeholder: string }) {
+function ListInput({ value, onChange, placeholder, pairs = false }: { value: number[]; onChange: (v: number[]) => void; placeholder: string; /** Kettlebells: ein Gewicht zweimal = Paar (1.91) */ pairs?: boolean }) {
   const [text, setText] = useState(formatWeightList(value));
-  const parsed = parseWeightList(text);
+  const parsed = parseWeightList(text, pairs);
+  const pairList = pairs ? kbPairs({ kettlebells: parsed }) : [];
   return (
     <>
       <input type="text" value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} onBlur={() => { onChange(parsed); setText(formatWeightList(parsed)); }} />
-      <span className="field-hint">{parsed.length ? `${parsed.length} Stufen: ${formatWeightList(parsed.slice(0, 8))}${parsed.length > 8 ? " …" : ""}` : "keine"}</span>
+      <span className="field-hint">{parsed.length ? `${new Set(parsed).size} Stufen: ${formatWeightList([...new Set(parsed)].slice(0, 8))}${new Set(parsed).size > 8 ? " …" : ""}${pairList.length ? ` · Paare: ${formatWeightList(pairList)}` : ""}` : "keine"}</span>
     </>
   );
 }
@@ -32,8 +33,8 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
       <Field label="Kurzhanteln (kg, je Hantel)">
         <ListInput value={p.dumbbells} onChange={(dumbbells) => set({ dumbbells })} placeholder="z. B. 2-24/2 oder 5; 7,5; 10" />
       </Field>
-      <Field label="Kettlebells (kg)">
-        <ListInput value={p.kettlebells} onChange={(kettlebells) => set({ kettlebells })} placeholder="z. B. 8; 12; 16; 24" />
+      <Field label="Kettlebells (kg, ein Paar = Gewicht zweimal)">
+        <ListInput value={p.kettlebells} onChange={(kettlebells) => set({ kettlebells })} placeholder="z. B. 8; 12; 16; 16; 24" pairs />
       </Field>
       <div className="row">
         <Check checked={!!p.barbell} onChange={(v) => set({ barbell: v ? { bar: 20, smallestPlate: 1.25 } : null })} label="Langhantel mit Scheiben" />

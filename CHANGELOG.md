@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.91.0] (2026-12-22)
+
+### Neu
+- **Kettlebell-Paare:** Im Ort darf ein Kettlebell-Gewicht jetzt zweimal stehen, etwa „8; 16; 16; 24“. Zweimal heißt: ein Paar. Die Ortsseite zeigt die Paare an. Grundlage für Double-KB-Übungen (Front Squat, Press, Row, Swing, Clean), die als Nächstes in den Katalog kommen.
+
 ## [1.90.0] (2026-12-22)
 
 ### Behoben

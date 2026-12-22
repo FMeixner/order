@@ -34,9 +34,9 @@ export function loadScale(p: EquipmentProfile, equip: Equip): { list: number[] }
       return list.length > 1 ? { list } : null;
     }
     case "dumbbell":
-      return p.dumbbells.length ? { list: [...p.dumbbells].sort((a, b) => a - b) } : p.kettlebells.length ? { list: [...p.kettlebells].sort((a, b) => a - b) } : null;
+      return p.dumbbells.length ? { list: [...p.dumbbells].sort((a, b) => a - b) } : p.kettlebells.length ? { list: kbWeights(p) } : null;
     case "kettlebell":
-      return p.kettlebells.length ? { list: [...p.kettlebells].sort((a, b) => a - b) } : p.dumbbells.length ? { list: [...p.dumbbells].sort((a, b) => a - b) } : null;
+      return p.kettlebells.length ? { list: kbWeights(p) } : p.dumbbells.length ? { list: [...p.dumbbells].sort((a, b) => a - b) } : null;
     case "vest":
       return p.vest.length ? { list: [0, ...p.vest.filter((v) => v > 0)].sort((a, b) => a - b) } : { list: [0] };
     case "cable":
@@ -98,7 +98,26 @@ export function snapNearest(p: EquipmentProfile, equip: Equip, w: number): numbe
 
 /** Text wie "2; 4; 6-20/2; 22,5" in eine Liste umwandeln.
     Trenner: Semikolon oder Leerzeichen. Dezimalkomma erlaubt. Bereich: von-bis/Schritt. */
-export function parseWeightList(text: string): number[] {
+/** Kettlebell-Gewichte ohne Doppel (1.91): ein Paar zählt als eine Gewichtsstufe */
+export function kbWeights(p: Pick<EquipmentProfile, "kettlebells">): number[] {
+  return [...new Set(p.kettlebells)].sort((a, b) => a - b);
+}
+
+/** Kettlebell-Paare (1.91, Friedrich): ein Gewicht, das zweimal in der Liste steht, ist ein Paar (16; 16; 24 → 16) */
+export function kbPairs(p: Pick<EquipmentProfile, "kettlebells">): number[] {
+  return kbWeights(p).filter((w) => p.kettlebells.filter((x) => x === w).length >= 2);
+}
+
+/** Gewichtsliste lesen. `pairs`: ein Gewicht darf zweimal vorkommen (Kettlebell-Paare), öfter zählt nicht. */
+export function parseWeightList(text: string, pairs = false): number[] {
+  if (pairs) {
+    const all: number[] = [];
+    for (const partRaw of text.replace(/kg/gi, " ").split(/[;\s]+/)) {
+      const got = parseWeightList(partRaw);
+      for (const w of got) if (all.filter((x) => x === w).length < 2) all.push(w);
+    }
+    return all.sort((a, b) => a - b);
+  }
   const out = new Set<number>();
   for (const partRaw of text.replace(/kg/gi, " ").split(/[;\s]+/)) {
     const part = partRaw.trim().replace(/,/g, ".");
