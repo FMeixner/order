@@ -140,6 +140,8 @@ export interface Role {
   /** Eigene Änderungen an Warm-up und Cool-down (aus AppState.drillEdits, nicht in den Orden-Dateien) */
   drillEdit?: DrillEdits;
   /** Fällt aus (Woche verdichten): was wohin gewandert ist */
+  /** Fester Tag der Zwei-Tage-Form (1.88), wenn die Woche zwei Trainingstage hat */
+  twoForm?: boolean;
   skipped?: { moved: string[]; dropped: string[]; unresolved: string[]; /** Zwei-Tage-Woche: Hinweis und die Rolle, an der sie eingestellt ist */ note?: string; by?: string };
   /** Skill-Orden (1.68): Stern-Dimensionen dieses Tages für die Skill-Karte (höchstens zwei); fehlt: die schwächste */
   skillDims?: ("push" | "pull" | "legs" | "control")[];
@@ -543,6 +545,11 @@ export interface AppState {
   equipment: EquipmentProfile[];
   schedule: Partial<Record<Weekday, string | null>>; // Wochentag → Equipment-Profil-ID
   roleOrder: Record<string, string[]>; // blockId → Rollen in Reihenfolge der Trainingstage
+  /** Angebrochene Woche eingefroren (1.88): "blockId:woche" → Tageszahl und Tage, wie sie vor einer Umstellung geplant
+      waren. Die neue Tageszahl gilt ab der nächsten Woche; erledigte Einheiten bleiben stehen. */
+  weekFreeze?: Record<string, { n: number; days: { day: Weekday; role: string; profileId: string }[] }>;
+  /** Gewünschte Zahl der Trainingstage (1.88, Band im Setup): "*" = allgemeiner Wochenplan, sonst Block-Id mit eigenem Plan */
+  dayTarget?: Record<string, number>;
   plan: PlanBlock[];
   /** Ordensgrenze → Entscheidung. Der Schlüssel enthält beide Phasen-Ids und ihre konkrete Datumsgrenze (1.80). */
   transitionDecisions?: Record<string, "start" | "extend">;

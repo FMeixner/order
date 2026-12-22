@@ -12,7 +12,7 @@ import { doseMode, wavePos } from "./dose";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
-import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, placeOf, defaultRoles, limitKenseiSwordPrep, setWeekFocus, trainingDays } from "./plan";
+import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, placeOf, defaultRoles, weekDayCount, limitKenseiSwordPrep, setWeekFocus } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
@@ -506,8 +506,13 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const lf = highLoadFinish(highLoadShape(withTwo, bw, week), bw);
   const twoRoles = twoKeys.map((k) => lf.roles[k]).filter(Boolean);
   const f = twoKeys.length ? { ...lf, roles: Object.fromEntries(Object.entries(lf.roles).filter(([k]) => !twoKeys.includes(k))) } : lf;
-  const n = trainingDays(state, b).length;
+  const n = weekDayCount(state, b, week);
   let shaped = shapeFocus(f, n);
+  // Zwei Trainingstage (1.88): fest geplant die Zwei-Tage-Form des Ordens (Ganzkörper A/B) auf den zwei Tagen
+  if (n === 2 && twoRoles.length === 2) {
+    const keys = defaultRoles(shaped, 2);
+    shaped = { ...shaped, roles: { ...shaped.roles, ...Object.fromEntries(keys.map((k, i) => [k, { ...twoRoles[i], twoForm: true }])) } };
+  }
   // A/B nach Einheit (1.71): jeder Tag wechselt erst, wenn er erledigt ist
   shaped = rotationShape(state, b, week, shaped);
   // Kurz: gekürzte Rolle (die vier Kernübungen, Bestie eine Klasse kürzer, Schwertübungen einen Satz weniger, Ziel 35 Minuten); an jedem Tag möglich.

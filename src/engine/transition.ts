@@ -1,7 +1,7 @@
 /* Ordenswechsel: gemeinsamer Heute-Anker, Vorplanung des nächsten Ordens und ausdrückliche Entscheidung bei offenen Einheiten. */
 import type { AppState, PlanBlock, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
-import { addDays, blockAt, blockWeeks, daysBetween, dayRoleMap, isTestBlock, mondayOf, scheduleFor, weekInBlock } from "./plan";
+import { addDays, blockAt, blockWeeks, daysBetween, dayRoleMap, freezeStartedWeek, isTestBlock, mondayOf, scheduleFor, trainingDays, weekInBlock } from "./plan";
 import { resizeBlock } from "./stack";
 import { focusFor } from "./weekplan";
 import { weekDone } from "./who5";
@@ -105,6 +105,30 @@ export function setWeekPlace(state: AppState, target: PlanBlock, source: PlanBlo
   const phaseOwn = (!!source && target.id !== source.id) || ownSchedule(current);
   if (!phaseOwn) return { ...prepared, schedule: { ...prepared.schedule, [day]: pid || null } };
   return { ...prepared, plan: prepared.plan.map((b) => b.id === target.id ? { ...b, schedule: { ...b.schedule, [day]: pid || null } } : b) };
+}
+
+/** Schlüssel der gewünschten Tageszahl (1.88): eigener Plan der Phase → Block-Id, sonst der allgemeine Wochenplan */
+export function dayTargetKey(state: AppState, target: PlanBlock, source: PlanBlock | null): string {
+  const current = state.plan.find((b) => b.id === target.id) ?? target;
+  return (!!source && target.id !== source.id) || ownSchedule(current) ? target.id : "*";
+}
+
+/** Gewünschte Tageszahl, sonst die Zahl der Tage mit Ort */
+export function dayTargetOf(state: AppState, target: PlanBlock, source: PlanBlock | null): number {
+  return state.dayTarget?.[dayTargetKey(state, target, source)] ?? trainingDays(state, target).length;
+}
+
+/** Band im Setup (1.88): Die Zahl führt. Weniger Tage: die spätesten Tage der Woche verlieren ihren Ort, bis es passt. Mehr Tage: nur die Zahl wird gemerkt, die Tage wählt der Nutzer. Eine angebrochene Woche
+    wird vorher eingefroren und bleibt, wie sie geplant war. */
+export function setDayCount(state: AppState, target: PlanBlock, source: PlanBlock | null, n: number, today: string): AppState {
+  let st = freezeStartedWeek(state, source, today);
+  const key = dayTargetKey(st, target, source);
+  st = { ...st, dayTarget: { ...(st.dayTarget ?? {}), [key]: n } };
+  const days = trainingDays(st, target);
+  if (days.length <= n) return st;
+  const drop = [...days].reverse().slice(0, days.length - n);
+  for (const d of drop) st = setWeekPlace(st, target, source, d, "");
+  return st;
 }
 
 /** Entscheidung anwenden. „Start“ verändert keine Trainingsdaten; „Extend“ verschiebt nur Plangrenzen um sieben Tage. */

@@ -46,6 +46,9 @@ test("Setup: nächste Phase snapshotet die Woche, Rollen und Schwerpunkt bleiben
   expect(block(s, "next")?.schedule).toMatchObject({ Mo: "h", Di: "g", Do: "g", Fr: "g" });
 
   // Ein zusätzlicher Tag nur in der Vorplanung darf die globale Schwerpunkt-Logik nicht still umstellen.
+  // Seit 1.88 führt das Band: erst fünf Tage wählen, dann ist ein weiterer Ort frei.
+  await expect(page.getByLabel("Ort am Sa").locator("option[value=h]")).toBeDisabled();
+  await page.getByRole("radio", { name: "5 Tage" }).click();
   await page.getByLabel("Ort am Sa").selectOption("h");
   await expect.poll(async () => block(await stored(page), "next")?.schedule?.Sa).toBe("h");
   const saSharpen = page.getByLabel("Ort am Sa").locator("xpath=..").getByRole("button", { name: "Schwerpunkt", exact: true });

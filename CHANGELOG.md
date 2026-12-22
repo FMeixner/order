@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.88.0] (2026-12-22)
+
+### Neu
+- **Tageszahl im Setup:** Über „Deine Woche“ wählst du jetzt 2, 3, 4 oder 5 Tage. Die Zahl führt: Bei weniger Tagen verlieren die spätesten Tage ihren Ort, bei mehr zeigt die App, wie viele Tage du noch wählen kannst. Weitere Orte lassen sich erst vergeben, wenn ein anderer Tag frei wird.
+- **Nur passende Einheiten zur Auswahl:** Die Listen je Tag zeigen nur die Einheiten der gewählten Form, mit den ersten Übungen in Klammern, etwa „Ganzkörper A (Ring Dip, BB Front Squat)“.
+- **Zwei Tage fest geplant:** Mit zwei Trainingstagen plant die App die Zwei-Tage-Form des Ordens (Ganzkörper A und B) ein.
+
+### Geändert
+- **Angebrochene Wochen bleiben, wie sie geplant waren:** Stellst du Tage, Orte oder Einheiten um, nachdem in der Woche schon etwas erledigt ist, bleibt diese Woche bestehen: Erledigtes steht, offene Tage behalten ihre Einheit. Die neue Einteilung gilt ab der nächsten Woche.
+
+### Behoben
+- Eine erledigte Einheit konnte verschwinden, wenn die neue Wochenform ihre Rolle nicht mehr enthielt. Sie bleibt jetzt an ihrem Tag stehen.
+
 ## [1.87.0] (2026-12-22)
 
 ### Behoben

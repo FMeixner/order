@@ -148,7 +148,27 @@ export function rolesFor(state: AppState, b: PlanBlock, focus?: Focus): string[]
   return def;
 }
 
+/** Tageszahl einer Woche (1.88): eingefrorene angebrochene Woche, sonst die Zahl der Trainingstage */
+export function weekDayCount(state: AppState, b: PlanBlock, week?: number): number {
+  return (week != null ? state.weekFreeze?.[`${b.id}:${week}`]?.n : undefined) ?? trainingDays(state, b).length;
+}
+
+/** Eingefrorene Woche anwenden (1.88): Tage, die weiter Trainingstage sind, behalten ihre geplante Einheit (Ort aus dem
+    aktuellen Plan); Tage ohne Ort entfallen, ihre offenen Einheiten wandern der Reihe nach auf neu hinzugekommene Tage. */
+function frozenWeek(state: AppState, b: PlanBlock, fr: NonNullable<AppState["weekFreeze"]>[string]): { day: Weekday; role: string; profileId: string }[] {
+  const sch = scheduleFor(state, b);
+  const live = new Set(trainingDays(state, b));
+  const kept = fr.days.filter((d) => live.has(d.day)).map((d) => ({ ...d, profileId: (sch[d.day] as string) ?? d.profileId }));
+  const keptRoles = new Set(kept.map((d) => d.role));
+  const leftover = fr.days.filter((d) => !live.has(d.day) && !keptRoles.has(d.role)).map((d) => d.role);
+  const added = WEEKDAYS.filter((d) => live.has(d) && !fr.days.some((x) => x.day === d));
+  const extra = added.map((day) => ({ day, role: leftover.shift(), profileId: sch[day] as string })).filter((x): x is { day: Weekday; role: string; profileId: string } => !!x.role);
+  return [...kept, ...extra].sort((x, y) => WEEKDAYS.indexOf(x.day) - WEEKDAYS.indexOf(y.day));
+}
+
 export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: number): { day: Weekday; role: string; profileId: string }[] {
+  const fr = week != null ? state.weekFreeze?.[`${b.id}:${week}`] : undefined;
+  if (fr) return withDone(state, b, week!, frozenWeek(state, b, fr));
   const days = trainingDays(state, b);
   const sch = scheduleFor(state, b);
   const roles = rolesFor(state, b, focus);
@@ -161,7 +181,8 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   const live = base.filter((x) => { const d = addDays(wk, WEEKDAYS.indexOf(x.day)); return d >= b.start && d <= b.end; });
   // Angebrochene Woche: Erledigtes bleibt an seinem Tag, der Rest folgt in geplanter Reihenfolge auf die freien Tage.
   // So landet ein spontaner fünfter Tag am Sonntag nach den vier erledigten, nicht in der Wochenmitte.
-  const done = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && live.some((d) => d.role === x.role));
+  // Erledigtes hat Vorrang auf seinem Tag (1.88), auch wenn seine Rolle in der heutigen Form nicht mehr vorkommt
+  const done = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && (live.some((d) => d.role === x.role) || live.some((d) => d.day === weekdayOf(x.date))));
   if (!done.length) return live;
   const out = new Map<Weekday, string>();
   // Ausgefallene Einheiten bleiben auf ihrem geplanten Tag (1.51.11): sonst rutschte ihr „Fällt aus“ mit
@@ -180,7 +201,34 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   const used = new Set(out.values());
   const rest = live.map((d) => d.role).filter((r) => !used.has(r));
   for (const d of live) if (!out.has(d.day)) out.set(d.day, rest.shift()!);
-  return live.map((d) => ({ ...d, role: out.get(d.day)! })).filter((x) => !!x.role);
+  return withDone(state, b, week, live.map((d) => ({ ...d, role: out.get(d.day)! })).filter((x) => !!x.role));
+}
+
+/** Erledigtes bleibt sichtbar (1.88): Eine abgeschlossene Einheit, deren Rolle im heutigen Wochenplan nicht mehr
+    vorkommt (andere Tageszahl), steht weiter an ihrem Tag, mit ihrem Ort. */
+function withDone(state: AppState, b: PlanBlock, week: number, days: { day: Weekday; role: string; profileId: string }[]): { day: Weekday; role: string; profileId: string }[] {
+  const missing = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !days.some((d) => d.role === x.role));
+  if (!missing.length) return days;
+  const out = [...days];
+  for (const x of missing) {
+    const day = weekdayOf(x.date);
+    if (out.some((d) => d.day === day)) continue;
+    out.push({ day, role: x.role, profileId: x.profileId });
+  }
+  return out.sort((x, y) => WEEKDAYS.indexOf(x.day) - WEEKDAYS.indexOf(y.day));
+}
+
+/** Woche einfrieren (1.88): vor einer Umstellung von Tagen, Orten oder Einheiten, wenn in der laufenden Woche schon
+    etwas erledigt ist. Die Woche bleibt dann, wie sie geplant war; die neue Form gilt ab der nächsten Woche. */
+export function freezeStartedWeek(state: AppState, b: PlanBlock | null, today: string): AppState {
+  if (!b || today < b.start || today > b.end) return state;
+  const week = weekInBlock(b, today);
+  const key = `${b.id}:${week}`;
+  if (state.weekFreeze?.[key]) return state;
+  if (!state.sessions.some((x) => x.blockId === b.id && x.week === week && x.done)) return state;
+  const f = weekFocus?.(state, b, week) ?? blockFocus(b);
+  const days = dayRoleMap(state, b, f ?? undefined, week).map((d) => ({ day: d.day, role: d.role, profileId: d.profileId }));
+  return { ...state, weekFreeze: { ...(state.weekFreeze ?? {}), [key]: { n: trainingDays(state, b).length, days } } };
 }
 
 /* ---------- Orden-Vorschlag für einen Block ---------- */
