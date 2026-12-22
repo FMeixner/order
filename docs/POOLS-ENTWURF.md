@@ -1,6 +1,6 @@
-# Pools – Entwurf zur Prüfung (Paket 1, 1.86.0)
+# Pools – Entwurf zur Prüfung (Paket 1, Stand 22.12.2026)
 
-Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegruppe in Klammern. Fragen am Pool kursiv.
+Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegruppe in Klammern. Hinweise am Pool kursiv.
 
 ## Kniebeuge (`squat`)
 1. BB Back Squat · D3 (barbell)
@@ -11,9 +11,13 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 6. Sandbag Squat · D2 (sandbag)
 7. Bodyweight Squat (Assisted) · D2 (bodyweight)
 8. Box Squat · D1 (bodyweight)
-9. KB Goblet Jump Squat · D2 (kettlebell)
 
-*KB Goblet Jump Squat ist ein Sprung: eigener Pool „Sprung“?*
+## Sprung (`jump`)
+1. KB Goblet Jump Squat · D2 (kettlebell)
+2. DB Goblet Jump Squat · D2 (dumbbell)
+3. Squat Jump · D2 (bodyweight)
+
+*Eigener Pool (Friedrich, 22.12.2026). Reihenfolge = Ersatzleiter Freigewicht (1.84). Weitere Sprünge aus dem Katalog bei Bedarf ergänzen.*
 
 ## Einbeinig (`single_leg`)
 1. KB Cossack Squat · D3 · E (kettlebell)
@@ -43,15 +47,11 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 4. KB Deadlift · D2 (kettlebell)
 5. Band Deadlift · D1 (band)
 
-## Swing (`swing`)
+## Swing und Zug (`swing`)
 1. KB Swing · D2 (kettlebell)
-2. Cable Pull-Through · D2 (cable)
-3. Band Pull-Through · D1 (band)
-
-## Sumo-Zug (`sumo_pull`)
-1. KB Sumo High Pull · D2 (kettlebell)
-
-*Nur ein Mitglied: mit Swing zusammenlegen?*
+2. KB Sumo High Pull · D2 (kettlebell)
+3. Cable Pull-Through · D2 (cable)
+4. Band Pull-Through · D1 (band)
 
 ## Hüftstrecken (`hip_thrust`)
 1. BB Hip Thrust · D1 (barbell)
@@ -184,7 +184,7 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 9. Ring Curl · D2 (sling)
 10. Band Curl · D1 (band)
 
-*Hammer Curls eigener Pool (Brachialis)?*
+*Hammer Curls bleiben im Bizeps-Pool (Friedrich, 22.12.2026).*
 
 ## Trizeps (`triceps`)
 1. DB Overhead Triceps Extension · D3 (dumbbell)
@@ -204,11 +204,13 @@ Reihenfolge = Grundrang. Kürzel: D = Dehnung 1–3, E = einseitig. Gerätegrupp
 5. Band Woodchopper · D1 (band)
 6. Band Rotational Press · D1 (band)
 7. Side Hyperextension · D2 · E (bodyweight)
-8. Band Pallof Press · D1 (band)
-9. KB Russian Twist · D1 (kettlebell)
-10. Russian Twist · D1 (bodyweight)
+8. KB Russian Twist · D1 (kettlebell)
+9. Russian Twist · D1 (bodyweight)
 
-*Pallof Press ist Anti-Rotation: eigener Pool?*
+## Anti-Rotation (`anti_rotation`)
+1. Band Pallof Press · D1 (band)
+
+*Eigener Pool (Friedrich, 22.12.2026). Bisher nur ein Mitglied; Kabel- und Halbkniend-Varianten bei Bedarf als eigene Katalogeinträge.*
 
 ## Bauch (`abs`)
 1. Cable Crunch · D2 (cable)
@@ -257,7 +259,7 @@ Aus den Sätzen der Pool-Übungen im heutigen Orden; 2 = Charakter (≥ 40 %), 1
 - **knight**: machine 1, dumbbell 1
 - **mercenary**: dumbbell 2, calisthenics 1
 - **monk**: kettlebell 1, calisthenics 2
-- **olympian**: barbell 2, calisthenics 1
+- **olympian**: barbell 1, calisthenics 1
 - **outrider**: dumbbell 2
 - **paladin**: calisthenics 2
 - **pilgrim**: calisthenics 2

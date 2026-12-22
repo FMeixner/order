@@ -294,7 +294,7 @@ for (const [f, d] of allFoci) {
 {
   const pools = read("modules/pools.json").pools;
   for (const [id, p] of Object.entries(pools)) {
-    if (!swaps[p.from]) err("pools.json", `Pool ${id}: Tauschgruppe "${p.from}" fehlt`);
+    for (const g of p.from ?? []) if (!swaps[g]) err("pools.json", `Pool ${id}: Tauschgruppe "${g}" fehlt`);
     const names = p.members.map((m) => m.name);
     if (new Set(names).size !== names.length) err("pools.json", `Pool ${id}: doppelte Übungen`);
     for (const m of p.members) {

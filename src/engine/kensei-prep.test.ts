@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DM_VARIANTS, DRILL_LISTS, EXERCISES, FOCUS_BY_ID, SWORD } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, Role, UserProfile } from "../types";
@@ -172,7 +172,12 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
     }
   });
 
+  afterEach(() => vi.useRealTimers());
+
   it("Zwei-Tage-Woche: klassischer Prep ohne Schwert; eingefrorene alte Phasen bekommen keinen neuen Prep", () => {
+    // Die Zwei-Tage-Woche wählt offene Tage ab heute: Datum vor Wochenbeginn einfrieren (lief ab 22.12.2026 rot)
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T12:00:00"));
     const twoState = stateFor();
     twoState.dayAdj = { "b:1:beine_rumpf": { skip: true, two: true } };
     const two = focusFor(twoState, block, 1)!;

@@ -1,9 +1,11 @@
 {
-  "_info": "Pools für Pool-Slots (docs/POOL-SLOTS.md, Paket 1). ENTWURF zur Prüfung durch Friedrich. Reihenfolge der members = Grundrang (tiefe Dehnung zuerst, bei Gleichstand beidseitig). stretch 1–3, bilateral, group = Gerätegruppe für den Gerätecharakter. Noch ohne Wirkung in der App.",
+  "_info": "Pools für Pool-Slots (docs/POOL-SLOTS.md, Paket 1). ENTWURF zur Prüfung durch Friedrich. Reihenfolge der members = Grundrang (tiefe Dehnung zuerst, bei Gleichstand beidseitig). stretch 1–3, bilateral, group = Gerätegruppe für den Gerätecharakter. „from“ = Tauschgruppen, aus denen der Pool stammt. Noch ohne Wirkung in der App.",
   "pools": {
     "squat": {
       "name": "Kniebeuge",
-      "from": "Kniebeuge",
+      "from": [
+        "Kniebeuge"
+      ],
       "members": [
         {
           "name": "BB Back Squat",
@@ -52,19 +54,41 @@
           "stretch": 1,
           "bilateral": true,
           "group": "bodyweight"
-        },
+        }
+      ]
+    },
+    "jump": {
+      "name": "Sprung",
+      "from": [
+        "Kniebeuge"
+      ],
+      "members": [
         {
           "name": "KB Goblet Jump Squat",
           "stretch": 2,
           "bilateral": true,
           "group": "kettlebell"
+        },
+        {
+          "name": "DB Goblet Jump Squat",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "dumbbell"
+        },
+        {
+          "name": "Squat Jump",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "bodyweight"
         }
       ],
-      "note": "KB Goblet Jump Squat ist ein Sprung: eigener Pool „Sprung“?"
+      "note": "Eigener Pool (Friedrich, 22.12.2026). Reihenfolge = Ersatzleiter Freigewicht (1.84). Weitere Sprünge aus dem Katalog bei Bedarf ergänzen."
     },
     "single_leg": {
       "name": "Einbeinig",
-      "from": "Einbeinig",
+      "from": [
+        "Einbeinig"
+      ],
       "members": [
         {
           "name": "KB Cossack Squat",
@@ -119,7 +143,9 @@
     },
     "hinge": {
       "name": "Hüftbeuge",
-      "from": "Hüftbeuge",
+      "from": [
+        "Hüftbeuge"
+      ],
       "members": [
         {
           "name": "BB Romanian Deadlift",
@@ -167,7 +193,9 @@
     },
     "deadlift": {
       "name": "Kreuzheben",
-      "from": "Kreuzheben",
+      "from": [
+        "Kreuzheben"
+      ],
       "members": [
         {
           "name": "BB Deadlift",
@@ -202,11 +230,20 @@
       ]
     },
     "swing": {
-      "name": "Swing",
-      "from": "Swing",
+      "name": "Swing und Zug",
+      "from": [
+        "Swing",
+        "Sumo Pull"
+      ],
       "members": [
         {
           "name": "KB Swing",
+          "stretch": 2,
+          "bilateral": true,
+          "group": "kettlebell"
+        },
+        {
+          "name": "KB Sumo High Pull",
           "stretch": 2,
           "bilateral": true,
           "group": "kettlebell"
@@ -225,22 +262,11 @@
         }
       ]
     },
-    "sumo_pull": {
-      "name": "Sumo-Zug",
-      "from": "Sumo Pull",
-      "members": [
-        {
-          "name": "KB Sumo High Pull",
-          "stretch": 2,
-          "bilateral": true,
-          "group": "kettlebell"
-        }
-      ],
-      "note": "Nur ein Mitglied: mit Swing zusammenlegen?"
-    },
     "hip_thrust": {
       "name": "Hüftstrecken",
-      "from": "Hüftstrecker",
+      "from": [
+        "Hüftstrecker"
+      ],
       "members": [
         {
           "name": "BB Hip Thrust",
@@ -283,7 +309,9 @@
     },
     "leg_curl": {
       "name": "Beinbeuger",
-      "from": "Beinbeuger",
+      "from": [
+        "Beinbeuger"
+      ],
       "members": [
         {
           "name": "Leg Curl (Seated)",
@@ -320,7 +348,9 @@
     },
     "leg_ext": {
       "name": "Beinstrecker",
-      "from": "Beinstrecker",
+      "from": [
+        "Beinstrecker"
+      ],
       "members": [
         {
           "name": "Leg Extension",
@@ -345,7 +375,9 @@
     },
     "calves": {
       "name": "Waden",
-      "from": "Waden",
+      "from": [
+        "Waden"
+      ],
       "members": [
         {
           "name": "Calf Raise (Standing)",
@@ -381,7 +413,9 @@
     },
     "press_flat": {
       "name": "Drücken horizontal",
-      "from": "Drücken flach",
+      "from": [
+        "Drücken flach"
+      ],
       "members": [
         {
           "name": "DB Bench Press",
@@ -435,7 +469,9 @@
     },
     "press_incline": {
       "name": "Drücken schräg",
-      "from": "Drücken schräg",
+      "from": [
+        "Drücken schräg"
+      ],
       "members": [
         {
           "name": "DB Bench Press (Incline)",
@@ -459,7 +495,9 @@
     },
     "fly": {
       "name": "Brust Fly",
-      "from": "Brust Fly",
+      "from": [
+        "Brust Fly"
+      ],
       "members": [
         {
           "name": "DB Fly",
@@ -495,7 +533,9 @@
     },
     "dips": {
       "name": "Dips",
-      "from": "Dips",
+      "from": [
+        "Dips"
+      ],
       "members": [
         {
           "name": "Ring Dip",
@@ -525,7 +565,9 @@
     },
     "press_vertical": {
       "name": "Drücken vertikal",
-      "from": "Drücken über Kopf",
+      "from": [
+        "Drücken über Kopf"
+      ],
       "members": [
         {
           "name": "DB Shoulder Press (Seated)",
@@ -573,7 +615,9 @@
     },
     "pull_vertical": {
       "name": "Ziehen vertikal",
-      "from": "Ziehen senkrecht",
+      "from": [
+        "Ziehen senkrecht"
+      ],
       "members": [
         {
           "name": "Pull-Up",
@@ -603,7 +647,9 @@
     },
     "chin": {
       "name": "Ziehen vertikal, Untergriff",
-      "from": "Ziehen senkrecht, Untergriff",
+      "from": [
+        "Ziehen senkrecht, Untergriff"
+      ],
       "members": [
         {
           "name": "Chin-Up",
@@ -645,7 +691,9 @@
     },
     "row": {
       "name": "Rudern",
-      "from": "Rudern",
+      "from": [
+        "Rudern"
+      ],
       "members": [
         {
           "name": "DB Row (Chest-Supported)",
@@ -723,7 +771,9 @@
     },
     "lateral_raise": {
       "name": "Seitheben",
-      "from": "Seitheben",
+      "from": [
+        "Seitheben"
+      ],
       "members": [
         {
           "name": "Cable Lateral Raise",
@@ -748,7 +798,9 @@
     },
     "rear_delt": {
       "name": "Hintere Schulter",
-      "from": "Hintere Schulter",
+      "from": [
+        "Hintere Schulter"
+      ],
       "members": [
         {
           "name": "Cable Rear Delt Fly",
@@ -790,7 +842,9 @@
     },
     "upright_row": {
       "name": "Aufrechtes Rudern",
-      "from": "Aufrechtes Rudern",
+      "from": [
+        "Aufrechtes Rudern"
+      ],
       "members": [
         {
           "name": "Cable Upright Row",
@@ -820,7 +874,9 @@
     },
     "biceps": {
       "name": "Bizeps",
-      "from": "Bizeps",
+      "from": [
+        "Bizeps"
+      ],
       "members": [
         {
           "name": "DB Biceps Curl (Incline)",
@@ -883,11 +939,13 @@
           "group": "band"
         }
       ],
-      "note": "Hammer Curls eigener Pool (Brachialis)?"
+      "note": "Hammer Curls bleiben im Bizeps-Pool (Friedrich, 22.12.2026)."
     },
     "triceps": {
       "name": "Trizeps",
-      "from": "Trizeps",
+      "from": [
+        "Trizeps"
+      ],
       "members": [
         {
           "name": "DB Overhead Triceps Extension",
@@ -941,7 +999,9 @@
     },
     "rotation": {
       "name": "Rotation",
-      "from": "Rotation",
+      "from": [
+        "Rotation"
+      ],
       "members": [
         {
           "name": "Cable Woodchopper",
@@ -986,12 +1046,6 @@
           "group": "bodyweight"
         },
         {
-          "name": "Band Pallof Press",
-          "stretch": 1,
-          "bilateral": true,
-          "group": "band"
-        },
-        {
           "name": "KB Russian Twist",
           "stretch": 1,
           "bilateral": true,
@@ -1003,12 +1057,28 @@
           "bilateral": true,
           "group": "bodyweight"
         }
+      ]
+    },
+    "anti_rotation": {
+      "name": "Anti-Rotation",
+      "from": [
+        "Rotation"
       ],
-      "note": "Pallof Press ist Anti-Rotation: eigener Pool?"
+      "members": [
+        {
+          "name": "Band Pallof Press",
+          "stretch": 1,
+          "bilateral": true,
+          "group": "band"
+        }
+      ],
+      "note": "Eigener Pool (Friedrich, 22.12.2026). Bisher nur ein Mitglied; Kabel- und Halbkniend-Varianten bei Bedarf als eigene Katalogeinträge."
     },
     "abs": {
       "name": "Bauch",
-      "from": "Bauch",
+      "from": [
+        "Bauch"
+      ],
       "members": [
         {
           "name": "Cable Crunch",
@@ -1056,7 +1126,9 @@
     },
     "anti_extension": {
       "name": "Rumpf gegen Streckung",
-      "from": "Rumpf gegen Streckung",
+      "from": [
+        "Rumpf gegen Streckung"
+      ],
       "members": [
         {
           "name": "Ab Wheel Rollout",
@@ -1087,7 +1159,9 @@
     },
     "carry": {
       "name": "Tragen",
-      "from": "Tragen",
+      "from": [
+        "Tragen"
+      ],
       "members": [
         {
           "name": "DB Farmer's Carry",
@@ -1117,7 +1191,9 @@
     },
     "lateral_core": {
       "name": "Rumpf seitlich",
-      "from": "Rumpf mit Becken",
+      "from": [
+        "Rumpf mit Becken"
+      ],
       "members": [
         {
           "name": "Copenhagen Plank",
@@ -1202,7 +1278,7 @@
       "calisthenics": 2
     },
     "olympian": {
-      "barbell": 2,
+      "barbell": 1,
       "calisthenics": 1
     },
     "outrider": {

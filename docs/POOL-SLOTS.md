@@ -141,6 +141,7 @@ Smith ist ein Kraft-Orden (Hauptachse Kraft, Nebenachse Muskel), vier Studio-Tag
 
 ## Entscheidungen (Friedrich, 21.12.2026)
 - Pilot: Smith.
+- Pools (22.12.2026): Sprung und Anti-Rotation als eigene Pools, Sumo-Zug zu Swing („Swing und Zug“), Hammer Curls bleiben bei Bizeps.
 - Gerätecharakter je Orden (`style`) gehört in den Score, gewinnt aber nicht immer: Abwechslung darf aus ihm ausbrechen, an Ergänzungen leichter als an Kernslots.
 - Ergänzungen: Halbwertszeit 10 Wochen, Malus k = 0,5, `prefer` +2.
 - Hauptlifts in Kraft-Orden: Viertel-Abzug, Halbwertszeit 26 Wochen, `prefer` +1.

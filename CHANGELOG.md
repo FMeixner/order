@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.86.1] (2026-12-22)
+
+### Intern
+- **Pool-Entwurf nach Entscheidung:** Sprung (KB Goblet Jump Squat → DB Goblet Jump Squat → Squat Jump) und Anti-Rotation (Band Pallof Press) sind eigene Pools, der Sumo-Zug gehört zu „Swing und Zug“, Hammer Curls bleiben beim Bizeps. Noch ohne Wirkung in der App.
+- Ein Kensei-Test zur Zwei-Tage-Woche hing am heutigen Datum und lief ab 22.12. rot; er rechnet jetzt mit festem Datum.
+
 ## [1.86.0] (2026-12-21)
 
 ### Intern
