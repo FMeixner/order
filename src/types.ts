@@ -26,6 +26,8 @@ export interface Choice {
   emergency?: boolean;
   /** Nur Aktivierung/Mobilität, ausdrücklich nicht lastgleich */
   activation?: boolean;
+  /** Wiederholungen ×Faktor für gleichen Reiz mit leichterer Ersatzübung (1.87, z. B. Pike statt Wall HSPU) */
+  scale?: number;
 }
 
 export interface Slot {
@@ -292,7 +294,7 @@ export interface EquipmentProfile {
   /** Gewichtsplatten ohne Stange (kg, 1.51.16), z. B. für Plate Cocoon oder als Gürtellast. Fehlt oder leer: keine — Langhantel-Scheiben zählen mit. */
   plates?: number[];
   bands: string[];
-  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; /** Ausdrücklich bestätigte, rutschfeste Wendestrecke für 5-10-5 oder Shuttle (1.83) */ turns?: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean; /** Brustgurt für die Pulsmessung (1.67); fehlt: keiner. Ohne ihn kein Pulstest. */ hrStrap?: boolean };
+  has: { bar: boolean; rings: boolean; /** Schlingentrainer (1.60), meist niedrig verankert: ersetzt Ringe für Rudern und Stütz-Übungen, nicht fürs Hängen */ trx?: boolean; bench: boolean; rower: boolean; bike: boolean; box: boolean; sandbag: boolean; cable: boolean; machines: boolean; medball: boolean; sword: boolean; handles: boolean; dip: boolean; wheel: boolean; run: boolean; sprint: boolean; /** Ausdrücklich bestätigte, rutschfeste Wendestrecke für 5-10-5 oder Shuttle (1.83) */ turns?: boolean; rope: boolean; roll?: boolean; ball?: boolean; /** Freie Wand für Handstand an der Wand (1.87); fehlt: vorhanden */ wall?: boolean; /** Multipresse (1.38); fehlt: vorhanden, wenn das Profil Maschinen hat */ smith?: boolean; /** Bänder (1.48): abhakbar; fehlt: vorhanden, wenn Stärken eingetragen sind */ bands?: boolean; /** Brustgurt für die Pulsmessung (1.67); fehlt: keiner. Ohne ihn kein Pulstest. */ hrStrap?: boolean };
   /** Alt (bis 0.45): Schweißfrei am Ort; wird beim Laden zu „Leise“ an den Wochentagen dieses Orts */
   sweatFree?: boolean;
   /** Stationen weit auseinander (Studio): keine Bestien, die Laufband/Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen. Fehlt: ja, wenn das Profil Maschinen hat. */

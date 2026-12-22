@@ -4,7 +4,7 @@ import { compassOf } from "../engine/compass";
 import { klammerName } from "../engine/klammer";
 import { KCAL_LABEL } from "../engine/kcal";
 import { KlammerIcon, Sign } from "./Signs";
-import { addDays, blockFocus, roleAt, blockAt, daysBetween, focusName, followedByTest, weaponTag, blockWeeks, dayRoleMap, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
+import { addDays, blockFocus, roleAt, blockAt, daysBetween, focusName, followedByTest, weaponTag, blockWeeks, dayRoleMap, placeOf, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
 import type { AppState, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
 import { SessionPreview, SessionView } from "./SessionView";
@@ -98,7 +98,8 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const dateFor = (d: Weekday) => (isCur ? today : addDays(weekStart, WEEKDAYS.indexOf(d)));
   const sel = days.find((d) => d.day === (pick ?? defaultDay));
   // Trainingsort für diesen Tag: Standard aus dem Wochenplan, heute umschaltbar
-  const pidOf = (d: { role: string; profileId: string }) => state.profileFor?.[sessionId(block.id, week, d.role)] ?? d.profileId;
+  // Erledigt ist eingefroren (1.87): Ort der abgeschlossenen Einheit, nicht der heutige Wochenplan
+  const pidOf = (d: { role: string; profileId: string }) => placeOf(state, block.id, week, d.role, d.profileId);
   const profile0 = sel ? state.equipment.find((e) => e.id === pidOf(sel)) : undefined;
   const mods = sel ? dayMods(state, block, week, sel.role, sel.day) : null;
   const reduced = sysReduced;

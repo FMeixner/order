@@ -7,7 +7,7 @@ import { Check, Field } from "./common";
 
 const HAS_LABEL: Record<keyof EquipmentProfile["has"], string> = {
   bar: "Klimmzugstange", rings: "Ringe (hoch aufgehängt)", trx: "Schlingentrainer (TRX)", bench: "Bank", rower: "Rudergerät", bike: "Rad/Ergometer",
-  box: "Box/Stufe", sandbag: "Sandsack", cable: "Kabelzug", machines: "Maschinen", smith: "Multipresse", medball: "Medizinball 2 kg", sword: "Kurzschwert oder Stock", handles: "Liegestützgriffe oder Yoga-Blöcke", dip: "Dip-Barren", wheel: "Bauchroller", roll: "Black Roll", ball: "Black-Roll-Ball",
+  box: "Box/Stufe", wall: "Freie Wand (Handstand)", sandbag: "Sandsack", cable: "Kabelzug", machines: "Maschinen", smith: "Multipresse", medball: "Medizinball 2 kg", sword: "Kurzschwert oder Stock", handles: "Liegestützgriffe oder Yoga-Blöcke", dip: "Dip-Barren", wheel: "Bauchroller", roll: "Black Roll", ball: "Black-Roll-Ball",
   run: "Laufen möglich", sprint: "Sprints möglich", turns: "Sichere, rutschfeste Wendestrecke (5-10-5/Shuttle)", rope: "Springseil", bands: "Widerstandsbänder", hrStrap: "Brustgurt (Pulsmessung)",
 };
 

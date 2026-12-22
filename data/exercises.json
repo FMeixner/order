@@ -2044,7 +2044,16 @@
     }
   },
   "Pike Push-Up (Feet Elevated)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "needs": [
+      "box"
+    ],
+    "instead": [
+      {
+        "name": "Pike Push-Up",
+        "scale": 1.5
+      }
+    ]
   },
   "Pistol Squat": {
     "equip": "bodyweight"
@@ -2759,17 +2768,59 @@
     ]
   },
   "Wall Handstand (Chest to Wall)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "needs": [
+      "wall"
+    ],
+    "instead": [
+      {
+        "name": "Pike Hold"
+      }
+    ]
   },
   "Wall Handstand (Toes Free)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "needs": [
+      "wall"
+    ],
+    "instead": [
+      {
+        "name": "Pike Hold"
+      }
+    ]
   },
   "Wall Handstand Push-Up": {
     "equip": "bodyweight",
-    "desc": "Handstand mit dem Rücken zur Wand, Hände schulterbreit. Kopf kontrolliert bis zum Boden (Kissen), wieder ganz hoch drücken."
+    "desc": "Handstand mit dem Rücken zur Wand, Hände schulterbreit. Kopf kontrolliert bis zum Boden (Kissen), wieder ganz hoch drücken.",
+    "needs": [
+      "wall"
+    ],
+    "instead": [
+      {
+        "name": "Pike Push-Up (Feet Elevated)",
+        "scale": 2
+      },
+      {
+        "name": "Pike Push-Up",
+        "scale": 2.5
+      }
+    ]
   },
   "Wall Handstand Push-Up (Partial)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "needs": [
+      "wall"
+    ],
+    "instead": [
+      {
+        "name": "Pike Push-Up (Feet Elevated)",
+        "scale": 1.5
+      },
+      {
+        "name": "Pike Push-Up",
+        "scale": 2
+      }
+    ]
   },
   "Wall Sit": {
     "equip": "bodyweight",
@@ -3094,29 +3145,64 @@
   },
   "Wall Handstand Push-Up Negative": {
     "equip": "bodyweight",
-    "desc": "Im Handstand an der Wand in 5 Sekunden kontrolliert absenken, bis der Kopf den Boden (oder ein Kissen) berührt. Unten abrollen oder absteigen."
+    "desc": "Im Handstand an der Wand in 5 Sekunden kontrolliert absenken, bis der Kopf den Boden (oder ein Kissen) berührt. Unten abrollen oder absteigen.",
+    "needs": [
+      "wall"
+    ],
+    "instead": [
+      {
+        "name": "Pike Push-Up (Feet Elevated)",
+        "scale": 1.5
+      },
+      {
+        "name": "Pike Push-Up",
+        "scale": 2
+      }
+    ]
   },
   "Wall Handstand Push-Up (Deficit, Partial)": {
     "equip": "bodyweight",
     "needs": [
-      "deficit"
+      "deficit",
+      "wall"
     ],
     "desc": "Handstand-Liegestütz an der Wand, Hände auf Parallettes, Griffen oder Scheiben. Nur so tief, wie es sauber geht, dann Stück für Stück tiefer.",
     "axes": {
       "kraft": 0.5,
       "skill": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Pike Push-Up (Feet Elevated)",
+        "scale": 2
+      },
+      {
+        "name": "Pike Push-Up",
+        "scale": 2.5
+      }
+    ]
   },
   "Wall Handstand Push-Up (Deficit)": {
     "equip": "bodyweight",
     "needs": [
-      "deficit"
+      "deficit",
+      "wall"
     ],
     "desc": "Handstand-Liegestütz an der Wand, Hände auf Parallettes, Griffen oder Scheiben. Kopf tiefer als die Hände, ganz hoch drücken.",
     "axes": {
       "kraft": 0.5,
       "skill": 0.5
-    }
+    },
+    "instead": [
+      {
+        "name": "Pike Push-Up (Feet Elevated)",
+        "scale": 2.5
+      },
+      {
+        "name": "Pike Push-Up",
+        "scale": 3
+      }
+    ]
   },
   "Single-Arm Push-Up (Incline)": {
     "equip": "bodyweight",

@@ -67,6 +67,8 @@ export interface Resolved {
   regressedFrom?: string;
   /** Startstufe der Leiter nach Skillcheck */
   ladderStart?: number;
+  /** Faktor je Leiterstufe (1.87): ≠ 1, wo die Stufe am Ort durch eine leichtere Übung mit mehr Wiederholungen ersetzt ist */
+  ladderScale?: number[];
 }
 
 /** Schlüssel für einen Tausch: gilt je Slot und Ort (Equipment-Profil) */
@@ -133,6 +135,8 @@ export function available(name: string, p: EquipmentProfile, skills?: SkillSet):
     if (n === "bike" && !p.has.bike) return false;
     if (n === "medball" && !p.has.medball) return false;
     if (n === "box" && !p.has.box) return false;
+    // Freie Wand (1.87): Handstand an der Wand; fehlt die Angabe, ist eine da
+    if (n === "wall" && p.has.wall === false) return false;
     if (n === "dip" && !p.has.dip) return false;
     if (n === "wheel" && !p.has.wheel) return false;
     // Gerät im Studio (z. B. 45°-Bank / Roman Chair): da, wo Maschinen stehen
@@ -342,10 +346,18 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
   }
   if (regressedFrom && ladder) ladder = undefined;
   // Stufen, die am Ort nicht gehen, durch ihren verfügbaren Ersatz tauschen; ohne Ersatz entfällt die Stufe.
+  // 1.87: Eine Ersatzstufe mit `scale` (Pike statt Wall HSPU ohne Wand) trägt ihren Faktor in ladderScale.
+  let ladderScale: number[] | undefined;
   if (ladder) {
-    ladder = ladder.map((n) => available(n, p, skills) ? n : insteadOf(n, p, skills)?.name)
-      .filter((n): n is string => !!n && available(n, p, skills));
-    if (!ladder.length || new Set(ladder).size === 1) ladder = undefined;
+    const rungs = ladder.map((n) => {
+      if (available(n, p, skills)) return { n, k: 1 };
+      const alt = insteadOf(n, p, skills);
+      return alt && available(alt.name, p, skills) ? { n: alt.name, k: alt.scale ?? 1 } : null;
+    }).filter((x): x is { n: string; k: number } => !!x);
+    ladder = rungs.map((x) => x.n);
+    ladderScale = rungs.some((x) => x.k !== 1) ? rungs.map((x) => x.k) : undefined;
+    // Gleiche Übung mit anderem Faktor ist eine eigene Stufe (ohne Wand und Box: Pike ×1 … ×2,5)
+    if (!ladder.length || new Set(rungs.map((x) => `${x.n}×${x.k}`)).size === 1) { ladder = undefined; ladderScale = undefined; }
   }
   if (prog === "ladder" && !ladder) prog = kind === "hold" ? "hold" : "reps";
   const loadable = isLoadable(equip) && (prog === "double" || prog === "weight" || prog === "topset");
@@ -358,7 +370,8 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     tier: pick.tier,
     equip,
     sets: reduced ? Math.max(1, baseSets - 1) : baseSets,
-    reps: c.reps ?? slot.reps ?? "",
+    reps: c.reps ?? (c.scale ? scaleReps(slot.reps ?? "", c.scale) : slot.reps) ?? "",
+    ladderScale,
     prog,
     kind,
     hold: c.hold ?? slot.hold,
@@ -469,6 +482,15 @@ export function guidedKeys(list: { r: Resolved; contrast: boolean; group?: numbe
 }
 
 /** Wiederholungsangabe zerlegen: "8-10/Seite", "AMRAP-2", "12", "40 m" */
+/** Wiederholungsbereich hochskalieren (1.87): „6-10“ ×2 → „12-20“, „/Seite“ bleibt, AMRAP und Freitext bleiben */
+export function scaleReps(reps: string, k: number): string {
+  if (!k || k === 1) return reps;
+  const r = parseReps(reps);
+  if (r.amrap || r.lo == null) return reps;
+  const lo = Math.round(r.lo * k), hi = Math.round((r.hi ?? r.lo) * k);
+  return `${lo}${hi !== lo ? `-${hi}` : ""}${r.suffix}`;
+}
+
 export function parseReps(reps: string): { lo: number | null; hi: number | null; amrap: boolean; minus: number; suffix: string } {
   const s = reps.trim();
   const am = s.match(/^AMRAP(?:\s*[-−]\s*(\d+))?(.*)$/i);

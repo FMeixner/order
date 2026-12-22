@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.87.0] (2026-12-22)
+
+### Behoben
+- **Erledigte Einheiten bleiben, wie sie waren:** Wer im Setup den Trainingsort eines Tages änderte, veränderte damit auch eine schon abgeschlossene Einheit; ihre Übungen lösten sich für den neuen Ort auf und sahen offen aus. Erledigte Einheiten behalten jetzt Fassung und Ort vom Abschließen.
+
+### Neu
+- **Wand als Ausrüstung:** Im Ort gibt es „Freie Wand (Handstand)“. Ohne Wand ersetzt die App Handstand-an-der-Wand-Übungen durch Pike Push-Ups mit Füßen auf der Box (mehr Wiederholungen für den gleichen Reiz an der Schulter), ohne Box durch normale Pike Push-Ups mit noch mehr Wiederholungen. Beispiel Stufe 4 von 4: Wall Handstand Push-Up 6–10 → Pike Push-Up (Feet Elevated) 12–20 → Pike Push-Up 15–25. Dein Stand auf der Leiter bleibt dabei unverändert.
+- Pike Push-Up mit erhöhten Füßen braucht jetzt eine Box oder Stufe; ohne kommt der normale Pike Push-Up mit 1,5-fachen Wiederholungen.
+
 ## [1.86.1] (2026-12-22)
 
 ### Intern

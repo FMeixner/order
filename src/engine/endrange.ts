@@ -3,7 +3,7 @@
    Schulter, Hand unten begrenzt (Streckung, Innenrotation): German Hang. Hand oben begrenzt: DB Pullover, ohne Kurzhanteln
    Brücken-Leiter. Beinbeuger: Jefferson Curl (ohne Last). Kein Orden im Orden: ein Block, zwei Sätze. */
 import { available } from "./resolve";
-import { dayDemands, dayRoleMap } from "./plan";
+import { dayDemands, dayRoleMap, placeOf } from "./plan";
 import { dayMods } from "./dayadj";
 import { mobilityState } from "./mobility";
 import type { AppState, Block, Focus, PlanBlock, Slot } from "../types";
@@ -32,7 +32,7 @@ export function endrangeShape(state: AppState, b: PlanBlock, week: number, f: Fo
       const m = dayMods(state, b, week, d.role, d.day);
       if (m.short || m.skip) continue;
       if (![...dayDemands(r, week).keys()].some((k) => want.includes(k))) continue;
-      const p = state.equipment.find((e) => e.id === (state.profileFor?.[`${b.id}:${week}:${d.role}`] ?? d.profileId));
+      const p = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
       if (!p) continue;
       const slot = slotFor(kind, p);
       if (!slot) continue;

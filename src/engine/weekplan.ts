@@ -12,7 +12,7 @@ import { doseMode, wavePos } from "./dose";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
-import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, defaultRoles, limitKenseiSwordPrep, setWeekFocus, trainingDays } from "./plan";
+import { isoDate, addDays, applyDrillEdits, isAWeek, blockFocus, mondayOf, blockWeeks, CLASS_ORDER, followedByTest, isTestBlock, isTestWeek, parseIso, canServe, dayRoleMap, placeOf, defaultRoles, limitKenseiSwordPrep, setWeekFocus, trainingDays } from "./plan";
 import { pairToFit, shortDay, shortDeload } from "./shortday";
 import { schonendShape } from "./schonend";
 import { inReentry } from "./reentry";
@@ -546,7 +546,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const prepDays = dayRoleMap(state, b, shaped, week).map((d) => {
     const m = dayMods(state, b, week, d.role, d.day);
     // Schwert am Ort des Tages (auch bei umgestelltem Ort der Einheit)
-    const pid = state.profileFor?.[`${b.id}:${week}:${d.role}`] ?? d.profileId;
+    const pid = placeOf(state, b.id, week, d.role, d.profileId);
     const sword = !!state.equipment.find((e) => e.id === pid)?.has.sword;
     return { role: d.role, eligible: !m.short && !m.quiet && !m.gentle && !m.skip, sword };
   });

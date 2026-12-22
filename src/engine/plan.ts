@@ -118,6 +118,13 @@ export function trainingDays(state: AppState, b: PlanBlock | null = null): Weekd
   return WEEKDAYS.filter((d) => !!sch[d]);
 }
 
+/** Ort einer Einheit (1.87): erledigt = eingefroren auf den Ort beim Abschließen, sonst Umstellung für diese Einheit,
+    sonst der Ort des Tages im Wochenplan. Alle Stellen, die den Ort einer Einheit brauchen, fragen hier. */
+export function placeOf(state: AppState, blockId: string, week: number, role: string, planned: string): string {
+  const id = `${blockId}:${week}:${role}`;
+  return state.sessions.find((x) => x.id === id && x.done)?.profileId ?? state.profileFor?.[id] ?? planned;
+}
+
 /** Rollen in der Reihenfolge der Trainingstage */
 export function defaultRoles(f: Focus, nDays: number): string[] {
   if (nDays <= 3) return f.week_3.slice(0, Math.max(1, nDays));
@@ -452,7 +459,7 @@ let weekBeastBlocks: (state: AppState, pb: PlanBlock, week: number) => BeastTarg
   const f = weekFocus(state, pb, week);
   if (!f) return [];
   return dayRoleMap(state, pb, f, week).flatMap((d) => {
-    const pid = state.profileFor?.[`${pb.id}:${week}:${d.role}`] ?? d.profileId;
+    const pid = placeOf(state, pb.id, week, d.role, d.profileId);
     const p0 = state.equipment.find((e) => e.id === pid);
     const prof = p0 && withDay(p0, dayMods(state, pb, week, d.role, d.day));
     return prof ? (f.roles[d.role] ? roleAt(f.roles[d.role], prof).blocks : []).map((b) => finisherBlock(b, week) ?? b).filter((b): b is Extract<Block, { type: "beast" }> => b.type === "beast").map((b) => [b, prof] as BeastTarget) : [];
@@ -562,7 +569,7 @@ export function plannedRoles(state: AppState, pb: PlanBlock, week: number): Plan
   if (!f) return [];
   const ab = isAWeek(week) ? "A" : "B";
   return dayRoleMap(state, pb, f, week).flatMap((d) => {
-    const pid = state.profileFor?.[`${pb.id}:${week}:${d.role}`] ?? d.profileId;
+    const pid = placeOf(state, pb.id, week, d.role, d.profileId);
     const p0 = state.equipment.find((e) => e.id === pid);
     const prof = p0 && withDay(p0, dayMods(state, pb, week, d.role, d.day));
     const role = f.roles[d.role] && roleAt(f.roles[d.role], prof);

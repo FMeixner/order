@@ -20,7 +20,7 @@ import type { AppState, EquipmentProfile, Feedback, Focus, SessionEntry, SlotSta
 import { EXERCISES, TRANSFER } from "../data";
 import { loadScale, snapDown, snapNearest, stepLoad } from "./loads";
 import { musclesOf } from "./volume";
-import { parseReps, type Resolved } from "./resolve";
+import { parseReps, scaleReps, type Resolved } from "./resolve";
 
 export interface Suggestion {
   name: string; // Übung (bei Leitern: aktuelle Stufe)
@@ -418,10 +418,19 @@ export function capStage(r: Resolved, st: SlotState | undefined, cap: number | n
   return { stage: i, reps: pred(i) };
 }
 
-export function suggest(r: Resolved, st0: SlotState | undefined, weekInBlock = 1, p?: EquipmentProfile): Suggestion {
-  const s = st0 && p ? transferState(r, st0, p) : st0 ?? EMPTY_STATE;
+/** Ersatzstufe ohne Gerät (1.87): Faktor der aktuellen Leiterstufe, 1 = Originalübung */
+export function rungScale(r: Resolved, stage: number): number {
+  return r.ladderScale?.[stage] ?? 1;
+}
+
+export function suggest(r0: Resolved, st0: SlotState | undefined, weekInBlock = 1, p?: EquipmentProfile): Suggestion {
+  const s0 = st0 && p ? transferState(r0, st0, p) : st0 ?? EMPTY_STATE;
+  const stage = r0.ladder ? Math.min(Math.max(s0.stage, r0.ladderStart ?? 0), r0.ladder.length - 1) : 0;
+  // Ersatzstufe: gleiche Stufe, Bereich und Ziel ×Faktor, der gespeicherte Stand bleibt unberührt
+  const k = rungScale(r0, stage);
+  const r = k !== 1 ? { ...r0, reps: scaleReps(r0.reps, k) } : r0;
+  const s = k !== 1 && s0.target != null ? { ...s0, target: Math.round(s0.target * k) } : s0;
   const rp = parseReps(r.reps);
-  const stage = r.ladder ? Math.min(Math.max(s.stage, r.ladderStart ?? 0), r.ladder.length - 1) : 0;
   const name = r.ladder ? r.ladder[stage] : r.name;
   let targetReps: number | null = null;
   let repsLabel = r.reps;
@@ -509,6 +518,12 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
   delete s.estimated;
   if (r.ladder && (r.ladderStart ?? 0) > s.stage) s.stage = r.ladderStart!; // Skillcheck: Leiter startet höher
   if (r.ladder && entry.stage != null && entry.stage > s.stage) s.stage = Math.min(entry.stage, r.ladder.length - 1); // Päckchen-Anker (1.42): die gezeigte Stufe zählt
+  // Ersatzstufe ohne Gerät (1.87): Stufe und Ziel bleiben, damit die Originalübung am nächsten Ort dort weitermacht
+  if (r.ladder && rungScale(r, Math.min(s.stage, r.ladder.length - 1)) !== 1) {
+    s.fb = [...s.fb, entry.feedback ?? "ok"].slice(-5);
+    s.updated = today;
+    return s;
+  }
   const fb0: Feedback = entry.feedback ?? "ok";
   // „Zu schwer“ wirkt wie „Schwer“; die verfehlte Zahl steckt in den Sätzen (letzter Satz nachgefragt)
   const fb: Feedback = fb0 === "zuschwer" ? "schwer" : fb0;

@@ -7,7 +7,7 @@ import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
 import { blockSeconds } from "../../engine/duration";
-import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
+import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
 import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
 import { loadScale } from "../../engine/loads";
 import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
@@ -74,7 +74,7 @@ setWeekBeastBlocks((state, pb, week) => {
   if (!f) return [];
   const ab = isAWeek(week) ? "A" : "B";
   return dayRoleMap(state, pb, f, week).flatMap((d) => {
-    const pid = state.profileFor?.[sessionId(pb.id, week, d.role)] ?? d.profileId;
+    const pid = placeOf(state, pb.id, week, d.role, d.profileId);
     const p0 = state.equipment.find((e) => e.id === pid);
     if (!p0) return [];
     const profile = withDay(p0, dayMods(state, pb, week, d.role, d.day));
