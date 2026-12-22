@@ -20,6 +20,7 @@ import { dayMods, remembered } from "./dayadj";
 import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
 import { cardioKeepShape } from "./cardiokeep";
+import { powerKeepShape } from "./powerkeep";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
 const est = (r: Role) => planMinutes(r) - 2;
@@ -576,10 +577,13 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Nicht in Entlastungs- und Zwei-Tage-Wochen; nur offene Tage ohne Kurz, Leise, Schonend oder Ausfall.
   if (!twoWeek && !isDeloaded(state, b, week)) {
     const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
-    shaped = cardioKeepShape(shaped, dayRoleMap(state, b, shaped, week).map((d) => {
+    const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
       return { role: d.role, eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
-    }));
+    });
+    shaped = cardioKeepShape(shaped, keepDays);
+    // Schnellkraft-Erhalt (1.97): einmal pro Woche frische Sprünge, wenn die Woche keinen Schnellkraft-Reiz hat
+    shaped = powerKeepShape(shaped, keepDays, week);
   }
   // Kensei Sword-Prep an beiden verankerten Rollen Drücken und Ziehen, jeweils nur an geeigneten Tagen;
   // Intensiv und Kein Platz bleiben ausdrücklich eligible, der Prep wandert nicht auf andere Rollen.

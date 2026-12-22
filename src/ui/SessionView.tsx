@@ -29,6 +29,7 @@ import { Messpunkt } from "./session/Messpunkt";
 import { AxisChips } from "./Axes";
 import { roleMainAxes } from "../engine/axes";
 import { messFor, MESSPUNKTE, PULSE, pulseDue } from "../engine/messpunkte";
+import { kinLater, MESS_KIN } from "../engine/messkin";
 import { isDeloaded } from "../engine/deload";
 import { saveDueLinkedCheckpoints } from "../engine/fitness";
 import { who5Due } from "../engine/who5";
@@ -55,8 +56,15 @@ function sessionMess(ctx: SessionCtx, skip?: string[]) {
   const sid = sessionId(block.id, week, roleKey);
   const elsewhere = state.sessions.some((s) => s.id !== sid && s.date === at && (s.done || Object.keys(s.entries ?? {}).length > 0));
   // Sichtbare verknüpfte Slots sind die einzige Eingabe; die separate Messpunktkarte wird unterdrückt.
-  const linked = skip ?? collectItems(ctx).flatMap((it) => it.resolved).map((r) => r.checkpoint).filter((x): x is string => !!x);
-  const m = messFor(state, ctx.profile, at, { noEnd, sid, elsewhere, skip: linked });
+  const its = collectItems(ctx);
+  const linked = skip ?? its.flatMap((it) => it.resolved).map((r) => r.checkpoint).filter((x): x is string => !!x);
+  // Testen, ohne zu testen (1.97): Läuft der Test als erster Satz einer Übung mit, heute oder später in der Woche, entfällt die eigene Karte
+  const hosted = its.find((it) => it.messFor)?.mess;
+  const wait = Object.keys(MESS_KIN).filter((t) => t === hosted || kinLater(state, block, focus, week, ctx.date, t, roleKey));
+  const m = messFor(state, ctx.profile, at, { noEnd, sid, elsewhere, skip: [...linked, ...wait] });
+  // Höchstens ein Test je Stelle: der mitlaufende belegt seine
+  const pos0 = MESSPUNKTE.find((d) => d.id === hosted)?.pos;
+  if (pos0) delete m[pos0];
   // „Nicht heute“ (1.62): bleibt weg, solange der Tag gilt, und zählt nicht in die Dauer — die Position bleibt leer, kein Ersatztest
   for (const pos of Object.keys(m) as (keyof typeof m)[]) if (state.messLater?.[m[pos]!.id] === ctx.date) delete m[pos];
   return m;
@@ -98,7 +106,7 @@ export function SessionView(ctx: SessionCtx) {
   const cool = coolDrills(role, ctx.profile, state.user, week, dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short, mob);
   const [feeling, setFeeling] = useState<number | null>(null);
   // Eingeklappte Übungen (1.54; 1.55): alle Karten starten komplett zugeklappt, Antippen öffnet
-  const prog = items.map((it) => itemProgress(it, session));
+  const prog = items.map((it) => it.mess ? messProgress(it.mess, state, ctx.date) : itemProgress(it, session));
   const [manual, setManual] = useState<Record<string, boolean>>({});
   // Supersets bearbeiten (1.59.2): Koppeln und Lösen nur im Bearbeiten-Modus, wie beim Warm-up
   const [editPairs, setEditPairs] = useState(false);
@@ -137,7 +145,7 @@ export function SessionView(ctx: SessionCtx) {
       const back = def.pos === "endurance";
       return (
         <div key={i} className="stack" style={{ gap: 6 }}>
-          <Messpunkt ctx={ctx} def={def} noTrash={back} />
+          <Messpunkt ctx={ctx} def={def} noTrash={back} setOf={it.messFor} />
           {back && <button className="btn ghost small pulse-back" onClick={() => update((st) => ({ ...st, beastMess: { ...(st.beastMess ?? {}), [cooperKey(id, blk)]: true } }))}>Heute ohne Test</button>}
         </div>
       );
@@ -479,6 +487,12 @@ export const FOLD_TITLE = ".slot-name, .drill-name, .beast-name, .block-label, .
 const foldable = (it: Item) => it.block.type === "single" || it.block.type === "superset" || it.block.type === "contrast" || (it.block.type === "beast" && !it.alt);
 
 /** Sätze erledigt / geplant; Bestie: Zeit eingetragen */
+/** Messpunkt im Trainingsteil: erledigt, sobald heute ein Wert steht */
+function messProgress(test: string, state: SessionCtx["state"], date: string): { n: number; of: number; done: boolean } {
+  const done = (state.checkpoints?.[test] ?? []).some((r) => r.date === date);
+  return { n: done ? 1 : 0, of: 1, done };
+}
+
 function itemProgress(it: Item, session?: Session): { n: number; of: number; done: boolean } {
   if (it.block.type === "beast") {
     const run = session?.beastRuns?.[it.block.id];

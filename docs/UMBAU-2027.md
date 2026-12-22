@@ -109,7 +109,7 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 1. **Sockel als Deckungsprüfung je Domäne** – die Verallgemeinerung des Cardio-Erhalts (1.93): Für jede Domäne prüft die Engine, ob die Ordenswoche die Erhaltungsdosis schon trägt. Nur Lücken werden gefüllt. Ein Orden, der eine Domäne ohnehin trainiert, bekommt dort nichts dazu.
    - Ausdauer: eine Einheit ≥ 30 Min (✓ 1.93) und eine zweite kurze, harte Einheit.
    - Kraft/Muskel: jedes Grundmuster mindestens 1–2 harte Sätze pro Woche (Musterliste aus den Pools).
-   - Schnellkraft: einmal pro Woche Sprünge, Würfe oder Sprints (die Spitzen im Fahrtspiel zählen mit).
+   - Schnellkraft: einmal pro Woche frische Sprünge, Würfe oder Sprints. ✓ 1.97.0 (`powerkeep.ts`); abweichend vom ersten Entwurf zählen die Spitzen im Fahrtspiel nicht mit, weil sie ermüdet und submaximal laufen.
    - Beweglichkeit: einmal pro Woche große Dehnungen (Cool-down zählt).
    - Skill: einmal pro Woche ~10 Min (Kurzschwert zählt).
 2. **Orden = Fokus:** Hauptachse plus höchstens eine Nebenachse – das ist schon das Reinheits-Gate (1.56). Hybride sind die Orden mit zwei Zielen; mehr als zwei gibt es nicht.
@@ -123,7 +123,10 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 - **Skill-Erhalt:** Das Kurzschwert-Modul bleibt (außer ohne Schwert). Dazu einmal pro Woche an anderer Stelle ein Satz aus jeder Stern-Domäne, die aktuelle Stufe der Leiter (Planche, Archer Pull-Up, Muscle-Up …), etwa 1 Minute je Übung, zusammen ~5 Minuten. Übungen, die ohnehin oft vorkommen (Pistol Squats in Bestien), zählen und werden ausgelassen.
 - **Stand:** oben Jahresnetz, darunter Leistung gegen Normen mit Bronze/Silber/Gold aus Geschlecht und Alter, dann gesteigerte Einheiten, Befinden, Dauer. Das Volumen Soll-Ist mit Bändern und Strichen fällt weg. ✓ 1.94.0 (22.12.2026).
 
-## J. Testen, ohne zu testen (Friedrich, 22.12.2026, offen)
+## J. Testen, ohne zu testen (Friedrich, 22.12.2026)
+
+✓ 1.97.0: Weitsprung (Trägerübung in 21 von 25 Orden), Crunches, Medizinball als erster Satz einer verwandten Übung (`messkin.ts`). Offen: 500 m Rudern in die kurze harte Einheit des Sockels, Sprint, VO₂max aus dem Puls; Rumpfbeugung im Sockel erhöht die Abdeckung für Crunches.
+
 
 Ziel: Werte aus dem lesen, was ohnehin trainiert wird; eigene Testkarten nur, wo es nicht anders geht.
 - Schon so: Kniebeuge, Bankdrücken, Liegestütze, Klimmzüge (Log).

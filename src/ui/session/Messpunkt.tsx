@@ -15,7 +15,7 @@ import { useTrash } from "./Trash";
 const num = (v: number) => String(v).replace(".", ",");
 const fmtVal = (v: number, unit: string) => (unit === "mmss" ? `${Math.floor(v / 60)}:${(v % 60).toFixed(1).padStart(4, "0")}`.replace(".", ",") : `${num(v)}${unit === "cm" ? " cm" : unit === "s" ? " s" : unit === "bpm" ? " bpm" : unit === "m" ? " m" : ""}`);
 
-export function Messpunkt({ ctx, def, noTrash, follow }: { ctx: SessionCtx; def: MessDef; /** Pulstest statt Bestie: dort führt „Doch die Bestie“ zurück */ noTrash?: boolean; /** Anschluss im selben Element (1.70.1): z. B. ruhig weiterrudern nach dem 2000-m-Test */ follow?: { label: string; done: boolean; node: ReactNode } }) {
+export function Messpunkt({ ctx, def, noTrash, follow, setOf }: { ctx: SessionCtx; def: MessDef; /** Pulstest statt Bestie: dort führt „Doch die Bestie“ zurück */ noTrash?: boolean; /** Ersetzt den ersten Satz dieser Übung (1.97) */ setOf?: string; /** Anschluss im selben Element (1.70.1): z. B. ruhig weiterrudern nach dem 2000-m-Test */ follow?: { label: string; done: boolean; node: ReactNode } }) {
   const t = TEST_BY_ID[def.id];
   const [val, setVal] = useState("");
   const [open, setOpen] = useState(false);
@@ -36,6 +36,7 @@ export function Messpunkt({ ctx, def, noTrash, follow }: { ctx: SessionCtx; def:
     <Collapse className={`messpunkt${saved && (!follow || follow.done) ? " done" : ""}`} open={open} onOpenChange={setOpen}
       title={<span className="row" style={{ gap: 8, alignItems: "center" }}><span className="ex-dot" aria-hidden>{saved && (!follow || follow.done) ? "✓" : ""}</span>{axis && <AxisIcon id={axis} />}{t.name.split(/[:,]/)[0]}</span>}
       meta={(saved ? `Heute ${fmtVal(saved.value, t.unit)}` : prev ? `zuletzt ${fmtVal(prev.value, t.unit)}` : t.unit === "mmss" ? "m:ss" : t.unit) + (follow ? ` · ${follow.label}` : "")}>
+      {setOf && <div className="small">Zählt als erster Satz von {setOf}.</div>}
       <div className="muted small">So geht's: {def.how}{t.desc ? ` ${t.desc}` : ""}</div>
       {saved ? (
         <div className="small">Heute: <strong>{fmtVal(saved.value, t.unit)}</strong>{prev ? <span className="muted"> · davor {fmtVal(prev.value, t.unit)}</span> : null}{vo2 ? <span className="muted"> · VO₂max ≈ {num(vo2)} ml/kg/min</span> : null}</div>

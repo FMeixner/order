@@ -587,7 +587,8 @@ test("Messpunkt: Mülleimer (früher „Nicht heute“) – bleibt weg, auch nac
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
-  const card = page.locator(".messpunkt").first();
+  // ein echter Messpunkt, nicht die Schwerpunkt-Karte im selben Stil
+  const card = page.locator(".messpunkt").filter({ hasText: "Burpees" }).first();
   await expect(card).toBeVisible();
   const before = await page.locator(".messpunkt").count();
   await card.locator(".collapse-head").click();

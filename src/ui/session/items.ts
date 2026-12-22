@@ -7,10 +7,12 @@ import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
 import { blockSeconds } from "../../engine/duration";
-import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isRaised, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
+import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isRaised, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills, weekdayOf } from "../../engine/plan";
 import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
 import { loadScale } from "../../engine/loads";
 import { specialMessDue } from "../../engine/messpunkte";
+import { isKin, kinDue } from "../../engine/messkin";
+import { isDeloaded } from "../../engine/deload";
 import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
 import { focusForCached, guidedLevel } from "../../engine/weekplan";
@@ -20,15 +22,16 @@ import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string; /** Der Messpunkt ersetzt den ersten Satz dieser Übung (1.97) */ messFor?: string }
 
 /** Stabiler Schlüssel einer Übungskarte (1.89, Reihenfolge per Ziehen): Slot-Ids, Bestien-Block, sonst Modul */
 export function itemKey(it: Item, i: number): string {
+  // Messpunkt zuerst: Er trägt den Block seiner Übung und hätte sonst deren Schlüssel
+  if (it.mess) return `mess:${it.mess}`;
   const b = it.block;
   if (b.type === "single") return b.slot.id;
   if (b.type === "superset") return b.slots.map((x) => x.id).join("+");
   if (b.type === "contrast") return `${b.heavy.id}+${b.explosive.id}`;
-  if (it.mess) return `mess:${it.mess}`;
   if (b.type === "beast") return `beast:${b.id}`;
   if (b.type === "module") return `mod:${b.module}:${b.variant ?? ""}:${i}`;
   return `i${i}`;
@@ -48,6 +51,8 @@ export function dropToday(st: AppState, sid: string, part: string): AppState {
   return { ...st, dropToday: { ...(st.dropToday ?? {}), [sid]: [...new Set([...(st.dropToday?.[sid] ?? []), part])] } };
 }
 export const pulseKey = (sid: string, blockId: string) => `${sid}|${blockId}`;
+/** Stelle der verwandten Übung in einer Karte (1.97): mindestens zwei Sätze; im Superset nie der letzte Teil (an ihm hängt die Pausenuhr) */
+const kinIndex = (it: Item, test: string): number => it.mess ? -1 : it.resolved.findIndex((r, j) => r.kind === "strength" && r.sets >= 2 && isKin(test, r.name) && (it.block.type !== "superset" || j < it.resolved.length - 1));
 /** Grundlageneinheit, die der Cooper-Test in der Messwoche ersetzen darf (1.95): Fahrtspiel des Cardio-Erhalts, ruhige Bestie, ruhiger oder langer Lauf */
 export const isEnduranceUnit = (b: Block): boolean =>
   (b.type === "beast" && (!!b.cardioKeep || b.pace === "easy")) || (b.type === "module" && b.module === "run" && ["ruhig", "grundlage", "lang"].includes(b.variant));
@@ -279,6 +284,20 @@ export function collectItems(ctx: SessionCtx): Item[] {
     });
   });
   if (ctx.block.unilateral) unilateralize(split, ctx);
+  // Testen, ohne zu testen (1.97): Der fällige Messpunkt ersetzt den ersten Satz einer verwandten Übung dieser Einheit.
+  // Höchstens einer am Tag; nicht am Kurztag, in Entlastung oder bei −1 Satz.
+  const at = done ? done.date : ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;
+  const mods = dayMods(ctx.state, ctx.block, ctx.week, ctx.roleKey, weekdayOf(at));
+  if (!ctx.reduced && !mods.short && !mods.gentle && !isDeloaded(ctx.state, ctx.block, ctx.week)) for (const d of kinDue(ctx.state, ctx.profile, at, { sid: sid0 })) {
+    // Steht die Testübung selbst im Plan, hat sie Vorrang vor einer verwandten
+    const same = split.findIndex((it) => { const k = kinIndex(it, d.id); return k >= 0 && d.id === "t-broad" && it.resolved[k].name === "Broad Jump"; });
+    const i = same >= 0 ? same : split.findIndex((it) => kinIndex(it, d.id) >= 0);
+    if (i < 0) continue;
+    const it = split[i], k = kinIndex(it, d.id), name = it.resolved[k].name;
+    split[i] = { ...it, resolved: it.resolved.map((r, j) => (j === k ? { ...r, sets: r.sets - 1 } : r)) };
+    split.splice(i, 0, { block: it.block, resolved: [], mess: d.id, messFor: name });
+    break;
+  }
   const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);
   return items;
 }

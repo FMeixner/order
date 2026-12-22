@@ -46,7 +46,7 @@ describe("Messpunkte für alle Normen (1.95)", () => {
     expect(it.some((x) => x.mess === "t-row2k")).toBe(true);
     const none = { ...noRun, has: { ...noRun.has, rower: false } };
     const st2 = base({}, none);
-    expect(items(st2, keepDay(st2).d.role, dateOf(keepDay(st2).d.day), none).some((x) => x.mess)).toBe(false);
+    expect(items(st2, keepDay(st2).d.role, dateOf(keepDay(st2).d.day), none).some((x) => x.mess === "t-cooper" || x.mess === "t-row2k")).toBe(false);
   });
 
   it("2k Rudern zählt für den Ausdauer-Messpunkt: danach ist auch der Cooper-Test nicht fällig", () => {

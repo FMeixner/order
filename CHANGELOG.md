@@ -2,6 +2,12 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.97.0] (2026-12-22)
+
+### Neu
+- **Testen, ohne zu testen:** Ein fälliger Messpunkt ersetzt den ersten Satz einer verwandten Übung, die ohnehin im Plan steht. Weitsprung läuft mit den Sprüngen mit, Crunches mit Rumpfbeugeübungen wie Hanging Leg Raise, der Medizinball-Stoß mit Würfen. Die Satzzahl bleibt gleich. Kommt die Übung erst später in der Woche, wartet der Test auf sie.
+- **Schnellkraft-Erhalt in jedem Orden:** Hat eine Woche keine Sprünge, Würfe oder Sprints, kommen am kürzesten Tag 3 × 3 Sprünge frisch an den Anfang des Trainings, Broad Jump und Squat Jump im Wochenwechsel. Etwa fünf Minuten. Nicht an Kurz-, Leise- oder Schonend-Tagen, nicht in Entlastungs- und Zwei-Tage-Wochen.
+
 ## [1.96.1] (2026-12-22)
 
 ### Geändert

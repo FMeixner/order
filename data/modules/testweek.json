@@ -37,7 +37,7 @@
       "tests": [
         {"id": "t-agility", "name": "5-10-5 Pro Agility", "unit": "s", "attempts": 1, "better": "lower", "swc": 0.1, "desc": "Drei Linien im Abstand von 5 m. Start auf der Mittellinie, 5 m zur einen Seite, Linie berühren, 10 m zur anderen, Linie berühren, 5 m zurück durch die Mitte. Ein gewerteter Lauf; vorher im Warm-up einmal locker durchgehen."},
         {"id": "t-sprint30", "name": "Sprint 30 m", "unit": "s", "attempts": 1, "better": "lower", "swc": 0.1, "desc": "Stehstart, Zeit per Slow-Motion-Video oder Helfer. Ein gewerteter Lauf; vorher im Warm-up ein, zwei Steigerungsläufe. Strecke einmal genau abmessen und markieren."},
-        {"id": "t-broad", "name": "Standweitsprung", "unit": "cm", "attempts": 1, "better": "higher", "swc": 5, "desc": "Ohne Anlauf, beidbeiniger Absprung, gemessen bis zum nächstliegenden Abdruck. Ein gewerteter Sprung; vorher im Warm-up ein, zwei lockere."},
+        {"id": "t-broad", "name": "Standweitsprung", "unit": "cm", "attempts": 1, "better": "higher", "swc": 5, "desc": "Ohne Anlauf, beidbeiniger Absprung, gemessen bis zum nächstliegenden Abdruck."},
         {"id": "t-highjump", "name": "Hochsprung", "unit": "cm", "attempts": 1, "better": "higher", "swc": 5, "desc": "Anlauf, Sprung über die Latte — immer dieselbe Technik. Latte in 5-cm-Schritten steigern, drei Fehlversuche in Folge beenden den Versuch. Beste übersprungene Höhe zählt."},
         {"id": "t-medball", "name": "Medizinballwurf 2 kg", "needs": "medball", "unit": "m", "attempts": 1, "better": "higher", "swc": 0.3, "desc": "Aus dem Stand, beidhändig über Kopf nach vorn, ohne Anlauf und Drehung. Ein gewerteter Wurf; vorher ein, zwei lockere."}
       ]
