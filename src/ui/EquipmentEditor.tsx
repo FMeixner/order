@@ -8,7 +8,7 @@ import { Check, Field } from "./common";
 const HAS_LABEL: Record<keyof EquipmentProfile["has"], string> = {
   bar: "Klimmzugstange", rings: "Ringe (hoch aufgehängt)", trx: "Schlingentrainer (TRX)", bench: "Bank", rower: "Rudergerät", bike: "Rad/Ergometer",
   box: "Box/Stufe", wall: "Freie Wand (Handstand)", sandbag: "Sandsack", cable: "Kabelzug", machines: "Maschinen", smith: "Multipresse", medball: "Medizinball 2 kg", sword: "Kurzschwert oder Stock", handles: "Liegestützgriffe oder Yoga-Blöcke", dip: "Dip-Barren", wheel: "Bauchroller", roll: "Black Roll", ball: "Black-Roll-Ball",
-  run: "Laufen möglich", sprint: "Sprints möglich", turns: "Sichere, rutschfeste Wendestrecke (5-10-5/Shuttle)", rope: "Springseil", bands: "Widerstandsbänder", hrStrap: "Brustgurt (Pulsmessung)",
+  run: "Laufen möglich", sprint: "Sprints möglich", turns: "Sichere, rutschfeste Wendestrecke (5-10-5/Shuttle)", rope: "Springseil", bands: "Widerstandsbänder", hrStrap: "Brustgurt (Pulsmessung)", highjump: "Hochsprunganlage",
 };
 
 function ListInput({ value, onChange, placeholder, pairs = false }: { value: number[]; onChange: (v: number[]) => void; placeholder: string; /** Kettlebells: ein Gewicht zweimal = Paar (1.91) */ pairs?: boolean }) {
@@ -47,7 +47,7 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
       )}
       <div className="grid-checks">
         {(Object.keys(HAS_LABEL) as (keyof EquipmentProfile["has"])[]).map((k) => (
-          <Check key={k} checked={k === "smith" ? (p.has.smith ?? !!p.has.machines) : k === "bands" ? hasBands(p) : k === "hrStrap" || k === "turns" ? !!p.has[k] : (p.has[k] ?? true)}
+          <Check key={k} checked={k === "smith" ? (p.has.smith ?? !!p.has.machines) : k === "bands" ? hasBands(p) : k === "hrStrap" || k === "turns" || k === "highjump" ? !!p.has[k] : (p.has[k] ?? true)}
             onChange={(v) => set(k === "bands" ? { has: { ...p.has, bands: v }, ...(v && !p.bands.length ? { bands: ["leicht", "mittel", "schwer"] } : {}) } : { has: { ...p.has, [k]: v } })} label={HAS_LABEL[k]} />
         ))}
       </div>

@@ -101,6 +101,14 @@ function dueOf(state: AppState, test: string, today: string): string | null {
   return l ? addDays(l.date, d.every) : today;
 }
 
+const NEED: Record<string, string> = { "t-medball": "einen Medizinball", "t-highjump": "eine Hochsprunganlage", "t-row500": "ein Rudergerät", "t-vo2max": "ein Rudergerät oder eine Laufstrecke", "t-cooper": "eine Laufstrecke" };
+/** Kein Ort, an dem der Messpunkt laufen kann (VO₂max: weder 2k Rudern noch Cooper) */
+function placeless(state: AppState, test: string): boolean {
+  const ids = test === "t-vo2max" ? ["t-row2k", "t-cooper"] : [test === "t-sitreach" ? "t-sr-l" : test];
+  const defs = MESSPUNKTE.filter((m) => ids.includes(m.id));
+  return defs.length > 0 && !defs.some((d) => state.equipment.some((p) => d.ok(p)));
+}
+
 export function performanceRows(state: AppState, today: string): { rows: PerfRow[]; missingProfile: boolean } {
   const { sex, birthYear } = state.user;
   const age = ageAt(birthYear, today);
@@ -113,6 +121,7 @@ export function performanceRows(state: AppState, today: string): { rows: PerfRow
     // Ohne Profil steht der Hinweis einmal oben auf der Karte, nicht in jeder Zeile
     if (!sex || age == null) why = null;
     else if (!n) why = hasAny ? "keine Norm für dein Alter und Geschlecht" : "keine Norm";
+    else if (!raw && placeless(state, test)) why = `Messpunkt braucht ${NEED[test] ?? "Ausrüstung"} an einem deiner Orte (Setup › Equipment)`;
     else if (!raw) why = dueOf(state, test, today) ? "kommt mit dem nächsten Messpunkt" : test === "t-5rm-squat" || test === "t-5rm-push" ? "kommt aus dem Log, sobald die Übung dran war" : test === "t-pushups" || test === "t-pullups" ? "kommt aus dem Log" : "noch kein Messpunkt im Orden";
     const norm = n && raw ? normScore(n, raw.v, bw) : null;
     if (n && raw && !norm) why = "Körpergewicht im Setup eintragen";

@@ -10,6 +10,7 @@ import { blockSeconds } from "../../engine/duration";
 import { affectDowngrade, asWeaponBlock, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills } from "../../engine/plan";
 import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
 import { loadScale } from "../../engine/loads";
+import { specialMessDue } from "../../engine/messpunkte";
 import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, toGuided } from "../../engine/resolve";
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
 import { focusFor, guidedLevel } from "../../engine/weekplan";
@@ -19,7 +20,7 @@ import { goalFill, isFillMarker } from "./fill";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
 /* ---------- Slots dieser Einheit sammeln ---------- */
-export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean }
+export interface Item { /** Bestie mit ruhiger Alternative (1.51): Block-Id, gewählt ja/nein, Name der Alternative */ alt?: { blockId: string; on: boolean; label: string }; call?: CallView; speed?: SpeedCardView; block: Block; resolved: Resolved[]; beast?: Beast | null; drills?: DrillView[]; /** Laufen in der Bestie ersetzt durch dieses Gerät */ cardio?: CardioSub; /** Waffenblock (Messer, Langschwert, Stab), der hier mangels Schwert und Stock ersetzt ist (die Vorschau zeigt ihn trotzdem) */ sword?: Extract<Block, { type: "module" }> & { module: WeaponModule }; /** „Mehr vom Ordensziel“: Überschrift der Karte */ fill?: string; /** Originale ohne verfügbare Kataloglösung (1.82): Karte entfällt, Name bleibt als Hinweis sichtbar */ dropped?: string[]; /** Bestie heute durch den Pulstest ersetzt (1.67) */ pulse?: boolean; /** Messpunkt an einer Sonderstelle (1.95): Test-Id; die Karte ersetzt den Block (Cooper) oder steht vor ihm (500 m Rudern) */ mess?: string }
 
 /** Stabiler Schlüssel einer Übungskarte (1.89, Reihenfolge per Ziehen): Slot-Ids, Bestien-Block, sonst Modul */
 export function itemKey(it: Item, i: number): string {
@@ -27,6 +28,7 @@ export function itemKey(it: Item, i: number): string {
   if (b.type === "single") return b.slot.id;
   if (b.type === "superset") return b.slots.map((x) => x.id).join("+");
   if (b.type === "contrast") return `${b.heavy.id}+${b.explosive.id}`;
+  if (it.mess) return `mess:${it.mess}`;
   if (b.type === "beast") return `beast:${b.id}`;
   if (b.type === "module") return `mod:${b.module}:${b.variant ?? ""}:${i}`;
   return `i${i}`;
@@ -46,6 +48,11 @@ export function dropToday(st: AppState, sid: string, part: string): AppState {
   return { ...st, dropToday: { ...(st.dropToday ?? {}), [sid]: [...new Set([...(st.dropToday?.[sid] ?? []), part])] } };
 }
 export const pulseKey = (sid: string, blockId: string) => `${sid}|${blockId}`;
+/** Grundlageneinheit, die der Cooper-Test in der Messwoche ersetzen darf (1.95): Fahrtspiel des Cardio-Erhalts, ruhige Bestie, ruhiger oder langer Lauf */
+export const isEnduranceUnit = (b: Block): boolean =>
+  (b.type === "beast" && (!!b.cardioKeep || b.pace === "easy")) || (b.type === "module" && b.module === "run" && ["ruhig", "grundlage", "lang"].includes(b.variant));
+/** „Doch die Grundlage“ (1.95): abgewählter Cooper-Test für diesen Block und diese Einheit */
+export const cooperKey = (sid: string, b: Block) => `${sid}|${b.type === "beast" ? b.id : b.type === "module" ? `run:${b.variant}` : "x"}|cooper`;
 
 /** Isolationsübung (1.49): höchstens ein Muskel — wie halfOf in warmup.ts, nur andersherum */
 export const isIsolation = (name: string) => Object.keys(musclesOf(name)).length < 2;
@@ -190,6 +197,17 @@ export function collectItems(ctx: SessionCtx): Item[] {
       if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") { const xs = skillItems(ctx, b, role.skillDims); return xs.length ? xs : [{ block: b, resolved: [] }]; }
       return b.type === "beast" ? { ...beastItem(b), ...(cardio ? { cardio } : {}) } : otherItem(b);
     }).flat();
+  // Messpunkte an Sonderstellen (1.95): Cooper-Test statt einer Grundlageneinheit, 500 m Rudern vor der Bestie des Tages
+  const coop = specialMessDue(ctx.state, ctx.profile, ctx.date, "endurance", { sid: sid0 });
+  if (coop) {
+    const i = all.findIndex((it) => isEnduranceUnit(it.block) && !ctx.state.beastMess?.[cooperKey(sid0, it.block)]);
+    if (i >= 0) all[i] = { block: all[i].block, resolved: [], mess: coop.id };
+  }
+  const row = specialMessDue(ctx.state, ctx.profile, ctx.date, "beast", { sid: sid0 });
+  if (row && ctx.state.messLater?.[row.id] !== ctx.date) {
+    const i = all.findIndex((it) => it.block.type === "beast" && !it.block.cardioKeep && !it.pulse && !it.mess && it.beast);
+    if (i >= 0) all.splice(i, 0, { block: all[i].block, resolved: [], mess: row.id });
+  }
   // Erst geführt tauschen, dann Supersets prüfen (1.51.7): sonst landeten zwei Maschinen im Superset
   // Phase mit hoher Alltagslast: etwa die Hälfte aller Übungen geführt (schon geführte zählen mit), sofern das Profil Maschinen oder Kabel hat
   const guided = guidedLevel(ctx.state.sections, ctx.block, ctx.week);
@@ -254,7 +272,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
     });
   });
   if (ctx.block.unilateral) unilateralize(split, ctx);
-  const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length);
+  const items: Item[] = split.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);
   return items;
 }
 

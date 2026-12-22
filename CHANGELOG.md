@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.95.0] (2026-12-22)
+
+### Neu
+- **Jede Norm hat einen Messpunkt** (alle acht Wochen, so dass die Leistungskarte sich füllt):
+  - **Cooper-Test** ersetzt in der Messwoche eine Grundlageneinheit (das Fahrtspiel des Cardio-Erhalts, eine ruhige Bestie oder einen ruhigen Lauf): 10 Minuten einlaufen, 12 Minuten Test, auslaufen. „Doch die Grundlage“ holt die Einheit zurück. Nur mit „Laufen möglich“.
+  - **500 m Rudern** kommt direkt vor die Bestie des Tages, warm aus der Einheit; die Bestie folgt wie geplant. Nur mit Rudergerät, nie vor dem Fahrtspiel.
+  - **Medizinball-Stoß** frisch nach dem Warm-up, wenn Weitsprung und Sprint nicht dran sind (Medizinball im Profil).
+  - **Hochsprung** frisch nach dem Warm-up, nur mit dem neuen Schalter „Hochsprunganlage“ im Equipment.
+  - **Crunches im 40-BPM-Takt** am Ende vor dem Cool-down.
+- In der Leistungskarte steht ohne passenden Ort, was der Messpunkt braucht.
+
 ## [1.94.0] (2026-12-22)
 
 ### Geändert

@@ -285,7 +285,9 @@ test("Intensiv: Schalter im Anpassen-Menü, löst Leise, Hinweis in der Einheit"
 });
 
 test("Bestien bleiben nach dem ersten Klick fest, auch wenn sich das Warm-up ändert", async ({ page }) => {
-  await seed(page);
+  // Cooper-Test (1.95) nicht fällig, sonst ersetzt er die Grundlage am Bonustag
+  const f = fixture();
+  await seed(page, { ...f, checkpoints: { ...(f.checkpoints ?? {}), "t-cooper": [{ date: f.plan[0].start, value: 2600 }] } } as typeof f);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Bonus" }).click();
   await page.locator(".ex-row").filter({ hasNotText: "Bestie" }).first().click();

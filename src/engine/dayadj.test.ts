@@ -133,7 +133,8 @@ describe("Festgehaltene Bestie und Kein Platz", () => {
     const f0 = focusFor(s0, s0.plan[0], 2)!;
     const d = days(s0).find((x) => f0.roles[x.role].blocks.some((b) => b.type === "beast"))!;
     const blk = f0.roles[d.role].blocks.find((b) => b.type === "beast")!;
-    const make = (sec: number | null) => ({ ...s0, dayFlags: { [d.day]: { tight: true } }, sessions: [{ id: `b1:2:${d.role}`, blockId: "b1", week: 2, role: d.role, date: "2026-09-29", done: false, entries: {}, beastRuns: { [blk.type === "beast" ? blk.id : ""]: { beast: { id: "ng-borr", seconds: sec } } } }] } as AppState);
+    // Cooper-Test (1.95) nicht fällig, sonst ersetzt er an diesem Tag die Fahrtspiel-Bestie
+    const make = (sec: number | null) => ({ ...s0, checkpoints: { "t-cooper": [{ date: "2026-09-20", value: 2500 }] }, dayFlags: { [d.day]: { tight: true } }, sessions: [{ id: `b1:2:${d.role}`, blockId: "b1", week: 2, role: d.role, date: "2026-09-29", done: false, entries: {}, beastRuns: { [blk.type === "beast" ? blk.id : ""]: { beast: { id: "ng-borr", seconds: sec } } } }] } as unknown as AppState);
     const show = (s: AppState) => {
       const f = focusFor(s, s.plan[0], 2)!;
       const items = collectItems({ state: s, block: s.plan[0], focus: f, week: 2, roleKey: d.role, profile: withDay(gym, dayMods(s, s.plan[0], 2, d.role, d.day)), date: "2026-09-29", reduced: false } as never);

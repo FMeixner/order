@@ -20,7 +20,7 @@ import { completeSpeedRotation } from "../engine/speed";
 import { allDrillsDone, drillDose, DrillFold, DrillList, DrillSection, toggleDrill } from "./session/Drills";
 import { doseText, SlotCard, slotSuggestion, WarmCtx } from "./session/SlotCard";
 import { boostOf, type SessionCtx, sessionId } from "./session/ctx";
-import { collectItems, dropToday, hasTime, type Item, itemKey, pinBeasts, pulseKey, withoutDrops } from "./session/items";
+import { collectItems, cooperKey, dropToday, hasTime, type Item, itemKey, pinBeasts, pulseKey, withoutDrops } from "./session/items";
 import { applyOrder, DragList } from "./session/DragList";
 import { useTrash } from "./session/Trash";
 import { PURPOSE_LABEL, slotsFor } from "../engine/sharpen";
@@ -127,6 +127,18 @@ export function SessionView(ctx: SessionCtx) {
         <div key={i} className="stack" style={{ gap: 6 }}>
           <Messpunkt ctx={ctx} def={def} noTrash />
           <button className="btn ghost small pulse-back" onClick={() => update((st) => { const m = { ...(st.beastMess ?? {}) }; delete m[pulseKey(id, bid)]; return { ...st, beastMess: m }; })}>Doch die Bestie</button>
+        </div>
+      );
+    }
+    // Messpunkt an einer Sonderstelle (1.95): Cooper-Test statt Grundlage (mit Weg zurück), 500 m Rudern vor der Bestie
+    if (it.mess) {
+      const def = MESSPUNKTE.find((d) => d.id === it.mess)!;
+      const blk = it.block;
+      const back = def.pos === "endurance";
+      return (
+        <div key={i} className="stack" style={{ gap: 6 }}>
+          <Messpunkt ctx={ctx} def={def} noTrash={back} />
+          {back && <button className="btn ghost small pulse-back" onClick={() => update((st) => ({ ...st, beastMess: { ...(st.beastMess ?? {}), [cooperKey(id, blk)]: true } }))}>Doch die Grundlage</button>}
         </div>
       );
     }

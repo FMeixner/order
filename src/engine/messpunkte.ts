@@ -6,7 +6,9 @@ import { TESTWEEK } from "../data";
 import type { AppState, EquipmentProfile, TestResult } from "../types";
 import { addDays } from "./plan";
 
-export type MessPos = "start" | "end" | "close";
+/** start/end/close: Karte am Anfang, am Ende, vor dem Cool-down. beast: direkt vor der Bestie des Tages (1.95).
+    endurance: ersetzt eine Grundlageneinheit (Fahrtspiel-Bestie oder ruhiger Lauf) in der Messwoche (1.95). */
+export type MessPos = "start" | "end" | "close" | "beast" | "endurance";
 export interface MessDef { id: string; every: number; pos: MessPos; ok: (p: EquipmentProfile) => boolean; how: string }
 
 /** Reihenfolge = Vorrang, wenn an einer Stelle zwei fällig sind */
@@ -14,15 +16,23 @@ export const MESSPUNKTE: MessDef[] = [
   // Sprung und Sprint (1.60): nicht bei „Leise“ oder „Kein Platz“
   { id: "t-sprint30", every: 28, pos: "start", ok: (p) => p.has.sprint && !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, zwei Versuche, der bessere zählt." },
   { id: "t-broad", every: 28, pos: "start", ok: (p) => !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, drei Versuche, der beste zählt." },
+  // Leistungsnormen (1.95, Friedrich): jede Größe mit Norm hat einen Messpunkt, alle acht Wochen, nach Sprung und Sprint
+  { id: "t-medball", every: 56, pos: "start", ok: (p) => p.has.medball && !p.tight, how: "Frisch nach dem Warm-up, ein, zwei lockere Würfe, dann ein gewerteter." },
+  { id: "t-highjump", every: 56, pos: "start", ok: (p) => !!p.has.highjump && !p.quiet && !p.tight, how: "Frisch nach dem Warm-up, an der Hochsprunganlage." },
   { id: "t-row2k", every: 56, pos: "end", ok: (p) => p.has.rower && (p.has.machines || p.has.cable), how: "Am Ende, vor dem Cool-down. Alle acht Wochen." },
   // Pulstest (1.67): nur mit Brustgurt, nie von selbst — die Bestienkarte bietet an, die Bestie heute dafür zu tauschen
   { id: "t-hr10", every: 28, pos: "end", ok: (p) => p.has.rower && !!p.has.hrStrap, how: "10 Minuten Rudergerät bei fester Wattzahl, mittlerer Puls der letzten 5 Minuten." },
   { id: "t-burpees", every: 28, pos: "end", ok: (p) => !p.quiet && !p.tight, how: "Am Ende, vor dem Cool-down. Timer: 60 s." },
+  { id: "t-crunches", every: 56, pos: "end", ok: () => true, how: "Am Ende, vor dem Cool-down. Metronom auf 40 BPM, so viele wie im Takt gehen." },
+  // 500 m Rudern (1.95): direkt vor der Bestie des Tages, der Körper ist warm, die Bestie folgt danach wie geplant
+  { id: "t-row500", every: 56, pos: "beast", ok: (p) => p.has.rower, how: "Vor der Bestie: 500 m all-out, danach 2–3 Minuten locker, dann die Bestie." },
+  // Cooper-Test (1.95): ersetzt in der Messwoche eine Grundlageneinheit (10 Min einlaufen, 12 Min Test, auslaufen)
+  { id: "t-cooper", every: 56, pos: "endurance", ok: (p) => p.has.run, how: "Statt der Grundlage: 10 Minuten einlaufen, dann 12 Minuten so weit wie möglich, danach locker auslaufen." },
   // Beweglichkeit je Seite (1.60): seit 1.70 vor dem Cool-down (warm, noch nicht gedehnt); überall machbar (Wand, Handtuch)
   { id: "t-sr-l", every: 28, pos: "close", ok: () => true, how: "Nach dem Cool-down, Gewebe ist warm. Beide Tests, je Seite." },
 ];
 
-export const TEST_BY_ID = Object.fromEntries([...TESTWEEK.cups.flatMap((c) => c.tests), ...(TESTWEEK.messpunkte ?? [])].map((t) => [t.id, t]));
+export const TEST_BY_ID = Object.fromEntries([...(TESTWEEK.retired ?? []), ...TESTWEEK.cups.flatMap((c) => c.tests), ...(TESTWEEK.messpunkte ?? [])].map((t) => [t.id, t]));
 
 /** Körpergewicht: eigener Eintrag, sonst der letzte Testwert */
 export const bodyweightNow = (state: Pick<AppState, "user" | "tests">): number | null => state.user.bodyweight || (state.tests["t-bodyweight"] ?? []).slice(-1)[0]?.value || null;
@@ -49,7 +59,7 @@ export function messDue(state: Pick<AppState, "tests" | "checkpoints">, d: MessD
 export function messFor(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, opts: { noEnd?: boolean; skip?: string[] } & MessOwner = {}): Partial<Record<MessPos, MessDef>> {
   const out: Partial<Record<MessPos, MessDef>> = {};
   for (const d of MESSPUNKTE) {
-    if (d.id === PULSE || out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
+    if (d.id === PULSE || d.pos === "beast" || d.pos === "endurance" || out[d.pos] || !TEST_BY_ID[d.id] || opts.skip?.includes(d.id)) continue;
     if ((d.pos === "end" || d.pos === "close") && opts.noEnd) continue;
     if (d.ok(profile) && messDue(state, d, date, opts)) out[d.pos] = d;
   }
@@ -73,7 +83,13 @@ export function pulseDue(state: Pick<AppState, "tests" | "checkpoints">, profile
 }
 
 /** Minuten je Messpunkt für die Dauer der Einheit (1.60.1): Versuche, Pausen, Aufbau. */
-const MESS_MIN: Record<string, number> = { "t-broad": 3, "t-sprint30": 4, "t-row2k": 10, "t-hr10": 10, "t-burpees": 2, "t-sr-l": 3 };
+const MESS_MIN: Record<string, number> = { "t-broad": 3, "t-sprint30": 4, "t-row2k": 10, "t-hr10": 10, "t-burpees": 2, "t-sr-l": 3, "t-medball": 3, "t-highjump": 8, "t-crunches": 3, "t-row500": 5 };
 export function messMinutes(m: Partial<Record<MessPos, MessDef>>): number {
   return Object.values(m).reduce((t, d) => t + (d ? MESS_MIN[d.id] ?? 3 : 0), 0);
+}
+
+/** Messpunkt an einer Sonderstelle (1.95): 500 m Rudern vor der Bestie, Cooper-Test statt Grundlage — fällig und am Ort möglich? */
+export function specialMessDue(state: Pick<AppState, "tests" | "checkpoints">, profile: EquipmentProfile, date: string, pos: "beast" | "endurance", own: MessOwner = {}): MessDef | null {
+  const d = MESSPUNKTE.find((x) => x.pos === pos);
+  return d && TEST_BY_ID[d.id] && d.ok(profile) && messDue(state, d, date, own) ? d : null;
 }
