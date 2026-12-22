@@ -1,6 +1,6 @@
 /* Deine Woche: je Wochentag Ort, gemerkte Anpassung und Einheit. In der Ordensübergabe auch den nächsten Orden vorplanen. */
 import { useState } from "react";
-import { blockWeeks, defaultRoles, focusName, fmtDate, freezeStartedWeek, rolesFor, scheduleFor, trainingDays, weekInBlock } from "../engine/plan";
+import { blockWeeks, defaultRoles, focusName, fmtDate, freezeStartedWeek, rolesFor, scheduleFor, trainingDays, weekFrozen, weekInBlock } from "../engine/plan";
 import { focusFor } from "../engine/weekplan";
 import { dayTargetOf, setDayCount, setWeekPlace, snapshotWeekPlan, weekTransitionWindow } from "../engine/transition";
 import type { AppState, Block, PlanBlock, Role, Weekday } from "../types";
@@ -25,7 +25,7 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
   const preview = !!block && !!win.next && block.id === win.next.id && win.current?.id !== win.next.id;
   const week = block ? (block.start > today ? 1 : Math.max(1, weekInBlock(block, today))) : 1;
   // Angebrochene, eingefrorene Woche (1.88): Das Setup zeigt die neue Einteilung, die ab der nächsten Woche gilt
-  const frozenNow = !!block && !!state.weekFreeze?.[`${block.id}:${week}`];
+  const frozenNow = !!block && !!weekFrozen(state, block, week);
   const planWeek = frozenNow && block && week < blockWeeks(block) ? week + 1 : week;
   const focus = block ? focusFor(state, block, planWeek) : null;
   const own = !!block?.schedule && Object.values(block.schedule).some(Boolean);
@@ -80,7 +80,7 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
             <Seg value={String(target)} options={[2, 3, 4, 5].map((n) => ({ value: String(n), label: `${n} Tage` }))}
               onChange={(v) => update((st) => setDayCount(st, block, win.current, Number(v), today))} />
             {count < target && <p className="muted small">Noch {target - count} {target - count === 1 ? "Tag" : "Tage"} mit Ort wählen.</p>}
-            {frozenNow && <p className="muted small">Diese Woche bleibt, wie sie geplant war. Die neue Einteilung gilt ab nächster Woche.</p>}
+            {frozenNow && <p className="muted small">Neue Zahl der Tage: Diese Woche bleibt, wie sie geplant war, die neue Einteilung gilt ab nächster Woche.</p>}
           </div>
         )}
         {WEEKDAYS.map((d) => {

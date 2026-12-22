@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.98.1] (2026-12-22)
+
+### Behoben
+- **Woche umstellen, auch wenn schon etwas erledigt ist:** Verlegst du in Setup › Deine Woche Tage, Orte oder Einheiten bei gleicher Tageszahl, gilt das sofort für alles, was diese Woche noch offen ist. Erledigtes bleibt stehen. Nur eine andere Zahl an Tagen gilt weiter ab der nächsten Woche.
+
 ## [1.98.0] (2026-12-22)
 
 ### Neu

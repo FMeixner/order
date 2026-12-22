@@ -150,9 +150,16 @@ export function rolesFor(state: AppState, b: PlanBlock, focus?: Focus): string[]
   return def;
 }
 
+/** Gilt die eingefrorene Fassung der Woche? (1.98.1, Friedrich) Nur, solange sich die Tageszahl geändert hat. Andere Tage,
+    Orte oder Einheiten bei gleicher Tageszahl gelten sofort für alles, was in der Woche noch offen ist. */
+export function weekFrozen(state: AppState, b: PlanBlock, week?: number): NonNullable<AppState["weekFreeze"]>[string] | undefined {
+  const fr = week != null ? state.weekFreeze?.[`${b.id}:${week}`] : undefined;
+  return fr && fr.n !== trainingDays(state, b).length ? fr : undefined;
+}
+
 /** Tageszahl einer Woche (1.88): eingefrorene angebrochene Woche, sonst die Zahl der Trainingstage */
 export function weekDayCount(state: AppState, b: PlanBlock, week?: number): number {
-  return (week != null ? state.weekFreeze?.[`${b.id}:${week}`]?.n : undefined) ?? trainingDays(state, b).length;
+  return weekFrozen(state, b, week)?.n ?? trainingDays(state, b).length;
 }
 
 /** Eingefrorene Woche anwenden (1.88): Tage, die weiter Trainingstage sind, behalten ihre geplante Einheit (Ort aus dem
@@ -169,7 +176,7 @@ function frozenWeek(state: AppState, b: PlanBlock, fr: NonNullable<AppState["wee
 }
 
 export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: number): { day: Weekday; role: string; profileId: string }[] {
-  const fr = week != null ? state.weekFreeze?.[`${b.id}:${week}`] : undefined;
+  const fr = weekFrozen(state, b, week);
   if (fr) return withDone(state, b, week!, frozenWeek(state, b, fr));
   const days = trainingDays(state, b);
   const sch = scheduleFor(state, b);
@@ -212,7 +219,7 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
 /** Einheiten der Woche ohne Tag (1.90): nach einem nachgeholten Tag passen die offenen Einheiten nicht mehr in die
     verbleibenden Tage. Sie werden nach den Regeln der Drei-Tage-Woche auf die offenen Tage verdichtet. */
 export function weekOverflow(state: AppState, b: PlanBlock, focus: Focus, week: number): string[] {
-  if (state.weekFreeze?.[`${b.id}:${week}`]) return [];
+  if (weekFrozen(state, b, week)) return [];
   const planned = rolesFor(state, b, focus);
   const placed = new Set(dayRoleMap(state, b, focus, week).map((d) => d.role));
   const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
@@ -234,12 +241,12 @@ function withDone(state: AppState, b: PlanBlock, week: number, days: { day: Week
 }
 
 /** Woche einfrieren (1.88): vor einer Umstellung von Tagen, Orten oder Einheiten, wenn in der laufenden Woche schon
-    etwas erledigt ist. Die Woche bleibt dann, wie sie geplant war; die neue Form gilt ab der nächsten Woche. */
+    etwas erledigt ist. Die Fassung gilt nur, wenn sich dabei die Tageszahl ändert (`weekFrozen`); dann kommt die neue Form ab der nächsten Woche. */
 export function freezeStartedWeek(state: AppState, b: PlanBlock | null, today: string): AppState {
   if (!b || today < b.start || today > b.end) return state;
   const week = weekInBlock(b, today);
   const key = `${b.id}:${week}`;
-  if (state.weekFreeze?.[key]) return state;
+  if (weekFrozen(state, b, week)) return state;
   if (!state.sessions.some((x) => x.blockId === b.id && x.week === week && x.done)) return state;
   const f = weekFocus?.(state, b, week) ?? blockFocus(b);
   const days = dayRoleMap(state, b, f ?? undefined, week).map((d) => ({ day: d.day, role: d.role, profileId: d.profileId }));
