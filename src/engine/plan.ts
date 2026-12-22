@@ -381,7 +381,7 @@ export function beastFitsPlace(b: Beast, p: EquipmentProfile): boolean {
 
 /* ---------- Zusammengesetzte Serien ---------- */
 /** Minuten-Spanne je Klasse (wie beastClass) */
-const CLASS_RANGE: Record<BeastClass, [number, number]> = { plage: [0, 10.5], bestie: [10.5, 17.5], ungeheuer: [17.5, 25.5], uralte: [25.5, 40], verfluchte: [40, 60] };
+export const CLASS_RANGE: Record<BeastClass, [number, number]> = { plage: [0, 10.5], bestie: [10.5, 17.5], ungeheuer: [17.5, 25.5], uralte: [25.5, 40], verfluchte: [40, 60] };
 export const COMBO_REST = 120;
 
 /** Doppel oder Triple: k-mal am Stück, ohne Pause. Eigene Id "a×k", eigene Bestzeit. */
@@ -417,7 +417,7 @@ export function beastById(id: string): Beast | null {
     // „~hex“ ohne Liste: alle tauschbaren Skills; Skills ohne Ersatz bleiben (sonst fände sich die Bestie nicht wieder)
     const hexable = (x: Beast) => beastSkills(x).filter((id) => hexWith(x, [id]));
     const full = b && hex !== undefined ? hexWith(b, hex.startsWith(":") ? hex.slice(1).split(",") : hexable(b)) ?? b : b;
-    return full && rm ? shortBeast(full, parseInt(rm[2])) ?? longBeast(full, parseInt(rm[2])) ?? undefined : full;
+    return full && rm ? shortBeast(full, parseInt(rm[2])) ?? legacyLong(full, parseInt(rm[2])) ?? undefined : full;
   };
   const parts = id.split("+").map((p) => { const m = p.match(/^(.*)×(\d)$/); return m ? [unit(m[1]), parseInt(m[2])] : [unit(p), 1]; }) as [Beast | undefined, number][];
   if (!parts.length || parts.some(([b]) => !b)) return null;
@@ -452,11 +452,12 @@ export function shortBeast(b: Beast, k: number): Beast | null {
   return { ...b, id: `${b.id}~r${k}`, name: `${b.name} (${k}/${b.rounds} Runden)`, rounds: k, minutes: b.minutes * ratio, work };
 }
 
-/** Langform (1.96): mehr Runden als im Original, Id „…~r6“ wie die Kurzform. Nur einfache Rundenbestien (keine Leiter, kein Buy-in/-out) */
-export function longBeast(b: Beast, k: number): Beast | null {
-  if (b.rounds < 2 || k <= b.rounds || k > b.rounds * 2 || b.parts || b.repeat || /buy-(in|out)/i.test(b.work) || b.work.split(" · ").some((p) => LADDER_RX.test(p))) return null;
-  return { ...b, id: `${b.id}~r${k}`, name: `${b.name} (${k} Runden)`, rounds: k, minutes: (b.minutes * k) / b.rounds };
+/** Nur lesend für Einträge aus 1.96.0: mehr Runden als im Original. Seit 1.96.1 entstehen solche Fassungen nicht mehr. */
+function legacyLong(b: Beast, k: number): Beast | null {
+  return k > b.rounds && k <= b.rounds * 2 ? { ...b, id: `${b.id}~r${k}`, name: `${b.name} (${k} Runden)`, rounds: k, minutes: (b.minutes * k) / b.rounds } : null;
 }
+/** Fassung aus 1.96.0 mit erhöhter Rundenzahl? Ohne Zeit wird sie neu gewählt. */
+export const isRaised = (id: string): boolean => id.split("+").some((u) => { const n = u.match(/~r(\d+)$/), b = BEAST_BY_ID[u.split("~")[0]]; return !!n && !!b && Number(n[1]) > b.rounds; });
 
 /** Grund-Bestien einer Id: "a~hex:x" → a, "a×2+b" → a, b */
 export const beastFamily = (id: string): string[] => id.split("+").map((u) => u.replace(/×\d+$/, "").split("~")[0]);
@@ -722,7 +723,7 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   if (opts.reduced && !block.cardioKeep) classes = ["plage"];
   else if (opts.boost && !block.pool?.length) classes = classes.map(boostClass);
   // Falke (1.32): am Tag nach einem Sprint- oder Sprungtag keine uralte oder verfluchte Bestie
-  if (pb && afterExplosiveDay(state, pb, opts.week, block.id)) classes = [...new Set(classes.map((c) => (c === "uralte" || c === "verfluchte" ? "ungeheuer" : c)))];
+  if (pb && !block.cardioKeep && afterExplosiveDay(state, pb, opts.week, block.id)) classes = [...new Set(classes.map((c) => (c === "uralte" || c === "verfluchte" ? "ungeheuer" : c)))];
   let lo = Math.min(...classes.map((c) => CLASS_RANGE[c][0])), hi = Math.max(...classes.map((c) => CLASS_RANGE[c][1]));
   // Zeitbudget: die Bestie darf die Dauer des Tages nicht reißen (Rest der Einheit geschätzt, inkl. Aufwärmsätzen)
   const budget = beastBudget(block, opts);
@@ -770,18 +771,22 @@ function pickWith(block: Extract<Block, { type: "beast" }>, opts: BeastOpts, avo
   const mins = new Map(singles.map((b) => [b.id, min(b)]));
   const fam1 = new Map(singles.map((b) => [b.id, beastFamily(b.id)[0]]));
   const cands: Cand[] = [];
-  // Cardio-Erhalt (1.93.1): nur ganze Einzelbestien im Grundtempo, kein Doppel, keine Serie, keine Kurzform
+  // Cardio-Erhalt: ganze Bestien im Grundtempo; reichen sie nicht für 30 Minuten, ×2, ×3 oder eine Plage dahinter
   const keep = !!block.cardioKeep && !block.testShort;
+  const plagues = keep ? BEASTS.filter((b) => !b.fahrtspiel && ok(b) && beastMinutes(b, state.beastTimes[b.id]).min <= CLASS_RANGE.plage[1]).map((b) => serve(b)!) : [];
   for (const b of singles) {
     const m = mins.get(b.id)!, f = [fam1.get(b.id)!];
     if (inSlot(m)) cands.push({ kind: "single", units: [b], fam: f });
     if (keep) {
-      // Zu kurz für 30 Minuten: dieselbe Bestie mit ein, zwei Runden mehr
-      if (m <= lo) for (let k = b.rounds + 1; k <= b.rounds * 2; k++) {
-        const lb = longBeast(b, k);
-        if (!lb) break;
-        const mm = (m * k) / b.rounds;
-        if (inSlot(mm)) { mins.set(lb.id, mm); cands.push({ kind: "single", units: [lb], fam: f }); break; }
+      // Rundenzahl des Originals ist fest (Friedrich, 1.96.1): zu kurz → ×2, ×3; wäre das zu viel, eine Plage dahinter
+      if (m > lo) continue;
+      const k = [2, 3].find((n) => inSlot(m * n));
+      if (k) cands.push({ kind: "double", units: [b], fam: f, k });
+      else for (const p of plagues) {
+        const pf = beastFamily(p.id)[0], pm = min(p);
+        if (pf === f[0] || !inSlot(m + pm + COMBO_REST / 60)) continue;
+        mins.set(p.id, pm);
+        cands.push({ kind: "pair", units: [b, p], fam: [f[0], pf] });
       }
       continue;
     }

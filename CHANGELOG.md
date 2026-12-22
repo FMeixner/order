@@ -2,6 +2,13 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.96.1] (2026-12-22)
+
+### Geändert
+- **Original-Bestien behalten ihre Rundenzahl:** Erlkönig läuft im Fahrtspiel wieder mit fünf, Wolpertinger mit drei Runden. Reicht eine Bestie im Grundtempo nicht für 30 Minuten, kommt sie doppelt oder dreifach; wäre das zu lang, folgt nach zwei Minuten Pause eine kurze Plage.
+- Die klassische Bestie, die auf einen anderen Tag wandert, bekommt dort genug Zeit und wird seltener gekürzt.
+- Die Bestienkarte zeigt beim Fahrtspiel die Dauer im Grundtempo.
+
 ## [1.96.0] (2026-12-22)
 
 ### Geändert

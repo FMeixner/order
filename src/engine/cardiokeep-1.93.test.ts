@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import { BEAST_BY_ID, FOCI } from "../data";
 import type { AppState, PlanBlock } from "../types";
-import { beastById, dayRoleMap, pickBeast, placeOf } from "./plan";
+import { beastById, beastFamily, dayRoleMap, isRaised, pickBeast, placeOf } from "./plan";
 import { focusFor } from "./weekplan";
 import { cardioMinutes, CARDIO_KEEP_MIN, FAHRTSPIEL_IDS } from "./cardiokeep";
 import { easyMinutes } from "./easypace";
@@ -36,10 +36,7 @@ describe("Cardio-Erhalt (1.93)", () => {
     expect(b.pace).toBe("easy");
     const prof = st.equipment.find((e) => e.id === placeOf(st, block.id, 1, d.role, d.profileId))!;
     const beast = pickBeast(b, { blockId: block.id, week: 1, profile: prof, state: st, reduced: false, downgrade: false });
-    // Ganze Einzelbestie aus dem Fahrtspiel-Pool (auch vorhandene Laufbestien, 1.93.1), kein Doppel, keine Serie
-    expect(FAHRTSPIEL_IDS).toContain(beast!.id.replace(/~.*$/, ""));
-    expect(beast!.repeat ?? 1).toBe(1);
-    expect(beast!.parts).toBeUndefined();
+    expect(FAHRTSPIEL_IDS).toContain(beastFamily(beast!.id)[0]);
     expect(easyMinutes(beast!)).toBeGreaterThanOrEqual(25);
   });
 
@@ -59,8 +56,26 @@ describe("Cardio-Erhalt (1.93)", () => {
         const x = pickBeast(keep, { blockId: block.id, week, profile: home, state: st, reduced: false, downgrade: false })!;
         expect(easyMinutes(x), `${id} W${week} ${x.name}`).toBeGreaterThan(29.9);
         expect(beastById(x.id)?.rounds).toBe(x.rounds);
+        expect(isRaised(x.id)).toBe(false);
       }
     }
+  });
+
+  it("Rundenzahl des Originals bleibt: Erlkönig und Wolpertinger bekommen eine Plage dahinter, nie mehr Runden (1.96.1)", () => {
+    const { st } = mk("kensei");
+    for (const id of ["or-erl", "or-wolper", "or-barg"]) for (let week = 1; week <= 6; week++) {
+      const b = { type: "beast" as const, id: "t", pool: [id], classes: ["uralte" as const], pace: "easy" as const, cardioKeep: true as const, fill: false };
+      const st2 = { ...st, sessions: [], plan: [] };
+      const x = pickBeast(b, { blockId: "-", week, profile: home, state: st2, reduced: false, downgrade: false })!;
+      if (beastFamily(x.id)[0] !== id) continue; // Vorwoche: Abwechslung geht vor
+      expect(isRaised(x.id)).toBe(false);
+      if (id === "or-barg") { expect(x.rounds).toBe(3); expect(x.parts).toBeUndefined(); continue; }
+      expect(x.parts).toHaveLength(2);
+      expect(x.parts![0]).toMatchObject({ id, rounds: BEAST_BY_ID[id].rounds, times: 1 });
+      expect(BEAST_BY_ID[beastFamily(x.id)[1]].minutes).toBeLessThanOrEqual(10.5);
+    }
+    expect(isRaised("or-erl~r6")).toBe(true);
+    expect(isRaised("or-erl~r3")).toBe(false);
   });
 
   it("Orden mit eigener langer Ausdauereinheit bleiben unverändert", () => {

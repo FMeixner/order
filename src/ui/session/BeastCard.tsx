@@ -7,6 +7,7 @@ import type { Beast, BeastResult, BeastRun, Session } from "../../types";
 import { parseClock } from "../../engine/clock";
 import { capOf, isLoadBeast, loadAdjust, loadKind, loadRecord, pctLift, suggestLoad } from "../../engine/loadbeast";
 import { beastById, beastMinutes, COMBO_REST } from "../../engine/plan";
+import { easyMinutes } from "../../engine/easypace";
 import { fmt, useTimer } from "../Timer";
 import { kg, Seg } from "../common";
 import type { BeastCtx } from "./ctx";
@@ -159,6 +160,8 @@ function LoadField({ beast, ctx, cur, onChange }: { beast: Beast; ctx: BeastCtx;
 /** Cardio-Erhalt (1.93): Fahrtspiel-Bestie erklärt ihr Tempo */
 const FAHRT_TEXT = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem du noch sprechen kannst; Sprints, Sprünge und Burpees kurz und zügig, danach wieder ruhig. Zählt nicht für die Bestzeit.";
 export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, keep, nextBeast, watchBase, cardio, only }: { blockId: string; beast: Beast | null; /** Cardio-Erhalt (1.93) */ keep?: boolean; ctx: BeastCtx; watchBase: string; session?: Session; mut: (fn: (s: Session) => Session) => void; note?: string; easy?: boolean; nextBeast?: string; /** Laufen ersetzt durch dieses Gerät (nur die Anzeige; Id und Bestzeit bleiben) */ cardio?: CardioSub; /** Serie (Doppel/Triple): nur dieser Teil — jede Bestie bekommt ihre eigene Karte (1.55) */ only?: number }) {
+  // Im Grundtempo dauert eine auf Zeit gebaute Bestie länger (easypace.ts)
+  const paced = (b: Beast, m: number) => (keep ? easyMinutes(b, m) : m);
   const easyText = keep || beast0?.fahrtspiel ? FAHRT_TEXT : "Grundlagentempo, zählt nicht für die Bestzeit.";
   const t = useTimer();
   const beast = beast0 && cardio ? swapRunBeast(beast0, cardio) : beast0;
@@ -181,8 +184,8 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, kee
   if (!beast) return <section className="card"><div className="muted">Keine passende Bestie für dieses Equipment gefunden.</div></section>;
   // Dauer: bei Serien aus den Teilen, mit gemessenen Zeiten, wo vorhanden
   const effMin = beast.parts
-    ? beast.parts.reduce((m, pt) => m + beastMinutes(beastById(pt.id)!, ctx.state.beastTimes[pt.id]).min, 0) + ((beast.parts.length - 1) * COMBO_REST) / 60
-    : beastMinutes(beast, ctx.state.beastTimes[beast.id]).min;
+    ? beast.parts.reduce((m, pt) => m + paced(beastById(pt.id)!, beastMinutes(beastById(pt.id)!, ctx.state.beastTimes[pt.id]).min), 0) + ((beast.parts.length - 1) * COMBO_REST) / 60
+    : paced(beast, beastMinutes(beast, ctx.state.beastTimes[beast.id]).min);
   const measured = beast.parts ? beast.parts.every((pt) => (ctx.state.beastTimes[pt.id] ?? []).length) : (ctx.state.beastTimes[beast.id] ?? []).length > 0;
   // Zeit nachgetragen, Einheit schon abgeschlossen: gleich in die Bestzeiten, alte Zeit dieses Tages ersetzen
   const lateTime = (id: string, sec: number, old: number | null | undefined, load?: Partial<BeastResult>) => {
@@ -266,7 +269,7 @@ export function BeastCard({ blockId, beast: beast0, ctx, session, mut, easy, kee
           </button>
         );
         const known = (ctx.state.beastTimes[pt.id] ?? []).length > 0;
-        const min = beastMinutes(pb, ctx.state.beastTimes[pt.id]).min;
+        const min = paced(pb, beastMinutes(pb, ctx.state.beastTimes[pt.id]).min);
         return (
           <section key={u} className="card beast">
             <div className="block-label amber">{capOf(pb) != null ? `Lastbestie · Timecap ${capOf(pb)} Min` : `Bestie · ${known ? "" : "~"}${Math.round(min)} Min`}</div>

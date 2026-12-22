@@ -6,6 +6,7 @@ import type { Block, Focus } from "../types";
 import { BEASTS } from "../data";
 import { roleAxes } from "./axes";
 import { planMinutes } from "./slots";
+import { CLASS_RANGE } from "./plan";
 
 export const CARDIO_KEEP_MIN = 30;
 /** Vorhandene Bestien, die im Grundtempo als Fahrtspiel taugen (1.93.1): ruhiger Lauf als Grundlage, kurze Spitzen dazwischen.
@@ -50,7 +51,10 @@ export function cardioKeepShape(f: Focus, days: KeepDay[]): Focus {
       const h = f.roles[host];
       let k = h.blocks.length;
       while (k > 0 && h.blocks[k - 1].type === "module" && (h.blocks[k - 1] as { module: string }).module === "sharpen") k--;
-      out[host] = grow(f, h, { ...h, blocks: [...h.blocks.slice(0, k), { ...orig, rotation: undefined, note: undefined }, ...h.blocks.slice(k)] });
+      const moved = grow(f, h, { ...h, blocks: [...h.blocks.slice(0, k), { ...orig, rotation: undefined, note: undefined }, ...h.blocks.slice(k)] });
+      // Platz für die ganze Klasse der Bestie, sonst kürzte das Tagesbudget sie unter ihr Original (1.96.1)
+      const top = Math.max(...(orig.classes?.length ? orig.classes : (["bestie", "ungeheuer"] as const)).map((c) => CLASS_RANGE[c][1]));
+      out[host] = { ...moved, cap: Math.max(moved.cap ?? 0, Math.ceil((len(host) + top + 1) / 5) * 5) };
     }
   }
   return { ...f, roles: out };
