@@ -117,4 +117,8 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil,
 4. **Sätze je Bewegungsmuster** als Sprache in Stand und Plan; die Muskelrechnung bleibt als Kontrolle unter der Haube.
 5. **Freelancer (F)** wird einfacher: Feste Einheiten zählen auf den Sockel, die freien Tage füllen Sockel-Lücken und dann die gewählten Ziele.
 
-**Offen:** Wohin kommen Sockel-Lücken – vor einer Verlängerung des Tages zuerst anstelle der Ergänzungsübungen mit dem niedrigsten Rang (Nische zuerst, passt zu E), oder immer zusätzlich?
+**Entschieden (Friedrich, 22.12.2026):**
+- Sockel-Lücken kommen **zusätzlich**, der Tag darf länger werden. Ergänzungs- und Isolationsübungen des Ordens werden nicht verdrängt (keine Verwässerung).
+- **Automatische Verdichtung ab 70 Minuten** (mit Warm-up und Cool-down): ohne Abstriche verdichten, etwa Supersets an derselben Station. Dafür darf eine Variante getauscht werden (DB Triceps Extension → Cable Triceps Extension, damit sie mit Cable Upright Rows zusammengeht).
+- **Skill-Erhalt:** Das Kurzschwert-Modul bleibt (außer ohne Schwert). Dazu einmal pro Woche an anderer Stelle ein Satz aus jeder Stern-Domäne, die aktuelle Stufe der Leiter (Planche, Archer Pull-Up, Muscle-Up …), etwa 1 Minute je Übung, zusammen ~5 Minuten. Übungen, die ohnehin oft vorkommen (Pistol Squats in Bestien), zählen und werden ausgelassen.
+- **Stand:** oben Jahresnetz, darunter Leistung gegen Normen mit Bronze/Silber/Gold aus Geschlecht und Alter, dann gesteigerte Einheiten, Befinden, Dauer. Das Volumen Soll-Ist mit Bändern und Strichen fällt weg. ✓ 1.94.0 (22.12.2026).

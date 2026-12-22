@@ -86,7 +86,8 @@ const testIds = new Set(allTests.map((t) => t.id));
 const testVariants = Object.fromEntries(allTests.map((t) => [t.id, (t.variants ?? []).map((v) => v.id)]));
 for (const n of normsFile.norms) {
   const where = `norms.json ${n.test}${n.variant ? "/" + n.variant : ""}`;
-  if (!testIds.has(n.test)) err(where, "Test gibt es in testweek.json nicht");
+  // Abgeleitete Größen ohne eigenen Test (1.94): VO₂max aus 2k Rudern oder Cooper
+  if (!testIds.has(n.test) && n.test !== "t-vo2max") err(where, "Test gibt es in testweek.json nicht");
   if (n.variant && !testVariants[n.test]?.includes(n.variant)) err(where, `Variante "${n.variant}" fehlt am Test`);
   if (!["m", "w"].includes(n.sex)) err(where, "sex muss m oder w sein");
   if (!Array.isArray(n.age) || n.age.length !== 2 || n.age[0] > n.age[1]) err(where, "age muss [von, bis] sein");

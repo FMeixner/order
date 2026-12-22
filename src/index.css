@@ -1155,3 +1155,19 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .drag-body { flex: 1; min-width: 0; }
 .drag-grip { width: 22px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .drag-item.dragging .drag-grip { cursor: grabbing; color: var(--teal); }
+
+/* Leistung gegen Normen (1.94) */
+.perf-list { display: grid; }
+.perf-row { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.perf-row:last-child { border-bottom: none; }
+.perf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.perf-name { display: inline-flex; align-items: center; gap: 6px; }
+.perf-track { position: relative; height: 8px; border-radius: 4px; background: var(--border); overflow: visible; }
+.perf-zone { position: absolute; top: 0; bottom: 0; }
+.perf-zone.bronze { left: 45%; width: 25%; background: color-mix(in srgb, #b07a4a 45%, transparent); }
+.perf-zone.silber { left: 70%; width: 20%; background: color-mix(in srgb, #b9bec4 55%, transparent); }
+.perf-zone.gold { left: 90%; width: 10%; background: color-mix(in srgb, #d4af37 60%, transparent); border-radius: 0 4px 4px 0; }
+.perf-dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--teal); border: 2px solid var(--bg, #111); }
+.perf-dot.soft { opacity: .55; }
+.perf-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.perf-band.gold { color: #d4af37; } .perf-band.silber { color: #b9bec4; } .perf-band.bronze { color: #c08a5a; }

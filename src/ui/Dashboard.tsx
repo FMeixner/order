@@ -1,7 +1,6 @@
 /* Stand: das Dashboard (1.60). Oben der Ordensabschluss (falls frisch) und das Jahresnetz, darunter die Woche (Befinden
    und Rückblick), Volumen und Verlauf. Die Achsen mit Bereichen, Uhr und Messwerten stehen als Expertenansicht ganz unten. */
 import { useMemo, useState } from "react";
-import { standOf } from "../engine/dashboard";
 import { reviewLine, reviewWeek, weekReview } from "../engine/weekreview";
 import { AFFECT_MIN, affectSummary, affectTone, affectWord } from "../engine/affect";
 import { blockAt, fmtDate } from "../engine/plan";
@@ -11,30 +10,22 @@ import { YearNetCard } from "./YearNet";
 import { AXIS_META } from "./Axes";
 import type { ResidualClock } from "../engine/residual";
 import type { AppState } from "../types";
-import { Collapse } from "./common";
 import { ProgressView } from "./Progress";
-import { VolumeCard } from "./VolumeCard";
-import { AxisStandCard, MesspunkteCard } from "./AxisStand";
+import { PerformanceCard } from "./Performance";
 
-export function Dashboard({ state, update, today, clocks }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks: ResidualClock[] }) {
-  const st = useMemo(() => standOf(state, today, clocks), [state, today, clocks]);
+export function Dashboard({ state, update, today }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; today: string; clocks?: ResidualClock[] }) {
   return (
     <div className="stack dash">
       <ClosingCard state={state} update={update} today={today} />
 
+      {/* Stand (1.94, Friedrich): oben das Jahresnetz, darunter Leistung gegen Normen, dann die Woche */}
       <YearNetCard state={state} today={today} />
+
+      <PerformanceCard state={state} today={today} />
 
       <WeekCard state={state} today={today} />
 
-      <VolumeCard state={state} today={today} />
-
       <ProgressView state={state} note={blockAt(state.plan, today)?.kcal === "deficit" ? "Defizit-Phase: Halten ist das Ziel." : undefined} />
-
-      {/* Expertenansicht (1.60): Achsen mit Bereichen, Uhr und Messwerten – nur auf Wunsch */}
-      <Collapse title="Details je Achse" meta="Bereiche · Messwerte">
-        <AxisStandCard state={state} today={today} stand={st} />
-        <MesspunkteCard state={state} today={today} />
-      </Collapse>
     </div>
   );
 }

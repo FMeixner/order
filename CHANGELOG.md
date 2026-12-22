@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.94.0] (2026-12-22)
+
+### Geändert
+- **Stand neu geordnet:** Oben das Jahresnetz, darunter die neue Karte **Leistung**, dann Befinden mit letzter Woche und der Verlauf. Die Achsen-Details und das Volumen Soll-Ist mit Bändern und Erhaltungslinie sind entfallen.
+
+### Neu
+- **Leistung gegen Normen:** Jede Größe, für die die App eine Norm kennt, steht als Zeile: Kniebeuge und Bankdrücken (relativ zum Körpergewicht, aus dem Log), Liegestütze und Klimmzüge (aus dem Log), Crunches, 500 m Rudern, Standweitsprung, Hochsprung, Medizinball, VO₂max, Cooper-Test und Sit and Reach. Ein Balken zeigt Bronze, Silber und Gold für dein Geschlecht und Alter, der Punkt deinen Wert. Ohne Wert steht da, woher er kommt, bei Messpunkten mit dem nächsten Termin.
+- **VO₂max mit Norm:** geschätzt aus 2k Rudern oder dem Cooper-Test, eingeordnet an den FRIEND-Referenzwerten (Kaminsky et al., 2015).
+
 ## [1.93.1] (2026-12-22)
 
 ### Geändert

@@ -386,7 +386,7 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
-test("Stand: Jahresnetz oben, Details je Achse aufklappbar, Verlauf eine Ebene; Setup liegt oben rechts (1.60)", async ({ page }) => {
+test("Stand: Jahresnetz oben, darunter Leistung gegen Normen, Verlauf eine Ebene; Setup liegt oben rechts (1.94)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
   await page.getByRole("button", { name: "Stand", exact: true }).click();
@@ -396,9 +396,15 @@ test("Stand: Jahresnetz oben, Details je Achse aufklappbar, Verlauf eine Ebene; 
   await expect(page.locator(".net-detail")).toContainText("Kraft");
   await expect(page.getByText(/Lücke|fehlt|Aufmerksamkeit/)).toHaveCount(0);
   expect(await page.locator(".collapse-head").filter({ hasText: "Verlauf" }).count()).toBeLessThanOrEqual(1);
-  await page.locator(".collapse-head").filter({ hasText: "Details je Achse" }).click();
-  await expect(page.getByText("Kraftausdauer", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Messpunkte" })).toBeVisible();
+  // Leistung (1.94): direkt unter dem Netz, jede Größe mit Norm als Zeile; keine Achsen-Details und kein Volumen mehr
+  const perf = page.getByLabel("Leistung");
+  await expect(perf.getByRole("heading", { name: "Leistung" })).toBeVisible();
+  await expect(perf.locator(".perf-name").filter({ hasText: "VO₂max" })).toBeVisible();
+  await expect(perf.locator(".perf-name").filter({ hasText: "Standweitsprung" })).toBeVisible();
+  const order = await page.locator(".dash > section").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? e.querySelector("h2")?.textContent));
+  expect(order.indexOf("Leistung")).toBe(order.indexOf("Dein Jahr") + 1);
+  await expect(page.locator(".collapse-head").filter({ hasText: "Details je Achse" })).toHaveCount(0);
+  await expect(page.getByLabel("Volumen diese Woche")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Jahr gestalten" })).toHaveCount(0);
   await page.getByRole("button", { name: "Setup", exact: true }).click();
   await expect(page.getByText("Equipment-Profile")).toBeVisible();
@@ -472,11 +478,7 @@ test("Befinden: Einheit mit +3 abschließen speichert den Wert, Stand zeigt die 
   await page.getByRole("button", { name: "Stand", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Befinden" })).toBeVisible();
   await expect(page.getByText("Noch zu wenige Einheiten mit Befinden.")).toBeVisible();
-  // Volumen Soll-Ist: geplant als Umriss, erledigt gefüllt
-  const vol = page.getByLabel("Volumen diese Woche");
-  await expect(vol.getByRole("heading", { name: "Volumen diese Woche" })).toBeVisible();
-  await expect(vol.locator(".vol-planned").first()).toBeAttached();
-  await vol.screenshot({ path: "test-results/volume-card.png" });
+  await page.getByLabel("Leistung").screenshot({ path: "test-results/performance-card.png" });
 });
 
 test("Ideenparkplatz: Idee notieren, abhaken", async ({ page }) => {
