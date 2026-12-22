@@ -1,0 +1,88 @@
+# Umbau 2027 (Vorgabe, Friedrich, 22.12.2026)
+
+Gesammelte Wünsche vom 22.12.2026, mit Befund und Vorschlag. Ein Paket je Release; Entscheidungen von Friedrich stehen je Paket unter „Offen“. Erledigtes mit Version und Datum abhaken.
+
+Reihenfolge nach Wirkung: A (Cardio-Erhalt) betrifft fast jeden Orden; F (Freelancer) baut auf den Pool-Slots auf (`docs/POOL-SLOTS.md`, Pakete 2–4) und kommt danach.
+
+---
+
+## A. Cardio-Erhalt in jedem Orden
+
+**Ziel:** Jeder Orden erhält jede Fitness-Komponente mindestens. Für Cardio heißt Erhalt: eine Einheit pro Woche mit 30–40 Minuten zusammenhängender Ausdauerarbeit. Das muss kein Zone-2-Lauf sein: ein 30–35-Minuten-AMRAP aus leichten Übungen (Galpin-Stil, etwa Kniebeugen mit leerer Stange, Liegestütze, Rudern) oder eine Fahrtspiel-Bestie zählen auch.
+
+**Befund (4-Tage-Woche, ohne Bonustag und automatischen Schwerpunkt; Minuten nach `roleAxes`):**
+
+| Orden | Ausdauer + Kondition je Woche | längste Einheit |
+|---|---|---|
+| Harlequin | 0 | – (Wochenorden, wechselt) |
+| Knight, Scout, Herald, Barbarian, Kensei, Mercenary | 6 | 6 (eine Bestie) |
+| Dancer | 9 | 9 |
+| Smith, Olympian | 10 | 10 |
+| Alchemist, Skirmisher | 11 | 6 |
+| Paladin, Slayer, Monk | 12–13 | 6–13 |
+| Pugilist, Assassin, Acrobat, Huntsman | 15–25 | 9–16 |
+| Outrider, Conqueror, King, Troubadour, Gladiator, Pilgrim | 79–130 | 38–60 ✓ |
+
+19 von 25 Orden erreichen keine 30-Minuten-Einheit.
+
+**Vorschlag:** Regel in der Engine statt Handarbeit in 19 Ordensdateien. Fehlt einer Woche eine Einheit mit ≥ 30 Minuten Ausdauer/Kondition, setzt `focusFor` einen Block „Cardio-Erhalt“ (30–40 Min) ein: Fahrtspiel-Bestie, Galpin-Zirkel oder ruhiger Lauf/Rad/Rudern, nach Ort. Das Reinheits-Gate zählt den Block nicht (wie die Bestie: Prise, nicht Etikett).
+
+**Offen:** Wo landet der Block? (a) eigener Bonustag (5. Tag), (b) an den kürzesten Trainingstag angehängt, (c) ersetzt die Bestie an einem Tag und wird zur langen Bestie.
+
+## B. Fahrtspiel-Bestien
+
+**Befund:** 20 Bestien dauern ≥ 20 Minuten. Ruhiger Grundcharakter haben Werwolf, Perchta, Sila, Erlkönig, Grendel, Vampir, Alû. Keine ist ausdrücklich als Fahrtspiel gebaut, und fast alle laufen „auf Zeit“, was den Puls nach oben treibt.
+
+**Vorschlag:** Neue Bestienart `pace: "fahrtspiel"`: Grundtempo im Gesprächsbereich, einzelne markierte Spitzen (Sprint, Burpees, Sprünge) von 10–30 s, keine Bestzeit, sondern Zeitfenster. Bausteine: Bewegungskompetenz (Crawls, Lunges, Liegestütze in ausreichender Zahl, Rudern am Band), wenig High-Impact. Kandidaten zum Umbau: Werwolf, Perchta, Sila, Erlkönig, Grendel. Neue Galpin-Zirkel mit leichter Last. Diese Bestien sind der natürliche Inhalt für A.
+
+## C. Reps for Time
+
+**Zweck:** offene Sätze der Woche ausgleichen; zugleich ein Schnelligkeits-Touchpoint (zwei Speed-Elemente pro Woche sind erwünscht).
+
+- Menge aus den offenen Päckchen der Woche, aufgerundet auf 25 / 50 / 75 / 100 … (Setzung). Beispiel: 4 offene Rumpf-Sätze → „50 Jackknives for time“.
+- Immer das letzte Element des Tages (vor dem Cool-down): kurz, überschaubar, Pump, gutes Ende.
+- Nur für Übungen, die unter Ermüdung sicher und sinnvoll schnell gehen. Nie für Übungen, deren Wert die Kontrolle ist: Dead Bug, Pallof Press, Halte- und Anti-Rotationsübungen, schwere Grundübungen, Olympic Lifts. Umsetzung als Freigabe je Übung (`forTime: true` in `exercises.json`), nicht als Ausschlussliste.
+- Technik geht vor: Haken je Runde; „unsauber“ beendet die Wertung.
+- Concurrent-Training-Effekt ist bei 2–3 Minuten vernachlässigbar (Friedrich).
+
+## D. Satzanker (zurückgestellt)
+
+Heute gilt etwa 10 harte Sätze je Muskel und Woche (`AGENTS.md`, „Gestaltung von Orden“). Idee: nach Trainingsniveau staffeln oder schrittweise steigern. Zurückgestellt bis nach C.
+
+## E. Compound-Vorrang in den Pools
+
+Rangregel für Pools (ergänzt `docs/POOL-SLOTS.md`): tiefe Dehnung → beidseitig → **mehrgelenkig vor Isolation**. Isolationsübungen (Trizeps-Extensions, Rear Delt Flys, Curls) sind Ergänzung und werden zweitrangig befüllt. Nischenübungen (Wrist Curls, Wadenheben) fallen als Erste weg, wenn der Wochenplan Griff (Pull-Ups, Carries) und Waden (Sprünge, Sprints, Jumping Lunges) schon über Grundübungen trainiert. Besonders für Orden mit Richtung Functional Fitness.
+
+- Tag `compound` je Pool-Mitglied; Muskelanteile aus `muscles.json` (Upright Rows seit 1.92: Schultern 1, Trapez 0,5, Bizeps 0,5).
+- Prüfen: Kensei führt DB Wrist Curl und Single-Leg Calf Raise; beide sind Kandidaten zum Streichen, sobald Griff und Waden über Grundübungen abgedeckt sind.
+
+## F. Freelancer
+
+**Idee:** Ein Orden aus 1–4 selbst gebauten Einheiten (etwa aus dem Personal Training), die Vorrang haben. Die App füllt die übrigen Tage so auf, dass die Ziele der Woche erreicht werden.
+
+1. **Feste Einheiten bauen:** wie Warm-up/Cool-down bearbeiten, „+ Übung hinzufügen“ aus dem Katalog, Sätze/Wiederholungen je Übung. Gespeichert als eigene Rollen des Nutzers (nicht im Repo).
+2. **Kurz-Wizard:** zeigt, was die festen Einheiten schon trainieren (Achsen: Kraft, Muskel, Ausdauer …), und fragt das Ziel: Priorität 1 und 2 (Muskelaufbau, Kraft, VO2max, anaerobe Ausdauer, Beweglichkeit …).
+3. **Auffüllen:** Die freien Tage werden aus den Pools befüllt (Pool-Slots, Pakete 2–4), Richtung Ziel-Achsen, mit Erholungsregeln (kein schwerer gleicher Muskel an aufeinanderfolgenden Tagen), Cardio-Erhalt (A) und Zeitfenster je Tag.
+4. Feste Einheiten verändert die App nie; sie zählen voll in Volumen und Achsen.
+
+**Abhängigkeit:** Pools auflösen und befüllen (Pool-Slots, Pakete 2–4).
+
+## G. Orden mittendrin wechseln
+
+Gegen Program Hopping schützt das Jahresbild; trotzdem kommt das Leben dazwischen, und Ziele ändern sich.
+
+- Im Plan an der laufenden Phase: „Orden wechseln“ mit zwei Wegen:
+  1. **Ab nächster Woche:** Die laufende Woche bleibt; die Phase endet am Sonntag, der neue Orden beginnt Montag.
+  2. **Sofort:** Erledigtes dieser Woche bleibt (eingefroren wie bei 1.88), die offenen Tage bekommen die Einheiten des neuen Ordens.
+- Technisch: Phase am Stichtag teilen (`stack.ts` kann teilen), zweiter Teil bekommt den neuen Orden.
+- Ein Schritt Reibung statt Sperre: kurze Begründung (Freitext, optional) und ein Hinweis, wie oft im Jahr schon gewechselt wurde. Kein Verbot.
+
+**Offen:** Endet der neue Orden zum alten Enddatum (Rest der Phase, Jahresplan bleibt), oder läuft er seine volle Länge und schiebt die folgenden Phasen?
+
+## H. Fällt aus und Band zusammenlegen (entschieden, 22.12.2026)
+
+Das Anpassen-Blatt bekommt „Diese Woche: 2 · 3 · 4 Tage“ (wirkt sofort, verdichtet die offenen Tage nach den bestehenden Regeln); „Fällt aus“ und „Diese Woche nur zwei/drei Tage“ entfallen. Das Band im Setup gilt ab der nächsten Woche (1.88).
+
+## Bibliothek (laufend)
+
+Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil, Olympic Lifts, Double KB, Anti-Rotation, Sprünge, Push Press, Good Morning, Back Extension). Katalogeinträge erst nach Freigabe.
