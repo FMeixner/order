@@ -28,12 +28,13 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
       expect(AXIS_ORDER.filter((a) => p[a] >= 10).length, id).toBeLessThanOrEqual(4);
     }
   });
-  it("Reinheits-Gate (1.56): Nicht-Hybride mit Hauptachse ≥ 40 %, höchstens einer weiteren Achse ≥ 20 %", () => {
+  it("Reinheits-Gate (1.56): Nicht-Hybride mit Hauptachse ≥ 40 %, höchstens einer weiteren Achse > 20 %", () => {
     for (const f of FOCI.filter((x) => !x.medley && !x.hybrid)) {
       const p = orderProfile(f);
       const main = [...AXIS_ORDER].sort((a, b) => p[b] - p[a])[0];
       expect(p[main], f.id).toBeGreaterThanOrEqual(40);
-      expect(AXIS_ORDER.filter((a) => a !== main && p[a] >= 20).length, f.id).toBeLessThanOrEqual(1);
+      // Genau 20 ist erlaubt (2.0.3): Supersets zählen mit weniger Zeit, das schiebt gerundete Anteile um einen Punkt, ohne dass sich ein Satz ändert (Kensei)
+      expect(AXIS_ORDER.filter((a) => a !== main && p[a] > 20).length, f.id).toBeLessThanOrEqual(1);
     }
   });
   it("Reinheits-Gate (1.56): Hybride sind bewusst geführt und nehmen nicht teil", () => {

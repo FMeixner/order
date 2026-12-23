@@ -201,14 +201,14 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
 
   it("Duration: echte Engine-Fenster für Sword-Prep, klassische Kerne und Fallbacks", () => {
     const cases = [
-      { role: "druecken", p: withSword, min: 48.0333333333, max: 49.15 },
-      { role: "druecken", p: withoutRings, min: 49.4333333333, max: 50.55 },
-      { role: "ziehen", p: withSword, min: 52.75, max: 53.8666666667 },
-      { role: "ziehen", p: withoutRings, min: 52.75, max: 53.8666666667 },
-      { role: "druecken", p: withoutSword, min: 46.1666666667, max: 46.1666666667 },
-      { role: "druecken", p: withoutSwordOrRings, min: 48.3166666667, max: 48.3166666667 },
-      { role: "ziehen", p: withoutSword, min: 50.8833333333, max: 50.8833333333 },
-      { role: "ziehen", p: withoutSwordOrRings, min: 51.1333333333, max: 51.1333333333 },
+      { role: "druecken", p: withSword, min: 48.033333, max: 49.15 },
+      { role: "druecken", p: withoutRings, min: 49.433333, max: 50.55 },
+      { role: "ziehen", p: withSword, min: 44.5625, max: 45.679167 },
+      { role: "ziehen", p: withoutRings, min: 44.5625, max: 45.679167 },
+      { role: "druecken", p: withoutSword, min: 46.166667, max: 46.166667 },
+      { role: "druecken", p: withoutSwordOrRings, min: 48.316667, max: 48.316667 },
+      { role: "ziehen", p: withoutSword, min: 42.695833, max: 42.695833 },
+      { role: "ziehen", p: withoutSwordOrRings, min: 42.945833, max: 42.945833 },
     ] as const;
     for (const c of cases) {
       const role = kensei().roles[c.role];

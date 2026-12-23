@@ -31,6 +31,8 @@ export interface Choice {
 }
 
 export interface Slot {
+  /** Bleibt an seinem Tag (2.0.3): Der Ausgleich zwischen den Tagen verschiebt die Übung nicht */
+  pin?: true;
   /** Stabile Kennung. Historie und Gewichte hängen daran (plus Übungsname). */
   id: string;
   /** Mit Zusatzlast (Weste oder Gürtel, austauschbar): gilt für die Übung des Slots, nicht für Alternativen mit eigenem Namen */

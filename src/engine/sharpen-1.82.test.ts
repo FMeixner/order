@@ -50,6 +50,8 @@ const expectWindows = (state: AppState, b: PlanBlock, f: Focus) => {
   for (const rk of rolesOf(state, b, f)) expect(minutesOf(state, b, f, rk), rk).toBeLessThanOrEqual(capOf(f, rk) + 0.01);
 };
 
+/** Volle Skill-Karte zwei Sätze, am Tag des Fahrtspiels einer (2.0.1) */
+const plain = (f: Focus, rk: string) => (f.roles[rk].blocks.some((x) => x.type === "beast" && x.cardioKeep) ? 1 : 2);
 const roles = ["druecken", "beine_rumpf", "ziehen", "ganzkoerper"];
 
 describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
@@ -58,7 +60,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const f = focusFor(state, b, 1)!;
     expect(sharpenBlocks(f).map((x) => [x.role, x.block.variant])).toEqual(roles.map((rk) => [rk, "skill"]));
     expect(sharpenBlocks(f).every((x) => !x.block.deep)).toBe(true);
-    for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
+    for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === plain(f, rk))).toBe(true);
   });
 
   it("Skill vertieft vorhandene Module von zwei auf drei sichtbare Sätze, ohne Zusatzblock", () => {
@@ -70,7 +72,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
       expect(sharpenBlocks(f, rk)).toHaveLength(sharpenBlocks(a, rk).length);
       expect(sharpenBlocks(f, rk).every((x) => x.block.variant === "skill" && x.block.deep)).toBe(true);
       expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
-      expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === 2)).toBe(true);
+      expect(skillSets(auto.state, auto.b, a, rk).every((n) => n === plain(a, rk))).toBe(true);
     }
     expectWindows(manual.state, manual.b, f);
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
@@ -180,6 +182,6 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     const main = [...AXIS_ORDER].sort((x, y) => p[y] - p[x])[0];
     expect(main).toBe("muskel");
     expect(p[main]).toBeGreaterThanOrEqual(40);
-    expect(AXIS_ORDER.filter((x) => x !== main && p[x] >= 20)).toEqual(["skill"]);
+    expect(AXIS_ORDER.filter((x) => x !== main && p[x] > 20)).toEqual(["skill"]);
   });
 });

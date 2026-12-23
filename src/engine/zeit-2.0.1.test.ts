@@ -33,14 +33,22 @@ describe("Fahrtspiel, Skill und Tempo (2.0.1)", () => {
     }
   });
   it("Wrist Curl darf neben Rudern, nie neben Klimmzug, Hängen oder Kreuzheben", () => {
-    const { st, b } = mk("kensei", {}, { Mo: "g", Mi: "h", Fr: "g" }), pairs = blocks(focusFor(st, b, 2)!).filter((x) => x.type === "superset").map((x) => blockSlots(x).map((s) => s.name));
-    expect(pairs).toContainEqual(["Ring Row", "DB Wrist Curl"]);
     for (const o of FOCI) {
       const w = mk(o.id);
       for (const x of blocks(focusFor(w.st, w.b, 2)!)) if (x.type === "superset" && x.slots.every((s) => s.why?.some((y) => y.startsWith("Als Superset, um")))) {
         const n = x.slots.map((s) => s.name), i = n.findIndex((y) => /wrist curl/i.test(y));
         if (i >= 0) { expect(n[1 - i]).not.toMatch(/pull-up|chin-up|hanging|deadlift|carry|hammer/i); if (/row/i.test(n[1 - i])) expect(patternOf(n[1 - i])).toBe("pull_h"); }
       }
+    }
+  });
+  it("Kensei (Friedrich, 23.12.2026): Paare wie vorgegeben, Wrist Curl fest am Beintag, Rear Delt Fly am Ganzkörpertag", () => {
+    const has = (rk: string) => FOCUS_BY_ID.kensei.roles[rk].blocks.map((q) => blockSlots(q).map((s) => s.name).join("+"));
+    expect(has("ziehen")).toContain("Ring Row+DB Hammer Curl");
+    expect(has("ganzkoerper")).toContain("Ring Fly+DB Rear Delt Fly");
+    for (const sch of [undefined, { Mo: "g", Di: "g", Do: "h", Fr: "g" }, { Mo: "h", Di: "h", Do: "h", Sa: "h" }] as (AppState["schedule"] | undefined)[]) for (const w of [1, 2, 3]) {
+      const { st, b } = mk("kensei", {}, sch), f = focusFor(st, b, w)!, ids = (rk: string) => f.roles[rk].blocks.flatMap(blockSlots).map((s) => s.id);
+      expect(ids("beine_rumpf")).toContain("ke-z-5");
+      expect(ids("ganzkoerper")).toEqual(expect.arrayContaining(["ke-g-3", "ke-z-4"]));
     }
   });
   it("Update mitten in der Woche: Erledigtes aus einem älteren Stand steht fest, keine Kraftübung geht verloren", () => {

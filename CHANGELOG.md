@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.3] (2026-12-23)
+
+### Geändert
+- **Kensei, gleichmäßigere Tage:** Am Zugtag laufen Ring Row und DB Hammer Curl im Superset. Die DB Rear Delt Flys wandern auf den Ganzkörpertag, im Superset mit den Ring Flys. DB Wrist Curls liegen fest am Beintag. In einer laufenden Phase über Jahr › laufende Phase › „Übernehmen“.
+
 ## [2.0.2] (2026-12-23)
 
 ### Geändert

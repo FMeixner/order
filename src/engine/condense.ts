@@ -194,7 +194,7 @@ function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => st
       const cands = r.blocks.flatMap((b, i) => {
         if (i <= first || left <= 2 || (b.type !== "single" && b.type !== "superset") || b.keep || (b.type === "superset" && (b.finisher || b.own))) return [];
         const ss = blockSlots(b);
-        if (ss.some((s) => !isStrength(s) || s.core || isHeavy(s) || s.checkpoint || s.gate_week || e.edited.has(s.id))) return [];
+        if (ss.some((s) => !isStrength(s) || s.pin || s.core || isHeavy(s) || s.checkpoint || s.gate_week || e.edited.has(s.id))) return [];
         const names = ss.map((s) => resolveSlot(s, src.profile, false, e.swaps?.[swapKey(s.id, src.profile.id)])?.name);
         const rg = names.map((n) => (n ? regionOf(n) : undefined));
         return names.some((n) => !n) || rg.some((x) => x === undefined) ? [] : [{ i, b, names: names as string[], rg: rg as (Region | null)[], min: L - total({ ...r, blocks: r.blocks.filter((_, k) => k !== i) }, src.profile, e) }];
