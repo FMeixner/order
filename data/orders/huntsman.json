@@ -65,8 +65,10 @@
           {"id": "hu-k-3", "core": true, "name": "Push-Up", "sets": 4, "reps": "8", "prog": "ladder", "ladder": ["Push-Up", "Clap Push-Up"]},
           {"id": "hu-k-r1", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 4, "reps": "8-12", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "hu-k-4", "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
-        {"type": "single", "slot": {"id": "hu-k-5", "name": "Pike Push-Up", "sets": 3, "reps": "6-12", "prog": "reps", "rest": 75, "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}}
+        {"type": "superset", "rest": 65, "slots": [
+          {"id": "hu-k-4", "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120},
+          {"id": "hu-k-5", "name": "Pike Push-Up", "sets": 4, "reps": "6-12", "prog": "reps", "rest": 75, "note": "Erhaltung: schwer genug, 2 Wiederholungen Reserve. Hält Kraft und Muskel, auch wenn der Orden anderes betont."}
+        ]}
       ]
     },
     "parkour_frei": {

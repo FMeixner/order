@@ -145,7 +145,7 @@ export function Help() {
         <li>Passt dir eine Übung nicht (Gerät besetzt, zwickt, keine Lust): auf <strong>⇄</strong> neben dem Namen tippen und eine Alternative mit ähnlichem Bewegungsmuster wählen.</li>
         <li>Der Tausch gilt für diese Stelle, getrennt je Ort, und bleibt bei Updates erhalten. Die neue Übung bekommt ihre eigenen Gewichte.</li>
         <li>Zurücktauschen: wieder auf ⇄. Der Tausch gilt nur in diesem Orden, er wandert nicht in andere mit.</li>
-        <li><strong>Supersets selbst bauen</strong> (seit 1.59): Stift ✎ neben „Training“ antippen, dann „Mit nächster als Superset“ oder „… lösen“. Gilt für diesen Tag im ganzen Orden; „Ordensfassung“ setzt zurück.</li>
+        <li><strong>Supersets selbst bauen</strong> (seit 1.59): Stift ✎ neben „Training“ antippen, dann „Mit nächster als Superset“ oder „… lösen“. „Nächste“ ist die Übung, die gerade darunter steht. An den Griffen ⠿, die nur hier erscheinen, ziehst du Übungen um (nur für heute). Supersets gelten dauerhaft für diesen Tag im Orden; „Ordensfassung“ setzt sie zurück.</li>
         <li><strong>TRX und Ringe</strong> erlauben dieselben Übungen (Rudern, Plank Jack). Nur fürs freie Hängen und Stützen (German Hang, Ring Dip, Muscle-Up) braucht es hoch hängende Ringe oder die Stange. Beides stellst du je Ort unter Setup › Equipment ein.</li>
       </ul>
       </Sec>
@@ -337,7 +337,7 @@ export function Help() {
 
       <Sec title="Wie spart die App Zeit?">
       <ul>
-        <li><strong>Supersets</strong> (seit 1.99): Zwei Ergänzungsübungen, die sich nicht in die Quere kommen, laufen im Wechsel: Gegenspieler, Ober- und Unterkörper oder zwei Kabelübungen an derselben Station. Kein Satz und keine Wiederholung fällt weg. Nie im Superset: die erste Kraftübung, zwei Griffübungen (Ausnahme: Wrist Curls neben Rudern), zwei verschiedene Geräte, zwei Langhanteln.</li>
+        <li><strong>Supersets</strong> (seit 1.99): Zwei Ergänzungsübungen, die sich nicht in die Quere kommen, laufen im Wechsel: Gegenspieler, Ober- und Unterkörper oder zwei Kabelübungen an derselben Station. Kein Satz und keine Wiederholung fällt weg. Nie im Superset: die erste Kraftübung, zwei Griffübungen (Ausnahme: Wrist Curls neben Rudern), zwei verschiedene Geräte, zwei Langhanteln, im Gym Rack und Klimmzugstange zusammen. Zwei Grundübungen nur, wenn eine weniger belastet, mit 30 s Pause dazwischen (seit 2.1).</li>
         <li><strong>Pause im Superset</strong> (seit 2.0): Sie wirkt kurz, oft nur 30 s. Jede Übung bekommt trotzdem ihre volle Pause, denn während der Partner dran ist, ruht sie. Im Vergleich brachten Supersets gleich viel Kraft und Muskel wie Sätze nacheinander, in kürzerer Zeit; sie fühlen sich dafür anstrengender an (Zhang et al., 2025).</li>
         <li><strong>Lange Tage:</strong> Ab 60 Minuten bekommt auch eine Hauptübung eine kleine Übung in ihre Pause, und mittelschweres Drücken und Ziehen läuft im Wechsel. Zwei schwere Grundübungen nie. Die Pause jeder Übung bleibt gleich lang. Eine Übung darf dafür auf ihre Kabelvariante wechseln.</li>
         <li><strong>Ausgleich zwischen den Tagen:</strong> Ist ein Tag nach deinem gelernten Tempo deutlich länger als ein anderer, wandern bis zu zwei Ergänzungen auf den kürzeren. Drücken bleibt bei Drücken, Ziehen bei Ziehen, Beine bei Beinen; Rumpf, Waden und Unterarme passen überall. Nur dorthin, wo dieselbe Übung geht. Einzelne Übungen legt der Orden fest auf einen Tag, sie wandern nie.</li>
@@ -360,6 +360,7 @@ export function Help() {
         <li>Sind in der Woche noch Sätze offen, etwa weil etwas ausgefallen ist, endet der letzte Tag mit einer Übung auf Zeit. Die Menge kommt aus deinen offenen Sätzen und dem, was du am Stück schaffst: bei schweren Übungen 10 bis 30, bei leichten bis 100. Zügig und in Portionen; „Bis zum Ende sauber?“ entscheidet, ob die Zeit als Bestzeit zählt.</li>
         <li><strong>Drei Stufen</strong> (seit 2.0), etwa Push-Ups im Knien, Push-Ups oder Diamond Push-Ups, Archer Push-Ups. Kraft- und Skill-Orden nehmen das Schwerste, das bei dir sitzt, Muskel-Orden die Mitte, Kondition und Ausdauer das Leichte mit vielen Wiederholungen. Bei hoher Alltagslast eine Stufe leichter.</li>
         <li>Eine schwere Übung kommt erst, wenn du sie schon mehrmals am Stück geloggt hast. Was in den letzten vier Reps for Time dran war, macht Pause. Nicht nach einer Bestie auf Zeit und nicht, wenn der Tag schon lang ist.</li>
+        <li>Kensei hat zwei feste (seit 2.1): 50 Russian Twists bei Beine und Rumpf, 75 Push-Ups am Ganzkörpertag. Sie ersetzen dort das automatische.</li>
       </ul>
       </Sec>
 

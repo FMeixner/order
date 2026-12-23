@@ -53,7 +53,7 @@ describe("Supersets und Bestie nach einem Update (2.0.4)", () => {
       const f = focusFor({ ...st, plan: [bb], sessions: [s] }, bb, 1)!;
       expect(f.roles.beine_rumpf.blocks.some(classic)).toBe(false);
       expect(f.roles.ganzkoerper.blocks.some(classic)).toBe(true);
-      expect(names(f, "beine_rumpf").some((n) => /Russian Twist|Woodchopper/.test(n))).toBe(true);
+      expect(f.roles.beine_rumpf.rft?.name).toBe("Russian Twist"); // seit 2.1 auf Zeit
       expect(names(f, "ganzkoerper").some((n) => /Russian Twist|Woodchopper/.test(n))).toBe(false);
     }
   });

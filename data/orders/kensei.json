@@ -56,17 +56,19 @@
       ]
     },
     "beine_rumpf": {
-      "name": "Beine und Rumpf", "location": "gym", "minutes": 55, "beast_last": true, "skillDims": ["legs"],
+      "name": "Beine und Rumpf", "location": "gym", "minutes": 55, "cap": 60, "beast_last": true, "rft": {"name": "Russian Twist", "reps": 50}, "skillDims": ["legs"],
       "warmup": ["short_base", "sword_prep", "lower_prep", "kensei_wrist"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "ke-b-1", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 3, "reps": "6-10", "prog": "double"}, "explosive": {"id": "ke-b-1x", "name": "Box Jump", "home": "Squat Jump", "reise": "Squat Jump", "sets": 3, "reps": "5", "prog": "none"}},
-        {"type": "single", "slot": {"id": "ke-b-2", "core": true, "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
+        {"type": "superset", "rest": 85, "slots": [
+          {"id": "ke-b-2", "core": true, "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120},
+          {"id": "ke-b-5", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 4, "prog": "hold", "rest": 45}
+        ]},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "ke-b-3", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 3, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"]},
           {"id": "ke-b-4", "pool": "calves", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "ke-b-5", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 45}},
         {"type": "single", "slot": {"id": "ke-z-5", "pin": true, "name": "DB Wrist Curl", "reise": {"name": "Wrist Prep", "emergency": true, "activation": true, "reps": "10", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 45}}
       ]
     },
@@ -80,11 +82,11 @@
           {"id": "ke-z-2", "pool": "row", "core": true, "name": "Ring Row", "sets": 3, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90},
           {"id": "ke-z-3", "pool": "biceps", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"}
         ]},
-        {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
+        {"type": "beast", "id": "ke-z-bst", "classes": ["bestie"]}
       ]
     },
     "ganzkoerper": {
-      "name": "Ganzkörper", "location": "home", "minutes": 50,
+      "name": "Ganzkörper", "location": "home", "minutes": 50, "cap": 60, "rft": {"name": "Push-Up", "reps": 75},
       "warmup": ["short_base", "sword_prep", "full_prep", "kensei_sword", "kensei_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},

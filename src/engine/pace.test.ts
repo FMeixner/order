@@ -13,11 +13,11 @@ const sess = (i: number, focusId: string, slotId: string, name: string, gaps: nu
 };
 
 describe("Dein Tempo (1.51.7)", () => {
-  // Slayer Montag: DB Bench Press, 150 s Pause, 8 Wdh → erwartet 178 s je Zyklus
-  const slot = FOCUS_BY_ID.slayer.roles.kraft_a.blocks.find((b) => b.type === "single" && b.slot.name === "DB Bench Press") as { slot: { id: string; rest: number } };
+  // Smith Kraft 1: BB Bench Press (Einzelübung; aus Supersets lernt die App nicht) je Zyklus
+  const slot = FOCUS_BY_ID.smith.roles.kraft_1.blocks.find((b) => b.type === "single" && b.slot.name === "BB Bench Press") as { slot: { id: string; rest: number } };
   it("lernt den Faktor aus den Häkchen-Abständen (Median), Ausreißer zählen nicht", () => {
     const exp = slot.slot.rest + 8 * 3.5;
-    const sessions = Array.from({ length: 4 }, (_, i) => sess(i, "slayer", slot.slot.id, "DB Bench Press", [exp * 1.2, exp * 1.2, exp * 9]));
+    const sessions = Array.from({ length: 4 }, (_, i) => sess(i, "smith", slot.slot.id, "BB Bench Press", [exp * 1.2, exp * 1.2, exp * 9]));
     const st = { ...emptyState(), sessions } as never;
     expect(paceFor(st, "muskel").cycle("strength")).toBeCloseTo(1.2, 2);
     expect(paceFor(st, "athletik").cycle("strength")).toBeCloseTo(1.2, 2); // Übungsart über alle Orden
@@ -25,7 +25,7 @@ describe("Dein Tempo (1.51.7)", () => {
   });
   it("die Schätzung der Einheit wächst mit dem Faktor", () => {
     const g = EQUIPMENT_PRESETS[0].make();
-    const role = FOCUS_BY_ID.slayer.roles.kraft_a;
+    const role = FOCUS_BY_ID.smith.roles.kraft_1;
     const base = estimateRole(role, g).total;
     const slow = estimateRole(role, g, undefined, 1, false, false, { cycle: () => 1.5, setup: 1.5, n: 99 }).total;
     expect(slow).toBeGreaterThan(base + 5);

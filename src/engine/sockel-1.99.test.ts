@@ -3,7 +3,7 @@ import { EXERCISES, FOCI } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import { WEEKDAYS, type AppState, type PlanBlock, type Session, type Weekday } from "../types";
 import { collectItems } from "../ui/session/items";
-import { estimateRole } from "./duration";
+import { estimateRole, timedBeast } from "./duration";
 import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, secondOf } from "./patterns";
 import { addDays, dayRoleMap } from "./plan";
 import { forTime } from "./rft";
@@ -27,6 +27,7 @@ describe("Sockel (1.99)", () => {
     const { st, b } = mk(id);
     for (const w of [1, 2]) {
       const have = new Set(days(st, b, w).flatMap((d) => d.r.blocks).flatMap(blockSlots).filter(isPatternSlot).flatMap((s) => [patternOf(s.name), secondOf(s.name)]));
+      for (const d of days(st, b, w)) if (d.r.rft && !timedBeast(d.r)) have.add(patternOf(d.r.rft.name)); // festes Reps for Time (2.1)
       expect(BASE_PATTERNS.filter((p) => !have.has(p)).map((p) => PATTERN_NAME[p]), `${id} W${w}`).toEqual([]);
     }
   });
@@ -129,7 +130,7 @@ describe("Reps for Time (1.99)", () => {
       const { st, b } = mk(id, undefined, { checkpoints: { "t-cooper": v("2027-01-01"), "t-row500": v("2027-01-01") } });
       const all = days(st, b, 1).map((d) => items(st, b, 1, d, "2027-01-04"));
       const hit = all.filter((x) => x.some((y) => y.rft));
-      expect(hit.length, id).toBeLessThanOrEqual(1);
+      expect(hit.length, id).toBeLessThanOrEqual(id === "kensei" ? 2 : 1); // Kensei: zwei feste (2.1)
       for (const x of hit) {
         const last = x[x.length - 1];
         expect(last.rft).toBeTruthy();

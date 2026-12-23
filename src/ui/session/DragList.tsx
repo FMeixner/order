@@ -2,7 +2,7 @@
    kein HTML-Drag-and-Drop, das auf Touch-Geräten nicht greift). Die Reihenfolge gilt nur für diesen Tag. */
 import { useRef, useState, type ReactNode } from "react";
 
-export function DragList({ keys, render, onOrder }: { keys: string[]; render: (k: string) => ReactNode; onOrder: (keys: string[]) => void }) {
+export function DragList({ keys, render, onOrder, edit }: { keys: string[]; render: (k: string) => ReactNode; onOrder: (keys: string[]) => void; /** Griffe nur im Bearbeiten-Modus (2.1) */ edit: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState<string[] | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
@@ -35,8 +35,8 @@ export function DragList({ keys, render, onOrder }: { keys: string[]; render: (k
     <div ref={box} className="drag-list">
       {order.map((k) => (
         <div key={k} data-dk={k} className={`drag-item${drag === k ? " dragging" : ""}`}>
-          <span className="drag-grip" role="button" aria-label="Ziehen zum Umsortieren" title="Ziehen zum Umsortieren"
-            onPointerDown={start(k)} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>⠿</span>
+          {edit && <span className="drag-grip" role="button" aria-label="Ziehen zum Umsortieren" title="Ziehen zum Umsortieren"
+            onPointerDown={start(k)} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>⠿</span>}
           <div className="drag-body">{render(k)}</div>
         </div>
       ))}
@@ -44,9 +44,12 @@ export function DragList({ keys, render, onOrder }: { keys: string[]; render: (k
   );
 }
 
-/** Gespeicherte Reihenfolge anwenden: bekannte Schlüssel in ihrer Reihenfolge, neue hinten in Ordensreihenfolge */
+/** Gespeicherte Reihenfolge anwenden: Jede Karte steht da, wo eine ihrer Übungen zuletzt stand; neue hinten in Ordensreihenfolge.
+    Verglichen wird je Übung (2.1): Ein gekoppeltes oder gelöstes Superset hat einen neuen Schlüssel („a+b“) und sprang sonst ans Ende. */
 export function applyOrder(keys: string[], saved?: string[]): string[] {
   if (!saved?.length) return keys;
-  const known = saved.filter((k) => keys.includes(k));
-  return [...known, ...keys.filter((k) => !known.includes(k))];
+  const at = new Map<string, number>();
+  saved.forEach((k, i) => { for (const id of k.split("+")) if (!at.has(id)) at.set(id, i); });
+  const pos = (k: string) => Math.min(...k.split("+").map((id) => at.get(id) ?? Infinity));
+  return keys.map((k, i) => ({ k, i, p: pos(k) })).sort((a, b) => (a.p === b.p ? a.i - b.i : a.p - b.p)).map((x) => x.k);
 }

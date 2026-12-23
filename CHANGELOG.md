@@ -2,6 +2,22 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.1.0] (2026-12-23)
+
+### Neu
+- **Dichtere Orden:** Neue feste Supersets bei Slayer, Smith, Knight, Barbarian, Monk, Troubadour, Dancer, Huntsman und Paladin. Übungen fallen keine weg. Hat ein Partner weniger Sätze, bekommt er so viele wie der andere.
+- **Zwei Grundübungen im Wechsel** haben 30 s Pause dazwischen, mit eigener Uhr. Eine von beiden belastet immer weniger. Daran hält sich auch die Automatik.
+- **Stationslogik im Gym:** Rack und Klimmzugstange stehen nie mehr im selben Superset. Olympian drückt dafür mit Kurzhanteln statt Langhantel, bei Conqueror läuft der Pull-Up einzeln, und bei Kensei steht im Gym Dead Bug statt Hanging Leg Raise neben dem Romanian Deadlift.
+- **Kensei:** 50 Russian Twists auf Zeit bei Beine und Rumpf, 75 Push-Ups auf Zeit am Ganzkörpertag (nicht, wenn dort schon eine klassische Bestie steht). Die klassische Bestie ist länger, etwa 11 bis 17 Minuten. Nordic Curl und Hollow Hold laufen im Superset.
+
+### Geändert
+- **Griffe zum Umsortieren** erscheinen nur noch im Bearbeiten-Modus (Stift neben „Training“).
+
+### Behoben
+- **Verschieben und Supersets:** „Mit nächster als Superset“ verbindet jetzt die Übung, die gerade darunter steht. Vorher zählte die Reihenfolge des Ordens, auch wenn du umsortiert hattest. Die neue Karte bleibt an ihrem Platz, statt ans Ende zu springen.
+
+In einer laufenden Phase über Jahr › laufende Phase › „Übernehmen“.
+
 ## [2.0.6] (2026-12-23)
 
 ### Geändert

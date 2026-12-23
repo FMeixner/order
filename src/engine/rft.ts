@@ -10,6 +10,7 @@ import rftJson from "../../data/modules/rft.json";
 import { EXERCISES, FOCUS_BY_ID } from "../data";
 import type { AppState, EquipmentProfile, PlanBlock, Weekday } from "../types";
 import { packetSize } from "./dose";
+import { timedBeast } from "./duration";
 import { addDays, dayRoleMap, doseAt, mondayOf, plannedRoles } from "./plan";
 import { bestReps } from "./pools";
 import { available } from "./resolve";
@@ -19,7 +20,7 @@ import { WEEKDAYS } from "../types";
 import { weekLoad } from "./weekload";
 import { focusForCached } from "./weekplan";
 
-export interface Rft { name: string; reps: number; sets: number; /** Portionen, in denen es am Stück geht */ packet: number; muscle: string; /** Seiten im Wechsel */ side?: boolean }
+export interface Rft { name: string; reps: number; sets: number; /** Portionen, in denen es am Stück geht */ packet: number; muscle: string; /** Seiten im Wechsel */ side?: boolean; /** im Orden festgelegt (2.1) */ fixed?: boolean }
 export const RFT_MIN = 2;
 /** So lang darf der Tag davor höchstens sein (Minuten) */
 export const RFT_MAX_DAY = 62;
@@ -65,9 +66,22 @@ export function rftDay(state: AppState, b: PlanBlock, week: number, skip: (role:
   if (!f) return null;
   const days = dayRoleMap(state, b, f, week).filter((d) => {
     const r = f.roles[d.role];
-    return r && !r.skipped && !r.twoForm && !skip(d.role, d.day) && !r.blocks.some((x) => x.type === "beast" && !x.cardioKeep && x.pace !== "easy");
+    return r && !r.skipped && !r.twoForm && !skip(d.role, d.day) && !timedBeast(r);
   });
   return days[days.length - 1]?.role ?? null;
+}
+
+const packetFor = (state: AppState, x: RftEx, best: Map<string, number>): number => {
+  const logged = best.get(x.name);
+  const base = state.packets?.[x.name] ?? x.packet ?? packetSize(x.name, state.user, state);
+  const n = Math.max(2, Math.min(25, logged ? Math.round(Math.max(base, logged * 0.6)) : base));
+  return x.side && n % 2 ? n + 1 : n;
+};
+/** Festes Reps for Time eines Tages (2.1, Kensei): Übung und Menge stehen im Orden, die Portion folgt deinem Können */
+export function fixedRft(state: AppState, r: { name: string; reps: number }, date: string): Rft {
+  const g = RFT_GROUPS.find((q) => q.levels.flat().some((x) => x.name === r.name))!, x = g.levels.flat().find((q) => q.name === r.name)!;
+  const packet = packetFor(state, x, bestReps({ sessions: state.sessions.filter((s) => s.date < date) }));
+  return { name: r.name, reps: r.reps, sets: Math.max(1, Math.round(r.reps / packet)), packet: Math.min(r.reps, packet), muscle: g.muscle, ...(x.side ? { side: true } : {}), fixed: true };
 }
 
 export function rftFor(state: AppState, b: PlanBlock, week: number, role: string, p: EquipmentProfile, date: string): Rft | null {
@@ -91,10 +105,7 @@ export function rftFor(state: AppState, b: PlanBlock, week: number, role: string
   const ago = (name: string) => { const i = past.indexOf(name); return i < 0 ? 999 : i; };
   const hit = cand.map((c, i) => ({ ...c, i })).sort((a, z) => Number(recent.includes(a.x.name)) - Number(recent.includes(z.x.name)) || Math.abs(a.l - want) - Math.abs(z.l - want) || z.n - a.n || ago(z.x.name) - ago(a.x.name) || a.i - z.i)[0];
   if (!hit) return null;
-  const logged = best.get(hit.x.name);
-  const base = state.packets?.[hit.x.name] ?? hit.x.packet ?? packetSize(hit.x.name, state.user, state);
-  let packet = Math.max(2, Math.min(25, logged ? Math.round(Math.max(base, logged * 0.6)) : base));
-  if (hit.x.side && packet % 2) packet += 1;
+  const packet = packetFor(state, hit.x, best);
   const goal = Math.min(CAP[hit.l], hit.n * packet);
   const reps = ROUND.reduce((a, r) => (Math.abs(r - goal) < Math.abs(a - goal) || (r > a && Math.abs(r - goal) === Math.abs(a - goal)) ? r : a), ROUND[0]);
   return { name: hit.x.name, reps, sets: Math.max(1, Math.round(reps / packet)), packet: Math.min(reps, packet), muscle: hit.muscle, ...(hit.x.side ? { side: true } : {}) };

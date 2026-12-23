@@ -623,7 +623,7 @@ test("Slayer-Montag: Side Hyperextension mit Scheibe bleibt im Superset, Zeile m
   await expect(row).toContainText("//");
   // Koppeln und Lösen erst nach dem Stift (1.59.2)
   await expect(page.getByRole("button", { name: /Mit nächster als Superset/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "Supersets bearbeiten" }).click();
+  await page.getByRole("button", { name: "Supersets und Reihenfolge bearbeiten" }).click();
   await expect(page.getByRole("button", { name: "Side Hyperextension lösen" })).toBeVisible();
 });
 
@@ -650,6 +650,8 @@ test("Training per Griff umsortieren gilt nur für diese Einheit (1.89)", async 
   await seed(page, fixture("kensei"));
   await page.goto("./");
   await page.locator(".day-btn").first().click();
+  await expect(page.locator(".drag-grip")).toHaveCount(0);
+  await page.getByRole("button", { name: "Supersets und Reihenfolge bearbeiten" }).click();
   const rows = page.locator(".drag-item");
   await expect(rows.first()).toBeVisible();
   const before = await rows.locator(".ex-row").allInnerTexts();
@@ -665,4 +667,31 @@ test("Training per Griff umsortieren gilt nur für diese Einheit (1.89)", async 
   const after = await rows.locator(".ex-row").allInnerTexts();
   expect(after[0]).toBe(before[1]);
   expect(after[1]).toBe(before[0]);
+});
+
+test("Verschieben, dann koppeln: verbindet die Übung, die gerade darunter steht (2.1)", async ({ page }) => {
+  await seed(page, fixture("kensei"));
+  await page.goto("./");
+  await page.locator(".day-btn").first().click();
+  await page.getByRole("button", { name: "Supersets und Reihenfolge bearbeiten" }).click();
+  const rows = page.locator(".drag-item");
+  await expect(rows.first()).toBeVisible();
+  const n = await rows.count();
+  // Letzte Einzelübung mit Kopplung unter die zweite Karte ziehen
+  const names = async () => (await rows.locator(".ex-row").allInnerTexts()).map((x) => x.split("\n")[1] ?? x);
+  const before = await names();
+  const grip = rows.nth(3).locator(".drag-grip");
+  await rows.nth(2).evaluate((e) => e.scrollIntoView({ block: "center" }));
+  const from = await grip.boundingBox(), to = await rows.nth(2).boundingBox();
+  await page.mouse.move(from!.x + from!.width / 2, from!.y + from!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from!.x + from!.width / 2, to!.y + 4, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => (await names())[2]).toBe(before[3]);
+  await rows.nth(1).getByRole("button", { name: /Mit nächster als Superset/ }).click();
+  await expect(rows).toHaveCount(n - 1);
+  // Die Karte bleibt an zweiter Stelle und enthält die hochgezogene Übung
+  const joined = await rows.nth(1).locator(".ex-row").innerText();
+  expect(joined).toContain(before[3].replace(" //", ""));
+  expect(joined).toContain(before[1].replace(" //", ""));
 });

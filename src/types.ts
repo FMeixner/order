@@ -105,6 +105,8 @@ export type Block =
   | { type: "single"; slot: Slot; rotation?: "A" | "B"; /** Baustein des Sockels (1.99): Skill-Erhalt, Grundmuster oder Reps for Time */ keep?: "skill" | "base" | "rft" }
   | {
       type: "superset"; label?: string; slots: Slot[]; rest?: number; rotation?: "A" | "B";
+      /** Pause zwischen den Übungen (2.1), Sekunden: bei zwei Grundübungen im Wechsel 30 */
+      between?: number;
       /** Selbst gekoppelt (1.59.1): bleibt zusammen, auch wenn die Weste es sonst auseinandernähme */
       own?: boolean;
       keep?: "skill" | "base";
@@ -146,6 +148,8 @@ export interface Role {
   cap?: number;
   /** Eine verlegte Bestie kommt nur hierher, wenn kein anderer Tag offen ist (2.0.6) */
   beast_last?: true;
+  /** Festes Reps for Time am Ende des Tages (2.1); ersetzt in dieser Woche das automatische */
+  rft?: { name: string; reps: number };
   /** Listen aus data/modules/correctives.json */
   warmup?: string[];
   cooldown?: string[];

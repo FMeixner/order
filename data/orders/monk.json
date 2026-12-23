@@ -41,12 +41,14 @@
       "name": "Kraft A", "location": "home", "minutes": 45,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_calm"],
       "blocks": [
-        {"type": "single", "slot": {"id": "zw-a-1", "core": true, "name": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90}},
+        {"type": "superset", "rest": 60, "between": 30, "slots": [
+          {"id": "zw-a-1", "core": true, "name": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 90},
+          {"id": "zw-a-3", "core": true, "name": "Ring Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}
+        ]},
         {"type": "superset", "rest": 90, "slots": [
           {"id": "zw-a-2", "core": true, "name": "Push-Up", "sets": 4, "reps": "8-12", "prog": "ladder", "ladder": ["Push-Up (Incline)", "Push-Up", "Push-Up (Deficit)"]},
           {"id": "zw-a-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 4, "prog": "hold"}
         ]},
-        {"type": "single", "slot": {"id": "zw-a-3", "core": true, "name": "Ring Row", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Table Row", "Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
         {"type": "single", "slot": {"id": "zw-a-4", "name": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "10", "prog": "weight", "rest": 90}},
         {"type": "single", "slot": {"id": "zw-a-6", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}},
         {"type": "single", "slot": {"id": "zw-a-5", "name": "Atemfokus", "kind": "timer", "minutes": 5, "max": 10, "step": 1, "prog": "minutes"}}

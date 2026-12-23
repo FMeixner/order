@@ -79,6 +79,12 @@ export const boostClass = (c: BeastClass): BeastClass => CLASS_ORDER[Math.min(CL
 /** Satzende am letzten Satz: Myo-Reps (Mini-Sätze mit 15 s), Drop-Set (zwei Abstufungen), mechanischer Drop (Kette) */
 export const FINISH_SEC = { myo: 45, drop: 35, mech: 45 } as const;
 
+const finishSec = (s: Slot, p: EquipmentProfile) => { const f = s.finish && resolveSlot(s, p)?.finish; return f ? FINISH_SEC[f.kind] : 0; };
+/** Tage mit klassischer Bestie bekommen kein Reps for Time, auch kein festes */
+export const timedBeast = (r: { blocks: Block[] }) => r.blocks.some((x) => x.type === "beast" && !x.cardioKeep && x.pace !== "easy");
+/** Festes Reps for Time (2.1): etwa 2 s je Wiederholung, dazu kurzes Absetzen etwa alle 15 */
+export const rftSeconds = (r: { reps: number }) => SETUP + r.reps * 2 + Math.floor((r.reps - 1) / 15) * 15;
+
 export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost = false, skills?: string[] | null, pace: Pace = NEUTRAL_PACE, week = 1): number {
   switch (b.type) {
     case "single": {
@@ -98,7 +104,7 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
     case "superset": {
       // Jede Übung mit ihren eigenen Sätzen (2.0); die Pause startet nach jedem Satz der letzten Übung außer dem letzten
       const sets = b.slots.map((s) => setsOf(s, p, red));
-      return SETUP * b.slots.length * pace.setup + b.slots.reduce((sum, s, i) => sum + sets[i] * (workOf(s, p) + 15), 0) + Math.max(0, sets[sets.length - 1] - 1) * (b.rest ?? 60);
+      return SETUP * b.slots.length * pace.setup + b.slots.reduce((sum, s, i) => sum + sets[i] * (workOf(s, p) + (i < b.slots.length - 1 ? Math.max(15, b.between ?? 0) : 15)) + (sets[i] ? finishSec(s, p) : 0), 0) + Math.max(0, sets[sets.length - 1] - 1) * (b.rest ?? 60);
     }
     case "contrast": {
       const rounds = setsOf(b.heavy, p, red);
@@ -143,6 +149,6 @@ export function estimateRole(role: Role, p: EquipmentProfile, user: UserProfile 
   // Aufwärmsätze vor der ersten schweren Mehrgelenksübung je Körperhälfte
   const warmSets = [...warmupKeys(roleSlots(blocks, p)).values()].reduce((a, c) => a + c, 0);
   const skills = user === NEUTRAL_USER ? undefined : user.skills ?? null;
-  const main = (blocks.reduce((s, b) => s + blockSeconds(b, p, reduced, boost && !reduced, skills, pace, week), 0) + warmSets * WARM_SEC) / 60;
+  const main = (blocks.reduce((s, b) => s + blockSeconds(b, p, reduced, boost && !reduced, skills, pace, week), 0) + warmSets * WARM_SEC + (role.rft && role.blocks.length && !timedBeast(role) ? rftSeconds(role.rft) : 0)) / 60;
   return { warmup, main, cooldown, total: warmup + main + cooldown };
 }

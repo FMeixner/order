@@ -6,7 +6,7 @@ import { speedCardView, type SpeedCardView } from "../../engine/speed";
 import { EXERCISES } from "../../data";
 import type { AppState, Beast, BeastClass, BeastRun, Block, Session, Slot, WeaponModule } from "../../types";
 import { dayMods, withDay } from "../../engine/dayadj";
-import { blockSeconds, estimateRole } from "../../engine/duration";
+import { blockSeconds, estimateRole, timedBeast } from "../../engine/duration";
 import { affectDowngrade, asWeaponBlock, CLASS_ORDER, beastById, beastFitsPlace, beastForDay, type BeastTarget, dayRoleMap, placeOf, type DrillView, finisherBlock, isAWeek, isRaised, isWeaponModule, moduleDrills, pickBeast, roleAt, setWeekBeastBlocks, shortDrills, shortSwordDrills, weekdayOf } from "../../engine/plan";
 import { bodyweightOf, landFloor, loadedRange, loadPhase, vestKg, vestLanding } from "../../engine/progression";
 import { loadScale } from "../../engine/loads";
@@ -17,7 +17,7 @@ import { available, guidedKeys, parseReps, type Resolved, resolveSlot, swapKey, 
 import { UNI_NOTE, uniFor } from "../../engine/unilateral";
 import { focusForCached, guidedLevel } from "../../engine/weekplan";
 import { boostOf, runSubOf, type SessionCtx, sessionId, skillSet } from "./ctx";
-import { RFT_MAX_DAY, rftDay, rftFor, type Rft } from "../../engine/rft";
+import { RFT_MAX_DAY, fixedRft, rftDay, rftFor, type Rft } from "../../engine/rft";
 import { type CardioSub, SUB_EXERCISE } from "../../engine/cardio";
 import { maxStar, practiceFor, practiceSlot, starLevels, starLine, starLog, weakestDims, type StarDim } from "../../engine/stars";
 
@@ -319,9 +319,10 @@ export function collectItems(ctx: SessionCtx): Item[] {
   }
   // Reps for Time (1.99): offene Sätze der Woche, immer zuletzt. Angefangenes bleibt, wie es war.
   const rft = cur?.rft ?? (!done && !dropsOf(ctx.state, sid0).has("rft") && !ctx.reduced && !mods.short && !mods.gentle && !mods.skip && !isDeloaded(ctx.state, ctx.block, ctx.week) && !ctx.focus.medley
-    && !(ctx.dayDate && ctx.dayDate > ctx.date)
+    // Festes Reps for Time im Orden (2.1) ersetzt das automatische der Woche
+    ? Object.values(ctx.focus.roles).some((r) => r.rft) ? (role.rft && !timedBeast(role) ? fixedRft(ctx.state, role.rft, at) : null) : !(ctx.dayDate && ctx.dayDate > ctx.date)
     && rftDay(ctx.state, ctx.block, ctx.week, (r, day) => { const m = dayMods(ctx.state, ctx.block, ctx.week, r, day); return m.short || m.gentle || m.skip; }) === ctx.roleKey
-    && estimateRole(role, ctx.profile, ctx.state.user, ctx.week).total <= RFT_MAX_DAY ? rftFor(ctx.state, ctx.block, ctx.week, ctx.roleKey, ctx.profile, at) : null);
+    && estimateRole(role, ctx.profile, ctx.state.user, ctx.week).total <= RFT_MAX_DAY ? rftFor(ctx.state, ctx.block, ctx.week, ctx.roleKey, ctx.profile, at) : null : null);
   if (rft) split.push({ block: { type: "single", slot: { id: "rft", name: rft.name } as Slot, keep: "rft" }, resolved: [], rft });
   const items: Item[] = split.filter((it) => it.rft || it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);
   return items;

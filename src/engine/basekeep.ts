@@ -8,6 +8,7 @@ import type { KeepDay } from "./cardiokeep";
 import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, secondOf, type PatternId } from "./patterns";
 import { isFocused } from "./pools";
 import { available } from "./resolve";
+import { timedBeast } from "./duration";
 import { keepMinutes } from "./slots";
 
 const FILL: Partial<Record<PatternId, Omit<Slot, "id" | "sets" | "note">>> = {
@@ -38,6 +39,8 @@ export function missingPatterns(f: Focus, roles: string[]): PatternId[] {
     // Zweites Muster zählt halb: ab zwei Sätzen ist der eine harte Satz da
     if ((s.sets ?? 3) >= 2) have.add(secondOf(s.name));
   }
+  // Festes Reps for Time (2.1) deckt sein Muster ab
+  for (const r of roles) { const x = f.roles[r]?.rft; if (x && f.roles[r].blocks.length && !timedBeast(f.roles[r])) have.add(patternOf(x.name)); }
   return BASE_PATTERNS.filter((p) => !have.has(p));
 }
 

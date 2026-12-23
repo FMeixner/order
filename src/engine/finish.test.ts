@@ -6,7 +6,7 @@ import { resolveSlot } from "./resolve";
 import { highLoadFinish } from "./weekplan";
 import type { Block, PlanBlock, Slot } from "../types";
 
-const slot = (order: string, role: string, id: string): Slot => FOCUS_BY_ID[order].roles[role].blocks.flatMap((b: Block) => (b.type === "single" ? [b.slot] : [])).find((s) => s.id === id)!;
+const slot = (order: string, role: string, id: string): Slot => FOCUS_BY_ID[order].roles[role].blocks.flatMap((b: Block) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : [])).find((s) => s.id === id)!;
 const home = EQUIPMENT_PRESETS[1].make();
 
 describe("Satzende: Myo-Reps, Drop-Set, mechanischer Drop", () => {
@@ -26,7 +26,7 @@ describe("Satzende: Myo-Reps, Drop-Set, mechanischer Drop", () => {
   it("hohe Alltagslast: Satzende nur an Ergänzungsübungen", () => {
     const b = { id: "x", focusId: "barbarian", label: "", start: "2026-11-09", end: "2026-12-31", load: "high" } as PlanBlock;
     const f = highLoadFinish(FOCUS_BY_ID.barbarian, b);
-    const slots = Object.values(f.roles).flatMap((r) => r.blocks.flatMap((x) => (x.type === "single" ? [x.slot] : [])));
+    const slots = Object.values(f.roles).flatMap((r) => r.blocks.flatMap((x) => (x.type === "single" ? [x.slot] : x.type === "superset" ? x.slots : [])));
     expect(slots.some((s) => s.core && s.finish)).toBe(false);
     expect(slots.some((s) => !s.core && s.finish)).toBe(true);
   });
@@ -38,7 +38,7 @@ describe("Satzende: Myo-Reps, Drop-Set, mechanischer Drop", () => {
 describe("Cluster-Sätze", () => {
   it("Smith: Deadlift als Einzelwiederholungen nur bei hoher Last", () => {
     const mk = (load: "high" | "medium") => ({ id: "x", focusId: "smith", label: "", start: "2026-11-09", end: "2026-12-31", load } as PlanBlock);
-    const dl = (f: ReturnType<typeof highLoadFinish>) => f.roles.kraft_2.blocks.flatMap((b) => (b.type === "single" ? [b.slot] : [])).find((s) => s.name === "BB Deadlift")!;
+    const dl = (f: ReturnType<typeof highLoadFinish>) => f.roles.kraft_2.blocks.flatMap((b) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : [])).find((s) => s.name === "BB Deadlift")!;
     expect(dl(highLoadFinish(FOCUS_BY_ID.smith, mk("high"))).cluster?.size).toBe(1);
     expect(dl(highLoadFinish(FOCUS_BY_ID.smith, mk("medium"))).cluster).toBeUndefined();
   });

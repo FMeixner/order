@@ -33,7 +33,7 @@ import { isDeloaded } from "../engine/deload";
 import { saveDueLinkedCheckpoints } from "../engine/fitness";
 import { who5Due } from "../engine/who5";
 import { Who5 } from "./Who5";
-import { addPairEdit, pairKey } from "../engine/pairs";
+import { addPairEdit, joinCards, pairKey } from "../engine/pairs";
 import { mobilityState } from "../engine/mobility";
 import { messMinutes } from "../engine/messpunkte";
 import { Part, Pen } from "./session/Part";
@@ -106,7 +106,7 @@ export function SessionView(ctx: SessionCtx) {
     const ds = idx.flatMap((i) => (items[i].drills ?? []).map((d) => ({ d, p: items[i].block.type === "module" && (items[i].block as { module: string }).module === "longsword" ? "ls" : (items[i].block as { module: string }).module === "stab" ? "sb" : "dm" })));
     return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length}/${ds.length}` : `${idx.length}`;
   };
-  const renderItem = (i: number) => {
+  const renderItem = (i: number, below?: Item) => {
     const it = items[i];
     // Zwei Bestien in einer Serie (1.55): je Bestie eine eigene Karte mit eigener Zeile, keine geteilte Karte
     // Pulstest statt Bestie (1.67): Messpunkt-Karte an ihrer Stelle, mit Weg zurück zur Bestie
@@ -167,9 +167,8 @@ export function SessionView(ctx: SessionCtx) {
       <ItemCard it={it} ctx={ctx} session={session} mut={mut} tech={(r) => <TechRate k={`slot:${r.key}`} ctx={ctx} regress="eine Stufe leichter oder weniger Wiederholungen, dafür sauber." />} />
     ) : <ItemCard it={it} ctx={ctx} session={session} mut={mut} nextBeast={items.slice(i + 1).find((x) => x.beast)?.beast?.name} />;
     if (!foldable(it)) return <div key={i}>{card}</div>;
-    const next = items.slice(i + 1).find(foldable);
     const fold = <ExFold key={String(i)} ctx={ctx} it={it} p={prog[i]} open={isOpen(String(i), prog[i].done)} onToggle={() => toggle(String(i), prog[i].done)}>{card}</ExFold>;
-    return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={next} ctx={ctx} /></div> : fold;
+    return editPairs ? <div key={String(i)} className="ex-wrap">{fold}<PairBar it={it} next={below} ctx={ctx} /></div> : fold;
   };
 
   const mut = (fn: (s: Session) => Session) =>
@@ -253,13 +252,14 @@ export function SessionView(ctx: SessionCtx) {
           return (
             <Part key={k} title={run.title} tone={run.cat} open={open || (train && editPairs)} onToggle={() => flip(k, true)}
               meta={run.cat === "sword" ? swordMeta(run.idx) : `${run.idx.filter((i) => prog[i]?.done).length}/${run.idx.length}`}
-              pen={train ? <Pen on={editPairs} onClick={() => { setEditPairs((o) => !o); setParts((m) => ({ ...m, [k]: true })); }} label="Supersets bearbeiten" /> : undefined}>
+              pen={train ? <Pen on={editPairs} onClick={() => { setEditPairs((o) => !o); setParts((m) => ({ ...m, [k]: true })); }} label="Supersets und Reihenfolge bearbeiten" /> : undefined}>
               {train && editPairs && <PairHead ctx={ctx} />}
               {train ? (() => {
                 // Reihenfolge per Ziehen (1.89): gilt nur für diese Einheit
                 const byKey = new Map(run.idx.map((i) => [itemKey(items[i], i), i]));
                 const keys = applyOrder([...byKey.keys()], state.dayOrder?.[id]);
-                return <DragList keys={keys} render={(k) => renderItem(byKey.get(k)!)}
+                // Die nächste Übung ist die, die darunter steht, nicht die im Orden folgende (2.1)
+                return <DragList keys={keys} edit={editPairs} render={(k) => renderItem(byKey.get(k)!, keys.slice(keys.indexOf(k) + 1).map((x) => items[byKey.get(x)!]).find(foldable))}
                   onOrder={(next) => update((st) => ({ ...st, dayOrder: { ...(st.dayOrder ?? {}), [id]: next } }))} />;
               })() : run.idx.map((i) => renderItem(i))}
             </Part>
@@ -437,8 +437,8 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
     return (
       <section className="card superset">
         {it.fill && <div className="block-label amber">{it.fill}</div>}
-        <div className="block-label teal">{b.keep === "skill" ? "Skill-Erhalt · je ein Satz" : b.keep === "base" ? "Grundmuster · im Wechsel" : "Im Wechsel"}{b.sameStation && b.label && it.resolved.every((r) => r.equip === "cable") ? ` · ${b.label}` : ""}</div>
-        {it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(lastSet) => { if (r === last && !lastSet) t.rest("Pause, dann nächste Runde", b.rest ?? 60); }} />)}
+        <div className="block-label teal">{b.keep === "skill" ? "Skill-Erhalt · je ein Satz" : b.keep === "base" ? "Grundmuster · im Wechsel" : b.between ? `Im Wechsel · ${b.between} s dazwischen` : "Im Wechsel"}{b.sameStation && b.label && it.resolved.every((r) => r.equip === "cable") ? ` · ${b.label}` : ""}</div>
+        {it.resolved.map((r, i) => <SlotCard key={r.key} r={r} ctx={ctx} session={session} mut={mut} extra={tech?.(r)} keepOpen={tech ? ctx.state.tech?.[`slot:${r.key}`]?.date !== ctx.date : undefined} {...trash(i)} onSetDone={(lastSet) => { if (r === last) { if (!lastSet) t.rest("Pause, dann nächste Runde", b.rest ?? 60); } else if (b.between) t.rest(`Gleich: ${it.resolved[i + 1]?.name ?? "nächste Übung"}`, b.between); }} />)}
         <Dropped it={it} />
       </section>
     );
@@ -512,7 +512,7 @@ function PairHead({ ctx }: { ctx: SessionCtx }) {
   const reset = () => ctx.update((st) => { const pe = { ...(st.pairEdits ?? {}) }; delete pe[key]; return { ...st, pairEdits: pe }; });
   return (
     <div className="row between wrap small">
-      <span className="muted">Supersets gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}.</span>
+      <span className="muted">Supersets gelten dauerhaft für {ctx.focus.roles[ctx.roleKey]?.name ?? "diesen Tag"}, die Reihenfolge (⠿ ziehen) nur heute.</span>
       {edited && <button className="btn ghost small" onClick={reset} title="Supersets wie im Orden">Ordensfassung</button>}
     </div>
   );
@@ -547,12 +547,13 @@ function PairBar({ it, next, ctx }: { it: Item; next?: Item; ctx: SessionCtx }) 
   const nextSlots = next && !next.fill && !next.alt && !next.rft ? pairSlots(next.block) : null;
   const canJoin = !!nextSlots && (it.block.rotation ?? null) === (next!.block.rotation ?? null);
   const push = (e: Parameters<typeof addPairEdit>[1]) => ctx.update((st) => ({ ...st, pairEdits: { ...(st.pairEdits ?? {}), [key]: addPairEdit(st.pairEdits?.[key], e) } }));
+  const join = () => ctx.update((st) => ({ ...st, pairEdits: { ...(st.pairEdits ?? {}), [key]: joinCards(st.pairEdits?.[key], own.map((x) => x.id), nextSlots!.map((x) => x.id)) } }));
   const nameOf = (id: string) => it.resolved.find((r) => r.slotId === id)?.name ?? own.find((x) => x.id === id)?.name ?? id;
   if (!canJoin && own.length < 2) return null;
   return (
     <div className="pair-bar row wrap small">
       {own.length > 1 && own.slice(1).map((x) => <button key={x.id} className="btn ghost small" onClick={() => push({ op: "split", id: x.id })}>{nameOf(x.id)} lösen</button>)}
-      {canJoin && <button className="btn ghost small" onClick={() => push({ op: "join", a: own[0].id, b: nextSlots![0].id })}>⇣ Mit nächster als Superset</button>}
+      {canJoin && <button className="btn ghost small" onClick={join}>⇣ Mit nächster als Superset</button>}
     </div>
   );
 }

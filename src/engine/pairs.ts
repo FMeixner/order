@@ -71,6 +71,10 @@ export function applyPairEdits(f: Focus, edits: AppState["pairEdits"]): Focus {
 }
 
 /** Neuer Schritt für die Liste: hebt ein direktes Gegenstück auf (koppeln, dann lösen = wie vorher), statt die Liste wachsen zu lassen */
+/** Zwei Karten verbinden (2.1): alle Übungen beider Karten, auch wenn eine schon ein automatisches Superset war */
+export const joinCards = (list: PairEdit[] | undefined, own: string[], next: string[]): PairEdit[] =>
+  [...own.slice(1), ...next].reduce((l, b) => addPairEdit(l, { op: "join", a: own[0], b }), list ?? []);
+
 export function addPairEdit(list: PairEdit[] | undefined, e: PairEdit): PairEdit[] {
   const cur = list ?? [];
   const last = cur[cur.length - 1];

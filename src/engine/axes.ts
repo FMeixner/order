@@ -93,6 +93,8 @@ export function roleAxes(r: Role): AxisShares {
     const w = b.rotation === "A" || b.rotation === "B" ? 0.5 : 1;
     for (const [a, m] of blockAxis(b)) out[a] += m * w;
   }
+  // Festes Reps for Time (2.1): viele Wiederholungen mit eigenem Gewicht, etwa ein Satz je 15
+  if (r.rft) for (const [a, m] of slotAxis({ id: "rft", name: r.rft.name, sets: Math.round(r.rft.reps / 15), reps: "15", rest: 20 })) out[a] += m;
   return out;
 }
 

@@ -50,9 +50,9 @@ describe("Verbindliche Kensei-Ersatzwege (1.82)", () => {
       [FOCUS_BY_ID.mercenary, "power_skill", "me-c-4"],
     ] as const;
     for (const [f, role, id] of cases) for (const p of [bands, bare]) {
-      const block = f.roles[role].blocks.find((b) => b.type === "single" && b.slot.id === id);
-      if (block?.type !== "single") throw new Error(`Slot nicht gefunden: ${id}`);
-      const r = resolveSlot(block.slot, p, false, undefined, skills);
+      const slot = f.roles[role].blocks.flatMap((b) => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : [])).find((s) => s.id === id);
+      if (!slot) throw new Error(`Slot nicht gefunden: ${id}`);
+      const r = resolveSlot(slot, p, false, undefined, skills);
       const expected = id === "pf-1-3" || p.id === "bare" ? "Y-T-W (Prone)" : "Band Pulldown";
       expect(r?.name, `${f.id}/${id}/${p.id}`).toBe(expected);
       if (expected === "Y-T-W (Prone)") expect(r?.activation).toBe(true);

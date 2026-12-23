@@ -42,13 +42,17 @@
   ],
   "roles": {
     "kraft_a": {
-      "name": "Oberkörper schwer", "location": "gym", "minutes": 55,
+      "name": "Oberkörper schwer", "location": "gym", "minutes": 50,
       "warmup": ["auto", "speed_finish"], "cooldown": ["cd_mdf"],
       "blocks": [
-        {"type": "single", "slot": {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "w-mo-4c", "core": true, "name": "Chin-Up (Close-Grip)", "load": "plate", "guided": "high", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "w-mo-3", "name": "Dip", "load": "plate", "home": "Ring Dip", "reise": {"name": "Chair Dip", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "w-mo-5a", "name": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
+        {"type": "superset", "rest": 85, "between": 30, "slots": [
+          {"id": "w-mo-2", "core": true, "name": "DB Bench Press", "home": "DB Floor Press", "reise": {"name": "Push-Up (Deficit)", "reps": "AMRAP", "prog": "reps"}, "calibrate": true, "sets": 4, "reps": "8-10", "prog": "double", "rest": 150},
+          {"id": "w-mo-4c", "core": true, "name": "Chin-Up (Close-Grip)", "load": "plate", "guided": "high", "reise": {"name": "Band Pulldown", "reps": "12-15", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}
+        ]},
+        {"type": "superset", "rest": 55, "slots": [
+          {"id": "w-mo-3", "name": "Dip", "load": "plate", "home": "Ring Dip", "reise": {"name": "Chair Dip", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120},
+          {"id": "w-mo-5a", "name": "DB Rear Delt Fly", "reise": {"name": "Band Pull-Apart", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}
+        ]},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "w-mo-sk", "name": "Skipping Jumps", "sets": 3, "reps": "30", "prog": "none", "note": "Immer 30, so schnell wie möglich."},
           {"id": "w-do-6a", "name": "Side Hyperextension", "guided": "never", "reise": {"name": "Russian Twist", "reps": "24", "prog": "reps"}, "sets": 3, "reps": "24", "prog": "double", "note": "24 Wdh = 12 je Seite."}

@@ -224,8 +224,8 @@ describe("Geführte Varianten bei hoher Last", () => {
       .map(({ s, group }) => ({ r: resolveSlot(s, gym)!, contrast: false, group }));
     const keys = guidedKeys(list, gym);
     const names = list.filter((x) => keys.has(x.r.key)).map((x) => toGuided(x.r, gym)!.name);
-    // Bankdrücken ist der erste Lift und bleibt frei; geführt wird u. a. der Dip (seit 1.50 Einzelübungen im Slayer)
-    expect(names).toContain("Dip Machine (Seated)");
+    // Bankdrücken ist der erste Lift und bleibt frei; geführt wird u. a. der Chin-Up (seit 2.1 im Superset mit Bankdrücken; je Superset höchstens eine)
+    expect(names).toContain("Cable Lat Pulldown (Close-Grip)");
     expect(names).not.toContain("Chest Press Machine");
     expect(guidedKeys(list, home).size).toBe(0);
   });

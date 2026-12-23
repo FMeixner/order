@@ -224,7 +224,7 @@ export function highLoadFinish(f: Focus, b: PlanBlock): Focus {
   };
   const roles: Focus["roles"] = {};
   for (const [k, r] of Object.entries(f.roles)) {
-    roles[k] = { ...r, blocks: r.blocks.map((x) => (x.type === "single" ? { ...x, slot: fix(x.slot) } : x)) };
+    roles[k] = { ...r, blocks: r.blocks.map((x) => (x.type === "single" ? { ...x, slot: fix(x.slot) } : x.type === "superset" ? { ...x, slots: x.slots.map(fix) } : x)) };
   }
   return hit ? { ...f, roles } : f;
 }

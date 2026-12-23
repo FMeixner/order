@@ -15,7 +15,7 @@
    Die Rechnung hängt nur am Wochenplan, nicht daran, was schon erledigt ist: So springt mitten in der Woche nichts um. */
 import { FOCUS_BY_ID, SWAP_GROUPS } from "../data";
 import { WEEKDAYS, type AppState, type Block, type EquipmentProfile, type Focus, type PlanBlock, type Role, type Slot, type UserProfile, type Weekday } from "../types";
-import { blockSeconds, estimateRole, roleSlots, workOf } from "./duration";
+import { blockSeconds, estimateRole, rftSeconds, roleSlots, timedBeast, workOf } from "./duration";
 import { WARM_SEC, warmupKeys } from "./warmup";
 import { type Pace, paceBefore } from "./pace";
 import { pairKey } from "./pairs";
@@ -59,7 +59,7 @@ interface Env { user: UserProfile; week: number; /** Dein Tempo zu Wochenbeginn 
 function total(r: Role, p: EquipmentProfile, e: Env): number {
   const pk = `${e.paceKey}|${p.id}|${e.week}|${p.quiet ? "q" : ""}${p.tight ? "t" : ""}`;
   const fk = `${r.name}|${pk}`;
-  if (!e.frame.has(fk)) { const x = estimateRole({ ...r }, p, e.user, e.week); e.frame.set(fk, x.warmup + x.cooldown); }
+  if (!e.frame.has(fk)) { const x = estimateRole({ ...r }, p, e.user, e.week); e.frame.set(fk, x.warmup + x.cooldown + (r.rft && !timedBeast(r) ? rftSeconds(r.rft) / 60 : 0)); }
   const skills = e.user.skills ?? null;
   let s = 0;
   const all: Resolved[] = [];
@@ -104,7 +104,15 @@ function candidates(r: Role, p: EquipmentProfile, e: Env, withCore: boolean): Ca
 /** Pause nach der Runde (2.0): so lang, dass jede Übung mindestens ihre eigene Pause bekommt. Der Satz des Partners samt Wechsel
     (15 s) zählt mit, die beiden stören sich ja nicht. Nie unter 30 s, neben einer Kernübung 45, zwischen zwei Kernübungen 60. */
 const SWITCH = 15;
-export const roundRest = (a: Pick<Cand, "rest" | "work">, b: Pick<Cand, "rest" | "work">, floor: number) => Math.max(floor, Math.ceil(Math.max(a.rest - b.work - SWITCH, b.rest - a.work - SWITCH) / 5) * 5);
+export const roundRest = (a: Pick<Cand, "rest" | "work">, b: Pick<Cand, "rest" | "work">, floor: number, sw = SWITCH) => Math.max(floor, Math.ceil(Math.max(a.rest - b.work - sw, b.rest - a.work - sw) / 5) * 5);
+/** Zwei Grundübungen im Wechsel (2.1, Friedrich 23.12.2026): mindestens 30 s dazwischen, und eine von beiden belastet weniger */
+export const BETWEEN = 30;
+const RACK = new Set(["barbell", "smith"]);
+/** Hängt an der Klimmzugstange */
+const onBar = (n: string) => /pull-up|chin-up|hanging|muscle-up|toes-to-bar/i.test(n) && !/^band /i.test(n);
+const taxing = (c: Pick<Cand, "name" | "equip">) => RACK.has(c.equip ?? "") || c.equip === "machine" || onBar(c.name) || /^(ring )?dip\b/i.test(c.name);
+/** Im Gym liegen Rack und Klimmzugstange weit auseinander */
+export const farApart = (a: { name: string; equip?: string }, b: { name: string; equip?: string }, p: EquipmentProfile) => !!p.has.machines && ((RACK.has(a.equip ?? "") && onBar(b.name)) || (RACK.has(b.equip ?? "") && onBar(a.name)));
 /** Zwei Kernübungen im Wechsel nur als Gegenspieler am Oberkörper (Drücken und Ziehen), nie schwere Grundübungen (Regel seit 1.51) */
 const antaCore = (a: string, b: string) => { const x = patternOf(a), y = patternOf(b); return !!x && !!y && !LOWER.includes(x) && !!ANTA[x]?.includes(y); };
 
@@ -120,7 +128,8 @@ function pairUp(r: Role, { a, b, to, station }: Hit): Role {
   // Die Kernübung zuletzt, dann folgt ihr die Pause
   const [x, y] = b.core || !a.core ? [a, b] : [b, a];
   const core = a.core ? a : b.core ? b : a, off = core === a ? b : a;
-  const blk: Block = { type: "superset", rest: roundRest(a, b, a.core && b.core ? 60 : a.core || b.core ? 45 : 30), slots: [part(x), part(y)], ...(station ? { sameStation: true, label: `eine Station, Rolle ${station}` } : {}) };
+  const two = a.core && b.core;
+  const blk: Block = { type: "superset", rest: roundRest(a, b, two ? 60 : a.core || b.core ? 45 : 30, two ? BETWEEN : SWITCH), ...(two ? { between: BETWEEN } : {}), slots: [part(x), part(y)], ...(station ? { sameStation: true, label: `eine Station, Rolle ${station}` } : {}) };
   return { ...r, blocks: r.blocks.flatMap((q, i) => (i === core.i ? [blk] : i === off.i ? [] : [q])) };
 }
 function condenseRole(r0: Role, p: EquipmentProfile, e: Env): Role {
@@ -128,9 +137,9 @@ function condenseRole(r0: Role, p: EquipmentProfile, e: Env): Role {
   for (let guard = 0; guard < 10; guard++) {
     const now = total(r, p, e), long = now > DENSE_FROM;
     const cands = candidates(r, p, e, long);
-    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => b.sets === a.sets && !share(a.name, b.name) && !gripClash(a.name, b.name)
+    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => b.sets === a.sets && !farApart(a, b, p) && !share(a.name, b.name) && !gripClash(a.name, b.name)
       // Zwei Kernübungen nur als Gegenspieler und nie zwei Langhanteln; sonst passt in die Pause einer Kernübung nur etwas Kleines, das sie nicht vorermüdet
-      && (a.core && b.core ? antaCore(a.name, b.name) && !isHeavy(a.s) && !isHeavy(b.s) && !(a.equip === "barbell" && b.equip === "barbell")
+      && (a.core && b.core ? antaCore(a.name, b.name) && !(taxing(a) && taxing(b)) && !isHeavy(a.s) && !isHeavy(b.s) && !(a.equip === "barbell" && b.equip === "barbell")
         : !(a.core || b.core) || NEUTRAL.includes(patternOf((a.core ? b : a).name)!) || patternOf((a.core ? b : a).name) === "arms" && LOWER.includes(patternOf((a.core ? a : b).name)!))).map((b) => ({ a, b })))
       .sort((x, y) => Number(x.a.core || x.b.core) - Number(y.a.core || y.b.core) || fit(x.a.name, x.b.name) - fit(y.a.name, y.b.name));
     // Alle Möglichkeiten der Reihe nach, die erste, die Zeit bringt, gewinnt (bis 1.99 war nach der ersten Schluss)
@@ -244,9 +253,32 @@ export function weekScore(state: AppState, b: PlanBlock, f: Focus, days: DenseDa
 const DAY_LONG: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 
 /** Supersets, Ausgleich zwischen den Tagen, danach noch einmal Supersets (die gewanderten Übungen finden neue Partner) */
+/** Stationslogik (2.1): Beinheben an der Stange neben einer Langhantel am Rack wird im Gym zum Dead Bug daneben. Zuhause bleibt es,
+    eigene Supersets und getauschte Übungen auch. */
+function stationShape(f: Focus, days: DenseDay[], e: Env): Focus {
+  let roles: Focus["roles"] | null = null;
+  for (const d of days) {
+    const r = f.roles[d.role], p = d.profile;
+    if (!p.has.machines || !r || r.skipped || d.fixed) continue;
+    let hit = false;
+    const blocks = r.blocks.map((b): Block => {
+      if (b.type !== "superset" || b.own || b.slots.some((s) => e.edited.has(s.id) || e.swaps?.[swapKey(s.id, p.id)])) return b;
+      const n = b.slots.map((s) => resolveSlot(s, p)?.name ?? ""), eq = n.map((x) => ({ name: x, equip: equipOf(x) }));
+      const i = eq.findIndex((x) => patternOf(x.name) === "core" && eq.some((y) => y !== x && farApart(x, y, p)));
+      if (i < 0) return b;
+      hit = true;
+      const s = b.slots[i];
+      const bug: Slot = { id: s.id, name: "Dead Bug", sets: s.sets, reps: "8/Seite", prog: "reps", ...(s.pin ? { pin: true } : {}), why: [...(s.why ?? []), `Statt ${n[i]}: Im Gym liegt die Stange zu weit vom Rack.`] } as Slot;
+      return { ...b, slots: b.slots.map((x, k) => (k === i ? bug : x)) };
+    });
+    if (hit) (roles ??= { ...f.roles })[d.role] = { ...r, blocks };
+  }
+  return roles ? { ...f, roles } : f;
+}
 export function condenseShape(state: AppState, b: PlanBlock, f: Focus, days: DenseDay[], week: number, opts: { even: boolean }): Focus {
   const edited = new Set(Object.entries(state.pairEdits ?? {}).filter(([k]) => days.some((d) => k === pairKey(f.id, d.role))).flatMap(([, l]) => l.flatMap((x) => (x.op === "join" ? [x.a, x.b] : [x.id]))));
   const e: Env = { user: state.user, week, pace: weekPace(state, b, week, f), paceKey: `${b.id}|${b.start}|${f.id}`, swaps: state.swaps, edited, frame: new Map(), sec: secOf(state) };
+  f = stationShape(f, days, e);
   const dense = (x: Focus): Focus => {
     let roles: Focus["roles"] | null = null;
     for (const d of days) {

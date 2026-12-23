@@ -40,9 +40,9 @@
       "blocks": [
         {"type": "superset", "rest": 150, "slots": [
           {"id": "c-s-1a", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Bulgarian Split Squat", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"},
-          {"id": "c-s-1b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]},
-          {"id": "c-s-1c", "name": "Band Pull-Up", "sets": 4, "reps": "5-12", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up", "Chest-to-Bar Pull-Up"], "reise": {"name": "Band Pulldown", "reps": "12-20", "prog": "reps"}}
+          {"id": "c-s-1b", "name": "Push-Up", "sets": 4, "reps": "10-25", "prog": "ladder", "ladder": ["Push-Up", "Push-Up (Deficit)", "Archer Push-Up"]}
         ]},
+        {"type": "single", "slot": {"id": "c-s-1c", "name": "Band Pull-Up", "sets": 4, "reps": "5-12", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up", "Chest-to-Bar Pull-Up"], "reise": {"name": "Band Pulldown", "reps": "12-20", "prog": "reps"}, "rest": 90}},
         {"type": "single", "slot": {"id": "c-s-2", "name": "BB Romanian Deadlift", "home": "KB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "reps": "10-12/Seite", "prog": "reps"}, "sets": 4, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "c-s-3", "name": "DB Farmer's Carry", "reise": "KB Suitcase Carry", "sets": 3, "reps": "40 m", "prog": "weight", "rest": 90}},
         {"type": "superset", "rest": 60, "finisher": {"pool": ["ng-ubba", "ng-garm", "ng-fjalar", "ng-njord", "ng-mani"]}, "slots": [

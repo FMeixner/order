@@ -234,10 +234,12 @@ for (const [f, d] of allFoci) {
             }
           }
           break;
-        case "superset": b.slots.forEach((s) => { checkSlot(s, ctx); if (s.finish) err(f, `${ctx}: Satzende (${s.finish.kind}) nur an Einzelübungen, nicht im Superset (${s.name})`); }); for (const id of b.finisher?.pool || []) if (!beastIds.has(id)) err(f, `${ctx}: Finisher-Bestie ${id} unbekannt`);
+        case "superset": b.slots.forEach((s) => { checkSlot(s, ctx); }); for (const id of b.finisher?.pool || []) if (!beastIds.has(id)) err(f, `${ctx}: Finisher-Bestie ${id} unbekannt`);
           for (const c of b.finisher?.classes || []) if (!CLASSES.has(c)) err(f, `${ctx}: Klasse ${c} unbekannt`);
           // Im Studio nie zwei feste Geräte im Wechsel
           if (r.location === "gym" && !b.sameStation && b.slots.filter((s) => ["machine", "cable"].includes(exercises[s.name]?.equip)).length > 1) err(f, `${ctx}: Superset aus zwei Maschinen/Kabeln (${b.slots.map((s) => s.name).join(" + ")})`);
+          // Stationslogik (2.1): Im Gym liegen Rack und Klimmzugstange weit auseinander
+          if (r.location === "gym" && b.slots.some((s) => ["barbell", "smith"].includes(exercises[s.name]?.equip)) && b.slots.some((s) => /pull-up|chin-up|hanging|muscle-up/i.test(s.name))) err(f, `${ctx}: Rack und Stange im selben Superset (${b.slots.map((s) => s.name).join(" + ")})`);
           // Gleiche Satzzahl in allen Teilen (1.78): Kürzungen und Ausgleich behandeln Supersets nur im Ganzen
           if (new Set(b.slots.map((s) => s.sets ?? 3)).size > 1) err(f, `${ctx}: Superset mit ungleicher Satzzahl (${b.slots.map((s) => `${s.name} ${s.sets ?? 3}`).join(" + ")})`);
           break;
