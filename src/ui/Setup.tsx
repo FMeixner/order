@@ -113,28 +113,30 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
 }
 
 export const LEVELS = [
-  { value: "einsteiger", label: "Einsteiger", hint: "unter einem Jahr regelmäßig", range: [6, 10] },
-  { value: "fortgeschritten", label: "Fortgeschritten", hint: "1–3 Jahre", range: [10, 16] },
-  { value: "erfahren", label: "Erfahren", hint: "über 3 Jahre", range: [12, 20] },
+  { value: "einsteiger", label: "Einsteiger", hint: "unter einem Jahr regelmäßig" },
+  { value: "fortgeschritten", label: "Fortgeschritten", hint: "1–3 Jahre" },
+  { value: "erfahren", label: "Erfahren", hint: "über 3 Jahre" },
 ] as const;
 
+/** Richtwert für Muskelaufbau als erstes Ziel (ladder.ts) */
+const RANGE = [12, 16];
 /** Trainingserfahrung und eigener Richtwert für Sätze pro Muskel */
 export function LevelFields({ user, onChange, withRange }: { user: UserProfile; onChange: (u: UserProfile) => void; withRange?: boolean }) {
   const lv = LEVELS.find((l) => l.value === user.level);
   const sortRange = () => { const r = user.volumeRange; if (r && r[0] > r[1]) onChange({ ...user, volumeRange: [r[1], r[0]] }); };
   return (
     <div className="stack">
-      <Field label="Trainingserfahrung" hint={lv ? `${lv.hint}. Einsteiger sehen weniger Fachliches, etwa keine Normvergleiche.` : "Steuert Richtwerte und wie viel Fachliches die App zeigt."}>
+      <Field label="Trainingserfahrung" hint={lv ? `${lv.hint}. Bestimmt, mit wie vielen Sätzen du beginnst, solange dein Verlauf leer ist. Einsteiger sehen weniger Fachliches.` : "Bestimmt, mit wie vielen Sätzen du beginnst, solange dein Verlauf leer ist, und wie viel Fachliches die App zeigt."}>
         <Seg value={(user.level ?? "fortgeschritten") as NonNullable<UserProfile["level"]>} options={LEVELS.map((l) => ({ value: l.value, label: l.label }))} onChange={(level) => onChange({ ...user, level })} />
       </Field>
       {withRange && (
-        <Field label="Richtwert Sätze pro Muskel und Woche" hint={`Leer lassen für den Wert nach Erfahrung (${(lv ?? LEVELS[1]).range.join("–")}).`}>
+        <Field label="Richtwert Sätze pro Muskel und Woche" hint={`Für große Muskeln, wenn Muskelaufbau das erste Ziel ist. Leer lassen für ${RANGE.join("–")}. Als zweites Ziel und bei Armen sind es weniger.`}>
           <div className="row">
-            <NumInput int min={1} max={40} className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[0])} value={user.volumeRange?.[0]} onCommit={sortRange}
-              onChange={(a) => { onChange({ ...user, volumeRange: a == null ? null : [a, user.volumeRange?.[1] ?? Math.max(a, (lv ?? LEVELS[1]).range[1])] }); }} aria-label="Richtwert von" />
+            <NumInput int min={1} max={40} className="reps-in" placeholder={String(RANGE[0])} value={user.volumeRange?.[0]} onCommit={sortRange}
+              onChange={(a) => { onChange({ ...user, volumeRange: a == null ? null : [a, user.volumeRange?.[1] ?? Math.max(a, RANGE[1])] }); }} aria-label="Richtwert von" />
             <span className="muted">bis</span>
-            <NumInput int min={1} max={40} className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[1])} value={user.volumeRange?.[1]} onCommit={sortRange}
-              onChange={(b) => { onChange({ ...user, volumeRange: b == null ? null : [user.volumeRange?.[0] ?? Math.min(b, (lv ?? LEVELS[1]).range[0]), b] }); }} aria-label="Richtwert bis" />
+            <NumInput int min={1} max={40} className="reps-in" placeholder={String(RANGE[1])} value={user.volumeRange?.[1]} onCommit={sortRange}
+              onChange={(b) => { onChange({ ...user, volumeRange: b == null ? null : [user.volumeRange?.[0] ?? Math.min(b, RANGE[0]), b] }); }} aria-label="Richtwert bis" />
           </div>
         </Field>
       )}

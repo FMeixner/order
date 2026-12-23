@@ -9,6 +9,7 @@ import type { AppState, BeastClass, Block, Focus, PlanBlock, Role, Section, Slot
 import { WEEKDAYS } from "../types";
 import { skipDay } from "./skipweek";
 import { doseMode, wavePos } from "./dose";
+import { easeShape } from "./ladder";
 import { isHeavy, isStrength, planMinutes } from "./slots";
 import { applyPairEdits } from "./pairs";
 import { endrangeShape } from "./endrange";
@@ -522,7 +523,7 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
 
 /** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
     Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
-export const WEEK_RULES = 7;
+export const WEEK_RULES = 8;
 /** Lief die Einheit nach einem älteren Stand: andere Rechnung oder andere Ordensfassung (vor „Übernehmen“)? */
 /** Supersets haben immer gleich viele Sätze je Übung (2.0.4, Friedrich): letzte Stelle vor der Anzeige, der kleinere Partner zieht nach */
 function equalSets(f: Focus): Focus {
@@ -570,7 +571,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // außerhalb der Rollen — sonst hielte die Wochenplanung sie für einen Zusatztag
   const twoKeys = (raw.two_day ?? []).map((_r, i) => `__two_${i}`);
   const withTwo = twoKeys.length ? { ...raw, roles: { ...raw.roles, ...Object.fromEntries(twoKeys.map((k, i) => [k, raw.two_day![i]])) } } : raw;
-  const lf = highLoadFinish(highLoadShape(stageShape(state, b, week, withTwo), bw, week), bw);
+  const lf = highLoadFinish(highLoadShape(stageShape(state, b, week, easeShape(state, b, week, withTwo)), bw, week), bw);
   const twoRoles = twoKeys.map((k) => lf.roles[k]).filter(Boolean);
   const f = twoKeys.length ? { ...lf, roles: Object.fromEntries(Object.entries(lf.roles).filter(([k]) => !twoKeys.includes(k))) } : lf;
   const n = weekDayCount(state, b, week);

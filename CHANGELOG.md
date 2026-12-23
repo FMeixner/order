@@ -2,6 +2,21 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.6.0] (2026-12-23)
+
+### Neu
+- **Wochensätze nach Ziel:** Ist Muskelaufbau das erste Ziel, steigen große Muskeln über den Orden von 12 auf 16 Sätze pro Woche, Arme von 8 auf 10. Als zweites Ziel (Smith, Paladin, Magician, King, Freelancer) sind es 8 auf 10 und 5 auf 6. Alles andere hält mit etwa 5.
+- **Einstieg nach deinem Verlauf:** Ein neuer Orden beginnt höchstens 20 % über dem Schnitt deiner letzten vier Trainingswochen und nie über seinem Startwert. Warst du früher schon bei 12, beginnst du mindestens bei 8. Lassen mehrere Übungen eines Muskels nach, bleibt die Satzzahl stehen.
+- **Leichter Anfang:** Wer bisher wenig Volumen hatte, macht in den ersten drei Wochen zwei Sätze je Übung.
+
+### Geändert
+- **Kraft ohne Muskelaufbau** (etwa Olympian, Acrobat, Scout, Troubadour) füllt keine Sätze für Muskelaufbau mehr auf.
+- **Trainingserfahrung im Setup** bestimmt den Startwert nur noch, solange dein Verlauf leer ist. Ein eigener Richtwert gilt für Muskelaufbau als erstes Ziel.
+- Kensei bleibt bis zum Rückblick, wie er ist.
+
+### Behoben
+- **Freelancer mit Ausdauer:** Jede vierte Woche lag der lange Lauf auf einem Krafttag, der dann bis zu 99 Minuten dauerte. Jetzt kommen dort nur kürzere Läufe.
+
 ## [2.5.0] (2026-12-23)
 
 ### Neu

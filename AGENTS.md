@@ -89,7 +89,8 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 - **Pause nach Halteübungen** läuft wie nach jedem Satz (`onSetDone`). **Kontrastpaar:** 90 s, wenn statt der Langhantel Kurzhantel, Kettlebell oder Körpergewicht läuft (`contrastRest`).
 
 ## Fokusmuskeln und Lernweg (2.3, Friedrich 23.12.2026)
-- **`focus_muscles`** im Orden: diese Muskeln laufen von `FOCUS_MIN` (12) bis zum oberen Richtwert, alle anderen auf Erhalten (`doseTrajectory`). Ohne Angabe wie bisher. Zeit spart man mit ganzen Übungen, nicht mit einzelnen Sätzen; fällt ein Fokusmuskel unter 12, bekommt eine vorhandene Übung einen Satz mehr. Ersetzt den alten Richtwert „etwa 10“ für Fokusmuskeln.
+- **Wochensätze nach Rang (2.6, `ladder.ts`):** `muscleRank` liest `goals` und `class`: Muskelaufbau als Ziel 1 12→16 (Arme 8→10), als Ziel 2 8→10 (5→6), sonst Erhalt 5 (3,5); Kraft allein erhält. `dose.muscle` überschreibt. Start aus dem Log (`volumeBefore`, `startSets`), Anstieg höchstens ein Satz pro Woche, Bremse `tiredMuscles`, `easeShape` macht drei Wochen zwei Sätze je Übung bei wenig bisherigem Volumen. `OLD_DOSE` (Kensei) bleibt bis zum Rückblick auf den Piloten bei der alten Welle. Alle Werte sind Setzungen von Claude, freigegeben von Friedrich.
+- **`focus_muscles`** im Orden: nur diese Muskeln laufen nach dem Rang des Ziels, alle anderen auf Erhalten (`doseTrajectory`). Ohne Angabe gilt der Rang für alle. Zeit spart man mit ganzen Übungen, nicht mit einzelnen Sätzen; fällt ein Fokusmuskel unter 12, bekommt eine vorhandene Übung einen Satz mehr. Ersetzt den alten Richtwert „etwa 10“ für Fokusmuskeln.
 - **`stages`** am Slot (`lernweg.ts`): Stufen einer Langhantel-Übung, bei Olympian Snatch und Clean. Nie nach Kalender allein weiterschalten: zwei Einheiten auf der Stufe, zuletzt nicht schwer. `guided: "never"`.
 - Kein Schalter „Zeit sparen / Alles geben“.
 

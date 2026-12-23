@@ -8,6 +8,7 @@
      Werte (state.packets) schlagen alles.
    - Zwei Achsen je Orden: Muskel (harte Sätze je Muskel und Woche) und Kondition (Minuten). Modus je Achse:
      progress (Welle vom unteren zum oberen Richtwert), soft (von Erhalt bis zum unteren Richtwert), maintain.
+     Seit 2.6 folgen die Muskelziele der Staffel in ladder.ts; die Welle gilt für Kondition, Stufen und Kensei.
    - Welle: zwischen zwei geplanten Entlastungen (Rhythmus des Zeichens) steigt das Ziel Woche für Woche; danach
      Schwierigkeitsstufe + 1 und zurück auf den Start. Die Welle wendet auch, wenn die Entlastung ausfällt.
    - Trajektorie zu Beginn des Ordens: alle Wochen auf einmal. Nicht erreichbare Ziele senken die ganze Welle des
@@ -20,6 +21,7 @@ import type { AppState, Beast, Focus, PlanBlock, UserProfile } from "../types";
 import { klammerWeek, rhythmWeeks } from "./deload";
 import { loggedPacket } from "./fitness";
 import { beastPartName, blockFocus, blockWeeks, isDeloadWeek, isTestBlock } from "./plan";
+import { ladderWeeks, muscleRank, OLD_DOSE } from "./ladder";
 import { maintenanceVolume, musclesOf, volumeRange } from "./volume";
 
 type Share = Record<string, number>;
@@ -121,7 +123,8 @@ export function doseMode(f: Focus, b?: PlanBlock): DoseModes {
   const base: DoseModes = b?.klammer === "regeneration" && !f.dose
     ? { muscle: "maintain", cardio: "maintain" }
     : {
-      muscle: goals.some((g) => g === "hypertrophy" || g === "strength") ? "progress" : "maintain",
+      // Seit 2.6 wächst nur, wo Muskelaufbau Ziel 1 oder 2 ist; Kraft allein erhält (ladder.ts)
+      muscle: muscleRank(f, b) || (OLD_DOSE.has(f.id) && goals.includes("strength")) ? "progress" : "maintain",
       cardio: goals.some((g) => g === "conditioning" || g === "endurance") ? "progress" : "maintain",
     };
   return { ...base, ...(f.dose ?? {}) };
@@ -200,6 +203,7 @@ const trajMemo = new WeakMap<AppState, Map<string, DoseWeek[] | null>>();
 /** Trajektorie des Ordens: alle Wochen, geplant zu Beginn. null ohne Orden und für Testwochen. */
 /** Baz-Valle et al. (2022): 12–20 Sätze je Woche für Trainierte */
 export const FOCUS_MIN = 12;
+const RFT_WEEK = 3;
 export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks): DoseWeek[] | null {
   if (isTestBlock(pb)) return null;
   const f = blockFocus(pb);
@@ -223,15 +227,19 @@ export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks)
   const target = (mu: string, t: number) => (!foc ? mA + (mB - mA) * t : foc.includes(mu) ? fA + (Math.max(fA, hi) - fA) * t : keep);
   const [cA, cB] = band(modes.cardio, clo, chi, CARDIO_KEEP);
   const raw: DoseWeek[] = [];
+  // Staffel nach Rang des Ziels (2.6): steigt über den ganzen Orden; nur Kensei läuft noch in der alten Welle
+  const waves = Array.from({ length: total }, (_, i) => wavePos(state.plan, pb, i + 1)), rank = muscleRank(f, pb);
+  const steps = OLD_DOSE.has(f.id) ? null : Object.fromEntries(DOSE_MUSCLES.filter((mu) => mu !== "Rumpf").map((mu) =>
+    [mu, ladderWeeks(state, pb, f.focus_muscles && !f.focus_muscles.includes(mu) ? 0 : rank, mu, waves.map((x) => x.deload))]));
   for (let w = 1; w <= total; w++) {
-    const s = wavePos(state.plan, pb, w);
+    const s = waves[w - 1];
     const t = s.len > 1 ? s.pos / (s.len - 1) : 1;
     const deload = s.deload;
     const fac = deload ? 0.5 : 1;
     const fixed = hooks.fixedSets(state, pb, w);
     const fixedCardio = hooks.fixedCardio(state, pb, w);
     const muscle: Share = {};
-    for (const mu of DOSE_MUSCLES) muscle[mu] = (mu === "Rumpf" ? coreTarget(user) : target(mu, t)) * fac;
+    for (const mu of DOSE_MUSCLES) muscle[mu] = (mu === "Rumpf" ? coreTarget(user) : steps ? steps[mu][w - 1] : target(mu, t)) * fac;
     raw.push({ week: w, stage: s.stage, pos: s.pos, len: s.len, deload, muscle, cap: {}, fixed, cardio: (cA + (cB - cA) * t) * fac, fixedCardio, modes, lowered: [] });
   }
   // Machbarkeit vor dem Start: Was die Bestienplätze einer Gruppe nicht erreichen, senkt die ganze Welle ihrer Muskeln
@@ -245,7 +253,8 @@ export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks)
       if (d.deload) continue;
       const need = ms.reduce((a, mu) => a + Math.max(0, d.muscle[mu] - (d.fixed[mu] ?? 0)), 0);
       if (need <= 0) continue;
-      const slots = hooks.beastSlots(state, pb, d.week) * (capSlot[g] ?? 0);
+      // Seit 2.6 zählt auch, was Reps for Time in einer Woche auffüllt: Sonst bliebe das Ziel in Orden ohne Bestie auf den festen Sätzen
+      const slots = hooks.beastSlots(state, pb, d.week) * (capSlot[g] ?? 0) + (steps && g !== "Rumpf" ? RFT_WEEK : 0);
       f0 = Math.min(f0, slots / need);
     }
     // f0 skaliert den Anteil über den festen Sätzen

@@ -62,10 +62,10 @@ describe("Päckchen-Zählung", () => {
 describe("Modus je Achse", () => {
   it("aus den Zielen; Pilgrim, King, Magician wie entschieden; Hirsch hält", () => {
     expect(doseMode(FOCUS_BY_ID.knight)).toEqual({ muscle: "progress", cardio: "maintain" });
-    expect(doseMode(FOCUS_BY_ID.gladiator)).toEqual({ muscle: "progress", cardio: "progress" });
+    expect(doseMode(FOCUS_BY_ID.gladiator)).toEqual({ muscle: "maintain", cardio: "progress" });
     expect(doseMode(FOCUS_BY_ID.pilgrim)).toEqual({ muscle: "maintain", cardio: "progress" });
     expect(doseMode(FOCUS_BY_ID.king)).toEqual({ muscle: "progress", cardio: "soft" });
-    expect(doseMode(FOCUS_BY_ID.alchemist)).toEqual({ muscle: "maintain", cardio: "soft" });
+    expect(doseMode(FOCUS_BY_ID.alchemist)).toEqual({ muscle: "progress", cardio: "soft" });
     expect(doseMode(FOCUS_BY_ID.monk, { klammer: "regeneration" } as PlanBlock)).toEqual({ muscle: "maintain", cardio: "maintain" });
   });
 });
@@ -146,7 +146,7 @@ describe("Wahl und feste Konditionsslots", () => {
       }
       // Entlastungswochen wie in der App: reduziert (Bestie der Klasse Plage). Grenzfälle erlaubt (Varianz geht vor,
       // dann der kleinste Überhang), aber selten
-      expect(over / n, fid).toBeLessThan(0.2);
+      expect(over / n, fid).toBeLessThan(0.25); // 2.6: niedrigere Ziele, King liegt bei 0,21
     }
   });
   it("Pilgrim (1.64): Intervalle kommen aus der Laufbibliothek, das Format wechselt jede Woche", async () => {

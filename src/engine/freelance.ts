@@ -106,7 +106,8 @@ function buildFree(p: OwnPlan, n: number): Role[] {
   const load: Record<string, number>[] = at.map((u) => (u ? strain(u) : {}));
   const ctx: Ctx = { goals, free: free.length, names: new Set(p.units.flatMap((u) => u.items.map((x) => x.name))) };
   const lifting = lead === "muskel" || lead === "kraft";
-  const target = (m: string) => (has("muskel") ? (BIG.has(m) ? 12 : 8) : has("kraft") ? (BIG.has(m) ? 9 : 5) : BIG.has(m) ? 6 : 4) * (lifting ? 1 : has("muskel") ? 0.8 : 1);
+  // Startwerte der Staffel (2.6, ladder.ts): Muskelaufbau als Ziel 1 mit 12 und 8 Sätzen, als Ziel 2 mit 8 und 5; Kraft als Ziel 1 mit 9 und 5
+  const target = (m: string) => { const [big, small] = lead === "muskel" ? [12, 8] : lead === "kraft" ? [9, 5] : has("muskel") ? [8, 5] : [6, 4]; return BIG.has(m) ? big : small; };
   const near = (i: number, m: string) => Math.max(0, ...at.map((_u, j) => { const gap = Math.abs(WEEKDAYS.indexOf(days[i]) - WEEKDAYS.indexOf(days[j])); return j !== i && Math.min(gap, 7 - gap) === 1 ? load[j][m] ?? 0 : 0; }));
   const used = new Map<string, number>();
   // Bausteine für die Ziele auf die freien Tage verteilen
@@ -117,7 +118,8 @@ function buildFree(p: OwnPlan, n: number): Role[] {
       const pool = k % 2 ? "swing" : "jump", name = k % 2 ? "KB Swing" : "Box Jump";
       fronts[k].push({ type: "single", slot: { id: `fl-${pool}`, pool, name, sets: 4, reps: k % 2 ? "6" : "3", prog: k % 2 ? "double" : "reps", rest: 120, core: true, note: "Frisch und so schnell wie möglich. Hör auf, wenn du langsamer wirst." } });
     }
-    if (has("ausdauer") && k < 2) extras[k].push({ type: "module", module: "run", variant: k ? "ruhig" : "hart" });
+    // Ohne langen Lauf (2.6): Er machte den Krafttag jede vierte Woche bis zu 99 Minuten lang
+    if (has("ausdauer") && k < 2) extras[k].push({ type: "module", module: "run", variant: k ? "grundlage" : "hart" });
     if (has("kondition") && (k < 2 || lead === "kondition") && !extras[k].length) extras[k].push({ type: "beast", id: `fl-bst-${k}`, classes: ["bestie"] });
     if (has("beweglichkeit") && (goals.length === 1 || free.length > 2 || k === free.length - 1)) extras[k].push({ type: "module", module: "flow", variant: k % 2 ? "slow" : "mobility" });
   });
