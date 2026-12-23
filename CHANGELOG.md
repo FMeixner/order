@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.4] (2026-12-23)
+
+### Behoben
+- **Supersets immer mit gleicher Satzzahl:** Die App koppelt nur noch Übungen mit gleich vielen Sätzen. Das gilt auch für selbst gekoppelte und in kurzen Wochen zusammengelegte Übungen; dort zieht der kleinere Partner nach.
+- **Keine zweite Bestie nach einem Update:** Hatte ein erledigter Tag dieser Woche schon seine Bestie, kommt keine weitere auf einen anderen Tag. Die übrigen Übungen bleiben damit an ihrem Tag.
+
+### Geändert
+- **Bestie nicht am Beintag:** Legt die App eine Bestie auf einen anderen Tag, nimmt sie den Beintag nur, wenn kein anderer frei ist.
+
 ## [2.0.3] (2026-12-23)
 
 ### Geändert

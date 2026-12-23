@@ -23,7 +23,9 @@ export function applyPairEdit(blocks: Block[], e: PairEdit): Block[] | null {
     if (i === j) { const b = blocks[i]; if (b.type !== "superset" || b.own) return null; const out = blocks.slice(); out[i] = { ...b, own: true }; return out; }
     const A = blocks[i] as Pairable, B = blocks[j] as Pairable;
     if ((A.rotation ?? null) !== (B.rotation ?? null)) return null;
-    const merged = { ...asBlock([...slotsOf(A)!, ...slotsOf(B)!], A), own: true } as Pairable;
+    // Beide mit gleich vielen Sätzen (2.0.4), der kleinere zieht nach
+    const both = [...slotsOf(A)!, ...slotsOf(B)!], n = Math.max(...both.map((s) => s.sets ?? 3));
+    const merged = { ...asBlock(both.map((s) => ((s.sets ?? 3) === n ? s : { ...s, sets: n })), A), own: true } as Pairable;
     const out = blocks.slice();
     out[i] = merged;
     out.splice(j, 1);

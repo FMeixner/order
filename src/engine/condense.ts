@@ -10,7 +10,7 @@
       des Ordens bekommen nur noch die Pause, die ihre Übungen brauchen.
    Die eigene Pause jeder Übung bleibt immer erhalten, der Satz des Partners liegt darin (`roundRest`). Gegenspieler im Wechsel
    kosten keine Wiederholungen und bringen gleich viel Kraft und Muskel (Zhang et al., 2025).
-   Nie: die erste Kraftübung, zwei Griffübungen, gleiche Muskeln, zwei verschiedene Geräte, zwei Langhanteln, mehr als ein Satz Unterschied.
+   Nie: die erste Kraftübung, zwei Griffübungen, gleiche Muskeln, zwei verschiedene Geräte, zwei Langhanteln, ungleiche Satzzahlen (Friedrich, 23.12.2026: immer gleich viele Sätze).
    Eigene Supersets und selbst getauschte Übungen gehen vor.
    Die Rechnung hängt nur am Wochenplan, nicht daran, was schon erledigt ist: So springt mitten in der Woche nichts um. */
 import { FOCUS_BY_ID, SWAP_GROUPS } from "../data";
@@ -117,8 +117,8 @@ function pairUp(r: Role, { a, b, to, station }: Hit): Role {
       ? { ...s, name: to.name, home: undefined, reise: undefined, pool: undefined, ranked: undefined, why: [...(s.why ?? []), WHY, `${c.name} läuft hier am Kabel, weil es zur Station passt.`] }
       : { ...s, why: [...(s.why ?? []), WHY] };
   };
-  // Die Kernübung zuletzt, dann folgt ihr die Pause; bei ungleichen Sätzen die mit mehr Sätzen zuerst: Ihr letzter Satz folgt direkt auf den letzten des Partners
-  const [x, y] = a.sets !== b.sets ? (a.sets > b.sets ? [a, b] : [b, a]) : b.core || !a.core ? [a, b] : [b, a];
+  // Die Kernübung zuletzt, dann folgt ihr die Pause
+  const [x, y] = b.core || !a.core ? [a, b] : [b, a];
   const core = a.core ? a : b.core ? b : a, off = core === a ? b : a;
   const blk: Block = { type: "superset", rest: roundRest(a, b, a.core && b.core ? 60 : a.core || b.core ? 45 : 30), slots: [part(x), part(y)], ...(station ? { sameStation: true, label: `eine Station, Rolle ${station}` } : {}) };
   return { ...r, blocks: r.blocks.flatMap((q, i) => (i === core.i ? [blk] : i === off.i ? [] : [q])) };
@@ -128,11 +128,11 @@ function condenseRole(r0: Role, p: EquipmentProfile, e: Env): Role {
   for (let guard = 0; guard < 10; guard++) {
     const now = total(r, p, e), long = now > DENSE_FROM;
     const cands = candidates(r, p, e, long);
-    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => (b.sets === a.sets || (Math.abs(a.sets - b.sets) === 1 && !(a.core && b.core) && !(a.core && a.sets < b.sets) && !(b.core && b.sets < a.sets))) && !share(a.name, b.name) && !gripClash(a.name, b.name)
+    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => b.sets === a.sets && !share(a.name, b.name) && !gripClash(a.name, b.name)
       // Zwei Kernübungen nur als Gegenspieler und nie zwei Langhanteln; sonst passt in die Pause einer Kernübung nur etwas Kleines, das sie nicht vorermüdet
       && (a.core && b.core ? antaCore(a.name, b.name) && !isHeavy(a.s) && !isHeavy(b.s) && !(a.equip === "barbell" && b.equip === "barbell")
         : !(a.core || b.core) || NEUTRAL.includes(patternOf((a.core ? b : a).name)!) || patternOf((a.core ? b : a).name) === "arms" && LOWER.includes(patternOf((a.core ? a : b).name)!))).map((b) => ({ a, b })))
-      .sort((x, y) => Number(x.a.core || x.b.core) - Number(y.a.core || y.b.core) || Number(x.a.sets !== x.b.sets) - Number(y.a.sets !== y.b.sets) || fit(x.a.name, x.b.name) - fit(y.a.name, y.b.name));
+      .sort((x, y) => Number(x.a.core || x.b.core) - Number(y.a.core || y.b.core) || fit(x.a.name, x.b.name) - fit(y.a.name, y.b.name));
     // Alle Möglichkeiten der Reihe nach, die erste, die Zeit bringt, gewinnt (bis 1.99 war nach der ersten Schluss)
     const hits: Hit[] = [
       ...pairs.filter(({ a, b }) => PULLEY[a.name] && PULLEY[a.name] === PULLEY[b.name]).map((x) => ({ ...x, station: PULLEY[x.a.name] })),

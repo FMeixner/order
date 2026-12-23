@@ -96,3 +96,16 @@ export function plannedSets(blocks: Block[]): PatternSets {
   }
   return out;
 }
+
+const LEGS: PatternId[] = ["squat", "hinge", "calves"];
+/** Beintag (2.0.4): mindestens die Hälfte der Kraftsätze mit klarem Muster trifft die Beine */
+export function legDay(r: { blocks: Block[] }): boolean {
+  let legs = 0, all = 0;
+  for (const s of r.blocks.flatMap((b) => ("keep" in b && b.keep ? [] : blockSlots(b)))) {
+    const p = patternOf(s.name);
+    if (!p || p === "core" || p === "twist") continue;
+    all += s.sets ?? 3;
+    if (LEGS.includes(p)) legs += s.sets ?? 3;
+  }
+  return all > 0 && legs * 2 >= all;
+}

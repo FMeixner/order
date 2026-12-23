@@ -519,8 +519,22 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
 
 /** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
     Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
-export const WEEK_RULES = 3;
+export const WEEK_RULES = 4;
 /** Lief die Einheit nach einem älteren Stand: andere Rechnung oder andere Ordensfassung (vor „Übernehmen“)? */
+/** Supersets haben immer gleich viele Sätze je Übung (2.0.4, Friedrich): letzte Stelle vor der Anzeige, der kleinere Partner zieht nach */
+function equalSets(f: Focus): Focus {
+  let roles: Focus["roles"] | null = null;
+  for (const [rk, r] of Object.entries(f.roles)) {
+    const odd = (x: Block) => x.type === "superset" && new Set(x.slots.map((s) => s.sets ?? 3)).size > 1;
+    if (!r.blocks.some(odd)) continue;
+    (roles ??= { ...f.roles })[rk] = { ...r, blocks: r.blocks.map((x) => {
+      if (x.type !== "superset" || !odd(x)) return x;
+      const n = Math.max(...x.slots.map((s) => s.sets ?? 3));
+      return { ...x, slots: x.slots.map((s) => ((s.sets ?? 3) === n ? s : { ...s, sets: n })) };
+    }) };
+  }
+  return roles ? { ...f, roles } : f;
+}
 const isOlder = (b: PlanBlock, s: Session): boolean => s.plan?.even !== WEEK_RULES || !!b.frozen?.before?.includes(s.id);
 const hasFahrtspiel = (r: Role) => r.blocks.some((x) => x.type === "beast" && !!x.cardioKeep);
 /** Ein von Hand gewählter Schwerpunkt Ausdauer ruht in Wochen mit Fahrtspiel (2.0.1): Es deckt die Ausdauer allein ab.
@@ -670,7 +684,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const packed = condenseShape(state, b, out, denseDays(out), week, { even: evenWeek && !twoWeek });
   const dense = { ...packed, roles: Object.fromEntries(Object.entries(packed.roles).map(([rk, r]) => [rk, { ...r, even: WEEK_RULES }])) };
   const edited = applyPairEdits(applyDrillEdits(dense, state.drillEdits), state.pairEdits);
-  const windowed = expandKenseiManualWindows(state, b, week, edited);
+  const windowed = equalSets(expandKenseiManualWindows(state, b, week, edited));
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für
   // ausgefallene Tage nach dem Abschließen wieder heraus (erledigte Tage nehmen nichts mehr auf), und Langschwert
   // und Bestie, die ihm Platz gemacht hatten, standen plötzlich offen da.
