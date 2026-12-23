@@ -3,7 +3,7 @@
    zur langen Fahrtspiel-Bestie (ruhiges Grundtempo, kurze Spitzen, ohne Bestzeit). Gibt es keine Bestie, kommt eine
    ans Ende des kürzesten geeigneten Tages. Kein zusätzlicher Trainingstag. */
 import type { Block, EquipmentProfile, Focus } from "../types";
-import { BEASTS } from "../data";
+import { BEASTS, FOCUS_BY_ID } from "../data";
 import { roleAxes } from "./axes";
 import { keepMinutes } from "./slots";
 import { CLASS_RANGE } from "./plan";
@@ -17,6 +17,10 @@ export const CARDIO_KEEP_NOTE = "Cardio-Erhalt · Fahrtspiel: Grundtempo, in dem
 
 type BeastBlock = Extract<Block, { type: "beast" }>;
 const keepBlock = (b: BeastBlock, role: string): BeastBlock => ({ ...b, id: `keep-${role}`, classes: ["uralte"], pool: FAHRTSPIEL_IDS, strict: false, pace: "easy", cardioKeep: true, fill: false, benchmark_every: undefined, alt: undefined, note: CARDIO_KEEP_NOTE });
+
+/** Tag, der eine verlegte Bestie nur bekommt, wenn kein anderer offen ist (2.0.6, `beast_last` im Orden; bei Kensei Beine und Rumpf).
+    Aus dem aktuellen Orden gelesen, damit es auch in laufenden Phasen gilt */
+export const beastLast = (f: Focus, role: string): boolean => FOCUS_BY_ID[f.id]?.roles[role]?.beast_last === true;
 
 /** Minuten Ausdauer und Kondition einer Rolle (wie das Achsenmodell) */
 export const cardioMinutes = (r: Focus["roles"][string]) => { const x = roleAxes(r); return x.ausdauer + x.kondition; };
@@ -55,7 +59,7 @@ export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | unde
     const orig = role.blocks[i] as BeastBlock;
     // Ein erledigter Tag, der schon eine klassische Bestie hatte, zählt (2.0.4): Es kommt keine zweite dazu
     const had = days.some((d) => !ok.includes(d.role) && !f.roles[d.role]?.skipped && f.roles[d.role]?.blocks.some((b) => b.type === "beast" && !b.cardioKeep && b.pace !== "easy"));
-    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => len(a) - len(b))[0];
+    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => Number(beastLast(f, a)) - Number(beastLast(f, b)) || len(a) - len(b))[0];
     if (host) {
       const h = f.roles[host];
       let k = h.blocks.length;

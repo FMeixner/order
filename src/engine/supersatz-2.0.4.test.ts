@@ -4,7 +4,7 @@ import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { AppState, Block, Focus, PlanBlock, Session } from "../types";
 import { applyPairEdit } from "./pairs";
 import { blockSlots } from "./patterns";
-import { dayRoleMap } from "./plan";
+import { dayRoleMap, freezePlan } from "./plan";
 import { resolveSlot } from "./resolve";
 import { focusFor } from "./weekplan";
 
@@ -42,6 +42,19 @@ describe("Supersets und Bestie nach einem Update (2.0.4)", () => {
     for (const rk of Object.keys(plan.roles).filter((x) => x !== "druecken")) {
       expect(after.roles[rk].blocks.some(classic)).toBe(false);
       expect(names(after, rk)).toEqual(names(plan, rk));
+    }
+  });
+  it("Kensei: Dienstag ohne Bestie erledigt (Fassung vor 2.0), die Bestie kommt auf Ganzkörper, der Twist bleibt bei Beine und Rumpf (2.0.6)", () => {
+    const { st, b } = mk("kensei", { Di: "g", Mi: "h", Fr: "h", Sa: "r" }), d = focusFor(st, b, 1)!.roles.druecken;
+    const s = { id: "b:1:druecken", date: "2026-12-22", blockId: "b", focusId: "kensei", week: 1, role: "druecken", profileId: "g", entries: {}, drills: {}, done: true, plan: { ...d, blocks: d.blocks.filter((x) => x.type !== "beast"), even: true } } as unknown as Session;
+    for (const frozen of [false, true]) {
+      const bb = frozen ? freezePlan([b], "2026-12-23", { sessions: [s] })![0] : b;
+      if (frozen) delete (bb.frozen!.foci.kensei.roles.beine_rumpf as { beast_last?: true }).beast_last;
+      const f = focusFor({ ...st, plan: [bb], sessions: [s] }, bb, 1)!;
+      expect(f.roles.beine_rumpf.blocks.some(classic)).toBe(false);
+      expect(f.roles.ganzkoerper.blocks.some(classic)).toBe(true);
+      expect(names(f, "beine_rumpf").some((n) => /Russian Twist|Woodchopper/.test(n))).toBe(true);
+      expect(names(f, "ganzkoerper").some((n) => /Russian Twist|Woodchopper/.test(n))).toBe(false);
     }
   });
 });

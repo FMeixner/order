@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.6] (2026-12-23)
+
+### Geändert
+- **Kensei, Bestie am Ganzkörpertag:** Lief der Drückentag ohne Bestie, kommt sie auf den Ganzkörpertag statt auf Beine und Rumpf. Der Russian Twist bleibt damit bei Beine und Rumpf. Gilt sofort, auch in der laufenden Phase.
+
 ## [2.0.5] (2026-12-23)
 
 ### Geändert

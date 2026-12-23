@@ -144,6 +144,8 @@ export interface Role {
   minutes: number;
   /** Obergrenze des Tages in Minuten (Zeitbudget der Bestie), sonst Dauer bzw. Richtwert des Ordens */
   cap?: number;
+  /** Eine verlegte Bestie kommt nur hierher, wenn kein anderer Tag offen ist (2.0.6) */
+  beast_last?: true;
   /** Listen aus data/modules/correctives.json */
   warmup?: string[];
   cooldown?: string[];

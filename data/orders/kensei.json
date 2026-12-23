@@ -56,7 +56,7 @@
       ]
     },
     "beine_rumpf": {
-      "name": "Beine und Rumpf", "location": "gym", "minutes": 55, "skillDims": ["legs"],
+      "name": "Beine und Rumpf", "location": "gym", "minutes": 55, "beast_last": true, "skillDims": ["legs"],
       "warmup": ["short_base", "sword_prep", "lower_prep", "kensei_wrist"], "cooldown": ["cd_lower"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
