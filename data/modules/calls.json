@@ -93,12 +93,20 @@
       "rounds": 4,
       "work": 20,
       "rest": 60,
-      "gap": [2.5, 4],
+      "gap": [
+        2.5,
+        4
+      ],
       "how": "Reaktiver Speed-Fallback ohne Schwert: Bei jeder Ansage zwei schnelle Schritte, stabil stoppen und in die Mitte zurückkehren. Sauber und verständlich vor schneller Pace.",
       "levels": [
         {
           "name": "Richtungen",
-          "cues": ["Links", "Rechts", "Vor", "Zurück"]
+          "cues": [
+            "Links",
+            "Rechts",
+            "Vor",
+            "Zurück"
+          ]
         }
       ]
     },
@@ -110,28 +118,82 @@
       "rounds": 4,
       "work": 20,
       "rest": 60,
-      "gap": [2.5, 4],
+      "gap": [
+        2.5,
+        4
+      ],
       "how": "Akustischer Reiz, technisch freigegebener Hieb, Rückkehr in die Hut. Kein Stoppuhr-Wert: Pace nur so schnell, wie jeder Hieb sauber und jede Ansage vollständig verständlich bleibt.",
       "levels": [
         {
           "name": "Hiebe",
-          "cues": ["Zorn rechts", "Zorn links", "Zwerch", "Scheitel"]
+          "cues": [
+            "Zorn rechts",
+            "Zorn links",
+            "Zwerch",
+            "Scheitel"
+          ]
         },
         {
           "name": "Stiche",
-          "cues": ["Oberstich", "Mittelstich", "Unterstich"]
+          "cues": [
+            "Oberstich",
+            "Mittelstich",
+            "Unterstich"
+          ]
         },
         {
           "name": "Kombiformen",
-          "cues": ["Zorn, Stich", "Zwerch, Zwerch", "Stichwechsel"]
+          "cues": [
+            "Zorn, Stich",
+            "Zwerch, Zwerch",
+            "Stichwechsel"
+          ]
         },
         {
-          "name": "Klinge & Faust",
-          "cues": ["Hieb, Faust", "Faust, Stich"]
+          "name": "Bindearbeit",
+          "cues": [
+            "Zorn-Ort",
+            "Winden",
+            "Langort"
+          ]
         },
         {
           "name": "Drehhau",
-          "cues": ["Drehhau rechts", "Drehhau links"]
+          "cues": [
+            "Drehhau rechts",
+            "Drehhau links"
+          ]
+        },
+        {
+          "name": "Meisterhiebe",
+          "cues": [
+            "Krumphau",
+            "Schielhau"
+          ]
+        },
+        {
+          "name": "Klinge & Faust",
+          "cues": [
+            "Hieb, Faust",
+            "Faust, Stich",
+            "Oberblock"
+          ]
+        },
+        {
+          "name": "Klingentanz",
+          "cues": [
+            "Wendehieb",
+            "Ausfallhieb",
+            "Unterhau"
+          ]
+        },
+        {
+          "name": "Doppelmesser",
+          "cues": []
+        },
+        {
+          "name": "Wanderflechte",
+          "cues": []
         }
       ]
     },
@@ -175,10 +237,11 @@
           ]
         },
         {
-          "name": "Klinge & Faust",
+          "name": "Bindearbeit",
           "cues": [
-            "Hieb, Faust",
-            "Faust, Stich"
+            "Zorn-Ort",
+            "Winden",
+            "Langort"
           ]
         },
         {
@@ -187,6 +250,37 @@
             "Drehhau rechts",
             "Drehhau links"
           ]
+        },
+        {
+          "name": "Meisterhiebe",
+          "cues": [
+            "Krumphau",
+            "Schielhau"
+          ]
+        },
+        {
+          "name": "Klinge & Faust",
+          "cues": [
+            "Hieb, Faust",
+            "Faust, Stich",
+            "Oberblock"
+          ]
+        },
+        {
+          "name": "Klingentanz",
+          "cues": [
+            "Wendehieb",
+            "Ausfallhieb",
+            "Unterhau"
+          ]
+        },
+        {
+          "name": "Doppelmesser",
+          "cues": []
+        },
+        {
+          "name": "Wanderflechte",
+          "cues": []
         }
       ]
     },

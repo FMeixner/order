@@ -300,8 +300,8 @@ export function exportState(s: AppState): void {
 }
 
 /** 1.75 (4.8, Friedrich): Langschwert und Stab gehen im Kurzschwert auf. Einmalig: Lernstände übertragen, nichts fängt bei null an.
-    - Wer im Kurzschwert-Lernweg schon weiter war, bleibt auf seiner Stufe: Die neuen Stufen (Meisterhiebe nach den Kombiformen,
-      Bindearbeit nach Klinge & Faust) gelten als geschafft, wenn die Stufe danach schon erreicht war; sie laufen als Echo mit.
+    - Wer im Kurzschwert-Lernweg schon weiter war, bleibt auf seiner Stufe: Die neuen Stufen (damals Meisterhiebe nach den Kombiformen,
+      Bindearbeit nach Klinge & Faust; Reihenfolge seit 2.4 anders, die Häkchen bleiben) gelten als geschafft, wenn die Stufe danach schon erreicht war; sie laufen als Echo mit.
     - Langschwert: Grundhiebe → Hiebe, Meisterhiebe → Meisterhiebe, Zorn-Ort → Bindearbeit. Stab: Hiebe in Zeitlupe → Hiebe.
     Technik-Bewertungen hängen an den Übungs-Ids und bleiben (die Langschwert- und Stab-Übungen behalten ihre Ids). */
 export function mergeWeapons(s: AppState): void {

@@ -14,7 +14,8 @@ describe("Ansage-Drill", () => {
   it("jede Variante: Stufen mit Ansagen, sinnvoller Takt", () => {
     for (const [id, d] of Object.entries(CALLS)) {
       expect(d.levels.length, id).toBeGreaterThan(0);
-      for (const l of d.levels) expect(l.cues.length, `${id}/${l.name}`).toBeGreaterThanOrEqual(2);
+      // Doppelmesser und Wanderflechte haben keine eigene Ansage (2.4): Zu einer Flechte lässt sich nichts zurufen
+      for (const l of d.levels) if (!/^(Doppelmesser|Wanderflechte)$/.test(l.name)) expect(l.cues.length, `${id}/${l.name}`).toBeGreaterThanOrEqual(2);
       expect(d.gap[0]).toBeGreaterThanOrEqual(1);
       expect(d.gap[1]).toBeGreaterThan(d.gap[0]);
       if (d.fallback) expect(CALLS[d.fallback], id).toBeTruthy();
@@ -34,7 +35,7 @@ describe("Ansage-Drill", () => {
     const v = callView(mod("klinge"), { ...user, skills: [] }, 9, withSword)!;
     expect(v.level).toBe(0);
     expect(new Set(v.pool)).toEqual(new Set(CALLS.klinge.levels[0].cues));
-    const v2 = callView(mod("klinge"), { ...user, skills: ["schwert_hiebe"] }, 1, withSword)!;
+    const v2 = callView(mod("klinge"), { ...user, skills: ["schwert_hiebe", "schwert_ruf_1"] }, 1, withSword)!;
     expect(v2.level).toBe(1);
   });
   it("ohne Schwert und Stock: Ersatz oder entfällt", () => {

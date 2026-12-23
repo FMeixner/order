@@ -2,12 +2,17 @@
    Jeder Orden hat mindestens einmal pro Woche Schwert. Steht keins im Plan (Aufwärmhiebe zählen nicht), kommt der Ansage-Drill
    „Klinge“ dazu: Die App ruft den Hieb, du antwortest. Knapp fünf Minuten, frisch am Anfang, am leichten Tag, solange der kurz bleibt, sonst am kürzesten.
    Das ist zugleich ein reaktiver Reiz; dass er die Schnellkraft erhält, ist nicht belegt. Deshalb zählt er im
-   Schnellkraft-Erhalt nicht mit. Ohne Schwert oder Stock am Ort der Woche entfällt er. */
+   Schnellkraft-Erhalt nicht mit.
+   Orden mit `sword_star` (2.4, Kensei) bekommen stattdessen die Skill-Karte Schwert: Inhalt der Stufe, danach die Ansage in Kurzform.
+   Orden mit eigenem Schwertblock behalten ihn; seine Technik zählt für die Sterne.
+   Ohne Schwert oder Stock am Ort der Woche entfällt er. */
+import { FOCUS_BY_ID } from "../data";
 import type { Block, Focus, Role } from "../types";
 import { keepRank, LIGHT_FULL, lightRole, type KeepDay } from "./cardiokeep";
 import { keepMinutes } from "./slots";
 
 export const SWORD_KEEP: Block = { type: "module", module: "call", variant: "klinge" };
+export const SWORD_STAR: Block[] = [{ type: "module", module: "sword", variant: "stern" }, { ...SWORD_KEEP, short: true } as Block];
 const isSword = (b: Block) => b.type === "module" && (b.module === "sword" || (b.module === "call" && /klinge|stab/.test(b.variant)) || (b.module === "flow" && b.variant === "stabtanz"));
 const leads = (b: Block) => b.type === "module" && b.module !== "run" && b.module !== "call";
 
@@ -21,6 +26,6 @@ export function swordKeepShape(f: Focus, days: KeepDay[]): Focus {
   const role = f.roles[target];
   let i = 0;
   while (i < role.blocks.length && leads(role.blocks[i])) i++;
-  const grown: Role = { ...role, blocks: [...role.blocks.slice(0, i), SWORD_KEEP, ...role.blocks.slice(i)] };
+  const grown: Role = { ...role, blocks: [...role.blocks.slice(0, i), ...(FOCUS_BY_ID[f.id]?.sword_star ? SWORD_STAR : [SWORD_KEEP]), ...role.blocks.slice(i)] };
   return { ...f, roles: { ...f.roles, [target]: { ...grown, cap: Math.round((role.cap ?? Math.max(role.minutes, f.session_min)) + keepMinutes(grown) - keepMinutes(role)) } } };
 }

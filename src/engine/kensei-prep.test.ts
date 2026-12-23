@@ -80,7 +80,7 @@ describe("Kensei Prep (1.81, Balance 1.85)", () => {
   });
 
   it("Sword-Prep: alle zehn Stufen in A und B mit exakten Sekunden, Cap und ohne Bahnen oder Stab", () => {
-    const expected = [388, 351, 364, 381, 384, 399, 414, 384, 414, 418];
+    const expected = [388, 351, 364, 369, 384, 411, 414, 384, 414, 418];
     for (const role of [kensei().roles.druecken, kensei().roles.ziehen]) for (let level = 0; level < 10; level++) for (const week of [1, 2]) {
       const drills = warm(role, withSword, userAt(level), week);
       expect({ role: role.name, level, week, seconds: seconds(drills) }).toEqual({ role: role.name, level, week, seconds: expected[level] });

@@ -180,6 +180,8 @@ export type OrderClass = "muskel" | "kraft" | "athletik" | "kondition" | "ausdau
 export const ORDER_CLASS_LABEL: Record<OrderClass, string> = { muskel: "Muskel", kraft: "Kraft", athletik: "Athletik", kondition: "Kondition", ausdauer: "Ausdauer", skill: "Skill", beweglichkeit: "Beweglichkeit", wohlbefinden: "Wohlbefinden", mischung: "Mischung" };
 
 export interface Focus {
+  /** Schwert als zweite Skill-Karte (2.4): einmal pro Woche Lernweg-Stufe plus Ansage */
+  sword_star?: true;
   /** Muskeln im Aufbau (2.3), alle anderen laufen auf Erhalten; fehlt: alle im Aufbau, wenn das Ziel Muskel oder Kraft ist */
   focus_muscles?: string[];
   schema: 1;

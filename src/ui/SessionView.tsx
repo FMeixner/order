@@ -4,7 +4,7 @@ import { FLOWS, FOCUS_BY_ID, SHARPEN } from "../data";
 import type { BeastResult, Block, Role, Session, WeaponModule } from "../types";
 import { contrastRest, estimateRole } from "../engine/duration";
 import { swapRunBeast } from "../engine/cardio";
-import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, runFormat, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
+import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, runFormat, pathNext, PATHS, sternContent, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
 import { dayMods } from "../engine/dayadj";
 import { advance, bodyweightOf, estimateEnv, sharedState, suggest } from "../engine/progression";
 import type { Resolved } from "../engine/resolve";
@@ -40,6 +40,7 @@ import { Part, Pen } from "./session/Part";
 import { RftCard } from "./session/RftCard";
 import { TechRate } from "./session/TechRate";
 import { blockReady, levelUps } from "../engine/technique";
+import { callProof, swordStarLine } from "../engine/swordstars";
 import { MobilityCheck } from "./session/MobilityCheck";
 
 /** Geschätzte Minuten dieser Einheit in dieser Woche, auf 5 gerundet */
@@ -101,10 +102,11 @@ export function SessionView(ctx: SessionCtx) {
   // Training sind eigene Teile in der Reihenfolge des Ordens.
   const [parts, setParts] = useState<Record<string, boolean>>({});
   const flip = (k: string, defOpen = false) => setParts((m) => ({ ...m, [k]: !(m[k] ?? defOpen) }));
-  const runs = useMemo(() => partRuns(items), [items]);
+  const runs = useMemo(() => partRuns(items, `Skill · ${swordStarLine(ctx.state.user.skills)}`), [items, ctx.state.user.skills]);
   const swordMeta = (idx: number[]) => {
     const ds = idx.flatMap((i) => (items[i].drills ?? []).map((d) => ({ d, p: items[i].block.type === "module" && (items[i].block as { module: string }).module === "longsword" ? "ls" : (items[i].block as { module: string }).module === "stab" ? "sb" : "dm" })));
-    return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length}/${ds.length}` : `${idx.length}`;
+    const calls = idx.filter((i) => items[i].call);
+    return ds.length ? `${ds.filter(({ d, p }) => allDrillsDone([d], session?.drills ?? {}, p)).length + calls.filter((i) => { const c = items[i].call!; return (session?.drills?.[`ca:${c.variant}`] ?? []).filter(Boolean).length >= c.rounds; }).length}/${ds.length + calls.length}` : `${idx.length}`;
   };
   const renderItem = (i: number, below?: Item) => {
     const it = items[i];
@@ -154,7 +156,7 @@ export function SessionView(ctx: SessionCtx) {
       const prefix = m === "longsword" ? "ls" : m === "stab" ? "sb" : "dm";
       const nx = pathNext(m, ctx.state.user.skills);
       const next = nx ? { label: `Stufe „${nx.level}“`, skill: nx.skill } : null;
-      const ready = blockReady(ctx.state, it.drills.map((d) => `drill:${d.id}`), ctx.date);
+      const ready = blockReady(ctx.state, it.drills.map((d) => `drill:${d.id}`), ctx.date, sternAll(it, ctx.state.user.skills));
       return it.drills.map((d) => (
         <DrillFold key={`${i}:${d.id}`} d={d} prefix={prefix} done={session?.drills ?? {}} onToggle={(k, j) => mut((s) => toggleDrill(s, k, j))}
           extra={<TechRate k={`drill:${d.id}`} ctx={ctx} next={next} ready={ready} />} />
@@ -203,7 +205,7 @@ export function SessionView(ctx: SessionCtx) {
       }
       // Auto-Progression (1.62): Waffenblöcke, deren Hiebe alle zweimal in Folge perfekt waren, schalten die nächste Stufe frei
       const ups = st.user.skills == null ? [] : levelUps(st, items.flatMap((it) => (it.block.type === "module" && isWeaponModule(it.block.module) && it.drills && !it.sword
-        ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null }] : [])), ctx.date);
+        ? [{ module: it.block.module, keys: it.drills.map((d) => `drill:${d.id}`), next: pathNext(it.block.module, st.user.skills)?.skill ?? null, all: sternAll(it, st.user.skills) }] : [])), ctx.date).concat(items.some((it) => it.call?.star) ? callProof(st, ctx.date) : []);
       const user = ups.length ? { ...st.user, skills: [...new Set([...(st.user.skills ?? []), ...ups])] } : st.user;
       let next = { ...st, user, slots, beastTimes, feeling: feelingLog, sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: true, date: ctx.date, finishedAt: new Date().toISOString(), beastRuns: runs, beast: undefined, beastParts: undefined, plan: ctx.focus.roles[ctx.roleKey] } : s)) };
       // Speed-Rotation (1.83): erst ein vollständiger Nachweis in einer tatsächlich abgeschlossenen Einheit schaltet weiter.
@@ -520,18 +522,21 @@ function PairHead({ ctx }: { ctx: SessionCtx }) {
 
 /** Teile des Trainings in Ordensreihenfolge: Langschwert (Waffen-Module), Schwerpunkt, sonst Training */
 type RunCat = "sword" | "sharpen" | "train";
-function partRuns(items: Item[]): { cat: RunCat; title: string; idx: number[] }[] {
+/** Skill-Karte Schwert zeigt nur einen Teil der Stufe; für den Aufstieg zählen alle Übungen der Stufe */
+const sternAll = (it: Item, skills: string[] | null | undefined): string[] | undefined => (it.block.type === "module" && it.block.variant === "stern" ? sternContent(skills).map((d) => `drill:${d.id}`) : undefined);
+function partRuns(items: Item[], star: string): { cat: RunCat; title: string; idx: number[] }[] {
   const catOf = (it: Item): [RunCat, string] => {
     const b = it.block;
-    if (b.type === "module" && isWeaponModule(b.module)) return ["sword", MODULE_LABEL[b.module] ?? "Schwert"];
+    if (b.type === "module" && isWeaponModule(b.module)) return ["sword", b.variant === "stern" ? star : MODULE_LABEL[b.module] ?? "Schwert"];
     if (it.fill) return ["sharpen", "Skill"];
     if (b.type === "module" && b.module === "sharpen") return ["sharpen", "Schwerpunkt"];
     return ["train", "Training"];
   };
   const out: { cat: RunCat; title: string; idx: number[] }[] = [];
   items.forEach((it, i) => {
-    const [cat, title] = catOf(it);
     const last = out[out.length - 1];
+    // Skill-Karte Schwert (2.4): Die Ansage direkt danach gehört dazu
+    const [cat, title]: [RunCat, string] = last?.title === star && it.call ? ["sword", star] : catOf(it);
     if (last && last.cat === cat && last.title === title) last.idx.push(i);
     else out.push({ cat, title, idx: [i] });
   });

@@ -425,24 +425,6 @@
       "beast": ""
     },
     {
-      "id": "schwert_meister",
-      "group": "schwert",
-      "name": "Meisterhiebe",
-      "test": "Krumphau und Schielhau je 12 pro Seite langsam: gebogene Handgelenklinie im Krumphau, im Schielhau die Spitze auf die Mitte gerichtet",
-      "exercises": [],
-      "regress": {},
-      "beast": ""
-    },
-    {
-      "id": "schwert_faust",
-      "group": "schwert",
-      "name": "Klinge & Faust",
-      "test": "Wechselhau-Kombination (Steigen → Kopfwechsel → Zornhau) 5-mal je Seite am Stück ohne Stocken; Doppelstoß und Hieb mit Fauststoß je 8-mal je Seite sauber im Takt",
-      "exercises": [],
-      "regress": {},
-      "beast": ""
-    },
-    {
       "id": "schwert_bind",
       "group": "schwert",
       "name": "Bindearbeit",
@@ -456,6 +438,24 @@
       "group": "schwert",
       "name": "Drehhau",
       "test": "10 Drehhau pro Seite in normalem Tempo, saubere Unterarmdrehung, Handgelenk gerade",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_meister",
+      "group": "schwert",
+      "name": "Meisterhiebe",
+      "test": "Krumphau und Schielhau je 12 pro Seite langsam: gebogene Handgelenklinie im Krumphau, im Schielhau die Spitze auf die Mitte gerichtet",
+      "exercises": [],
+      "regress": {},
+      "beast": ""
+    },
+    {
+      "id": "schwert_faust",
+      "group": "schwert",
+      "name": "Klinge & Faust",
+      "test": "Wechselhau-Kombination (Steigen → Kopfwechsel → Zornhau) 5-mal je Seite am Stück ohne Stocken; Doppelstoß und Hieb mit Fauststoß je 8-mal je Seite sauber im Takt",
       "exercises": [],
       "regress": {},
       "beast": ""

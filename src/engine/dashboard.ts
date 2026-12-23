@@ -13,6 +13,7 @@ import type { ResidualClock } from "./residual";
 import { deficitsOf, latestTest } from "./sharpen";
 import { liftStand, repStand } from "./fitness";
 import { maxStar, STAR_DIMS, starLevels, starLine } from "./stars";
+import { countsSword, SWORD_STARS, swordStarLine, swordStars } from "./swordstars";
 
 export interface StandRow extends BereichRow {
   /** Punkte 0–100 aus der letzten Testwoche; null ohne Test */
@@ -74,8 +75,9 @@ export function standOf(state: AppState, today: string, clocks?: ResidualClock[]
     if (row.def.id === "skill") {
       // Skill-Sterne (1.51): je Dimension, aus Log und Können-Häkchen
       const lv = starLevels(state);
-      row.live = STAR_DIMS.map((d) => starLine(d, lv[d]));
-      row.stars = { have: STAR_DIMS.reduce((a, d) => a + lv[d], 0), max: STAR_DIMS.reduce((a, d) => a + maxStar(d), 0) };
+      const sword = countsSword(state);
+      row.live = [...STAR_DIMS.map((d) => starLine(d, lv[d])), ...(sword ? [swordStarLine(state.user.skills)] : [])];
+      row.stars = { have: STAR_DIMS.reduce((a, d) => a + lv[d], sword ? swordStars(state.user.skills) : 0), max: STAR_DIMS.reduce((a, d) => a + maxStar(d), sword ? SWORD_STARS.length : 0) };
     }
     if (row.def.id === "ke" && reps.length) {
       const sc = reps.map((x) => x.norm).filter((n) => n && !n.noScore).map((n) => n!.score);

@@ -1,5 +1,5 @@
 {
-  "_info": "Kurzschwert-Modul (seit 1.75 das einzige Waffen-Modul; Langschwert und Stab sind darin aufgegangen). Namen der Hiebe nach der deutschen Fechttradition; der Drehhau (Hieb mit Unterarmdrehung) ist eine eigene Form ohne historisches Vorbild, der historische Wechselhau (von unten steigend, dann von oben auf die andere Seite) steht im Klingentanz. Aktiv, wenn das Equipment-Profil des Tages ein Schwert hat (Übungsschwert, Holzschwert oder Stock). Sonst greift der fallback-Slot der Rolle. rotation A = ungerade Blockwoche, B = gerade. Lernweg: \"levels\" sind die Stufen, jede braucht den Skill aus skills.json (Gruppe schwert) der Stufe davor; die erste ist offen. Die Stufe Klinge & Faust arbeitet die Off-Hand (Kreuzblock, Doppelstoß, Fauststoß) nach Lecküchners Messerfechten, wo die linke Hand das Ringen vorbereitet. Jede Stufe kann in \"echo\" eine verdichtete Fassung ihrer Übungen mitgeben (kurz, zum Einnorden): Vor dem Inhalt deiner Stufe laufen die Echos aller Stufen davor — erst die Hiebe-Basics, ab der Kombiformen-Stufe die Stich-Basics dazu. Varianten in \"leveled\" zeigen den Inhalt deiner Stufe statt eines festen Inhalts (der Orden bestimmt nur das Format). Ist die Variante selbst keine Stufe (z. B. lernweg), kommt ihr eigener Inhalt danach. Seit 1.75: Meisterhiebe (Krumphau, Schielhau) und Bindearbeit (Zorn-Ort, Langort, Winden, Abzug) aus dem Langschwert sind eigene Stufen, einhändig mit dem Kurzschwert; der Gleitschritt gehört zu den Hieben. atem (ehemals Stab): der Inhalt deiner Stufe in Zeitlupe, mit dem Atem getaktet, dazu Haltung, Klingenkreise und freies Fließen. stufe: nur der Inhalt deiner Stufe, ohne freies Üben (Slayer).",
+  "_info": "Kurzschwert-Modul (seit 1.75 das einzige Waffen-Modul; Langschwert und Stab sind darin aufgegangen). Namen der Hiebe nach der deutschen Fechttradition; der Drehhau (Hieb mit Unterarmdrehung) ist eine eigene Form ohne historisches Vorbild, der historische Wechselhau (von unten steigend, dann von oben auf die andere Seite) steht im Klingentanz. Aktiv, wenn das Equipment-Profil des Tages ein Schwert hat (Übungsschwert, Holzschwert oder Stock). Sonst greift der fallback-Slot der Rolle. rotation A = ungerade Blockwoche, B = gerade. Lernweg: \"levels\" sind die Stufen, jede braucht den Skill aus skills.json (Gruppe schwert) der Stufe davor; die erste ist offen. Die Stufe Klinge & Faust arbeitet die Off-Hand (Kreuzblock, Doppelstoß, Fauststoß) nach Lecküchners Messerfechten, wo die linke Hand das Ringen vorbereitet. Jede Stufe kann in \"echo\" eine verdichtete Fassung ihrer Übungen mitgeben (kurz, zum Einnorden): Vor dem Inhalt deiner Stufe laufen die Echos aller Stufen davor — erst die Hiebe-Basics, ab der Kombiformen-Stufe die Stich-Basics dazu. Varianten in \"leveled\" zeigen den Inhalt deiner Stufe statt eines festen Inhalts (der Orden bestimmt nur das Format). Ist die Variante selbst keine Stufe (z. B. lernweg), kommt ihr eigener Inhalt danach. Seit 1.75: Meisterhiebe (Krumphau, Schielhau) und Bindearbeit (Zorn-Ort, Langort, Winden, Abzug) aus dem Langschwert sind eigene Stufen, einhändig mit dem Kurzschwert; der Gleitschritt gehört zu den Hieben. atem (ehemals Stab): der Inhalt deiner Stufe in Zeitlupe, mit dem Atem getaktet, dazu Haltung, Klingenkreise und freies Fließen. stufe: nur der Inhalt deiner Stufe, ohne freies Üben (Slayer). Seit 2.4: Bindearbeit und Drehhau vor Meisterhieben und Klinge & Faust (Reihenfolge der Schwert-Sterne, swordstars.ts). stern: Skill-Karte, etwa sechs Minuten Inhalt deiner Stufe, wöchentlich reihum (Kensei).",
   "levels": [
     {
       "name": "Hiebe",
@@ -92,9 +92,30 @@
       "skill": "schwert_stiche"
     },
     {
+      "name": "Bindearbeit",
+      "variant": "bindung",
+      "skill": "schwert_kombi",
+      "echo": [
+        {
+          "id": "ls-b-zorn-ort",
+          "name": "Basics: Zorn-Ort",
+          "mode": "reps",
+          "value": 6,
+          "sides": true,
+          "note": "ruhig · einnorden",
+          "desc": "Kurz und sauber: Zornhau, der oben in den Stich übergeht – Hieb und Stich eine Bewegung."
+        }
+      ]
+    },
+    {
+      "name": "Drehhau",
+      "variant": "drehhau",
+      "skill": "schwert_bind"
+    },
+    {
       "name": "Meisterhiebe",
       "variant": "meisterhiebe",
-      "skill": "schwert_kombi",
+      "skill": "schwert_wechsel",
       "echo": [
         {
           "id": "ls-b-krumphau",
@@ -151,30 +172,9 @@
       ]
     },
     {
-      "name": "Bindearbeit",
-      "variant": "bindung",
-      "skill": "schwert_faust",
-      "echo": [
-        {
-          "id": "ls-b-zorn-ort",
-          "name": "Basics: Zorn-Ort",
-          "mode": "reps",
-          "value": 6,
-          "sides": true,
-          "note": "ruhig · einnorden",
-          "desc": "Kurz und sauber: Zornhau, der oben in den Stich übergeht – Hieb und Stich eine Bewegung."
-        }
-      ]
-    },
-    {
-      "name": "Drehhau",
-      "variant": "drehhau",
-      "skill": "schwert_bind"
-    },
-    {
       "name": "Klingentanz",
       "variant": "klingentanz",
-      "skill": "schwert_wechsel"
+      "skill": "schwert_faust"
     },
     {
       "name": "Doppelmesser",
@@ -192,7 +192,8 @@
     "drehhau",
     "lernweg",
     "atem",
-    "stufe"
+    "stufe",
+    "stern"
   ],
   "variants": {
     "einzelmesser": [
@@ -744,6 +745,7 @@
         "desc": "Fünf Minuten freies Fließen mit dem Kurzschwert: alles aus deiner Stufe, ohne Plan, ohne Zählen – der Atem führt, die Klinge folgt. Wer den Takt verliert, steht still und atmet, bis die Klinge von selbst weitergeht."
       }
     ],
-    "stufe": []
+    "stufe": [],
+    "stern": []
   }
 }

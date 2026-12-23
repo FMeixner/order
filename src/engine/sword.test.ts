@@ -58,22 +58,19 @@ describe("Schwert-Lernweg", () => {
     expect(t).toContain("15 gültige");
     expect(t).toContain("beendet den Versuch");
   });
-  it("Meisterhiebe nach den Kombiformen, dann Klinge & Faust, Bindearbeit, Drehhau (1.75)", () => {
-    expect(swordNext(["schwert_hiebe", "schwert_stiche"])?.level).toBe("Meisterhiebe");
+  it("Bindearbeit und Drehhau nach den Kombiformen, dann Meisterhiebe, Klinge & Faust (2.4)", () => {
+    expect(swordNext(["schwert_hiebe", "schwert_stiche"])?.level).toBe("Bindearbeit");
     const k = ["schwert_hiebe", "schwert_stiche", "schwert_kombi"];
-    expect(ids("lernweg", k)).toEqual([...echo(3), ...DM_VARIANTS.meisterhiebe, ...DM_VARIANTS.lernweg].map((d) => d.id));
-    expect(ids("lernweg", k)).toContain("ls-krumphau");
-    const f = [...k, "schwert_meister"];
-    expect(ids("lernweg", f)).toEqual([...echo(4), ...DM_VARIANTS.klinge_faust, ...DM_VARIANTS.lernweg].map((d) => d.id));
-    expect(ids("lernweg", f)).toContain("md-doppelstoß");
+    expect(ids("lernweg", k)).toEqual([...echo(3), ...DM_VARIANTS.bindung, ...DM_VARIANTS.lernweg].map((d) => d.id));
+    expect(ids("lernweg", k)).toContain("md-winden");
+    const b = [...k, "schwert_bind"], m = [...b, "schwert_wechsel"], f = [...m, "schwert_meister"];
+    expect(ids("lernweg", b)).toContain("md-drehhau");
+    expect(ids("lernweg", b)).not.toContain("ls-krumphau");
+    expect(ids("lernweg", m)).toEqual([...echo(5), ...DM_VARIANTS.meisterhiebe, ...DM_VARIANTS.lernweg].map((d) => d.id));
+    expect(ids("lernweg", f)).toEqual([...echo(6), ...DM_VARIANTS.klinge_faust, ...DM_VARIANTS.lernweg].map((d) => d.id));
     expect(einn(f)?.desc).toMatch(/Krumphau/);
-    expect(ids("lernweg", [...f, "schwert_faust"])).toContain("ls-zorn-ort");
-    expect(ids("lernweg", [...f, "schwert_faust"])).toContain("md-winden");
-    // der Drehhau liegt hinter der Bindearbeit
-    expect(ids("lernweg", [...f, "schwert_faust", "schwert_bind"])).toContain("md-drehhau");
-    expect(ids("lernweg", [...f, "schwert_faust"])).not.toContain("md-drehhau");
   });
-  it("Klingentanz nach dem Drehhau, Heaven Six auf der letzten Stufe", () => {
+  it("Klingentanz nach Klinge & Faust, Heaven Six auf der letzten Stufe", () => {
     const t = ["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_meister", "schwert_faust", "schwert_bind", "schwert_wechsel"];
     expect(ids("lernweg", t)).toEqual([...echo(7), ...DM_VARIANTS.klingentanz, ...DM_VARIANTS.lernweg].map((d) => d.id));
     expect(swordNext(t)?.level).toBe("Doppelmesser");

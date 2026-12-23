@@ -5,6 +5,7 @@
   "tagline": "Körper wie Klinge.",
   "description": "Muskelaufbau aus Körperbeherrschung: vier Tage Drücken, Beine und Rumpf, Ziehen und Ganzkörper, jeder beginnt mit lockeren Hieben als Warm-up und frisch mit der Skill-Leiter des Tages. Danach Hypertrophie nahe am Versagen, zu vier Fünfteln an Ringen, Stange und Boden; Gewichte nur dort, wo der Körper allein schlecht skaliert – Beine, Hüftstrecker, kleine Muskeln (Schoenfeld et al., 2017). Der Ganzkörper-Tag übt die schwächste Skill-Dimension und endet mit einem mechanischen Dropsatz für die Beine.",
   "goals": {"primary": "hypertrophy", "secondary": ["skill", "strength"]},
+  "sword_star": true,
   "class": {"primary": "muskel", "secondary": "skill"},
   "nutrition": "surplus",
   "load_fit": "medium",

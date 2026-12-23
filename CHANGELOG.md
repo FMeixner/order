@@ -2,6 +2,20 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.4.0] (2026-12-23)
+
+### Neu
+- **Schwert als fünfter Sternbereich:** ★ Hiebe, ★★ Stiche und Kombiformen, ★★★ Bindearbeit und Drehhau, ★★★★ Meisterhiebe sowie Klinge & Faust, ★★★★★ Klingentanz und Grundflechte. Jeder Stern braucht die Technik und danach dieselben Hiebe sauber auf Ansage.
+- **Zweite Skill-Karte in Kensei:** einmal pro Woche etwa acht Minuten Schwert, erst deine Stufe, dann die Ansage. Sie ersetzt den einzelnen Ansage-Drill. An diesem Tag entfällt das Schwert-Warm-up, am anderen Schwerttag bleibt es.
+
+### Geändert
+- **Lernweg des Schwerts:** Bindearbeit und Drehhau kommen jetzt vor Meisterhieben und Klinge & Faust. Deine Häkchen bleiben. Hast du die Meisterhiebe schon abgehakt, übst du erst Bindearbeit und Drehhau, danach zählen sie sofort.
+
+### Behoben
+- Der Ansage-Drill „Klinge“ rief ab den Meisterhieben die Hiebe der falschen Stufe. Er folgt jetzt dem Lernweg, mit eigenen Ansagen für Bindearbeit, Meisterhiebe und Klingentanz.
+
+Gilt in der laufenden Phase sofort, erledigte Einheiten bleiben stehen.
+
 ## [2.3.0] (2026-12-23)
 
 ### Neu

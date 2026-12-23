@@ -1213,13 +1213,16 @@ export function limitKenseiSwordPrep(f: Focus, days: { role: string; eligible: b
   for (const d of days) occurrences.set(d.role, (occurrences.get(d.role) ?? 0) + 1);
   const ok = new Set(days.filter((d) => d.eligible && d.sword !== false && (occurrences.get(d.role) ?? 0) === 1
     && f.roles[d.role]?.warmup?.includes("kensei_sword")).map((d) => d.role));
-  let chosen = KENSEI_SWORD_ORDER.filter((rk) => ok.has(rk)).slice(0, 2);
-  if (chosen.length < KENSEI_SWORD_MIN) chosen = [];
+  // Skill-Karte Schwert (2.4): Sie zählt als einer der beiden Termine und ersetzt an ihrem Tag das Schwert-Warm-up
+  const star = days.map((d) => d.role).find((rk) => f.roles[rk]?.blocks.some((b) => b.type === "module" && b.variant === "stern"));
+  const min = star ? KENSEI_SWORD_MIN - 1 : KENSEI_SWORD_MIN;
+  let chosen = KENSEI_SWORD_ORDER.filter((rk) => ok.has(rk) && rk !== star).slice(0, min);
+  if (chosen.length < min) chosen = [];
   const roles = { ...f.roles };
   let changed = false;
   for (const [rk, role] of Object.entries(f.roles)) {
     if (!role.warmup?.includes("kensei_sword") || chosen.includes(rk)) continue;
-    roles[rk] = { ...role, warmup: role.warmup.map((l) => (l === "kensei_sword" ? "kensei_steps" : l)) };
+    roles[rk] = rk === star ? { ...role, warmup: role.warmup.filter((l) => l !== "kensei_sword") } : { ...role, warmup: role.warmup.map((l) => (l === "kensei_sword" ? "kensei_steps" : l)) };
     changed = true;
   }
   return changed ? { ...f, roles } : f;
@@ -1281,8 +1284,22 @@ export function pathNext(m: WeaponModule, skills: string[] | null | undefined): 
   return sk ? { level: next.name, test: sk.test, skill: sk.id } : null;
 }
 /** Übungen einer Waffen-Variante: Varianten des Lernwegs zeigen den Inhalt deiner Stufe, davor die verdichteten Echos aller Stufen davor (kurz, zum Einnorden) */
-export function pathList(m: WeaponModule, variant: string, skills: string[] | null | undefined): Drill[] {
+/** Skill-Karte Schwert (2.4): Inhalt der aktuellen Stufe in Päckchen von etwa fünf bis sechs Minuten, jede Woche das nächste */
+export const STERN_CAP = 390;
+/** Alles, was für die nächste Stufe sitzen muss (ohne die langen Bahnen und die Zornhau-Leiter) */
+export const sternContent = (skills: string[] | null | undefined): Drill[] => (PATHS.sword.variants[PATHS.sword.levels[pathLevel("sword", skills)].variant] ?? []).filter((d) => !/bahn$/.test(d.id)).map(({ rotation: _r, weekly_step: _w, max: _m, ...d }) => d).filter((d) => { const v = drillView(d, 1); return drillSeconds(v, v.groups) <= STERN_CAP; });
+function sternDrills(skills: string[] | null | undefined, week: number): Drill[] {
+  const packs: Drill[][] = []; let sec = Infinity;
+  for (const d of sternContent(skills)) {
+    const v = drillView(d, 1), s = drillSeconds(v, v.groups);
+    if (sec + s > STERN_CAP) { packs.push([]); sec = 0; }
+    packs[packs.length - 1].push(d); sec += s;
+  }
+  return packs.length ? packs[(week - 1) % packs.length] : [];
+}
+export function pathList(m: WeaponModule, variant: string, skills: string[] | null | undefined, week = 1): Drill[] {
   const p = PATHS[m];
+  if (m === "sword" && variant === "stern") return sternDrills(skills, week);
   if (!p.leveled.includes(variant)) return p.variants[variant] ?? [];
   const own = p.levels.some((l) => l.variant === variant) ? [] : p.variants[variant] ?? [];
   const lv = pathLevel(m, skills);
@@ -1397,7 +1414,7 @@ export function runFormat(pool: string, week: number): { id: string; f: RunForma
 }
 export function moduleDrills(variant: string, user: UserProfile, week: number, module: WeaponModule | "flow" | "sharpen" | "run" = "sword"): DrillView[] {
   if (module === "run") return (runFormat(variant, week)?.f.steps ?? []).map((d) => drillView(d, week));
-  const list = module === "flow" ? FLOWS[variant]?.drills ?? [] : module === "sharpen" ? SHARPEN[variant]?.drills ?? [] : pathList(module, variant, user.skills);
+  const list = module === "flow" ? FLOWS[variant]?.drills ?? [] : module === "sharpen" ? SHARPEN[variant]?.drills ?? [] : pathList(module, variant, user.skills, week);
   return list.filter((d) => !d.rotation || d.rotation === (isAWeek(week) ? "A" : "B")).map((d) => drillView(d, week));
 }
 

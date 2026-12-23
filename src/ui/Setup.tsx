@@ -12,6 +12,7 @@ import { RatioList } from "./RatioList";
 import { WeekCard } from "./WeekCard";
 import { blockFocus, isoDate } from "../engine/plan";
 import { critKey, critMet, critText, loggedMet, pathOf, STAR_DIMS, STARS, starLevels, starLine, starLog } from "../engine/stars";
+import { callSkill, countsSword, SWORD_STARS, swordStarLine, swordStars } from "../engine/swordstars";
 
 type Update = (fn: (s: AppState) => AppState) => void;
 
@@ -20,7 +21,7 @@ export function SkillEditor({ user, onChange }: { user: UserProfile; onChange: (
   const toggle = (id: string, on: boolean) => {
     const next = new Set(have);
     if (on) next.add(id); else next.delete(id);
-    onChange({ ...user, skills: SKILLS.skills.map((x) => x.id).filter((x) => next.has(x)) });
+    onChange({ ...user, skills: [...SKILLS.skills.map((x) => x.id).filter((x) => next.has(x)), ...[...next].filter((x) => !SKILLS.skills.some((k) => k.id === x))] });
   };
   return (
     <div className="stack">
@@ -47,7 +48,7 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
   const ticks = new Set(state.user.skills ?? []);
   // 1.75: nur noch das Kurzschwert. Langschwert und Stab erscheinen nur, solange eine Phase noch die alte Fassung ihres Ordens trägt
   const legacy = (m: string) => state.plan.some((b) => JSON.stringify(blockFocus(b)?.roles ?? {}).includes(`"module":"${m}"`));
-  const weapons = SKILLS.groups.filter((g) => g.id === "schwert" || (g.id === "langschwert" && legacy("longsword")) || (g.id === "stab" && legacy("stab")));
+  const weapons = SKILLS.groups.filter((g) => (g.id === "langschwert" && legacy("longsword")) || (g.id === "stab" && legacy("stab")));
   const have = new Set(state.user.skills ?? []);
   const toggle = (id: string, on: boolean) => update((st) => { const next = new Set(st.user.skills ?? []); if (on) next.add(id); else next.delete(id); return { ...st, user: { ...st.user, skills: [...next] } }; });
   return (
@@ -79,6 +80,23 @@ function StarView({ state, update }: { state: AppState; update: Update }) {
           </div>
         </details>
       ))}
+      <details className="skill-group">
+        <summary className="block-label teal">{swordStarLine(state.user.skills)}</summary>
+        <div className="stack small" style={{ marginTop: 6 }}>
+          <div className="muted">Jeder Stern braucht die Technik und danach dieselben Hiebe sauber auf Ansage.</div>
+          {SWORD_STARS.map((ids, i) => (
+            <div key={i}>
+              <div><b>{"★".repeat(i + 1)}</b>{i + 1 <= swordStars(state.user.skills) ? <span className="muted"> · erreicht</span> : null}</div>
+              {[...SKILLS.skills.filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, name: x.name, text: x.test })), { id: callSkill(i + 1), name: "Auf Ansage", text: "Ansage-Drill mit diesen Hieben, alle sauber" }].map((c) => (
+                <label key={c.id} className="check skill-row" style={{ marginLeft: 12, marginTop: 8 }}>
+                  <input type="checkbox" checked={have.has(c.id)} onChange={(e) => toggle(c.id, e.target.checked)} />
+                  <span><strong>{c.name}</strong><span className="muted"> · {c.text}</span></span>
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      </details>
       {weapons.map((g) => (
         <div key={g.id} className="stack skill-group">
           <div className="block-label teal">{g.name}{g.id !== "schwert" ? " (alte Fassung, bis „Übernehmen“)" : ""}</div>
@@ -160,7 +178,7 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
         <p className="muted small">Hell ist draußen in der Sonne besser lesbar. Automatisch folgt der Einstellung des Handys.</p>
       </Collapse>
       <NarrativeSettings state={state} update={update} />
-      <Collapse title="Können" meta={state.user.skills == null ? "kein Skillcheck" : (() => { const lv = starLevels(state); return `${STAR_DIMS.reduce((x, d) => x + lv[d], 0)} Sterne`; })()}>
+      <Collapse title="Können" meta={state.user.skills == null ? "kein Skillcheck" : (() => { const lv = starLevels(state); return `${STAR_DIMS.reduce((x, d) => x + lv[d], countsSword(state) ? swordStars(state.user.skills) : 0)} Sterne`; })()}>
         {state.user.skills == null
           ? <div className="stack"><p className="muted small">Noch kein Skillcheck: Alle Übungen und Bestien sind offen, auch Muscle-Ups und Pistol Squats.</p><button className="btn" onClick={() => update((st) => ({ ...st, user: { ...st.user, skills: [] } }))}>Skillcheck machen</button></div>
           : <StarView state={state} update={update} />}

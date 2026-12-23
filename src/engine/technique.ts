@@ -30,14 +30,15 @@ export const perfectRun = (state: Pick<AppState, "tech">, key: string) => {
   return t?.r === "perfekt" ? t.n ?? 1 : 0;
 };
 
-/** Alle Hiebe eines Waffenblocks heute perfekt und jeweils zum zweiten Mal in Folge? */
-export function blockReady(state: Pick<AppState, "tech">, keys: string[], date: string): boolean {
-  return keys.length > 0 && keys.every((k) => state.tech?.[k]?.date === date && perfectRun(state, k) >= PERFECT_RUN);
+/** Alle Hiebe eines Waffenblocks heute perfekt und jeweils zum zweiten Mal in Folge?
+    `all` (2.4): Zeigt die Karte nur einen Teil der Stufe (Skill-Karte Schwert), müssen auch die übrigen Übungen zuletzt zweimal perfekt gewesen sein */
+export function blockReady(state: Pick<AppState, "tech">, keys: string[], date: string, all: string[] = []): boolean {
+  return keys.length > 0 && all.every((k) => perfectRun(state, k) >= PERFECT_RUN) && keys.every((k) => state.tech?.[k]?.date === date && perfectRun(state, k) >= PERFECT_RUN);
 }
 
 /** Beim Abschließen: Skills der nächsten Stufe für jeden Waffenblock, der bereit ist */
-export function levelUps(state: Pick<AppState, "tech">, blocks: { module: WeaponModule; keys: string[]; next: string | null }[], date: string): string[] {
-  return blocks.filter((b) => b.next && blockReady(state, b.keys, date)).map((b) => b.next!);
+export function levelUps(state: Pick<AppState, "tech">, blocks: { module: WeaponModule; keys: string[]; next: string | null; all?: string[] }[], date: string): string[] {
+  return blocks.filter((b) => b.next && blockReady(state, b.keys, date, b.all)).map((b) => b.next!);
 }
 
 /** Skill-Übungen, deren letzte Bewertung (aus einer früheren Einheit) „unsauber“ war: Namen, wie sie im Slot stehen */

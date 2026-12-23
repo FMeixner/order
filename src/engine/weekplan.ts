@@ -521,7 +521,7 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
 
 /** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
     Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
-export const WEEK_RULES = 5;
+export const WEEK_RULES = 6;
 /** Lief die Einheit nach einem älteren Stand: andere Rechnung oder andere Ordensfassung (vor „Übernehmen“)? */
 /** Supersets haben immer gleich viele Sätze je Übung (2.0.4, Friedrich): letzte Stelle vor der Anzeige, der kleinere Partner zieht nach */
 function equalSets(f: Focus): Focus {

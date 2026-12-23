@@ -120,11 +120,11 @@ describe("Waffen zusammengelegt (1.75)", () => {
     const { migrate } = await import("./store");
     const { pathLevel } = await import("./engine/plan");
     const old = { user: { skills: ["schwert_hiebe", "schwert_stiche", "schwert_kombi", "schwert_faust", "langschwert_hiebe"] } };
-    const before = 4; // alter Weg: Hiebe, Stiche, Kombi, Klinge & Faust → Stufe Drehhau (Index 4)
+    const drehhau = 4; // vor 1.75 Stufe Drehhau, seit 2.4 wieder an dieser Stelle
     const s = migrate(old);
     expect(s.weaponMerge).toBe(true);
     expect(s.user.skills).toEqual(expect.arrayContaining(["schwert_meister", "schwert_bind"]));
-    expect(pathLevel("sword", s.user.skills)).toBe(before + 2); // gleiche Stufe (Drehhau) im neuen Weg
+    expect(pathLevel("sword", s.user.skills)).toBe(drehhau);
     const ls = migrate({ user: { skills: ["schwert_hiebe", "langschwert_hiebe", "langschwert_meister", "langschwert_ort"] } });
     expect(ls.user.skills).toEqual(expect.arrayContaining(["schwert_meister", "schwert_bind"]));
     // einmalig: wer danach Kombiformen schafft, muss die Meisterhiebe selbst lernen

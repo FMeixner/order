@@ -9,7 +9,8 @@
    normales Training, ist nicht direkt belegt: Die App nennt es „Entscheiden unter Zeitdruck“. */
 import { CALLS } from "../data";
 import type { Block, CallVariant, EquipmentProfile, SpeedDomain, UserProfile } from "../types";
-import { pathLevel } from "./plan";
+import { pathLevel, PATHS } from "./plan";
+import { openCall, SWORD_STARS } from "./swordstars";
 
 export interface SpeedCallInfo {
   mode: "sword" | "direction";
@@ -31,6 +32,8 @@ export interface CallView {
   levelName: string;
   /** Ansagen mit Gewicht: neueste Stufe doppelt */
   pool: string[];
+  /** Schwert-Stern, dem noch der Nachweis auf Ansage fehlt (2.4) */
+  star?: number;
   /** ersetzt, weil am Ort kein Schwert oder Stock */
   replaced?: string;
 }
@@ -55,12 +58,18 @@ export function callView(b: Extract<Block, { type: "module" }>, user: UserProfil
     variant = def.fallback;
     def = CALLS[variant];
   }
-  const level = callLevel(def, user, week);
-  const pool = def.levels.slice(0, level + 1).flatMap((l, j) => (j === level && level > 0 ? [...l.cues, ...l.cues] : l.cues));
+  const reached = callLevel(def, user, week);
+  // Fehlt einem Stern noch die Ansage, kommen seine Hiebe doppelt so oft, sonst die der neuesten Stufe
+  const star = variant === "klinge" ? openCall(user.skills) : null;
+  const starLevel = star ? new Set(SWORD_STARS[star - 1].map((k) => PATHS.sword.levels.findIndex((l) => l.skill === k) - 1)) : null;
+  const upTo = starLevel ? Math.max(...starLevel) : reached;
+  // Stufen ohne eigene Ansage (Doppelmesser, Wanderflechte) rufen die letzte Stufe mit Ansagen
+  const level = def.levels.slice(0, upTo + 1).reduce((a, l, j) => (l.cues.length ? j : a), 0);
+  const pool = def.levels.slice(0, level + 1).flatMap((l, j) => ((starLevel ? starLevel.has(j) : j === level && level > 0) ? [...l.cues, ...l.cues] : l.cues));
   let rounds = def.rounds;
   if (opts.short || b.short) rounds = Math.max(2, Math.ceil(rounds / 2));
   if (opts.deload) rounds = Math.max(2, rounds - 1);
-  return { variant, def, rounds, level, levelName: def.levels[level].name, pool, replaced, gap: def.gap };
+  return { variant, def, rounds, level, levelName: def.levels[level].name, pool, replaced, gap: def.gap, ...(star ? { star } : {}) };
 }
 
 /** Sekunden des Blocks: Runden mit Pausen dazwischen, plus Einrichten */

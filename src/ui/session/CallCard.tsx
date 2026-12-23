@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Feedback, Session } from "../../types";
 import { nextCue, nextGap, type CallView } from "../../engine/call";
+import { answerCall, callAnswer } from "../../engine/swordstars";
 import { saveSpeedRoundFeedback } from "../../engine/speed";
 import { SPEED_PACE_LABEL } from "../../engine/speedProtocol";
 import { Check, Collapse, Seg } from "../common";
@@ -143,6 +144,13 @@ export function CallCard({ call, ctx, session, mut }: { call: CallView; ctx: Ses
         </div>
       )}
       {phase === "done" && <div className="note small">Alle Runden geschafft.</div>}
+      {call.star && doneCount >= rounds && (
+        <div className="stack tight small">
+          <strong>Alle Hiebe sauber auf Ansage?</strong>
+          <Seg value={callAnswer(ctx.state, call.star, ctx.date)} options={[{ value: "ja", label: "Ja" }, { value: "nein", label: "Nein" }]} onChange={(v) => ctx.update((st) => answerCall(st, call.star!, v === "ja", ctx.date))} />
+          <span className="muted">{callAnswer(ctx.state, call.star, ctx.date) === "ja" ? `Mit dem Abschließen der Einheit hast du Schwert ${"★".repeat(call.star)}.` : `Letzter Nachweis für Schwert ${"★".repeat(call.star)}.`}</span>
+        </div>
+      )}
       <div className="row wrap">
         {phase === "work" || phase === "rest"
           ? <button className="btn small" onClick={stop}>Stopp</button>

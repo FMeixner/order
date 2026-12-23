@@ -393,6 +393,34 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
   expect(st.sessions.some((s) => s.drills?.["ca:schritte"]?.[0])).toBe(true);
 });
 
+test("Skill-Karte Schwert in Kensei: Stufe und Ansage, Ja gibt beim Abschließen den Stern (2.4)", async ({ page }) => {
+  const st = fixture("kensei");
+  st.equipment = st.equipment.map((e) => ({ ...e, has: { ...e.has, sword: true } }));
+  st.schedule = { Mo: "g", Di: "g", Do: "g", Fr: "g" };
+  st.user = { ...st.user, skills: ["schwert_hiebe"] };
+  await seed(page, st);
+  await page.goto("./");
+  await page.locator(".day-btn").nth(3).click();
+  await expect(page.getByText("Skill · Schwert ☆☆☆☆☆")).toBeVisible();
+  await expect(page.getByText("Oberstich", { exact: true }).first()).toBeVisible();
+  const card = page.locator(".collapse").filter({ hasText: "Ansage: Klinge" }).last();
+  await card.locator(".collapse-head").click();
+  await expect(card.getByText("Alle Hiebe sauber auf Ansage?")).toHaveCount(0);
+  await card.getByRole("button", { name: "Runde 1" }).click();
+  await card.getByRole("button", { name: "Runde 2" }).click();
+  await card.getByRole("radio", { name: "Ja" }).click();
+  await expect(card.getByText("hast du Schwert ★")).toBeVisible();
+  await expect(page.getByText("1/3", { exact: true })).toBeVisible();
+  expect((await stored(page)).user.skills).toEqual(["schwert_hiebe"]);
+  await page.getByRole("button", { name: /abschließen/i }).last().click();
+  await expect.poll(async () => (await stored(page)).user.skills).toContain("schwert_ruf_1");
+  await expect(page.getByText("Skill · Schwert ★☆☆☆☆")).toBeVisible();
+  await page.getByRole("button", { name: /Setup|Einstellungen/ }).first().click();
+  await page.getByText("Können", { exact: true }).first().click();
+  await page.getByText("Schwert ★☆☆☆☆").click();
+  await expect(page.getByRole("checkbox", { name: /Auf Ansage/ }).first()).toBeChecked();
+});
+
 test("Stand: Jahresnetz oben, darunter Leistung gegen Normen, Verlauf eine Ebene; Setup liegt oben rechts (1.94)", async ({ page }) => {
   await seed(page);
   await page.goto("./");
