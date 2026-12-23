@@ -1,7 +1,7 @@
 /* Deine Woche: je Wochentag Ort, gemerkte Anpassung und Einheit. In der Ordensübergabe auch den nächsten Orden vorplanen. */
 import { useState } from "react";
 import { blockWeeks, defaultRoles, focusName, fmtDate, freezeStartedWeek, rolesFor, scheduleFor, trainingDays, weekFrozen, weekInBlock } from "../engine/plan";
-import { focusFor } from "../engine/weekplan";
+import { focusForCached } from "../engine/weekplan";
 import { dayTargetOf, setDayCount, setWeekPlace, snapshotWeekPlan, weekTransitionWindow } from "../engine/transition";
 import type { AppState, Block, PlanBlock, Role, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
@@ -27,7 +27,7 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
   // Angebrochene, eingefrorene Woche (1.88): Das Setup zeigt die neue Einteilung, die ab der nächsten Woche gilt
   const frozenNow = !!block && !!weekFrozen(state, block, week);
   const planWeek = frozenNow && block && week < blockWeeks(block) ? week + 1 : week;
-  const focus = block ? focusFor(state, block, planWeek) : null;
+  const focus = block ? focusForCached(state, block, planWeek) : null;
   const own = !!block?.schedule && Object.values(block.schedule).some(Boolean);
   const schedule = scheduleFor(state, block);
   const days = block ? trainingDays(state, block) : trainingDays(state);

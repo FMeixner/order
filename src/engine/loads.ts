@@ -131,11 +131,11 @@ export function parseWeightList(text: string, pairs = false): number[] {
     const m = part.match(/^([\d.]+)[-–]([\d.]+)(?:\/([\d.]+))?$/);
     if (m) {
       const a = parseFloat(m[1]), b = parseFloat(m[2]), s = m[3] ? parseFloat(m[3]) : 1;
-      if (s > 0 && b >= a && (b - a) / s <= 400) for (let w = a; w <= b + 1e-9; w = round(w + s)) out.add(round(w));
+      if (s > 0 && a > 0 && b <= 500 && b >= a && (b - a) / s <= 400) for (let w = a; w <= b + 1e-9; w = round(w + s)) out.add(round(w));
       continue;
     }
     const v = parseFloat(part);
-    if (!isNaN(v)) out.add(v);
+    if (v > 0 && v <= 500) out.add(v);
   }
   return [...out].sort((a, b) => a - b);
 }

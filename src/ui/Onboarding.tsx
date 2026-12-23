@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { EQUIPMENT_PRESETS, migrate } from "../store";
+import { EQUIPMENT_PRESETS, parseState } from "../store";
 import type { AppState } from "../types";
 import { WEEKDAYS } from "../types";
 import { Field } from "./common";
@@ -45,7 +45,7 @@ export function Onboarding({ state, update, replace, today }: { state: AppState;
             <input ref={file} type="file" accept="application/json,.json" hidden onChange={async (e) => {
               const f = e.target.files?.[0];
               if (!f) return;
-              try { const s = migrate(JSON.parse(await f.text())); replace({ ...s, onboarded: true }); } catch { alert("Die Datei konnte nicht gelesen werden."); }
+              try { const s = parseState(await f.text()); replace({ ...s, onboarded: true }); } catch { alert("Die Datei konnte nicht gelesen werden."); }
             }} />
           </div>
         </div>

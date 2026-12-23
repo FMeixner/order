@@ -45,4 +45,3 @@ export function OrderMark({ id }: { id: string }) {
   );
 }
 
-export const hasOrderMark = (id: string) => id in PATHS;

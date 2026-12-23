@@ -1,6 +1,7 @@
+import { NumInput } from "./NumInput";
 import { useRef, useState, useEffect } from "react";
 import { SKILLS } from "../data";
-import { exportState, migrate } from "../store";
+import { exportState, parseState } from "../store";
 import { AUTO_FILE, backupFile, canPickFile, chooseBackupFile, forgetBackupFile } from "../backup";
 import type { AppState, UserProfile } from "../types";
 import { Collapse, Field, Seg } from "./common";
@@ -102,6 +103,7 @@ export const LEVELS = [
 /** Trainingserfahrung und eigener Richtwert für Sätze pro Muskel */
 export function LevelFields({ user, onChange, withRange }: { user: UserProfile; onChange: (u: UserProfile) => void; withRange?: boolean }) {
   const lv = LEVELS.find((l) => l.value === user.level);
+  const sortRange = () => { const r = user.volumeRange; if (r && r[0] > r[1]) onChange({ ...user, volumeRange: [r[1], r[0]] }); };
   return (
     <div className="stack">
       <Field label="Trainingserfahrung" hint={lv ? `${lv.hint}. Einsteiger sehen weniger Fachliches, etwa keine Normvergleiche.` : "Steuert Richtwerte und wie viel Fachliches die App zeigt."}>
@@ -110,11 +112,11 @@ export function LevelFields({ user, onChange, withRange }: { user: UserProfile; 
       {withRange && (
         <Field label="Richtwert Sätze pro Muskel und Woche" hint={`Leer lassen für den Wert nach Erfahrung (${(lv ?? LEVELS[1]).range.join("–")}).`}>
           <div className="row">
-            <input type="number" inputMode="numeric" className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[0])} value={user.volumeRange?.[0] ?? ""}
-              onChange={(e) => { const a = parseInt(e.target.value); onChange({ ...user, volumeRange: isNaN(a) ? null : [a, user.volumeRange?.[1] ?? Math.max(a, (lv ?? LEVELS[1]).range[1])] }); }} aria-label="Richtwert von" />
+            <NumInput int min={1} max={40} className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[0])} value={user.volumeRange?.[0]} onCommit={sortRange}
+              onChange={(a) => { onChange({ ...user, volumeRange: a == null ? null : [a, user.volumeRange?.[1] ?? Math.max(a, (lv ?? LEVELS[1]).range[1])] }); }} aria-label="Richtwert von" />
             <span className="muted">bis</span>
-            <input type="number" inputMode="numeric" className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[1])} value={user.volumeRange?.[1] ?? ""}
-              onChange={(e) => { const b = parseInt(e.target.value); onChange({ ...user, volumeRange: isNaN(b) ? null : [user.volumeRange?.[0] ?? Math.min(b, (lv ?? LEVELS[1]).range[0]), b] }); }} aria-label="Richtwert bis" />
+            <NumInput int min={1} max={40} className="reps-in" placeholder={String((lv ?? LEVELS[1]).range[1])} value={user.volumeRange?.[1]} onCommit={sortRange}
+              onChange={(b) => { onChange({ ...user, volumeRange: b == null ? null : [user.volumeRange?.[0] ?? Math.min(b, (lv ?? LEVELS[1]).range[0]), b] }); }} aria-label="Richtwert bis" />
           </div>
         </Field>
       )}
@@ -127,8 +129,7 @@ export function NormFields({ user, onChange }: { user: UserProfile; onChange: (u
   return (
     <div className="row two">
       <Field label="Geburtsjahr" hint="Für den Vergleich mit Altersnormen">
-        <input type="number" inputMode="numeric" placeholder="z. B. 1990" value={user.birthYear ?? ""}
-          onChange={(e) => { const v = parseInt(e.target.value); onChange({ ...user, birthYear: isNaN(v) ? null : v }); }} />
+        <NumInput int min={1920} max={new Date().getFullYear()} placeholder="z. B. 1990" value={user.birthYear} onChange={(birthYear) => onChange({ ...user, birthYear })} />
       </Field>
       <Field label="Geschlecht" hint="Normen gibt es getrennt">
         <Seg value={(user.sex ?? "-") as "m" | "w" | "-"} options={[{ value: "-", label: "–" }, { value: "w", label: "weiblich" }, { value: "m", label: "männlich" }]}
@@ -177,7 +178,8 @@ export function Setup({ state, update, replace, restartOnboarding }: { state: Ap
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            try { replace(migrate(JSON.parse(await f.text()))); setMsg("Sicherung geladen."); } catch { setMsg("Die Datei konnte nicht gelesen werden."); }
+            try { replace(parseState(await f.text())); setMsg("Sicherung geladen."); } catch { setMsg("Die Datei konnte nicht gelesen werden."); }
+            e.target.value = ""; // dieselbe Datei noch einmal wählbar
           }} />
         </div>
         {msg && <div className="note">{msg}</div>}

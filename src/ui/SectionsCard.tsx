@@ -1,52 +1,15 @@
 import { useState } from "react";
 /* Lebensabschnitte (Name frei, − / + Wochen, Alltagslast) und Richtung des Jahres — Bausteine für den
    Jahres-Assistenten und das Onboarding. Geplant wird über planYear (engine/klammer.ts). */
-import { TRAIN_AXES, type TrainAxisId } from "../engine/balance";
-import type { AimPrio } from "../engine/klammer";
 import { fmtDate } from "../engine/plan";
-import { addSection, removeSection, resizeSection, sectionWeeks, semesterTemplate } from "../engine/sections";
-import type { Aim, DeficitWeights } from "../engine/sequence";
-import type { AppState, Load, Section } from "../types";
+import { addSection,removeSection,resizeSection,sectionWeeks,semesterTemplate } from "../engine/sections";
+import type { Aim,DeficitWeights } from "../engine/sequence";
+import type { AppState,Load,Section } from "../types";
 import { Seg } from "./common";
 
 const LOADS: { value: Load; label: string }[] = [{ value: "low", label: "niedrig" }, { value: "medium", label: "mittel" }, { value: "high", label: "hoch" }];
 
 export const yearAimOf = (state: AppState, deficits: DeficitWeights): Aim => (state.yearAim as Aim | undefined) ?? (deficits.length ? "deficits" : "allround");
-
-/** Richtung des Jahres als Auswahl (auch im Onboarding) */
-export function AimPicker({ value, deficits, onChange }: { value: Aim; deficits: DeficitWeights; onChange: (a: Aim) => void }) {
-  const opts: { value: Aim; label: string }[] = [{ value: "allround", label: "Allround" }, ...(deficits.length ? [{ value: "deficits" as Aim, label: "Defizite zuerst" }] : []), ...TRAIN_AXES.map((a) => ({ value: a.id as Aim, label: a.name }))];
-  return (
-    <div className="chips" role="radiogroup" aria-label="Richtung des Jahres">
-      {opts.map((o) => <button key={o.value} role="radio" aria-checked={value === o.value} className={value === o.value ? "on" : ""} onClick={() => onChange(o.value)}>{o.label}</button>)}
-    </div>
-  );
-}
-
-/** Mehrere Ziele mit Priorität (1.3): Antippen vergibt die nächste Nummer (1, 2, 3), noch einmal antippen nimmt das Ziel
-    heraus und rückt die übrigen auf. Ohne Ziel gilt der Modus: Allround oder Defizite zuerst. */
-export function AimsPicker({ aims, mode, deficits, onChange }: { aims: AimPrio[]; mode: "allround" | "deficits"; deficits: DeficitWeights; onChange: (aims: AimPrio[], mode: "allround" | "deficits") => void }) {
-  const toggle = (id: TrainAxisId) => {
-    const has = aims.find((a) => a.aim === id);
-    const rest = aims.filter((a) => a.aim !== id).sort((a, b) => a.prio - b.prio).map((a, i) => ({ ...a, prio: (i + 1) as 1 | 2 | 3 }));
-    if (has) onChange(rest, mode);
-    else if (aims.length < 3) onChange([...rest, { aim: id, prio: (rest.length + 1) as 1 | 2 | 3 }], mode);
-  };
-  return (
-    <div className="stack">
-      <div className="chips" role="radiogroup" aria-label="Modus ohne Ziel">
-        <button role="radio" aria-checked={!aims.length && mode === "allround"} className={!aims.length && mode === "allround" ? "on" : ""} onClick={() => onChange([], "allround")}>Allround</button>
-        {deficits.length > 0 && <button role="radio" aria-checked={!aims.length && mode === "deficits"} className={!aims.length && mode === "deficits" ? "on" : ""} onClick={() => onChange([], "deficits")}>Defizite zuerst</button>}
-      </div>
-      <div className="chips" role="group" aria-label="Ziele mit Priorität">
-        {TRAIN_AXES.map((a) => {
-          const p = aims.find((x) => x.aim === a.id)?.prio;
-          return <button key={a.id} role="checkbox" aria-checked={!!p} aria-label={p ? `${a.name}, Priorität ${p}` : a.name} className={p ? "on" : ""} onClick={() => toggle(a.id)} disabled={!p && aims.length >= 3}>{p && <span className="prio">{p}</span>}{a.name}</button>;
-        })}
-      </div>
-    </div>
-  );
-}
 
 /** Abschnitte bearbeiten (Liste mit Name, Wochen, Last) */
 export function SectionList({ sections, onChange, start, compact }: { sections: Section[]; onChange: (s: Section[]) => void; start: string; compact?: boolean }) {

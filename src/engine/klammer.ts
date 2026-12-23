@@ -460,9 +460,6 @@ export const FLAG_TEXT: Record<Flag, string> = {
   "kcal-goal": "Defizit gegen das Ziel des Ordens",
 };
 
-/** Achse → Klammer, die sie als Leitachse trägt (für Hinweise) */
-export const klammerForAxis = (a: AxisId): KlammerDef | undefined => KLAMMERN.find((k) => k.axes.includes(a));
-
 /** Warum ein Zeichen so geschnitten ist (für den Assistenten): wo es endet und warum es so viele Orden hat */
 export function whyCut(k: KlammerView, sections: Section[]): string {
   const next = addDays(k.end, 1);

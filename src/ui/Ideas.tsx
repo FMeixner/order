@@ -46,14 +46,3 @@ export function IdeasList({ ideas, onChange, defaultOpen, title = "Ideen für sp
   );
 }
 
-/** Hinweis in Testwoche und Assistent: offene Ideen, jetzt einplanen */
-export function IdeasWaiting({ ideas }: { ideas: Idea[] | undefined }) {
-  const open = (ideas ?? []).filter((i) => !i.done);
-  if (!open.length) return null;
-  return (
-    <div className="note small idea-wait">
-      <div><strong>{open.length === 1 ? "1 Idee wartet." : `${open.length} Ideen warten.`}</strong> Jetzt ist der Moment, sie einzuplanen.</div>
-      <ul>{open.map((x, i) => <li key={i}>{x.text}</li>)}</ul>
-    </div>
-  );
-}

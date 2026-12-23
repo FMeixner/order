@@ -1,33 +1,44 @@
-import { SwitchOrder } from "./ui/SwitchOrder";
 import { skillsToAdd } from "./engine/stars";
 import { fillKlammern, gymDaysOf } from "./engine/klammer";
-import { useEffect, useRef, useState } from "react";
-import { autoBackup } from "./backup";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { autoBackup, saveSnapshot } from "./backup";
 import { isoDate } from "./engine/plan";
 import { seasonOf } from "./engine/season";
 import { useAppState } from "./store";
 import { dropFutureTests } from "./engine/stack";
 import { applyTransitionDecision, pendingTransition } from "./engine/transition";
-import { Almanac } from "./ui/Almanac";
-import { Onboarding } from "./ui/Onboarding";
-import { PlanList } from "./ui/PlanEditor";
 import { yearAimOf } from "./ui/SectionsCard";
-import { YearWizard } from "./ui/YearWizard";
 import { addDays, freezePlan, setOrderNames, trainingDays } from "./engine/plan";
 import { deficitsBefore, deficitWeights } from "./engine/sharpen";
 import { residualClocks } from "./engine/residual";
 import { steerWeights } from "./engine/steer";
-import { Setup } from "./ui/Setup";
 import { TimerBar, TimerProvider } from "./ui/Timer";
 import { Today } from "./ui/Today";
 import { unlockAudio } from "./audio";
-import { Help } from "./ui/Help";
-import { Dashboard } from "./ui/Dashboard";
-import { YearNetCard } from "./ui/YearNet";
 import { TabIcon } from "./ui/Signs";
 import { Modal } from "./ui/common";
 import { TransitionDialog } from "./ui/TransitionDialog";
+import { useBack } from "./ui/back";
+import { useToday } from "./ui/useToday";
+import { BrokenData, Rescue, SaveWarning } from "./ui/Rescue";
 
+/* „Heute“ kommt sofort, alles andere erst bei Bedarf (2.1.1). Nach dem Start lädt `warm` den Rest im Leerlauf nach:
+   Reiter öffnen dann ohne Wartezeit, und nach einer neuen Version fehlt der offenen App keine Datei. */
+const load = {
+  Almanac: () => import("./ui/Almanac").then((m) => ({ default: m.Almanac })),
+  Onboarding: () => import("./ui/Onboarding").then((m) => ({ default: m.Onboarding })),
+  PlanList: () => import("./ui/PlanEditor").then((m) => ({ default: m.PlanList })),
+  YearWizard: () => import("./ui/YearWizard").then((m) => ({ default: m.YearWizard })),
+  Setup: () => import("./ui/Setup").then((m) => ({ default: m.Setup })),
+  Help: () => import("./ui/Help").then((m) => ({ default: m.Help })),
+  Dashboard: () => import("./ui/Dashboard").then((m) => ({ default: m.Dashboard })),
+  YearNetCard: () => import("./ui/YearNet").then((m) => ({ default: m.YearNetCard })),
+  SwitchOrder: () => import("./ui/SwitchOrder").then((m) => ({ default: m.SwitchOrder })),
+};
+const Almanac = lazy(load.Almanac), Onboarding = lazy(load.Onboarding), PlanList = lazy(load.PlanList), YearWizard = lazy(load.YearWizard),
+  Setup = lazy(load.Setup), Help = lazy(load.Help), Dashboard = lazy(load.Dashboard), YearNetCard = lazy(load.YearNetCard), SwitchOrder = lazy(load.SwitchOrder);
+const warm = () => { for (const [k, f] of Object.entries(load)) if (k !== "Onboarding") f().catch(() => undefined); };
+const Wait = () => <div className="muted small" role="status" style={{ padding: 16 }}>Lädt …</div>;
 type Tab = "heute" | "plan" | "stand" | "almanach" | "setup";
 const TABS: { k: Tab; l: string }[] = [
   { k: "heute", l: "Heute" }, { k: "plan", l: "Jahr" }, { k: "stand", l: "Stand" }, { k: "almanach", l: "Almanach" },
@@ -35,13 +46,15 @@ const TABS: { k: Tab; l: string }[] = [
 
 export default function App() {
   const [state, update, replace] = useAppState();
+  const today = useToday();
+  useEffect(() => { const id = setTimeout(warm, 1500); return () => clearTimeout(id); }, []);
   setOrderNames(state.user);
   useEffect(() => {
     const t = state.theme ?? "auto";
     if (t === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   }, [state.theme]);
   // Jahreszeit des Designs (1.69): Winter oder Sommer, Wechsel an der Ordensgrenze nahe Frühlings- und Herbstanfang
-  const season = seasonOf(state.plan, isoDate(new Date()));
+  const season = seasonOf(state.plan, today);
   useEffect(() => { document.documentElement.dataset.season = season; }, [season]);
   // Phasen ohne Fokus bekommen ihn aus der Hauptachse ihres Ordens (1.71.4)
   useEffect(() => { if (fillKlammern(state.plan)) update((s) => { const p = fillKlammern(s.plan); return p ? { ...s, plan: p } : s; }); }, [state.plan]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -54,26 +67,26 @@ export default function App() {
   const lastDone = useRef(doneCount);
   useEffect(() => {
     if (doneCount > lastDone.current) {
+      void saveSnapshot(state, today);
       autoBackup(state, isoDate(new Date())).then((r) => { if (r) update((s) => ({ ...s, lastBackup: isoDate(new Date()) })); });
     }
     lastDone.current = doneCount;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doneCount]);
   // Gestartete Phasen behalten den Stand ihres Ordens; spätere Änderungen an den Orden-Daten gelten erst nach „übernehmen“
-  const todayIso = isoDate(new Date());
   useEffect(() => {
-    if (freezePlan(state.plan, todayIso)) update((s) => ({ ...s, plan: freezePlan(s.plan, todayIso, s) ?? s.plan }));
-  }, [state.plan, todayIso, update]);
+    if (freezePlan(state.plan, today)) update((s) => ({ ...s, plan: freezePlan(s.plan, today, s) ?? s.plan }));
+  }, [state.plan, today, update]);
   // 1.53: keine Testwochen mehr — künftige Testwochen gehen an die Phase davor zurück
   useEffect(() => {
-    if (dropFutureTests(state.plan, todayIso)) update((s) => ({ ...s, plan: dropFutureTests(s.plan, todayIso) ?? s.plan }));
-  }, [state.plan, todayIso, update]);
+    if (dropFutureTests(state.plan, today)) update((s) => ({ ...s, plan: dropFutureTests(s.plan, today) ?? s.plan }));
+  }, [state.plan, today, update]);
   const [tab, setTab] = useState<Tab>("heute");
   const [help, setHelp] = useState(false);
   const [wizard, setWizard] = useState<number | null>(null);
   // Aus der Testwoche geöffnet: Assistent startet mit „Defizite zuerst“ und zeigt, was die Tests ergeben haben
   const [fromTest, setFromTest] = useState(false);
-  const today = isoDate(new Date());
+  useBack(tab !== "heute", () => setTab("heute"));
   const transition = pendingTransition(state, today);
   const [transitionDismissed, setTransitionDismissed] = useState<string | null>(null);
   // Allrounder: Defizite der letzten Testwoche für die Blockfolge
@@ -87,20 +100,22 @@ export default function App() {
   const steer = steerWeights(clocks);
 
   if (!state.onboarded) {
-    return <div className="app" onPointerDown={unlockAudio}><Onboarding state={state} update={update} replace={replace} today={today} /></div>;
+    return <div className="app" onPointerDown={unlockAudio}><SaveWarning /><BrokenData replace={replace} /><Suspense fallback={<Wait />}><Onboarding state={state} update={update} replace={replace} today={today} /></Suspense></div>;
   }
   return (
     <TimerProvider>
       <div className="app" onPointerDown={unlockAudio}>
         <header className="topbar">
-          <div className="brand">Order</div>
+          <h1 className="brand">Order</h1>
           <div className="topbar-right">
             {state.user.name && <div className="muted small">{state.user.name}</div>}
             <button className="help" onClick={() => setHelp(true)} aria-label="Anleitung">?</button>
             <button className={`help ${tab === "setup" ? "on" : ""}`} onClick={() => setTab(tab === "setup" ? "heute" : "setup")} aria-label="Setup" title="Setup"><TabIcon k="setup" /></button>
           </div>
         </header>
+        <SaveWarning />
         <main className="main">
+          <Rescue key={tab} part><Suspense fallback={<Wait />}>
           {tab === "heute" && <Today state={state} update={update} today={today} goPlan={() => setTab("plan")} onOptimize={() => { setFromTest(true); setWizard(0); }} deficitNames={deficitNames} transition={transition} onTransition={() => setTransitionDismissed(null)} />}
           {tab === "plan" && (
             <div className="stack">
@@ -130,6 +145,7 @@ export default function App() {
           {tab === "stand" && <Dashboard state={state} update={update} today={today} clocks={clocks} />}
           {tab === "almanach" && <Almanac state={state} update={update} today={today} />}
           {tab === "setup" && <Setup state={state} update={update} replace={replace} restartOnboarding={() => update((s) => ({ ...s, onboarded: false }))} />}
+          </Suspense></Rescue>
         </main>
         <TimerBar />
         {transition && transitionDismissed !== transition.key && (
@@ -141,7 +157,7 @@ export default function App() {
             setTransitionDismissed(transition.key);
           }} />
         )}
-        {help && <Modal title="How-to & FAQ" onClose={() => setHelp(false)} wide><Help /></Modal>}
+        {help && <Modal title="How-to & FAQ" onClose={() => setHelp(false)} wide><Suspense fallback={<Wait />}><Help /></Suspense></Modal>}
         <nav className="tabbar">
           {TABS.map((t) => <button key={t.k} className={tab === t.k ? "on" : ""} aria-current={tab === t.k ? "page" : undefined} onClick={() => setTab(t.k)}><TabIcon k={t.k} /><span>{t.l}</span></button>)}
         </nav>

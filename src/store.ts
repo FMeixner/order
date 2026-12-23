@@ -1,8 +1,8 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, SpeedDomain, SpeedMode, Weekday } from "./types";
 
-const KEY = "order:v1";
+export const KEY = "order:v1";
 
 export function uid(prefix = "id"): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-3)}`;
@@ -71,13 +71,18 @@ export function migrate(raw: unknown): AppState {
     for (const [id, t] of Object.entries(s.beastTimes)) bt[hx(id)] = [...(bt[hx(id)] ?? []), ...t];
     s.beastTimes = bt;
   }
-  s.sessions = (s.sessions ?? []).map((se) => ({
-    ...se,
+  // 2.1.1: beschädigte Listen und Einheiten reparieren, statt die ganze App daran scheitern zu lassen
+  const list = <T,>(x: T[] | undefined): T[] => (Array.isArray(x) ? x.filter((y) => !!y && typeof y === "object") : []);
+  s.plan = list(s.plan);
+  s.sessions = list(s.sessions).map((se) => ({
+    ...se, entries: se.entries ?? {}, drills: se.drills ?? {},
     ...(se.beast ? { beast: { ...se.beast, id: hx(se.beast.id) } } : {}),
     ...(se.beastParts ? { beastParts: se.beastParts.map((pt) => ({ ...pt, id: hx(pt.id) })) } : {}),
     ...(se.beastRuns ? { beastRuns: Object.fromEntries(Object.entries(se.beastRuns).map(([k, r]) => [k, { ...(r.beast ? { beast: { ...r.beast, id: hx(r.beast.id) } } : {}), ...(r.parts ? { parts: r.parts.map((pt) => ({ ...pt, id: hx(pt.id) })) } : {}) }])) } : {}),
   }));
-  s.equipment = s.equipment ?? [];
+  s.equipment = list(s.equipment).map((e) => ({ ...e, has: e.has ?? ({} as EquipmentProfile["has"]), dumbbells: e.dumbbells ?? [], kettlebells: e.kettlebells ?? [], vest: e.vest ?? [], bands: e.bands ?? [], barbell: e.barbell ?? null }));
+  s.schedule = s.schedule ?? {};
+  s.slots = s.slots ?? {};
   // 1.80: alte Sicherungen bekommen leere Ordenswechsel-Entscheidungen, vorhandene bleiben unverändert
   s.transitionDecisions = { ...(s.transitionDecisions ?? {}) };
   // 1.83: Speed-Zyklus migrationssicher ergänzen. Pro Kalenderwoche bleibt höchstens ein Abschluss erhalten.
@@ -236,22 +241,49 @@ function base_has(): EquipmentProfile["has"] {
   return { bar: false, rings: false, bench: false, rower: false, bike: false, box: false, sandbag: false, cable: false, machines: false, medball: false, sword: false, handles: false, dip: false, wheel: false, run: true, sprint: false, turns: false, rope: true };
 }
 
+/** Unlesbarer Stand (2.1.1): Er wird beiseitegelegt, nie überschrieben. Die App zeigt dann `BrokenData` in `Rescue.tsx`. */
+export const BROKEN_KEY = "order:v1:defekt";
+export function parseState(raw: string): AppState {
+  const x: unknown = JSON.parse(raw);
+  // Eine fremde JSON-Datei darf den eigenen Stand nicht durch einen leeren ersetzen
+  if (!x || typeof x !== "object" || Array.isArray(x) || !("plan" in x || "sessions" in x || "equipment" in x)) throw new Error("kein Order-Stand");
+  return migrate(x);
+}
 function load(): AppState {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? migrate(JSON.parse(raw)) : emptyState();
+    raw = localStorage.getItem(KEY);
+    return raw ? parseState(raw) : emptyState();
   } catch {
+    try { if (raw) localStorage.setItem(BROKEN_KEY, raw); } catch { /* Speicher voll oder gesperrt */ }
     return emptyState();
   }
 }
 
+/* Schlägt das Speichern fehl (Speicher voll, privater Modus), muss es sichtbar sein: Sonst trainiert man weiter und verliert alles. */
+let failed = false;
+const watchers = new Set<() => void>();
+const setFailed = (v: boolean) => { if (failed !== v) { failed = v; watchers.forEach((f) => f()); } };
+export const useSaveFailed = (): boolean => useSyncExternalStore((f) => { watchers.add(f); return () => watchers.delete(f); }, () => failed);
+
 export function useAppState(): [AppState, (fn: (s: AppState) => AppState) => void, (s: AppState) => void] {
   const [state, setState] = useState<AppState>(load);
   const first = useRef(true);
+  const adopted = useRef<AppState | null>(null);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* Speicher voll oder gesperrt */ }
+    if (state === adopted.current) return; // kam aus dem anderen Fenster, steht schon im Speicher
+    try { localStorage.setItem(KEY, JSON.stringify(state)); setFailed(false); } catch { setFailed(true); }
   }, [state]);
+  // Zwei Fenster (2.1.1): Der Stand des anderen Fensters gilt sofort auch hier, sonst überschriebe das nächste Tippen ihn
+  useEffect(() => {
+    const on = (e: StorageEvent) => {
+      if (e.key !== KEY || !e.newValue) return;
+      try { const s = parseState(e.newValue); adopted.current = s; setState(s); } catch { /* unlesbar: eigenen Stand behalten */ }
+    };
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
   const update = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(s)), []);
   const replace = useCallback((s: AppState) => setState(migrate(s)), []);
   return [state, update, replace];

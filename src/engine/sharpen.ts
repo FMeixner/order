@@ -3,26 +3,20 @@
    kein „Mehr vom Ordensziel“. Was früher ein Slot hielt, trägt der Sockel (cardiokeep, hardkeep, powerkeep, basekeep, skillkeep).
    Übergang: Eine Phase, die vor 1.99 begonnen hat, behält ihren von Hand gewählten Schwerpunkt bis zum Ende (`slotRuns`);
    gespeicherte Wahlen späterer Phasen werden ignoriert, nicht gelöscht. `applySlots` kann weg, sobald keine solche Phase mehr läuft. */
-import { DOMAINS, SHARPEN } from "../data";
-import type { AppState, Block, Focus, Goal, PlanBlock, SpeedDomain } from "../types";
+import { DOMAINS,SHARPEN } from "../data";
+import type { AppState,Block,Focus,PlanBlock,SpeedDomain } from "../types";
 import type { AxisId } from "./balance";
 import { estimateRole } from "./duration";
-import { blockFocus, dayRoleMap, rolesFor, placeOf } from "./plan";
+import { blockFocus,dayRoleMap,rolesFor,placeOf } from "./plan";
 import { WEEKDAYS } from "../types";
 import { evaluateBlock } from "./norms";
 import { isDeloaded } from "./deload";
 import { dayMods } from "./dayadj";
-import { speedDomainFor, speedWeekKey } from "./speed";
+import { speedDomainFor,speedWeekKey } from "./speed";
 
 export type DomainId = "speed" | "power" | "strength" | "ke" | "anaerob" | "aerob" | "skill" | "mobility";
 export interface Deficit { id: DomainId; name: string; score: number | null; kind: "norm" | "trend" | "estimate" }
 
-/** Welche Bereiche ein Ziel direkt trainiert */
-export const GOAL_DOMAINS: Record<Goal, DomainId[]> = {
-  speed: ["speed"], power: ["power"], strength: ["strength"], hypertrophy: ["strength"],
-  conditioning: ["ke", "anaerob"], fatloss: ["anaerob"], endurance: ["aerob"], mobility: ["mobility"],
-  skill: ["skill"], wellbeing: [], test: [],
-};
 /** Bereich → Achse der Jahresbalance */
 export const DOMAIN_AXIS: Record<DomainId, AxisId> = {
   speed: "schnellkraft", power: "schnellkraft", strength: "kraft", ke: "kondition", anaerob: "kondition",

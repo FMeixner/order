@@ -3,12 +3,12 @@
    letzten zwei Wochen. Die Auswertung der Testwoche nimmt den jüngsten Wert der vier Wochen davor. */
 import type { AppState, PlanBlock } from "../types";
 import { dayRoleMap, isTestBlock } from "./plan";
-import { focusFor } from "./weekplan";
+import { focusForCached } from "./weekplan";
 
 /** Alle Trainingstage dieser Woche erledigt? Ausgefallene Einheiten zählen als erledigt. */
 export function weekDone(state: AppState, b: PlanBlock, week: number): boolean {
   if (isTestBlock(b)) return false;
-  const f = focusFor(state, b, week);
+  const f = focusForCached(state, b, week);
   if (!f) return false;
   const days = dayRoleMap(state, b, f, week);
   const done = new Set(state.sessions.filter((s) => s.blockId === b.id && s.week === week && s.done).map((s) => s.role));

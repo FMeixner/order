@@ -15,8 +15,6 @@ export const SPEED_PACE_LABEL = ["kontrolliert", "zügig", "schnell", "sehr schn
 
 export const speedDomainLabel = (id: SpeedDomain) => SPEED_DOMAINS.find((d) => d.id === id)?.label ?? id;
 export const speedPaceKey = (mode: SpeedMode): "sword" | "direction" | null => mode === "swordCalls" ? "sword" : mode === "directionCalls" ? "direction" : null;
-export const isOriginalSpeedMode = (mode: SpeedMode) => mode === "run10" || mode === "fly20" || mode === "cod505" || mode === "swordCalls";
-
 /** Nur ausdrücklich verfügbare und sichere Modi. Ein fehlender Maximalreiz wird nicht durch eine andere Dosis ersetzt. */
 export function speedModeFor(domain: SpeedDomain, p: EquipmentProfile): SpeedMode | null {
   const sprint = p.has.sprint && !p.quiet && !p.tight;

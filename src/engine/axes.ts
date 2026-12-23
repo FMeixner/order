@@ -1,9 +1,9 @@
 /* Achsenmodell (1.53): Die sieben Achsen (AxisId, seit 1.58 ohne Ruhe) sind die eine Landkarte der Oberfläche. Das Profil
    eines Ordens wird aus seinem Inhalt berechnet — geschätzte Trainingszeit der Woche je Achse —, nicht aus dem Etikett. So kann eine
    Klasse nicht mehr anderes versprechen, als der Orden trainiert. Warm-up und Cool-down zählen nicht. */
-import type { AppState, AxisId, Block, Focus, PlanBlock, Role, Slot } from "../types";
-import { BEAST_BY_ID, EXERCISES, FOCUS_BY_ID } from "../data";
-import { addDays, blockFocus, blockWeeks } from "./plan";
+import type { AxisId,Block,Focus,PlanBlock,Role,Slot } from "../types";
+import { BEAST_BY_ID,EXERCISES } from "../data";
+import { blockFocus } from "./plan";
 import { parseReps } from "./resolve";
 import { easyMinutes } from "./easypace";
 
@@ -119,46 +119,6 @@ export function roleMainAxes(r: Role): AxisId[] {
   return AXIS_ORDER.filter((a) => x[a] / tot >= 0.15).sort((a, b) => x[b] - x[a]).slice(0, 3);
 }
 
-const pct = (x: AxisShares): AxisShares => {
-  const tot = AXIS_ORDER.reduce((t, a) => t + x[a], 0);
-  const out = zero();
-  if (!tot) return out;
-  for (const a of AXIS_ORDER) out[a] = Math.round((x[a] / tot) * 100);
-  return out;
-};
-
-/** Trainiert: Anteile der erledigten Einheiten der letzten `days` Tage (Plan der Einheit, wie sie lief). Null ohne Einheiten. */
-export function trainedShares(state: Pick<AppState, "sessions">, today: string, days = 28): AxisShares | null {
-  const from = addDays(today, -days);
-  const sum = zero();
-  let n = 0;
-  for (const s of state.sessions) {
-    if (!s.done || s.date < from || s.date > today) continue;
-    const r = s.plan ?? FOCUS_BY_ID[s.focusId]?.roles[s.role];
-    if (!r) continue;
-    const x = roleAxes(r);
-    for (const a of AXIS_ORDER) sum[a] += x[a];
-    n++;
-  }
-  return n ? pct(sum) : null;
-}
-
-/** Plan: Anteile der Orden im Jahr um heute (ein halbes Jahr zurück, ein halbes voraus), nach Wochen gewichtet */
-export function planShares(plan: PlanBlock[], today: string): AxisShares | null {
-  const from = addDays(today, -182), to = addDays(today, 182);
-  const sum = zero();
-  let any = false;
-  for (const b of plan) {
-    if (b.end < from || b.start > to) continue;
-    const f = blockFocus(b);
-    if (!f || f.medley?.length) continue;
-    const w = blockWeeks(b);
-    const p = orderProfile(f);
-    for (const a of AXIS_ORDER) sum[a] += p[a] * w;
-    any = true;
-  }
-  return any ? pct(sum) : null;
-}
 
 /** Profil einer Phase (für das Farbband im Jahr); Harlequin und Testwoche ohne */
 export function blockProfile(b: PlanBlock): AxisShares | null {
@@ -166,7 +126,3 @@ export function blockProfile(b: PlanBlock): AxisShares | null {
   return f && !f.medley?.length ? orderProfile(f) : null;
 }
 
-/** Bisher im Jahr: erledigte Einheiten seit Beginn des Plans (höchstens ein Jahr) */
-export function yearSoFar(state: Pick<AppState, "sessions">, today: string): AxisShares | null {
-  return trainedShares(state, today, 365);
-}

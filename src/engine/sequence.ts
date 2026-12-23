@@ -2,11 +2,11 @@
    Beam-Suche über alle Phasen. Punkte für: passt zur Alltagslast und Reise, Länge passt zum Orden,
    gute Nachfolge (successors), keine Wiederholung direkt hintereinander, und am Ende die Jahresbalance
    (allround) oder der Anteil eines gewählten Schwerpunkts. Vergangene und laufende Phasen bleiben. */
-import { FOCI, FOCUS_BY_ID } from "../data";
-import type { Focus, PlanBlock } from "../types";
-import { AXES, TRAIN_AXES, balanceOf, focusVector, goalVector, type AxisId, type Balance } from "./balance";
+import { FOCI,FOCUS_BY_ID } from "../data";
+import type { Focus,PlanBlock } from "../types";
+import { AXES,balanceOf,focusVector,goalVector,type AxisId,type Balance } from "./balance";
 import { carriesAccent } from "./kcal";
-import { blockWeeks, fitScore, isTestBlock, TEST_BLOCK } from "./plan";
+import { blockWeeks,fitScore,isTestBlock,TEST_BLOCK } from "./plan";
 
 export type Aim = "allround" | "deficits" | AxisId;
 /** Defizite aus der letzten Testwoche als Gewichte je Achse (für „Defizite zuerst“) */
@@ -119,8 +119,6 @@ export function aimScore(plan: PlanBlock[], from: string, to: string, aim: Aim, 
   }
   return 30 * axisShare(plan, from, to, aim) + steerScore;
 }
-
-export const AIM_OPTIONS: { value: Aim; label: string }[] = [{ value: "deficits", label: "Defizite zuerst" }, { value: "allround", label: "Allround" }, ...TRAIN_AXES.map((a) => ({ value: a.id as Aim, label: a.name }))];
 
 /** Orden für eine Phase, beste zuerst: dieselbe Bewertung wie die Blockfolge (Last, Länge, Übergang, Wiederholung)
     plus Beitrag zur Richtung des Jahres, mit dem Rest des Plans, wie er ist. */

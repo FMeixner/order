@@ -1,3 +1,4 @@
+import { NumInput } from "./NumInput";
 import { useState } from "react";
 import { formatWeightList, parseWeightList, kbPairs } from "../engine/loads";
 import { EQUIPMENT_PRESETS } from "../store";
@@ -41,8 +42,8 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
       </div>
       {p.barbell && (
         <div className="row two">
-          <Field label="Stange (kg)"><input type="number" inputMode="decimal" value={p.barbell.bar} onChange={(e) => set({ barbell: { ...p.barbell!, bar: parseFloat(e.target.value) || 0 } })} /></Field>
-          <Field label="Kleinste Scheibe (kg)" hint="Steigerung = 2 × diese Scheibe"><input type="number" inputMode="decimal" step="0.25" value={p.barbell.smallestPlate} onChange={(e) => set({ barbell: { ...p.barbell!, smallestPlate: parseFloat(e.target.value) || 1.25 } })} /></Field>
+          <Field label="Stange (kg)"><NumInput value={p.barbell.bar} max={50} onChange={(v) => set({ barbell: { ...p.barbell!, bar: v ?? 0 } })} /></Field>
+          <Field label="Kleinste Scheibe (kg)" hint="Steigerung = 2 × diese Scheibe"><NumInput min={0.25} max={25} value={p.barbell.smallestPlate} onChange={(v) => set({ barbell: { ...p.barbell!, smallestPlate: v ?? 1.25 } })} /></Field>
         </div>
       )}
       <div className="grid-checks">
@@ -54,8 +55,8 @@ export function ProfileForm({ p, onChange, onDelete }: { p: EquipmentProfile; on
       <Check checked={p.spread ?? !!p.has.machines} onChange={(v) => set({ spread: v })} label="Stationen weit auseinander (Studio): keine Bestien, die Laufband oder Rudergerät mit Stange, Ringen, Langhantel oder Kasten mischen" />
       {(p.has.cable || p.has.machines) && (
         <div className="row two">
-          {p.has.cable && <Field label="Kabelzug: Schritt (kg)"><input type="number" inputMode="decimal" step="0.25" value={p.cableStep} onChange={(e) => set({ cableStep: parseFloat(e.target.value) || 2.5 })} /></Field>}
-          {p.has.machines && <Field label="Maschinen: Schritt (kg)"><input type="number" inputMode="decimal" step="0.5" value={p.machineStep} onChange={(e) => set({ machineStep: parseFloat(e.target.value) || 5 })} /></Field>}
+          {p.has.cable && <Field label="Kabelzug: Schritt (kg)"><NumInput min={0.25} max={50} value={p.cableStep} onChange={(v) => set({ cableStep: v ?? 2.5 })} /></Field>}
+          {p.has.machines && <Field label="Maschinen: Schritt (kg)"><NumInput min={0.25} max={50} value={p.machineStep} onChange={(v) => set({ machineStep: v ?? 5 })} /></Field>}
         </div>
       )}
       {p.has.sandbag && (

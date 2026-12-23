@@ -6,10 +6,10 @@
    - Im Plan (Vorschau, aus dem Plan): effektive Wochen in den nächsten 26 Wochen (Hauptziel voll,
      Nebenziel halb). Pflichtbereiche brauchen HALF_MIN Wochen; darunter „knapp“, ohne Woche „fehlt“.
    Die Regeln dahinter bleiben, wo sie waren (residual.ts, bilanz.ts); hier wird nur zusammengeführt. */
-import type { AppState, AxisId, PlanBlock } from "../types";
-import { blockWeights, HALF_MIN } from "./bilanz";
-import { addDays, isTestBlock, parseIso } from "./plan";
-import { residualClocks, type ClockId, type ResidualClock } from "./residual";
+import type { AppState,PlanBlock } from "../types";
+import { blockWeights,HALF_MIN } from "./bilanz";
+import { addDays,isTestBlock,parseIso } from "./plan";
+import { residualClocks,type ClockId,type ResidualClock } from "./residual";
 
 export type Fresh = "fresh" | "soon" | "due" | "never" | "none";
 export type Cover = "ok" | "thin" | "missing" | "free";
@@ -31,14 +31,6 @@ export const BEREICHE: BereichDef[] = [
 
 /** Im Blick (1.3.2): ein Zustand aus Frische und Plan — gut, bald, fehlt */
 export type Watch = "gut" | "bald" | "fehlt";
-
-/** Landkarte (1.58): Wo jeder Bereich unter den sieben Achsen liegt. Die Achsenzeile zeigt den Zustand
-    ihres schlechtesten Bereichs; Kraftausdauer und Intervalle laufen unter Kondition, Grundausdauer unter
-    Ausdauer, Sehnen unter Kraft, Muskelmasse unter Muskel. */
-export const BEREICH_TO_AXIS: Record<string, AxisId> = {
-  kraft: "kraft", masse: "muskel", schnellkraft: "schnellkraft", ke: "kondition", anaerob: "kondition",
-  aerob: "ausdauer", mobility: "beweglichkeit", sehnen: "kraft", skill: "skill",
-};
 
 export interface BereichRow {
   def: BereichDef;

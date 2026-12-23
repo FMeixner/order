@@ -9,9 +9,9 @@
    Einschätzung ist ungenau, besonders weit weg vom Versagen (Halperin et al., 2022) — der Stand ist eine Schätzung.
    Checkpoints (speed, power): ein Versuch frisch in der Schwerpunkt-Karte, frühestens alle vier Wochen. */
 import packetsJson from "../../data/modules/packets.json";
-import { TESTWEEK, TRANSFER } from "../data";
-import type { AppState, Feedback, TestResult } from "../types";
-import { ageAt, findNorm, normScore, type NormResult } from "./normcore";
+import { TRANSFER } from "../data";
+import type { AppState,Feedback,TestResult } from "../types";
+import { ageAt,findNorm,normScore,type NormResult } from "./normcore";
 
 const PACKETS = packetsJson as unknown as { families: Record<string, { test: string; rx: string }> };
 const addDays = (iso: string, n: number) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -140,9 +140,6 @@ export function loggedPacket(state: Pick<AppState, "sessions"> & Partial<AppStat
 /** Checkpoint-Test je Schwerpunkt: ein Versuch frisch zu Beginn der Schwerpunkt-Karte */
 export const CHECKPOINT: Partial<Record<string, string>> = { power: "t-broad", speed: "t-sprint30" };
 export const CHECKPOINT_EVERY = 28;
-const TEST = Object.fromEntries(TESTWEEK.cups.flatMap((c) => c.tests).map((t) => [t.id, t]));
-export const checkpointTest = (domain: string) => (CHECKPOINT[domain] ? TEST[CHECKPOINT[domain]!] : undefined);
-
 /** Ist heute ein Checkpoint fällig? Ab vier Wochen in der Phase, dann alle vier Wochen (Testwoche zählt als letzter Wert). */
 export function checkpointDue(state: AppState, blockStart: string, domain: string, today: string): boolean {
   const id = CHECKPOINT[domain];

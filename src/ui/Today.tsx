@@ -11,7 +11,7 @@ import { SessionPreview, SessionView } from "./SessionView";
 import { runSubOf, sessionId } from "./session/ctx";
 import { SUB_LABEL } from "../engine/cardio";
 import { isRunBlock, unpinBeasts } from "./session/items";
-import { focusFor } from "../engine/weekplan";
+import { focusForCached } from "../engine/weekplan";
 import { reentryWindow } from "../engine/reentry";
 import { dayMods, missedSessions, rememberMod, remembered, setShortWeek, setSkip, toggleMod, withDay, type DayKey, type FixKey } from "../engine/dayadj";
 import { deloadAdvice, isDeloaded, setDeload } from "../engine/deload";
@@ -69,7 +69,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const weekStart = addDays(mondayOf(block.start), (week - 1) * 7);
   const go = (w: number) => { setView(w === curWeek ? null : { id: block.id, w }); setPick(null); };
   // Orden dieser Woche: Harlequin wechselt wöchentlich, bei drei Tagen die verdichtete Form
-  const focus = focusFor(state, block, week) ?? baseFocus;
+  const focus = focusForCached(state, block, week) ?? baseFocus;
   const test = !extTest && isTestWeek(baseFocus, block, week);
   const deload = isDeloadWeek(baseFocus, week);
   const entlastet = isDeloaded(state, block, week);
@@ -232,7 +232,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const ease = (v: "ja" | "nein") => update((st) => setDeload(st, block, week, v));
   // Kurz-Woche nach mindestens zwei Ausfällen (1.51.7)
   const opt = (f: typeof focus | null, d: { role: string }) => ({ role: d.role, optional: !!f?.roles[d.role]?.optional });
-  const prevFocus = isCur && week > 1 ? focusFor(state, block, week - 1) : null;
+  const prevFocus = isCur && week > 1 ? focusForCached(state, block, week - 1) : null;
   const swDecision = state.shortWeek?.[`${block.id}:${week}`];
   // Bei „Normal“ nicht mehr fragen; nach „kurz“ bleibt der Wechsel zum Wiedereinstieg möglich (1.51.9)
   const missed = isCur && !test && !sysReduced && !entlastet && swDecision !== "nein"

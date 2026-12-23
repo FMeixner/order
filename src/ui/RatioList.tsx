@@ -1,5 +1,6 @@
 /* Deine Verhältnisse (1.33): Wo du zwei verwandte Übungen selbst trainierst, rechnet die App mit deinem Verhältnis statt
    mit dem hinterlegten — automatisch, ohne Bestätigung. Hier steht nur, was sie gelernt hat. */
+import { NumInput } from "./NumInput";
 import { useMemo } from "react";
 import { ownRatios } from "../engine/progression";
 import { isoDate } from "../engine/plan";
@@ -29,8 +30,8 @@ export function RatioList({ state, update }: { state: AppState; update: (fn: (s:
       ))}
       <label className="packet-row">
         <span>Körpergewicht (kg) <span className="muted small">für Schätzungen aus Dips, Klimmzügen, Push-ups</span></span>
-        <input type="number" inputMode="decimal" min={30} max={250} placeholder={testBw ? String(testBw) : "–"} value={state.user.bodyweight ?? ""} aria-label="Körpergewicht"
-          onChange={(e) => { const v = Number(e.target.value.replace(",", ".")); update((s) => ({ ...s, user: { ...s.user, bodyweight: e.target.value && v > 0 ? v : null } })); }} />
+        <NumInput min={30} max={250} placeholder={testBw ? String(testBw) : "–"} value={state.user.bodyweight} aria-label="Körpergewicht"
+          onChange={(bodyweight) => update((s) => ({ ...s, user: { ...s.user, bodyweight } }))} />
       </label>
     </Collapse>
   );

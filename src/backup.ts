@@ -70,9 +70,15 @@ export async function chooseBackupFile(s: AppState): Promise<string | null> {
 }
 
 export function download(s: AppState, name: string): void {
-  const blob = new Blob([json(s)], { type: "application/json" });
+  downloadText(json(s), name);
+}
+
+/** Stille Zweitkopie in IndexedDB nach jeder abgeschlossenen Einheit (2.1.1): Rettung, falls der Hauptspeicher unlesbar wird */
+export const saveSnapshot = (s: AppState, date: string) => idbSet("snapshot", { date, raw: JSON.stringify(s) });
+export const lastSnapshot = (): Promise<{ date: string; raw: string } | undefined> => idbGet("snapshot");
+export function downloadText(text: string, name: string): void {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   a.download = name;
   document.body.appendChild(a);
   a.click();

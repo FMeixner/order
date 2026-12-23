@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useBack } from "./back";
 
 export function Collapse({ title, meta, children, defaultOpen = false, tone, extra, open: openProp, onOpenChange, className }: {
   title: ReactNode; meta?: ReactNode; children: ReactNode; defaultOpen?: boolean; tone?: "amber" | "teal";
@@ -27,9 +28,12 @@ export function Collapse({ title, meta, children, defaultOpen = false, tone, ext
 
 
 export function Modal({ title, onClose, children, wide }: { title: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  useBack(true, onClose, true);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true }); }, []);
   return (
     <div className="modal-bg" onClick={onClose}>
-      <div className={`modal ${wide ? "wide" : ""}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div ref={box} tabIndex={-1} className={`modal ${wide ? "wide" : ""}`} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Fenster"}>
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="btn ghost small" onClick={onClose} aria-label="Schließen">✕</button>

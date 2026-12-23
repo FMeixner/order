@@ -2,6 +2,26 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.1.1] (2026-12-23)
+
+### Neu
+- **Zurück-Taste:** „Zurück“ schließt ein offenes Fenster oder führt zu „Heute“, statt die App zu verlassen.
+- **Schutz für deine Daten:** Ist der gespeicherte Stand unlesbar, legt die App ihn beiseite und bietet die Kopie deiner letzten abgeschlossenen Einheit an. Lässt sich nichts speichern, erscheint ein Hinweis.
+- **Schlechtes Netz im Studio:** Die App startet spätestens nach 3 Sekunden aus dem Speicher des Handys. Offline funktionieren alle Reiter schon nach dem ersten Besuch.
+
+### Geändert
+- **Schnellerer Start:** Die App lädt zuerst nur „Heute“, den Rest im Hintergrund.
+- Kleine Knöpfe reagieren auf eine größere Fläche.
+- Im hellen Design ist die Schrift auf ausgewählten Knöpfen besser lesbar.
+
+### Behoben
+- Ein Fehler in einer Ansicht legt nicht mehr die ganze App lahm.
+- Zahlenfelder nehmen Komma und Punkt. Minuswerte und Buchstaben gehen nicht mehr.
+- Zwei offene Fenster überschreiben sich nicht mehr gegenseitig.
+- Eine falsche Datei bei „Sicherung laden“ ersetzt nicht mehr deinen Stand.
+- Bleibt die App über Nacht offen, wechselt sie von selbst auf den neuen Tag.
+- Das Equipment-Profil passt auch auf schmale Handys.
+
 ## [2.1.0] (2026-12-23)
 
 ### Neu

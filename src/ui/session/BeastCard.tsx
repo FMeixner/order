@@ -1,4 +1,5 @@
 /* Bestie: Stoppuhr mit Schrittfolge, Lastfeld und Karte. */
+import { NumInput } from "../NumInput";
 import { useEffect, useRef, useState } from "react";
 import { TONES, unlockAudio, vibrate } from "../../audio";
 import { type BeastStep, beastSteps } from "../../engine/beaststeps";
@@ -136,8 +137,7 @@ function LoadField({ beast, ctx, cur, onChange }: { beast: Beast; ctx: BeastCtx;
         <Seg value={cur?.band ?? sug?.band ?? ""} options={ctx.profile.bands.map((b) => ({ value: b, label: b }))} onChange={(band) => onChange({ band })} />
       ) : (
         <div className="row">
-          <input type="number" inputMode="decimal" className="kg-in" placeholder={sug?.kg != null ? String(sug.kg) : "kg"} value={cur?.kg ?? ""}
-            onChange={(e) => onChange({ kg: e.target.value === "" ? undefined : parseFloat(e.target.value.replace(",", ".")) })} />
+          <NumInput className="kg-in" placeholder={sug?.kg != null ? String(sug.kg).replace(".", ",") : "kg"} value={cur?.kg} onChange={(v) => onChange({ kg: v ?? undefined })} aria-label="Gewicht" />
           <span className="muted">kg {kind === "barbell" ? "Langhantel" : kind === "kettlebell" ? "Kettlebell" : kind === "sandbag" ? "Sandsack" : "je Kurzhantel"}, für alle Lastübungen</span>
         </div>
       )}

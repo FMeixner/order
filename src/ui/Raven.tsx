@@ -1,10 +1,10 @@
 /* Erzähler (Der Aschekurier): Ausgabe der Woche als Logo in der Ordenskarte auf „Heute“, Archiv im Log, Turnierbeilage in der Testwoche, Einstellungen im Setup. */
-import { useRef, useState } from "react";
+import { useRef,useState } from "react";
 import { FOCUS_BY_ID } from "../data";
-import { chapterOf, checkPack, foeGallery, GENERIC_PACK, narratorOf, tournamentOf, type Line } from "../engine/saga";
-import { focusName, isTestBlock, weekInBlock } from "../engine/plan";
-import type { AppState, PlanBlock } from "../types";
-import { Collapse, Field, Modal, Seg } from "./common";
+import { chapterOf,checkPack,foeGallery,GENERIC_PACK,narratorOf,type Line } from "../engine/saga";
+import { focusName,isTestBlock,weekInBlock } from "../engine/plan";
+import type { AppState,PlanBlock } from "../types";
+import { Collapse,Field,Modal,Seg } from "./common";
 
 type Update = (fn: (s: AppState) => AppState) => void;
 
@@ -156,23 +156,6 @@ function Weeks({ ch, aside }: { ch: ReturnType<typeof chapterOf>; aside: string 
       ))}
     </>
   );
-}
-
-/** Turnier der Klingen: Einleitung über der Testwoche */
-export function RavenTournament({ state, block, today }: { state: AppState; block: PlanBlock; today: string }) {
-  const t = tournamentOf(state, block, today);
-  return (
-    <section className="card raven">
-      <h3 className="raven-head">{narratorOf(state).tournament}: Das Turnier der Klingen</h3>
-      <div className="raven-lines"><p>{t.intro}</p></div>
-    </section>
-  );
-}
-/** Urteil der Klinge in einem Cup, sobald Werte da sind */
-export function RavenCup({ state, block, today, cupId }: { state: AppState; block: PlanBlock; today: string; cupId: string }) {
-  const c = tournamentOf(state, block, today).cups.find((x) => x.cupId === cupId);
-  if (!c?.text) return null;
-  return <div className="raven-lines raven-cup"><p>{c.text}</p></div>;
 }
 
 /** Einstellungen: an/aus, Name der Figur, Pronomen, eigene Welt */

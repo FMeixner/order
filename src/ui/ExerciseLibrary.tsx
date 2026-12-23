@@ -1,4 +1,5 @@
 /* Übungsbibliothek: jede Übung mit Ausrüstung, Beschreibung, aktuellem Arbeitsgewicht, 1RM (selbst eingetragen oder geschätzt) und Verlauf. */
+import { NumInput } from "./NumInput";
 import { useMemo, useState } from "react";
 import { EXERCISES } from "../data";
 import { epley, oneRM } from "../engine/loadbeast";
@@ -37,10 +38,9 @@ export function ExerciseLibrary({ state, update, today }: { state: AppState; upd
   const names = Object.keys(EXERCISES).sort((a, b) => a.localeCompare(b, "de"))
     .filter((n) => only === "alle" || hist.has(n) || state.oneRM?.[n])
     .filter((n) => !q.trim() || n.toLowerCase().includes(q.trim().toLowerCase()));
-  const setRM = (name: string, v: string) => update((st) => {
+  const setRM = (name: string, kgv: number | null) => update((st) => {
     const rm = { ...(st.oneRM ?? {}) };
-    const kgv = parseFloat(v.replace(",", "."));
-    if (!v.trim() || !(kgv > 0)) delete rm[name]; else rm[name] = { kg: kgv, date: today };
+    if (!kgv) delete rm[name]; else rm[name] = { kg: kgv, date: today };
     return { ...st, oneRM: rm };
   });
   return (
@@ -67,8 +67,8 @@ export function ExerciseLibrary({ state, update, today }: { state: AppState; upd
               {loaded && (
                 <div className="row wrap">
                   <span>1RM:</span>
-                  <input type="number" inputMode="decimal" className="kg-in" placeholder={rm && rm.source === "geschätzt" ? String(rm.kg) : "kg"}
-                    value={state.oneRM?.[n]?.kg ?? ""} onChange={(e) => setRM(n, e.target.value)} />
+                  <NumInput className="kg-in" placeholder={rm && rm.source === "geschätzt" ? String(rm.kg).replace(".", ",") : "kg"} aria-label={`1RM ${n}`}
+                    value={state.oneRM?.[n]?.kg} onChange={(v) => setRM(n, v)} />
                   <span className="muted">{rm ? (rm.source === "manuell" ? `eingetragen am ${fmtDate(rm.date)}` : `geschätzt aus dem Log (${fmtDate(rm.date)})`) : "noch unbekannt"}</span>
                 </div>
               )}

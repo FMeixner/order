@@ -39,8 +39,6 @@ export function setTestWeek(plan: PlanBlock[], id: string, on: boolean, newId: s
   return [...plan.map((x) => (x.id === id ? { ...x, end: addDays(start, -1) } : x)), { id: newId, focusId: TEST_BLOCK, label: "Testwoche", start, end: b.end, load: b.load, travel: false }];
 }
 
-/** Mesozyklus-Formen: zwei Teile à vier bis sechs Wochen oder drei Teile à fünf Wochen (z. B. 16-Wochen-Fenster: 5+5+5 + Testwoche). */
-export const MESO_FORMS: number[][] = [[4, 4], [5, 5], [6, 4], [4, 6], [6, 5], [6, 6], [5, 5, 5]];
 /** Standardform wie seit 0.94: zwei Teile à sechs Wochen */
 export const MESO_DEFAULT: number[] = [6, 6];
 

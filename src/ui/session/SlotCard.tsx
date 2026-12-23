@@ -1,4 +1,5 @@
 /* Satzkarte einer Übung: Dosis, Sätze, Rückmeldung, Tausch. */
+import { NumInput } from "../NumInput";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { TrashAsk, TrashBtn } from "./Trash";
 import { EXERCISES } from "../../data";
@@ -372,17 +373,16 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
         <div className="sets">
           {r.loadable && (
             <div className="kg-line">
-              <input type="number" inputMode="decimal" className="kg-in" placeholder={sug.weight != null ? String(sug.weight) : "kg"}
-                value={enteredW ?? ""} onChange={(e) => setWeight(e.target.value === "" ? null : parseFloat(e.target.value.replace(",", ".")))}
-                onBlur={(e) => { const v = parseFloat(e.target.value.replace(",", ".")); if (!isNaN(v)) setWeight(snapNearest(prof, r.equip, v)); }}
+              <NumInput className="kg-in" placeholder={sug.weight != null ? String(sug.weight).replace(".", ",") : "kg"}
+                value={enteredW} onChange={setWeight} onCommit={(v) => { if (v != null) setWeight(snapNearest(prof, r.equip, v)); }}
                 aria-label="Gewicht" />
               <span className="muted small">kg{r.equip === "plate" ? (EXERCISES[r.name]?.held ? " Zusatzlast (Scheibe vor der Brust)" : " Zusatzlast (Weste oder Gürtel)") : ""}{r.prog === "topset" && topBack != null ? ` Top-Satz, danach ${kg(topBack)}` : ""}</span>
             </div>
           )}
           {oneReps && (
             <div className="kg-line">
-              <input id={`reps-${r.key}`} type="number" inputMode="numeric" className="kg-in" placeholder={sug.targetReps != null ? String(sug.targetReps) : "Wdh"}
-                value={enteredR ?? ""} onChange={(e) => setRepsAll(e.target.value === "" ? undefined : parseInt(e.target.value))}
+              <NumInput int id={`reps-${r.key}`} className="kg-in" placeholder={sug.targetReps != null ? String(sug.targetReps) : "Wdh"}
+                value={enteredR} onChange={(v) => setRepsAll(v ?? undefined)}
                 aria-label="Wiederholungen" />
               <span className="muted small">Wdh je Satz{enteredR == null ? ", leer = Ziel" : ""}</span>
             </div>
@@ -399,8 +399,8 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
             {sets.map((s, i) => (repsEdit && !oneReps ? (
               <div key={i} className={`set-pill ${s.done ? "done" : ""}`}>
                 <button className={`set-btn ${s.done ? "done" : ""}`} onClick={() => markDone(i)} aria-label={`Satz ${i + 1}`}>{s.done ? "✓" : i + 1}</button>
-                <input id={`reps-${r.key}-${i}`} type="number" inputMode="numeric" className="reps-in" placeholder="Wdh"
-                  value={s.reps ?? ""} onChange={(e) => writeSet(i, { reps: e.target.value === "" ? undefined : parseInt(e.target.value) })} aria-label={`Wiederholungen Satz ${i + 1}`} />
+                <NumInput int id={`reps-${r.key}-${i}`} className="reps-in" placeholder="Wdh"
+                  value={s.reps} onChange={(v) => writeSet(i, { reps: v ?? undefined })} aria-label={`Wiederholungen Satz ${i + 1}`} />
               </div>
             ) : (
               <button key={i} className={`set-btn ${s.done ? "done" : ""}`} onClick={() => markDone(i)} aria-label={`Satz ${i + 1}`}>{s.done ? "✓" : i + 1}</button>
@@ -442,8 +442,8 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
       {askReps && (
         <label className="row ask-reps small">
           <span>{entry.feedback === "zuschwer" ? "Wie viele im letzten Satz?" : "Wie viele je Satz?"}</span>
-          <input type="number" inputMode="numeric" className="reps-in" value={askValue ?? ""} autoFocus={entry.feedback === "zuschwer"} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
-            onChange={(e) => writeAsked(e.target.value === "" ? undefined : parseInt(e.target.value))} aria-label="Geschaffte Wiederholungen" />
+          <NumInput int className="reps-in" value={askValue} autoFocus={entry.feedback === "zuschwer"} onFocus={() => setTyping(true)} onCommit={() => setTyping(false)}
+            onChange={(v) => writeAsked(v ?? undefined)} aria-label="Geschaffte Wiederholungen" />
         </label>
       )}
       {extra}

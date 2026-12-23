@@ -264,15 +264,6 @@ export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks)
 
 export const doseWeek = (state: AppState, pb: PlanBlock, week: number, hooks: DoseHooks): DoseWeek | null => doseTrajectory(state, pb, hooks)?.[week - 1] ?? null;
 
-/** Kurzzeile für die Bestie: was sie zur Woche beiträgt */
-export function doseLine(dw: DoseWeek, dose: Share, minutes: number): string {
-  const top = Object.entries(groupShare(dose)).filter(([, v]) => v >= 0.5).sort((a, c) => c[1] - a[1]).slice(0, 3);
-  const fmt = (v: number) => String(r05(v)).replace(".", ",");
-  const parts = top.map(([mu, v]) => `${mu} +${fmt(v)}`);
-  const head = dw.deload ? `Entlastung` : `Woche ${dw.pos + 1} der Welle · Stufe ${dw.stage}`;
-  return `${head}: ${parts.length ? parts.join(", ") : "Kondition"} · ${Math.round(minutes)} Min`;
-}
-
 /** Bestienübungen nach Häufigkeit im Bestand (ohne Kondition), für die Päckchen-Tabelle in Setup */
 let exMemo: { name: string; n: number }[] | null = null;
 export function beastExercises(): { name: string; n: number }[] {

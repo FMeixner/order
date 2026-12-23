@@ -5,10 +5,9 @@
    Die Phasen werden nach Tagen im gewählten Zeitraum gewichtet.
    Balance = normierte Shannon-Entropie der Verteilung: 0 = nur ein Bereich, 1 = alle gleich. */
 import { FOCUS_BY_ID } from "../data";
-import type { Focus, Goal, PlanBlock } from "../types";
+import type { Focus,Goal,PlanBlock } from "../types";
 import { EQUIPMENT_PRESETS } from "../store";
 import { estimateRole } from "./duration";
-import { addDays } from "./plan";
 
 export const AXES = [
   { id: "muskel", name: "Muskelaufbau", goals: ["hypertrophy"] },
@@ -120,15 +119,3 @@ export function balanceOf(plan: PlanBlock[], from: string, to: string, mainOnly 
   return { share, score, label, weeks: Math.round(total / 7) };
 }
 
-/** Zeiträume zur Auswahl: das Planjahr ab der ersten Phase und alle berührten Kalenderjahre */
-export function balanceWindows(plan: PlanBlock[]): { id: string; label: string; from: string; to: string }[] {
-  if (!plan.length) return [];
-  const sorted = [...plan].sort((a, b) => a.start.localeCompare(b.start));
-  const first = sorted[0].start;
-  const yearEnd = addDays(`${parseInt(first.slice(0, 4)) + 1}${first.slice(4)}`, -1);
-  const out = [{ id: "plan", label: "Planjahr", from: first, to: yearEnd }];
-  const years = new Set<number>();
-  for (const b of plan) for (let y = parseInt(b.start.slice(0, 4)); y <= parseInt(b.end.slice(0, 4)); y++) years.add(y);
-  for (const y of [...years].sort()) out.push({ id: String(y), label: String(y), from: `${y}-01-01`, to: `${y}-12-31` });
-  return out;
-}
