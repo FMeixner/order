@@ -79,6 +79,17 @@ function learn(state: AppState): Learned {
   return out;
 }
 
+const beforeMemo = new WeakMap<AppState["sessions"], Map<string, AppState["sessions"]>>();
+/** Dein Tempo, wie es zu einem Datum bekannt war (2.0.1). Für die Wochenplanung immer der Montag der Woche: So springt mitten in
+    der Woche nichts um, wenn eine Einheit das Tempo verschiebt. */
+export function paceBefore(state: AppState, date: string, cls?: OrderClass): Pace {
+  let m = beforeMemo.get(state.sessions);
+  if (!m) beforeMemo.set(state.sessions, (m = new Map()));
+  let old = m.get(date);
+  if (!old) m.set(date, (old = state.sessions.filter((s) => s.date < date)));
+  return paceFor({ ...state, sessions: old }, cls);
+}
+
 /** Dein Tempo für einen Orden (Ausrichtung aus seiner Hauptklasse) */
 export function paceFor(state: AppState, cls?: OrderClass): Pace {
   const l = learn(state);

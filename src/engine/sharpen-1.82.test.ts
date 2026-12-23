@@ -7,8 +7,8 @@ import { AXIS_ORDER, orderProfile } from "./axes";
 import { setSkip, toggleMod } from "./dayadj";
 import { setDeload } from "./deload";
 import { estimateRole } from "./duration";
-import { beastClass, dayRoleMap } from "./plan";
-import { SLOT_BUDGET } from "./sharpen";
+import { dayRoleMap } from "./plan";
+import { applySlots, SLOT_BUDGET } from "./sharpen";
 import { focusFor } from "./weekplan";
 
 const gym = { ...EQUIPMENT_PRESETS[0].make(), id: "gym" };
@@ -76,31 +76,29 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(FOCUS_BY_ID.kensei.roles.druecken.cap).toBeUndefined();
   });
 
-  it("Ausdauer setzt genau einen sichtbaren 15-Minuten-Finisher trotz ordens-eigener Skill-Module", () => {
+  it("Ausdauer setzt ohne Fahrtspiel genau einen 15-Minuten-Finisher; mit Fahrtspiel in der Woche ruht sie (2.0.1)", () => {
     const { state, b } = setup({ sharpen: "aerob", sharpenS2: "off" });
-    const f = focusFor(state, b, 1)!;
+    // applySlots allein: Der Finisher selbst bleibt, wie er war
+    const f = applySlots(FOCUS_BY_ID.kensei, state, b, 1);
     const aerob = sharpenBlocks(f).filter((x) => x.block.variant === "aerob");
     expect(aerob).toHaveLength(1);
-    const rk0 = aerob[0].role;
-    expect(f.roles[rk0].blocks.at(-1)).toEqual(aerob[0].block);
-    expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill").every((x) => !x.block.deep)).toBe(true);
-    for (const rk of roles) expect(skillSets(state, b, f, rk).every((n) => n === 2)).toBe(true);
-    const card = itemsFor(state, b, f, rk0).find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
+    expect(f.roles[aerob[0].role].blocks.at(-1)).toEqual(aerob[0].block);
+    const card = itemsFor(state, b, f, aerob[0].role).find((x) => x.block.type === "module" && x.block.module === "sharpen" && x.block.variant === "aerob");
     expect(card?.drills?.[0]).toMatchObject({ id: "sh-ae-1", name: "Rad oder Rudern im Sprechtempo", value: 900 });
-    expectWindows(state, b, f);
+    const week = focusFor(state, b, 1)!;
+    expect(sharpenBlocks(week).some((x) => x.block.variant === "aerob")).toBe(false);
+    expectWindows(state, b, week);
   });
 
-  it("Skill und Ausdauer zusammen behalten beide Wirkungen und erweitern nur die benötigten Fenster", () => {
+  it("Skill und Ausdauer zusammen: Skill bleibt vertieft, das Fahrtspiel übernimmt die Ausdauer (2.0.1)", () => {
     const auto = setup();
     const manual = setup({ sharpen: "skill", sharpenS2: "aerob" });
     const a = focusFor(auto.state, auto.b, 1)!;
     const f = focusFor(manual.state, manual.b, 1)!;
-    expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(1);
+    expect(sharpenBlocks(f).filter((x) => x.block.variant === "aerob")).toHaveLength(0);
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
     expectWindows(manual.state, manual.b, f);
-    const beast = (state: AppState, b: PlanBlock, focus: Focus) => roles.flatMap((rk) => itemsFor(state, b, focus, rk)).flatMap((x) => x.beast ? [beastClass(x.beast.minutes)] : []).sort();
-    expect(beast(manual.state, manual.b, f)).toEqual(beast(auto.state, auto.b, a));
     const extra = (weekMinutes(manual.state, manual.b, f) - weekMinutes(auto.state, auto.b, a)) / weekMinutes(manual.state, manual.b, f);
     expect(extra).toBeLessThan(SLOT_BUDGET + 0.01);
   });
@@ -113,7 +111,9 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(skill.every((x) => !x.block.deep)).toBe(true);
     for (const { role } of skill) {
       expect(skillSets(state, b, f, role).length).toBeGreaterThan(0);
-      expect(skillSets(state, b, f, role).every((n) => n === 2)).toBe(true);
+      // Am Tag des Fahrtspiels die Kurzfassung mit einem Satz (2.0.1)
+      const keep = f.roles[role].blocks.some((x) => x.type === "beast" && x.cardioKeep);
+      expect(skillSets(state, b, f, role).every((n) => n === (keep ? 1 : 2))).toBe(true);
     }
     // Cardio-Erhalt (1.93) erweitert nur das Fenster seines Tages
     // Cardio-Erhalt und gewanderte zweite Bestie (1.96) erweitern nur die Fenster ihrer Tage

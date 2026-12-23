@@ -154,7 +154,7 @@ export interface Role {
   /** Fester Tag der Zwei-Tage-Form (1.88), wenn die Woche zwei Trainingstage hat */
   twoForm?: boolean;
   /** Fassung aus der Wochenrechnung ab 1.99 (Sockel, Supersets, Ausgleich zwischen den Tagen) */
-  even?: true;
+  even?: true | number;
   skipped?: { moved: string[]; dropped: string[]; unresolved: string[]; /** Zwei-Tage-Woche: Hinweis und die Rolle, an der sie eingestellt ist */ note?: string; by?: string };
   /** Skill-Orden (1.68): Stern-Dimensionen dieses Tages für die Skill-Karte (höchstens zwei); fehlt: die schwächste */
   skillDims?: ("push" | "pull" | "legs" | "control")[];

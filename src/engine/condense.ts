@@ -13,12 +13,14 @@
    Nie: die erste Kraftübung, zwei Griffübungen, gleiche Muskeln, zwei verschiedene Geräte, zwei Langhanteln, mehr als ein Satz Unterschied.
    Eigene Supersets und selbst getauschte Übungen gehen vor.
    Die Rechnung hängt nur am Wochenplan, nicht daran, was schon erledigt ist: So springt mitten in der Woche nichts um. */
-import { SWAP_GROUPS } from "../data";
+import { FOCUS_BY_ID, SWAP_GROUPS } from "../data";
 import { WEEKDAYS, type AppState, type Block, type EquipmentProfile, type Focus, type PlanBlock, type Role, type Slot, type UserProfile, type Weekday } from "../types";
 import { blockSeconds, estimateRole, roleSlots, workOf } from "./duration";
 import { WARM_SEC, warmupKeys } from "./warmup";
+import { type Pace, paceBefore } from "./pace";
 import { pairKey } from "./pairs";
 import { blockSlots, patternOf, type PatternId } from "./patterns";
+import { addDays, mondayOf } from "./plan";
 import { available, equipOf, resolveSlot, swapKey, type Resolved } from "./resolve";
 import { isHeavy, isStrength } from "./slots";
 import { musclesOf } from "./volume";
@@ -40,6 +42,10 @@ const PULLEY: Record<string, "unten" | "oben"> = {
 const SWAPPABLE = ["Bizeps", "Trizeps", "Seitheben", "Hintere Schulter", "Bauch"];
 const FIXED = new Set(["machine", "cable"]);
 const GRIP = /hanging|pull-up|chin-up|\brow\b|carry|deadlift|hammer|wrist|swing|hang\b/i;
+/** Handgelenk nach dem Rudern (Friedrich, 23.12.2026): Beides braucht die Unterarme, aber Ruder-Sätze scheitern selten am Griff.
+    An Klimmzug, Hängen, Kreuzheben und Tragen gilt die Griffregel weiter. */
+const WRIST = /wrist curl|reverse curl/i;
+const gripClash = (a: string, b: string) => GRIP.test(a) && GRIP.test(b) && !((WRIST.test(a) && patternOf(b) === "pull_h") || (WRIST.test(b) && patternOf(a) === "pull_h"));
 const NEUTRAL: PatternId[] = ["core", "twist", "calves"];
 const ANTA: Partial<Record<PatternId, PatternId[]>> = { push_h: ["pull_h", "pull_v"], push_v: ["pull_v", "pull_h"], pull_h: ["push_h", "push_v"], pull_v: ["push_v", "push_h"], squat: ["hinge"], hinge: ["squat"] };
 const LOWER: PatternId[] = ["squat", "hinge"];
@@ -49,9 +55,9 @@ export interface DenseDay { role: string; day: Weekday; profile: EquipmentProfil
 const share = (a: string, b: string) => { const x = musclesOf(a), y = musclesOf(b); return Object.keys(x).some((m) => (x[m] ?? 0) >= 0.5 && (y[m] ?? 0) >= 0.5 && x[m] + y[m] > 1); };
 const cableVariants = (name: string) => Object.entries(SWAP_GROUPS).filter(([g, m]) => SWAPPABLE.includes(g) && m.includes(name)).flatMap(([, m]) => m).filter((n) => PULLEY[n] && n !== name);
 /** Dauer wie `estimateRole`, aber schnell genug für viele Versuche: Warm-up und Cool-down je Rolle einmal, Blöcke gemerkt */
-interface Env { user: UserProfile; week: number; swaps: AppState["swaps"]; edited: Set<string>; frame: Map<string, number>; sec: WeakMap<Block, Map<string, { sec: number; slots: Resolved[] }>> }
+interface Env { user: UserProfile; week: number; /** Dein Tempo zu Wochenbeginn (2.0.1) */ pace: Pace; paceKey: string; swaps: AppState["swaps"]; edited: Set<string>; frame: Map<string, number>; sec: WeakMap<Block, Map<string, { sec: number; slots: Resolved[] }>> }
 function total(r: Role, p: EquipmentProfile, e: Env): number {
-  const pk = `${p.id}|${e.week}|${p.quiet ? "q" : ""}${p.tight ? "t" : ""}`;
+  const pk = `${e.paceKey}|${p.id}|${e.week}|${p.quiet ? "q" : ""}${p.tight ? "t" : ""}`;
   const fk = `${r.name}|${pk}`;
   if (!e.frame.has(fk)) { const x = estimateRole({ ...r }, p, e.user, e.week); e.frame.set(fk, x.warmup + x.cooldown); }
   const skills = e.user.skills ?? null;
@@ -60,7 +66,7 @@ function total(r: Role, p: EquipmentProfile, e: Env): number {
   for (const b of r.blocks) {
     let m = e.sec.get(b);
     if (!m) e.sec.set(b, (m = new Map()));
-    if (!m.has(pk)) m.set(pk, { sec: blockSeconds(b, p, false, false, skills, undefined, e.week), slots: roleSlots([b], p) });
+    if (!m.has(pk)) m.set(pk, { sec: blockSeconds(b, p, false, false, skills, e.pace, e.week), slots: roleSlots([b], p) });
     const x = m.get(pk)!;
     s += x.sec;
     all.push(...x.slots);
@@ -122,7 +128,7 @@ function condenseRole(r0: Role, p: EquipmentProfile, e: Env): Role {
   for (let guard = 0; guard < 10; guard++) {
     const now = total(r, p, e), long = now > DENSE_FROM;
     const cands = candidates(r, p, e, long);
-    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => (b.sets === a.sets || (!a.core && !b.core && Math.abs(a.sets - b.sets) === 1)) && !share(a.name, b.name) && !(GRIP.test(a.name) && GRIP.test(b.name))
+    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => (b.sets === a.sets || (Math.abs(a.sets - b.sets) === 1 && !(a.core && b.core) && !(a.core && a.sets < b.sets) && !(b.core && b.sets < a.sets))) && !share(a.name, b.name) && !gripClash(a.name, b.name)
       // Zwei Kernübungen nur als Gegenspieler und nie zwei Langhanteln; sonst passt in die Pause einer Kernübung nur etwas Kleines, das sie nicht vorermüdet
       && (a.core && b.core ? antaCore(a.name, b.name) && !isHeavy(a.s) && !isHeavy(b.s) && !(a.equip === "barbell" && b.equip === "barbell")
         : !(a.core || b.core) || NEUTRAL.includes(patternOf((a.core ? b : a).name)!) || patternOf((a.core ? b : a).name) === "arms" && LOWER.includes(patternOf((a.core ? a : b).name)!))).map((b) => ({ a, b })))
@@ -227,9 +233,11 @@ function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => st
 const secMemo = new WeakMap<AppState, Env["sec"]>();
 const secOf = (state: AppState): Env["sec"] => { let m = secMemo.get(state); if (!m) secMemo.set(state, (m = new WeakMap())); return m; };
 
+const weekPace = (state: AppState, b: PlanBlock, week: number, f: Focus): Pace => paceBefore(state, addDays(mondayOf(b.start), 7 * (week - 1)), (f.class ?? FOCUS_BY_ID[f.id]?.class)?.primary);
 /** Bewertung einer Woche, zum Vergleich zweier Fassungen: längster Tag in Minuten, dazu ein Zehntel der Wochensumme */
-export function weekScore(state: AppState, f: Focus, days: DenseDay[], week: number): number {
-  const t = days.map((d) => (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0));
+export function weekScore(state: AppState, b: PlanBlock, f: Focus, days: DenseDay[], week: number): number {
+  const pace = weekPace(state, b, week, f);
+  const t = days.map((d) => (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week, false, false, pace).total : 0));
   return Math.max(0, ...t) + t.reduce((n, v) => n + v, 0) / 10;
 }
 
@@ -238,8 +246,7 @@ const DAY_LONG: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "M
 /** Supersets, Ausgleich zwischen den Tagen, danach noch einmal Supersets (die gewanderten Übungen finden neue Partner) */
 export function condenseShape(state: AppState, b: PlanBlock, f: Focus, days: DenseDay[], week: number, opts: { even: boolean }): Focus {
   const edited = new Set(Object.entries(state.pairEdits ?? {}).filter(([k]) => days.some((d) => k === pairKey(f.id, d.role))).flatMap(([, l]) => l.flatMap((x) => (x.op === "join" ? [x.a, x.b] : [x.id]))));
-  const e: Env = { user: state.user, week, swaps: state.swaps, edited, frame: new Map(), sec: secOf(state) };
-  void b;
+  const e: Env = { user: state.user, week, pace: weekPace(state, b, week, f), paceKey: `${b.id}|${b.start}|${f.id}`, swaps: state.swaps, edited, frame: new Map(), sec: secOf(state) };
   const dense = (x: Focus): Focus => {
     let roles: Focus["roles"] | null = null;
     for (const d of days) {

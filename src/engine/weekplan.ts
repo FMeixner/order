@@ -517,6 +517,30 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
   return f;
 }
 
+/** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
+    Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
+export const WEEK_RULES = 3;
+const hasFahrtspiel = (r: Role) => r.blocks.some((x) => x.type === "beast" && !!x.cardioKeep);
+/** Ein von Hand gewählter Schwerpunkt Ausdauer ruht in Wochen mit Fahrtspiel (2.0.1): Es deckt die Ausdauer allein ab.
+    Ein zweiter Schwerpunkt bleibt und rückt auf. */
+function dropAerob(b: PlanBlock, f: Focus): PlanBlock {
+  if ((b.sharpen !== "aerob" && b.sharpenS2 !== "aerob") || !Object.values(f.roles).some(hasFahrtspiel)) return b;
+  return b.sharpen === "aerob" ? { ...b, sharpen: b.sharpenS2 && b.sharpenS2 !== "aerob" ? b.sharpenS2 : "off", sharpenS2: "off" } : { ...b, sharpenS2: "off" };
+}
+/** Skill am Tag des Fahrtspiels in der Kurzfassung (2.0.1): ein Satz statt zwei. Von Hand Vertieftes bleibt, ebenso Orden mit Hauptziel Skill */
+const SKILL_SAVES = 5;
+function easeSkill(f: Focus): Focus {
+  if (f.goals?.primary === "skill") return f;
+  let roles: Focus["roles"] | null = null;
+  for (const [rk, r] of Object.entries(f.roles)) {
+    const is = (x: Block) => x.type === "module" && x.module === "sharpen" && x.variant === "skill" && !x.deep && !x.short;
+    if (!hasFahrtspiel(r) || !r.blocks.some(is)) continue;
+    // Die gewonnene Zeit gehört dem Trainierenden, nicht einer längeren Bestie
+    (roles ??= { ...f.roles })[rk] = { ...r, cap: (r.cap ?? Math.max(r.minutes, f.session_min)) - SKILL_SAVES * r.blocks.filter(is).length, blocks: r.blocks.map((x) => (is(x) ? { ...x, short: true as const } : x)) };
+  }
+  return roles ? { ...f, roles } : f;
+}
+
 export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | null {
   const base = blockFocus(b);
   if (!base) return null;
@@ -583,7 +607,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
   // Tage für Supersets und Ausgleich (1.99); Kurz, Leise, Schonend, Wiedereinstieg und Erledigtes aus älteren Fassungen bleiben fest
-  const ranOld = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !x.plan?.even).map((x) => x.role));
+  const ranOld = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan?.even !== WEEK_RULES).map((x) => x.role));
   const denseDays = (x: Focus): DenseDay[] => dayRoleMap(state, b, x, week).flatMap((d) => {
     const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
     const m = dayMods(state, b, week, d.role, d.day);
@@ -593,11 +617,11 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
   // Nicht in Entlastungs- und Zwei-Tage-Wochen; nur offene Tage ohne Kurz, Leise, Schonend oder Ausfall.
   if (!twoWeek && !isDeloaded(state, b, week)) {
-    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !x.plan?.even).map((x) => x.role));
+    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan?.even !== WEEK_RULES).map((x) => x.role));
     // Ein erledigter Tag aus dieser Rechnung zählt, als stünde er noch an (1.99): Die Woche bleibt, wie sie geplant war, und
-    // Fahrtspiel, Sprünge oder Grundmuster kommen nicht an einem anderen Tag noch einmal. Ältere Fassungen (ohne `even`)
+    // Fahrtspiel, Sprünge oder Grundmuster kommen nicht an einem anderen Tag noch einmal. Ältere Fassungen (anderer `even`-Stand)
     // zählen so, wie sie liefen.
-    const older = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan && !x.plan.even && shaped.roles[x.role]);
+    const older = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan && x.plan.even !== WEEK_RULES && shaped.roles[x.role]);
     if (older.length) shaped = { ...shaped, roles: { ...shaped.roles, ...Object.fromEntries(older.map((x) => [x.role, x.plan!])) } };
     const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
@@ -620,7 +644,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     if (targets.length < 2) shaped = sockel(shaped, targets[0]);
     else {
       const dd = denseDays(shaped);
-      const tries = targets.map((t) => { const x = sockel(shaped, t); return { x, max: weekScore(state, condenseShape(state, b, x, dd, week, { even: evenWeek }), dd, week) }; });
+      const tries = targets.map((t) => { const x = sockel(shaped, t); return { x, max: weekScore(state, b, condenseShape(state, b, easeSkill(x), dd, week, { even: evenWeek }), dd, week) }; });
       shaped = tries.reduce((best, t) => (t.max < best.max - 1 ? t : best)).x;
     }
   }
@@ -636,13 +660,13 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   shaped = limitKenseiSwordPrep(shaped, prepDays);
   // Entlastungswoche: halbe Sätze, keine Bestien (auch beim Harlequin). Gewichte, Übungen und Tage bleiben.
   // Kurz (1.51.7): auch der Schwerpunkt (z. B. Skill) wird kürzer — einen Satz weniger
-  let slotted = endrangeShape(state, b, week, applySlots(shaped, state, b, week));
+  let slotted = endrangeShape(state, b, week, easeSkill(applySlots(shaped, state, dropAerob(b, shaped), week)));
   // Zwei-Tage-Woche: nur halten — der Schwerpunkt (Schwachstelle aufbauen) ruht diese Woche
   if (twoWeek) slotted = { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, { ...r, blocks: r.blocks.filter((x) => !(x.type === "module" && x.module === "sharpen")) }])) };
   const out = shortRoles.size ? { ...slotted, roles: Object.fromEntries(Object.entries(slotted.roles).map(([rk, r]) => [rk, shortRoles.has(rk) ? { ...r, blocks: r.blocks.map((x) => (x.type === "module" && x.module === "sharpen" ? { ...x, short: true as const } : x)) } : r])) } : slotted;
   // Zeit gewinnen (1.99): Supersets und ausgeglichene Tage; eigene Supersets gehen vor
   const packed = condenseShape(state, b, out, denseDays(out), week, { even: evenWeek && !twoWeek });
-  const dense = { ...packed, roles: Object.fromEntries(Object.entries(packed.roles).map(([rk, r]) => [rk, { ...r, even: true as const }])) };
+  const dense = { ...packed, roles: Object.fromEntries(Object.entries(packed.roles).map(([rk, r]) => [rk, { ...r, even: WEEK_RULES }])) };
   const edited = applyPairEdits(applyDrillEdits(dense, state.drillEdits), state.pairEdits);
   const windowed = expandKenseiManualWindows(state, b, week, edited);
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für

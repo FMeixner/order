@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { FOCI, FOCUS_BY_ID } from "../data";
+import { emptyState, EQUIPMENT_PRESETS } from "../store";
+import type { AppState, Block, Focus, PlanBlock, Session } from "../types";
+import { paceBefore } from "./pace";
+import { blockSlots, patternOf } from "./patterns";
+import { dayRoleMap } from "./plan";
+import { focusFor, WEEK_RULES } from "./weekplan";
+
+const g = { ...EQUIPMENT_PRESETS[0].make(), id: "g" }, h = { ...EQUIPMENT_PRESETS[1].make(), id: "h" }, r = { ...EQUIPMENT_PRESETS[2].make(), id: "r", kettlebells: EQUIPMENT_PRESETS[1].make().kettlebells };
+const mk = (focusId: string, extra: Partial<PlanBlock> = {}, schedule: AppState["schedule"] = { Di: "g", Mi: "h", Fr: "h", Sa: "r" }) => {
+  const b = { id: "b", focusId, label: "", start: "2026-12-14", end: "2027-02-21", load: "medium", travel: false, ...extra } as PlanBlock;
+  return { b, st: { ...emptyState(), equipment: [g, h, r], schedule, plan: [b] } as AppState };
+};
+const blocks = (f: Focus): Block[] => Object.values(f.roles).flatMap((x) => x.blocks);
+const fahrt = (x: Block) => x.type === "beast" && !!x.cardioKeep;
+const sharpen = (x: Block, v: string) => x.type === "module" && x.module === "sharpen" && x.variant === v;
+const done = (role: string, date: string, plan: object, pid = "g"): Session => ({ id: `b:2:${role}`, date, blockId: "b", focusId: "kensei", week: 2, role, profileId: pid, entries: {}, drills: {}, done: true, plan }) as unknown as Session;
+
+describe("Fahrtspiel, Skill und Tempo (2.0.1)", () => {
+  it("Schwerpunkt Ausdauer ruht in Wochen mit Fahrtspiel, der zweite Schwerpunkt bleibt", () => {
+    const { st, b } = mk("kensei", { sharpen: "aerob", sharpenS2: "off" } as never), f = focusFor(st, b, 2)!;
+    expect(blocks(f).filter(fahrt)).toHaveLength(1);
+    expect(blocks(f).some((x) => sharpen(x, "aerob"))).toBe(false);
+    const two = mk("kensei", { sharpen: "aerob", sharpenS2: "skill" } as never), t = focusFor(two.st, two.b, 2)!;
+    expect(blocks(t).some((x) => sharpen(x, "aerob"))).toBe(false);
+    expect(blocks(t).some((x) => x.type === "module" && x.module === "sharpen" && !!x.deep)).toBe(true);
+  });
+  it("Skill am Tag des Fahrtspiels kurz, an den übrigen Tagen voll; Skill-Orden behalten ihn", () => {
+    for (const o of FOCI) {
+      const { st, b } = mk(o.id), f = focusFor(st, b, 2)!;
+      for (const x of Object.values(f.roles)) for (const s of x.blocks) if (s.type === "module" && s.module === "sharpen" && s.variant === "skill") expect(!!s.short, o.id).toBe(x.blocks.some(fahrt) && o.goals.primary !== "skill");
+    }
+  });
+  it("Wrist Curl darf neben Rudern, nie neben Klimmzug, Hängen oder Kreuzheben", () => {
+    const { st, b } = mk("kensei"), pairs = blocks(focusFor(st, b, 2)!).filter((x) => x.type === "superset").map((x) => blockSlots(x).map((s) => s.name));
+    expect(pairs).toContainEqual(["Ring Row", "DB Wrist Curl"]);
+    for (const o of FOCI) {
+      const w = mk(o.id);
+      for (const x of blocks(focusFor(w.st, w.b, 2)!)) if (x.type === "superset" && x.slots.every((s) => s.why?.some((y) => y.startsWith("Als Superset, um")))) {
+        const n = x.slots.map((s) => s.name), i = n.findIndex((y) => /wrist curl/i.test(y));
+        if (i >= 0) { expect(n[1 - i]).not.toMatch(/pull-up|chin-up|hanging|deadlift|carry|hammer/i); if (/row/i.test(n[1 - i])) expect(patternOf(n[1 - i])).toBe("pull_h"); }
+      }
+    }
+  });
+  it("Update mitten in der Woche: Erledigtes aus einem älteren Stand steht fest, keine Kraftübung geht verloren", () => {
+    const { st, b } = mk("kensei"), k = FOCUS_BY_ID.kensei;
+    st.sessions = [done("druecken", "2026-12-22", { ...k.roles.druecken, even: true }), done("beine_rumpf", "2026-12-23", { ...k.roles.beine_rumpf, even: true }, "h")];
+    const f = focusFor(st, b, 2)!, ids = dayRoleMap(st, b, f, 2).flatMap((d) => f.roles[d.role].blocks).flatMap(blockSlots).map((s) => s.id);
+    for (const rk of ["ziehen", "ganzkoerper"]) for (const s of k.roles[rk].blocks.flatMap(blockSlots)) expect(ids.filter((x) => x === s.id), s.name).toHaveLength(1);
+    expect(Object.values(f.roles).filter((x) => x.even === WEEK_RULES).length).toBeGreaterThan(0);
+  });
+  it("dein Tempo gilt mit dem Stand vom Wochenbeginn: Eine Einheit ändert die laufende Woche nicht", () => {
+    const { st, b } = mk("kensei");
+    const sets = (day: string, k: number) => Array.from({ length: 12 }, (_, i) => ({ done: true, reps: 10, doneAt: new Date(Date.parse(`${day}T10:00:00Z`) + i * 155_000 * k).toISOString() }));
+    const log = (day: string, k: number) => ({ id: day, date: day, blockId: "x", focusId: "kensei", week: 1, role: "ziehen", profileId: "h", drills: {}, done: true, entries: { a: { key: "a", slotId: "ke-z-1", name: "Pull-Up", prog: "reps", sets: sets(day, k) } } }) as unknown as Session;
+    const old = { ...st, sessions: [log("2026-12-15", 1.4)] }, now = { ...old, sessions: [...old.sessions, log("2026-12-22", 2.5)] };
+    expect(paceBefore(old, "2026-12-21").cycle("bodyweight")).toBeCloseTo(1.4, 1);
+    expect(paceBefore(now, "2026-12-21").cycle("bodyweight")).toBeCloseTo(1.4, 1);
+    expect(focusFor(now, b, 2)!.roles).toEqual(focusFor(old, b, 2)!.roles);
+  });
+});

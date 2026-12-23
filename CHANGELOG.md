@@ -2,6 +2,17 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.1] (2026-12-23)
+
+### Geändert
+- **Keine doppelte Ausdauer:** Hat die Woche ein Fahrtspiel, ruht ein früher von Hand gewählter Schwerpunkt Ausdauer. Das Fahrtspiel deckt ihn ab.
+- **Skill am Tag des Fahrtspiels kurz:** ein Satz statt zwei, etwa fünf Minuten. Von Hand vertiefter Skill und Skill-Orden bleiben unverändert.
+- **Ausgleich nach deinem Tempo:** Supersets und Verteilung rechnen mit deinem gelernten Tempo, Stand Wochenbeginn. Lange Tage fallen so früher auf.
+- **Wrist Curls neben Rudern:** Beides darf jetzt ins Superset. Neben Klimmzügen, Hängen, Kreuzheben und Tragen weiterhin nicht.
+
+### Behoben
+- **Update mitten in der Woche:** Was du vor einem Update trainiert hast, bleibt fest. Keine Übung geht mehr verloren, weil die neue Rechnung sie auf einen erledigten Tag legt.
+
 ## [2.0.0] (2026-12-23)
 
 Pools statt fester Übungen, zuerst bei Kensei. Dazu mehr Vielfalt bei Reps for Time und noch einmal kürzere Tage.
