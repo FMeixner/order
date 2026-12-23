@@ -4,7 +4,7 @@ import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { AppState, Block, Focus, PlanBlock, Session } from "../types";
 import { paceBefore } from "./pace";
 import { blockSlots, patternOf } from "./patterns";
-import { dayRoleMap } from "./plan";
+import { dayRoleMap, refreeze } from "./plan";
 import { focusFor, WEEK_RULES } from "./weekplan";
 
 const g = { ...EQUIPMENT_PRESETS[0].make(), id: "g" }, h = { ...EQUIPMENT_PRESETS[1].make(), id: "h" }, r = { ...EQUIPMENT_PRESETS[2].make(), id: "r", kettlebells: EQUIPMENT_PRESETS[1].make().kettlebells };
@@ -33,7 +33,7 @@ describe("Fahrtspiel, Skill und Tempo (2.0.1)", () => {
     }
   });
   it("Wrist Curl darf neben Rudern, nie neben Klimmzug, Hängen oder Kreuzheben", () => {
-    const { st, b } = mk("kensei"), pairs = blocks(focusFor(st, b, 2)!).filter((x) => x.type === "superset").map((x) => blockSlots(x).map((s) => s.name));
+    const { st, b } = mk("kensei", {}, { Mo: "g", Mi: "h", Fr: "g" }), pairs = blocks(focusFor(st, b, 2)!).filter((x) => x.type === "superset").map((x) => blockSlots(x).map((s) => s.name));
     expect(pairs).toContainEqual(["Ring Row", "DB Wrist Curl"]);
     for (const o of FOCI) {
       const w = mk(o.id);
@@ -58,5 +58,26 @@ describe("Fahrtspiel, Skill und Tempo (2.0.1)", () => {
     expect(paceBefore(old, "2026-12-21").cycle("bodyweight")).toBeCloseTo(1.4, 1);
     expect(paceBefore(now, "2026-12-21").cycle("bodyweight")).toBeCloseTo(1.4, 1);
     expect(focusFor(now, b, 2)!.roles).toEqual(focusFor(old, b, 2)!.roles);
+  });
+  it("Übernehmen mitten in der Woche: Erledigtes steht fest, auch aus derselben Rechnung (2.0.2)", () => {
+    const { st, b } = mk("kensei"), k = FOCUS_BY_ID.kensei, today = "2026-12-23";
+    const old = JSON.parse(JSON.stringify(k)) as Focus;
+    // Alte Fassung: Leg Raises noch am Zugtag
+    const hlr = old.roles.ganzkoerper.blocks.flatMap(blockSlots).find((s) => s.id === "ke-z-2b")!;
+    old.roles.ganzkoerper.blocks = old.roles.ganzkoerper.blocks.map((x) => (x.type === "superset" && x.slots.some((s) => s.id === "ke-z-2b") ? { type: "single" as const, slot: { ...x.slots[0], rest: 120 } } : x));
+    old.roles.ziehen.blocks.splice(3, 0, { type: "single", slot: { ...hlr, rest: 75 } });
+    const fz = { ...b, frozen: { at: "2026-12-14", foci: { kensei: old } } } as PlanBlock;
+    const before = { ...st, plan: [fz] }, f0 = focusFor(before, fz, 2)!;
+    const sessions = [done("druecken", "2026-12-22", f0.roles.druecken), done("beine_rumpf", today, f0.roles.beine_rumpf, "h")];
+    const nb = refreeze(fz, today, { sessions });
+    expect(nb.frozen!.before).toEqual(sessions.map((s) => s.id));
+    const f = focusFor({ ...st, sessions, plan: [nb] }, nb, 2)!, day = (rk: string) => f.roles[rk].blocks.flatMap(blockSlots).map((s) => s.id);
+    for (const rk of ["ziehen", "ganzkoerper"]) for (const s of k.roles[rk].blocks.flatMap(blockSlots)) expect([...day("druecken"), ...day("beine_rumpf"), ...day("ziehen"), ...day("ganzkoerper")], s.name).toContain(s.id);
+    expect(day("ziehen")).not.toContain("ke-z-2b");
+  });
+  it("Kensei: Leg Raises am Ganzkörpertag im Superset mit dem Romanian Deadlift (Friedrich, 23.12.2026)", () => {
+    const x = FOCUS_BY_ID.kensei.roles.ganzkoerper.blocks.find((q) => blockSlots(q).some((s) => s.name === "Hanging Leg Raise"))!;
+    expect(blockSlots(x).map((s) => s.name)).toEqual(["BB Romanian Deadlift", "Hanging Leg Raise"]);
+    expect(FOCUS_BY_ID.kensei.roles.ziehen.blocks.flatMap(blockSlots).some((s) => s.name === "Hanging Leg Raise")).toBe(false);
   });
 });

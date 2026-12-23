@@ -5,7 +5,7 @@
    Fünf Tage: Der Zusatztag (Rolle außerhalb von week_4, meist „bonus“) kommt zwischen die schweren Tage.
    Harlequin: Orden mit "medley" nehmen jede Woche einen anderen Orden. */
 import { KLAMMERN, SWAP_GROUPS } from "../data";
-import type { AppState, BeastClass, Block, Focus, PlanBlock, Role, Section, Slot, Weekday } from "../types";
+import type { AppState, BeastClass, Block, Focus, PlanBlock, Role, Section, Slot, Weekday, Session } from "../types";
 import { WEEKDAYS } from "../types";
 import { skipDay } from "./skipweek";
 import { doseMode, wavePos } from "./dose";
@@ -520,6 +520,8 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
 /** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
     Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
 export const WEEK_RULES = 3;
+/** Lief die Einheit nach einem älteren Stand: andere Rechnung oder andere Ordensfassung (vor „Übernehmen“)? */
+const isOlder = (b: PlanBlock, s: Session): boolean => s.plan?.even !== WEEK_RULES || !!b.frozen?.before?.includes(s.id);
 const hasFahrtspiel = (r: Role) => r.blocks.some((x) => x.type === "beast" && !!x.cardioKeep);
 /** Ein von Hand gewählter Schwerpunkt Ausdauer ruht in Wochen mit Fahrtspiel (2.0.1): Es deckt die Ausdauer allein ab.
     Ein zweiter Schwerpunkt bleibt und rückt auf. */
@@ -607,7 +609,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   for (const d of dayRoleMap(state, b, shaped, week))
     if (dayMods(state, b, week, d.role, d.day).gentle && shaped.roles[d.role]) shaped = schonendShape(shaped, d.role);
   // Tage für Supersets und Ausgleich (1.99); Kurz, Leise, Schonend, Wiedereinstieg und Erledigtes aus älteren Fassungen bleiben fest
-  const ranOld = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan?.even !== WEEK_RULES).map((x) => x.role));
+  const ranOld = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && isOlder(b, x)).map((x) => x.role));
   const denseDays = (x: Focus): DenseDay[] => dayRoleMap(state, b, x, week).flatMap((d) => {
     const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
     const m = dayMods(state, b, week, d.role, d.day);
@@ -617,11 +619,11 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
   // Nicht in Entlastungs- und Zwei-Tage-Wochen; nur offene Tage ohne Kurz, Leise, Schonend oder Ausfall.
   if (!twoWeek && !isDeloaded(state, b, week)) {
-    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan?.even !== WEEK_RULES).map((x) => x.role));
+    const doneR = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && isOlder(b, x)).map((x) => x.role));
     // Ein erledigter Tag aus dieser Rechnung zählt, als stünde er noch an (1.99): Die Woche bleibt, wie sie geplant war, und
     // Fahrtspiel, Sprünge oder Grundmuster kommen nicht an einem anderen Tag noch einmal. Ältere Fassungen (anderer `even`-Stand)
     // zählen so, wie sie liefen.
-    const older = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan && x.plan.even !== WEEK_RULES && shaped.roles[x.role]);
+    const older = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && x.plan && isOlder(b, x) && shaped.roles[x.role]);
     if (older.length) shaped = { ...shaped, roles: { ...shaped.roles, ...Object.fromEntries(older.map((x) => [x.role, x.plan!])) } };
     const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);

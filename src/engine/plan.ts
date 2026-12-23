@@ -79,7 +79,10 @@ export function newerFocus(b: PlanBlock): boolean {
 }
 /** Neue Fassung übernehmen: Stand auf die aktuellen Daten setzen */
 export function refreeze(b: PlanBlock, today: string, state?: Pick<AppState, "sessions">): PlanBlock {
-  return { ...b, frozen: undefined, fill: undefined, ...(freezePlan([{ ...b, frozen: undefined, fill: undefined }], today, state)?.[0] ?? {}) };
+  const next: PlanBlock = { ...b, frozen: undefined, fill: undefined, ...(freezePlan([{ ...b, frozen: undefined, fill: undefined }], today, state)?.[0] ?? {}) };
+  // Was diese Woche schon erledigt ist, lief nach der alten Fassung und steht fest (2.0.2): Die neue darf nichts dorthin legen
+  const before = (state?.sessions ?? []).filter((s) => s.done && s.blockId === b.id && s.date >= addDays(today, -7)).map((s) => s.id);
+  return next.frozen && before.length ? { ...next, frozen: { ...next.frozen, before } } : next;
 }
 /** Ordensnamen: weibliche Fassung (Queen, Huntress …), wenn das Profil „weiblich“ ist und nichts anderes gewählt wurde */
 let female = false;

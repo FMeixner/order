@@ -336,7 +336,7 @@ export interface PlanBlock {
   load: Load;
   travel: boolean;
   /** Stand der Orden-Daten zu Beginn der Phase: Änderungen an den Orden gelten erst ab der nächsten Phase oder nach „übernehmen“ */
-  frozen?: { at: string; foci: Record<string, Focus> };
+  frozen?: { at: string; foci: Record<string, Focus>; /** Einheiten, die beim Übernehmen einer neuen Fassung schon erledigt waren (2.0.2) */ before?: string[] };
   /** Ranglisten der Pool-Stellen, beim Start der Phase gebildet (2.0): Slot-Id → Übungen in Reihenfolge */
   fill?: Record<string, string[]>;
   /** Kurztag: diese Rolle nur mit drei Kernübungen, die übrigen Tage gleichen aus, wenn das Ziel leidet */

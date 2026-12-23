@@ -2,6 +2,14 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.2] (2026-12-23)
+
+### Geändert
+- **Kensei:** Hanging Leg Raises wandern vom Zugtag auf den Ganzkörpertag und laufen dort im Superset mit dem Romanian Deadlift. In einer laufenden Phase über Jahr › laufende Phase › „Übernehmen“.
+
+### Behoben
+- **Übernehmen mitten in der Woche:** Was du diese Woche schon trainiert hast, bleibt fest. Die neue Fassung legt keine Übung mehr auf einen erledigten Tag.
+
 ## [2.0.1] (2026-12-23)
 
 ### Geändert
