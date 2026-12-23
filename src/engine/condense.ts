@@ -13,6 +13,7 @@
    Nie: die erste Kraftübung, zwei Griffübungen, gleiche Muskeln, zwei verschiedene Geräte, zwei Langhanteln, ungleiche Satzzahlen (Friedrich, 23.12.2026: immer gleich viele Sätze).
    Eigene Supersets und selbst getauschte Übungen gehen vor.
    Die Rechnung hängt nur am Wochenplan, nicht daran, was schon erledigt ist: So springt mitten in der Woche nichts um. */
+import { lightRole } from "./cardiokeep";
 import { FOCUS_BY_ID, SWAP_GROUPS } from "../data";
 import { WEEKDAYS, type AppState, type Block, type EquipmentProfile, type Focus, type PlanBlock, type Role, type Slot, type UserProfile, type Weekday } from "../types";
 import { blockSeconds, estimateRole, rftSeconds, roleSlots, timedBeast, workOf } from "./duration";
@@ -186,10 +187,13 @@ const regionOf = (name: string): Region | null | undefined => {
 };
 const regions = (r: Role, coreOnly = false) => new Set(r.blocks.flatMap((b) => ("keep" in b && b.keep ? [] : blockSlots(b))).filter((s) => isStrength(s) && (!coreOnly || s.core || isHeavy(s))).map((s) => regionOf(s.name)).filter((x): x is Region => !!x));
 
+/** Der leichte Tag nimmt beim Ausgleich nur bis zu dieser Länge etwas auf (2.2) */
+const LIGHT_MAX = 50;
 function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => string): Focus {
   const roles = { ...f.roles };
   const open = days.filter((d) => !d.fixed && roles[d.role]?.blocks.length && !roles[d.role].skipped && !roles[d.role].optional && !roles[d.role].twoForm);
   const moves = new Map<string, number>();
+  const light = lightRole(days);
   for (let guard = 0; guard < 8 && open.length > 1; guard++) {
     const len = new Map(open.map((d) => [d.role, total(roles[d.role], d.profile, e)]));
     let done = false;
@@ -210,7 +214,7 @@ function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => st
       }).sort((a, b) => b.min - a.min);
       for (const c of cands) {
         const dst = open.filter((d) => {
-          if (d.role === src.role || L - len.get(d.role)! < EVEN_GAP || len.get(d.role)! + c.min > L - c.min + 3) return false;
+          if (d.role === src.role || L - len.get(d.role)! < EVEN_GAP || (d.role === light && len.get(d.role)! + c.min > LIGHT_MAX) || len.get(d.role)! + c.min > L - c.min + 3) return false;
           const t = roles[d.role], has = regions(t);
           if (!c.rg.every((g) => g === null || has.has(g) || (g === "upper" && (has.has("push") || has.has("pull"))))) return false;
           if (blockSlots(c.b).some((s, k) => { const x = resolveSlot(s, d.profile); return !x || x.missingEquipment || x.name !== c.names[k]; })) return false;

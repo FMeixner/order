@@ -17,7 +17,7 @@
   "modules": ["correctives", "beast"],
   "successors": ["knight", "smith", "pilgrim", "troubadour"],
   "sources": ["Cooper (1968)", "Helgerud et al. (2007)", "Kaminsky et al. (2022)", "Kotarsky et al. (2018)"],
-  "week_4": ["lasten", "runde", "eisen", "spiel"],
+  "week_4": ["lasten", "spiel", "eisen", "runde"],
   "week_3": ["lasten", "runde", "eisen"],
   "two_day": [
     {"name": "Eisen und Lasten", "location": "gym", "minutes": 45, "cap": 75, "warmup": ["short_base", "lower_prep", "shoulder_prep"], "cooldown": ["cd_general"], "blocks": [

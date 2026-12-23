@@ -3,7 +3,7 @@
    Umbau zwischen den Übungen, Warm-up und Cool-down aus den Listen. */
 import { callSeconds } from "./call";
 import { speedModeFor, speedSeconds } from "./speedProtocol";
-import { BEAST_BY_ID } from "../data";
+import { BEAST_BY_ID, EXERCISES } from "../data";
 import type { BeastClass, Block, Drill, EquipmentProfile, Role, Slot, UserProfile, WeaponModule } from "../types";
 import type { Mobility } from "./mobility";
 import { CLASS_ORDER, isWeaponModule, moduleDrills, pathList, roleDrills, shortDrills, shortSwordDrills } from "./plan";
@@ -85,6 +85,14 @@ export const timedBeast = (r: { blocks: Block[] }) => r.blocks.some((x) => x.typ
 /** Festes Reps for Time (2.1): etwa 2 s je Wiederholung, dazu kurzes Absetzen etwa alle 15 */
 export const rftSeconds = (r: { reps: number }) => SETUP + r.reps * 2 + Math.floor((r.reps - 1) / 15) * 15;
 
+/** Pause zwischen zwei Kontrastpaaren (2.2, Friedrich): Läuft statt der Langhantel eine Übung mit Kurzhantel, Kettlebell oder
+    Körpergewicht, reichen 90 s; sie belastet deutlich weniger. */
+export const LIGHT_CONTRAST_REST = 90;
+export function contrastRest(rest: number | undefined, planned: string, shown: string | undefined): number {
+  const full = rest ?? 180, bar = (n?: string) => EXERCISES[n ?? ""]?.equip === "barbell";
+  return shown && bar(planned) && !bar(shown) && ["dumbbell", "kettlebell", "bodyweight"].includes(EXERCISES[shown]?.equip) ? Math.min(full, LIGHT_CONTRAST_REST) : full;
+}
+
 export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost = false, skills?: string[] | null, pace: Pace = NEUTRAL_PACE, week = 1): number {
   switch (b.type) {
     case "single": {
@@ -107,8 +115,8 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
       return SETUP * b.slots.length * pace.setup + b.slots.reduce((sum, s, i) => sum + sets[i] * (workOf(s, p) + (i < b.slots.length - 1 ? Math.max(15, b.between ?? 0) : 15)) + (sets[i] ? finishSec(s, p) : 0), 0) + Math.max(0, sets[sets.length - 1] - 1) * (b.rest ?? 60);
     }
     case "contrast": {
-      const rounds = setsOf(b.heavy, p, red);
-      return SETUP * 2 + rounds * (workOf(b.heavy, p) + (b.transfer ?? 30) + workOf(b.explosive, p)) + (rounds - 1) * (b.rest ?? 180);
+      const rounds = setsOf(b.heavy, p, red), pause = contrastRest(b.rest, b.heavy.name, resolveSlot(b.heavy, p)?.name);
+      return SETUP * 2 + rounds * (workOf(b.heavy, p) + (b.transfer ?? 30) + workOf(b.explosive, p)) + (rounds - 1) * pause;
     }
     case "beast": {
       if (red && !b.cardioKeep) return CLASS_MIN.plage * 60 + SETUP; // −1 Satz: Bestie der Klasse Plage (nicht der Cardio-Erhalt)

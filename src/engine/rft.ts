@@ -20,11 +20,11 @@ import { WEEKDAYS } from "../types";
 import { weekLoad } from "./weekload";
 import { focusForCached } from "./weekplan";
 
-export interface Rft { name: string; reps: number; sets: number; /** Portionen, in denen es am Stück geht */ packet: number; muscle: string; /** Seiten im Wechsel */ side?: boolean; /** im Orden festgelegt (2.1) */ fixed?: boolean }
+export interface Rft { name: string; reps: number; sets: number; /** Päckchen: so viele gehen am Stück (nur im Hintergrund) */ packet: number; muscle: string; /** Seiten im Wechsel */ side?: boolean; /** im Orden festgelegt (2.1) */ fixed?: boolean; /** Kettlebell (kg) */ kg?: number }
 export const RFT_MIN = 2;
 /** So lang darf der Tag davor höchstens sein (Minuten) */
 export const RFT_MAX_DAY = 62;
-interface RftEx { name: string; min?: number; skill?: string; packet?: number; side?: boolean }
+interface RftEx { name: string; min?: number; skill?: string; packet?: number; side?: boolean; /** Last: Kettlebell */ load?: "kb" }
 export const RFT_GROUPS = (rftJson as unknown as { groups: { id: string; muscle: string; levels: RftEx[][] }[] }).groups;
 export const RFT_NAMES = new Set(RFT_GROUPS.flatMap((g) => g.levels.flat().map((x) => x.name)));
 export const forTime = (name: string) => RFT_NAMES.has(name);
@@ -71,17 +71,57 @@ export function rftDay(state: AppState, b: PlanBlock, week: number, skip: (role:
   return days[days.length - 1]?.role ?? null;
 }
 
-const packetFor = (state: AppState, x: RftEx, best: Map<string, number>): number => {
-  const logged = best.get(x.name);
+/* Päckchen und Last (2.2, Friedrich 23.12.2026): Ein Päckchen ist, was am Stück geht, und soll zwischen 5 und 30 Wiederholungen
+   liegen, sonst ist es kein harter Satz mehr (Schoenfeld et al., 2017). Nach dem Reps for Time fragt die App, wie oft abgesetzt
+   wurde. Mehr als 30 am Stück heißt: zu leicht. Dann steigt die Last oder es kommt die nächstschwerere Übung, nicht mehr Sätze.
+   Die Menge ist immer offene Sätze × Päckchen. */
+export const PACKET_MIN = 5, PACKET_MAX = 30;
+export interface RftSeen { reps: number; breaks: number; kg?: number; /** Wiederholungen je Anlauf */ run: number }
+/** Letztes Mal mit Antwort auf „Wie oft abgesetzt?“ */
+export function lastRun(state: AppState, name: string, before: string): RftSeen | null {
+  const s = state.sessions.filter((x) => x.rft?.name === name && x.rft.breaks != null && x.date < before).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return s ? { reps: s.rft!.reps, breaks: s.rft!.breaks!, kg: s.rft!.kg, run: s.rft!.reps / (s.rft!.breaks! + 1) } : null;
+}
+const packetFor = (state: AppState, x: RftEx, best: Map<string, number>, date: string): number => {
+  const logged = best.get(x.name), seen = lastRun(state, x.name, date);
   const base = state.packets?.[x.name] ?? x.packet ?? packetSize(x.name, state.user, state);
-  const n = Math.max(2, Math.min(25, logged ? Math.round(Math.max(base, logged * 0.6)) : base));
+  // Ohne Absetzen geschafft: Es war noch Luft. Über 30 trägt die Last den Rest, dann beginnt das Päckchen wieder beim Ausgangswert
+  const raw = seen ? (seen.run > PACKET_MAX && x.load ? base : seen.breaks ? seen.run : seen.run * 1.2) : logged ? Math.max(base, logged * 0.6) : base;
+  const n = Math.max(PACKET_MIN, Math.min(seen ? PACKET_MAX : 25, Math.round(raw)));
   return x.side && n % 2 ? n + 1 : n;
 };
-/** Festes Reps for Time eines Tages (2.1, Kensei): Übung und Menge stehen im Orden, die Portion folgt deinem Können */
-export function fixedRft(state: AppState, r: { name: string; reps: number }, date: string): Rft {
-  const g = RFT_GROUPS.find((q) => q.levels.flat().some((x) => x.name === r.name))!, x = g.levels.flat().find((q) => q.name === r.name)!;
-  const packet = packetFor(state, x, bestReps({ sessions: state.sessions.filter((s) => s.date < date) }));
-  return { name: r.name, reps: r.reps, sets: Math.max(1, Math.round(r.reps / packet)), packet: Math.min(r.reps, packet), muscle: g.muscle, ...(x.side ? { side: true } : {}), fixed: true };
+/** Ohne Kettlebell am Ort geht eine Kurzhantel (wie in `available`) */
+const weights = (p: EquipmentProfile) => [...new Set(p.kettlebells.length ? p.kettlebells : p.dumbbells)].sort((a, b) => a - b);
+/** Gewicht für Übungen mit Kettlebell: zuletzt benutztes, nach „zu leicht“ die nächste Stufe darüber, nach „zu schwer“ darunter */
+export function rftKg(state: AppState, x: RftEx, p: EquipmentProfile, before: string): number | undefined {
+  const list = weights(p);
+  if (x.load !== "kb" || !list.length) return undefined;
+  const seen = lastRun(state, x.name, before);
+  const log = state.sessions.filter((s) => s.done && s.date < before).sort((a, b) => b.date.localeCompare(a.date)).flatMap((s) => Object.values(s.entries)).find((e) => e.name === x.name)?.sets.find((q) => q.done && q.weight)?.weight;
+  const last = seen?.kg ?? log;
+  if (last == null) return list.find((k) => k >= 8) ?? list[list.length - 1];
+  if (seen && seen.run > PACKET_MAX) return list.find((k) => k > last) ?? list[list.length - 1];
+  if (seen && seen.run < PACKET_MIN) return [...list].reverse().find((k) => k < last) ?? list[0];
+  return list.reduce((a, k) => (Math.abs(k - last) < Math.abs(a - last) ? k : a), list[0]);
+}
+/** Zu leicht: über 30 am Stück, und ein schwereres Gewicht gibt es hier nicht */
+const outgrown = (state: AppState, x: RftEx, p: EquipmentProfile, before: string): boolean => {
+  const seen = lastRun(state, x.name, before);
+  return !!seen && seen.run > PACKET_MAX && (x.load !== "kb" || !weights(p).some((k) => k > (seen.kg ?? 0)));
+};
+const round = (goal: number) => ROUND.reduce((a, r) => (Math.abs(r - goal) < Math.abs(a - goal) || (r > a && Math.abs(r - goal) === Math.abs(a - goal)) ? r : a), ROUND[0]);
+const sitsWith = (state: AppState, best: Map<string, number>) => { const ticks = new Set(state.user.skills ?? []); return (x: RftEx) => !x.min || (best.get(x.name) ?? 0) >= x.min || (!!x.skill && ticks.has(x.skill)); };
+
+/** Festes Reps for Time eines Tages (2.1, Kensei): Übung und Menge stehen im Orden. Sind mehr Sätze offen, wächst die Menge bis auf
+    drei Päckchen; ist die Übung zu leicht geworden, kommt die nächstschwerere, die sitzt und am Ort geht (2.2). */
+export function fixedRft(state: AppState, r: { name: string; reps: number }, p: EquipmentProfile, date: string, open: Record<string, number> = {}): Rft {
+  const g = RFT_GROUPS.find((q) => q.levels.flat().some((x) => x.name === r.name))!, all = g.levels.flat(), at = all.findIndex((q) => q.name === r.name);
+  const best = bestReps({ sessions: state.sessions.filter((s) => s.date < date) }), sits = sitsWith(state, best);
+  const x = !outgrown(state, all[at], p, date) ? all[at] : all.slice(at + 1).find((q) => available(q.name, p) && !(p.quiet && EXERCISES[q.name]?.loud) && sits(q) && !outgrown(state, q, p, date)) ?? all[at];
+  const packet = packetFor(state, x, best, date), base = Math.max(1, Math.round(r.reps / 25));
+  const sets = Math.max(base, Math.min(3, Math.round(open[g.muscle] ?? 0)));
+  const reps = x === all[at] && sets === base && !lastRun(state, x.name, date) ? r.reps : round(sets * packet), kg = rftKg(state, x, p, date);
+  return { name: x.name, reps, sets: Math.max(1, Math.round(reps / packet)), packet: Math.min(reps, packet), muscle: g.muscle, ...(x.side ? { side: true } : {}), ...(kg != null ? { kg } : {}), fixed: true };
 }
 
 export function rftFor(state: AppState, b: PlanBlock, week: number, role: string, p: EquipmentProfile, date: string): Rft | null {
@@ -90,8 +130,7 @@ export function rftFor(state: AppState, b: PlanBlock, week: number, role: string
   const recent = past.slice(0, RECENT);
   // Können vor dieser Einheit: Was heute geloggt wird, ändert die Karte nicht mehr
   const best = bestReps({ sessions: state.sessions.filter((s) => s.date < date) });
-  const ticks = new Set(state.user.skills ?? []);
-  const sits = (x: RftEx) => !x.min || (best.get(x.name) ?? 0) >= x.min || (!!x.skill && ticks.has(x.skill));
+  const fits = sitsWith(state, best), sits = (x: RftEx) => fits(x) && !outgrown(state, x, p, date);
   const want = rftLevel(FOCUS_BY_ID[b.focusId]?.goals?.primary, weekLoad(state.sections, b, week) === "high");
   const cand = RFT_GROUPS.flatMap((g) => {
     const n = open[g.muscle] ?? 0;
@@ -105,8 +144,8 @@ export function rftFor(state: AppState, b: PlanBlock, week: number, role: string
   const ago = (name: string) => { const i = past.indexOf(name); return i < 0 ? 999 : i; };
   const hit = cand.map((c, i) => ({ ...c, i })).sort((a, z) => Number(recent.includes(a.x.name)) - Number(recent.includes(z.x.name)) || Math.abs(a.l - want) - Math.abs(z.l - want) || z.n - a.n || ago(z.x.name) - ago(a.x.name) || a.i - z.i)[0];
   if (!hit) return null;
-  const packet = packetFor(state, hit.x, best);
-  const goal = Math.min(CAP[hit.l], hit.n * packet);
-  const reps = ROUND.reduce((a, r) => (Math.abs(r - goal) < Math.abs(a - goal) || (r > a && Math.abs(r - goal) === Math.abs(a - goal)) ? r : a), ROUND[0]);
-  return { name: hit.x.name, reps, sets: Math.max(1, Math.round(reps / packet)), packet: Math.min(reps, packet), muscle: hit.muscle, ...(hit.x.side ? { side: true } : {}) };
+  const packet = packetFor(state, hit.x, best, date), kg = rftKg(state, hit.x, p, date);
+  const goal = Math.min(hit.l === 2 ? Math.max(CAP[2], 3 * packet) : CAP[hit.l], hit.n * packet);
+  const reps = round(goal);
+  return { name: hit.x.name, reps, sets: Math.max(1, Math.round(reps / packet)), packet: Math.min(reps, packet), muscle: hit.muscle, ...(hit.x.side ? { side: true } : {}), ...(kg != null ? { kg } : {}) };
 }

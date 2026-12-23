@@ -16,7 +16,7 @@
   "modules": ["correctives", "beast"],
   "successors": ["smith", "acrobat", "troubadour", "huntsman"],
   "sources": ["Nunes et al. (2021)"],
-  "week_4": ["druck_beine", "zug_hinge", "power_skill", "volumen"],
+  "week_4": ["zug_hinge", "druck_beine", "power_skill", "volumen"],
   "week_3": ["druck_beine", "zug_hinge", "power_skill"],
   "two_day": [
     {"name": "Ganzkörper A", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "jump_prep", "shoulder_prep"], "cooldown": ["cd_general"], "blocks": [

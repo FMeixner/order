@@ -22,6 +22,28 @@ const keepBlock = (b: BeastBlock, role: string): BeastBlock => ({ ...b, id: `kee
     Aus dem aktuellen Orden gelesen, damit es auch in laufenden Phasen gilt */
 export const beastLast = (f: Focus, role: string): boolean => FOCUS_BY_ID[f.id]?.roles[role]?.beast_last === true;
 
+/** Leichter Tag (5.5, gebaut in 2.2): der zweite von vier oder mehr Trainingstagen. Er bekommt kein Fahrtspiel und keine Bestie,
+    solange ein anderer Tag offen ist; dafür dürfen die anderen Tage bis etwa 70 Minuten wachsen (Friedrich). */
+export const lightRole = (days: { role: string }[]): string | undefined => (days.length >= 4 ? days[1].role : undefined);
+
+/** Ab so vielen Minuten bekommt der leichte Tag nichts mehr dazu */
+export const LIGHT_FULL = 45;
+/** Rang für kurze Bausteine des Sockels (Sprünge, Skill, Schwert): kürzester Tag zuerst, der volle leichte Tag zuletzt */
+export const keepRank = (f: Focus, days: KeepDay[]) => (role: string): number => keepMinutes(f.roles[role]) + (role === lightRole(days) && keepMinutes(f.roles[role]) > LIGHT_FULL ? 1000 : 0);
+
+/** Eine Bestie, die fest am leichten Tag steht, wandert auf den kürzesten anderen Tag ohne Bestie */
+export function lightShape(f: Focus, days: KeepDay[]): Focus {
+  const light = lightRole(days), r = light ? f.roles[light] : undefined;
+  if (!light || !r || !days[1].eligible) return f;
+  const i = r.blocks.findIndex((b) => b.type === "beast" && !b.rotation);
+  if (i < 0 || r.blocks.filter((b) => b.type === "beast").length > 1) return f;
+  const host = days.filter((d) => d.role !== light && d.eligible && f.roles[d.role]?.blocks.length && !f.roles[d.role].skipped && !f.roles[d.role].blocks.some((b) => b.type === "beast")).map((d) => d.role)
+    .sort((a, b) => Number(beastLast(f, a)) - Number(beastLast(f, b)) || keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
+  if (!host) return f;
+  const h = f.roles[host];
+  return { ...f, roles: { ...f.roles, [light]: { ...r, blocks: r.blocks.filter((_b, k) => k !== i) }, [host]: grow(f, h, { ...h, blocks: [...h.blocks, r.blocks[i]] }) } };
+}
+
 /** Minuten Ausdauer und Kondition einer Rolle (wie das Achsenmodell) */
 export const cardioMinutes = (r: Focus["roles"][string]) => { const x = roleAxes(r); return x.ausdauer + x.kondition; };
 
@@ -37,13 +59,18 @@ export function cardioTargets(f: Focus, days: KeepDay[]): string[] {
   if (!roles.length || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return [];
   const own = (r: string) => f.roles[r].blocks.some((b) => b.type === "beast" && !b.rotation);
   const rest = new Map(roles.map((r) => [r, keepMinutes({ ...f.roles[r], blocks: f.roles[r].blocks.filter((b) => b.type !== "beast" || !!b.rotation) })]));
-  return roles.filter((r) => days.some((d) => d.role === r && d.eligible)).sort((a, b) => rest.get(a)! - rest.get(b)! || Number(own(b)) - Number(own(a)));
+  const open = roles.filter((r) => days.some((d) => d.role === r && d.eligible)).sort((a, b) => rest.get(a)! - rest.get(b)! || Number(own(b)) - Number(own(a)));
+  // Fester Ausdauertag des Ordens zuerst (2.2), sonst jeder außer dem leichten
+  const fixed = open.filter((r) => FOCUS_BY_ID[f.id]?.roles[r]?.cardio_day);
+  if (fixed.length) return fixed.slice(0, 1);
+  const light = lightRole(days), rest_ = open.filter((r) => r !== light);
+  return rest_.length ? rest_ : open;
 }
 
 export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | undefined = cardioTargets(f, days)[0]): Focus {
   if (!target) return f;
   const ok = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped && days.some((d) => d.role === r && d.eligible));
-  const len = (r: string) => keepMinutes(f.roles[r]);
+  const len = (r: string) => keepMinutes(f.roles[r]), light = lightRole(days);
   const role = f.roles[target];
   const i = role.blocks.findIndex((b) => b.type === "beast" && !b.rotation);
   // Ohne Bestie: als letztes Trainingselement, vor einem Schwerpunkt-Platzhalter am Ende
@@ -59,7 +86,7 @@ export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | unde
     const orig = role.blocks[i] as BeastBlock;
     // Ein erledigter Tag, der schon eine klassische Bestie hatte, zählt (2.0.4): Es kommt keine zweite dazu
     const had = days.some((d) => !ok.includes(d.role) && !f.roles[d.role]?.skipped && f.roles[d.role]?.blocks.some((b) => b.type === "beast" && !b.cardioKeep && b.pace !== "easy"));
-    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => Number(beastLast(f, a)) - Number(beastLast(f, b)) || len(a) - len(b))[0];
+    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => Number(a === light) - Number(b === light) || Number(beastLast(f, a)) - Number(beastLast(f, b)) || len(a) - len(b))[0];
     if (host) {
       const h = f.roles[host];
       let k = h.blocks.length;

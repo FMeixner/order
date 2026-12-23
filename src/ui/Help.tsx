@@ -357,10 +357,11 @@ export function Help() {
 
       <Sec title="Was ist Reps for Time?">
       <ul>
-        <li>Sind in der Woche noch Sätze offen, etwa weil etwas ausgefallen ist, endet der letzte Tag mit einer Übung auf Zeit. Die Menge kommt aus deinen offenen Sätzen und dem, was du am Stück schaffst: bei schweren Übungen 10 bis 30, bei leichten bis 100. Zügig und in Portionen; „Bis zum Ende sauber?“ entscheidet, ob die Zeit als Bestzeit zählt.</li>
+        <li>Sind in der Woche noch Sätze offen, etwa weil etwas ausgefallen ist, endet der letzte Tag mit einer Übung auf Zeit. Die Menge ist die Zahl der offenen Sätze mal dein Päckchen, also das, was du am Stück schaffst. Beispiel: drei offene Sätze und 25 am Stück ergeben 75.</li>
+        <li><strong>Päckchen und Last</strong> (seit 2.2): Nach der Zeit fragt die App, wie oft du absetzen musstest. Ein Päckchen soll zwischen 5 und 30 Wiederholungen liegen, denn sehr leichte, sehr lange Sätze sind für Muskeln zu wenig Last. Schaffst du mehr als 30 am Stück, kommt beim nächsten Mal mehr Gewicht oder eine schwerere Übung, nicht mehr Sätze.</li>
         <li><strong>Drei Stufen</strong> (seit 2.0), etwa Push-Ups im Knien, Push-Ups oder Diamond Push-Ups, Archer Push-Ups. Kraft- und Skill-Orden nehmen das Schwerste, das bei dir sitzt, Muskel-Orden die Mitte, Kondition und Ausdauer das Leichte mit vielen Wiederholungen. Bei hoher Alltagslast eine Stufe leichter.</li>
         <li>Eine schwere Übung kommt erst, wenn du sie schon mehrmals am Stück geloggt hast. Was in den letzten vier Reps for Time dran war, macht Pause. Nicht nach einer Bestie auf Zeit und nicht, wenn der Tag schon lang ist.</li>
-        <li>Kensei hat zwei feste (seit 2.1): 50 Russian Twists bei Beine und Rumpf, 75 Push-Ups am Ganzkörpertag. Sie ersetzen dort das automatische.</li>
+        <li>Kensei hat zwei feste (seit 2.1): 50 Russian Twists bei Beine und Rumpf, 75 Push-Ups am Ganzkörpertag. Übung und Menge passen sich deinen Antworten an. Sie ersetzen dort das automatische.</li>
       </ul>
       </Sec>
 

@@ -32,7 +32,7 @@
     {"id": "core", "muscle": "Rumpf", "levels": [
       [{"name": "Sit-Up"}],
       [{"name": "Jackknife"}, {"name": "Russian Twist", "side": true}],
-      [{"name": "Hanging Leg Raise", "min": 8, "packet": 8}, {"name": "Windshield Wipers (Lying)", "packet": 12, "side": true}]]},
+      [{"name": "KB Russian Twist", "packet": 20, "side": true, "load": "kb"}, {"name": "Hanging Leg Raise", "min": 8, "packet": 8}, {"name": "Windshield Wipers (Lying)", "packet": 12, "side": true}]]},
     {"id": "full", "muscle": "Quadrizeps", "levels": [
       [],
       [{"name": "DB Thruster", "min": 8, "packet": 10}],

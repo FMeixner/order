@@ -52,13 +52,14 @@ test("Kurz: spontan für heute, als Wochentag merken, kurze Einheit", async ({ p
   await seed(page);
   await page.goto("./");
   await page.locator(".day-btn").filter({ hasText: "Unterkörper" }).click();
-  const before = await page.locator(".ex-row").count();
+  const minutes = async () => Number((await page.getByText(/etwa \d+ Min/).first().innerText()).match(/etwa (\d+) Min/)![1]);
+  const before = await minutes();
   await page.getByRole("button", { name: "Tag bearbeiten" }).click();
   await page.getByRole("button", { name: "Kurz", exact: true }).click();
   await expect(page.getByRole("button", { name: "Kurz", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/etwa \d+ Min · \d+ Übung(en)? · Kurz/)).toBeVisible();
-  // Kurz behält die Kernübungen, kürzt nur — nie mehr Zeilen als vorher (1.55: zugeklappte Karten)
-  expect(await page.locator(".ex-row").count()).toBeLessThanOrEqual(before);
+  // Kurz spart Zeit. Zeilen zählen nicht: Ein Kurztag gibt nichts an andere Tage ab, was sonst wandern würde (2.2)
+  expect(await minutes()).toBeLessThanOrEqual(before - 15);
   await page.getByText(/^Kurz: jeden /).click();
   const st = await stored(page);
   expect(Object.values(st.dayFlags ?? {}).filter((f) => f?.short).length).toBe(1);
@@ -582,7 +583,7 @@ test("Orden wechseln: Vorschau alt und neu, erst Übernehmen ändert den Plan (1
   expect(s.plan[0].focusId).toBe("slayer");
 });
 
-test("Reps for Time: Uhr, Zeit eintragen, unsauber zählt nicht als Bestzeit; Stand zeigt Muster und Puls (1.99)", async ({ page }) => {
+test("Reps for Time: Uhr, Zeit eintragen, Frage nach dem Absetzen, Karte klappt zu; Stand zeigt Muster und Puls (1.99)", async ({ page }) => {
   const st = fixture("slayer");
   await seed(page, st);
   await page.goto("./");
@@ -598,9 +599,13 @@ test("Reps for Time: Uhr, Zeit eintragen, unsauber zählt nicht als Bestzeit; St
   await page.screenshot({ path: "test-results/rft.png", fullPage: true });
   let s = await stored(page);
   expect(Object.values(s.rftTimes ?? {}).flat()[0]?.seconds).toBe(190);
-  await page.locator(".card", { hasText: "Reps for Time" }).getByRole("radio", { name: "Nein", exact: true }).click();
+  await page.locator(".card", { hasText: "Reps for Time" }).getByRole("radio", { name: "Gar nicht", exact: true }).click();
   s = await stored(page);
-  expect(Object.values(s.rftTimes ?? {}).flat()).toHaveLength(0);
+  expect(s.sessions.find((x) => x.rft)?.rft?.breaks).toBe(0);
+  await page.screenshot({ path: "test-results/rft2.png", fullPage: true });
+  // Mit der Antwort klappt die Karte zu
+  await expect(page.locator(".card", { hasText: "Reps for Time" })).toHaveCount(0);
+  await expect(page.locator(".ex-row.done", { hasText: "3:10" })).toBeVisible();
   await page.getByRole("button", { name: "Stand", exact: true }).click();
   await page.getByRole("button", { name: /Sätze diese Woche/ }).click();
   await expect(page.getByText("Drücken waagerecht")).toBeVisible();
@@ -694,4 +699,16 @@ test("Verschieben, dann koppeln: verbindet die Übung, die gerade darunter steht
   const joined = await rows.nth(1).locator(".ex-row").innerText();
   expect(joined).toContain(before[3].replace(" //", ""));
   expect(joined).toContain(before[1].replace(" //", ""));
+});
+
+test("Halteübung im Superset: Pause nach dem Halten (2.2)", async ({ page }) => {
+  await page.clock.install();
+  await seed(page, fixture("kensei"));
+  await page.goto("./");
+  await page.locator(".day-btn").nth(1).click();
+  const row = page.locator(".ex-row", { hasText: "Hollow Hold" }).first();
+  await row.click();
+  await page.locator(".slot", { hasText: "Hollow Hold" }).locator(".set-btn").first().click();
+  await page.clock.runFor(30_000);
+  await expect(page.getByText("Pause, dann nächste Runde").first()).toBeVisible();
 });

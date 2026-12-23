@@ -2,6 +2,24 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.2.0] (2026-12-23)
+
+### Neu
+- **Schwert in jeder Woche:** Orden ohne Schwert-Einheit bekommen einmal pro Woche den Ansage-Drill „Klinge“, knapp fünf Minuten. Die App ruft den Hieb, du antwortest. Voraussetzung ist ein Schwert oder Stock im Ort-Profil.
+- **Reps for Time passt die Last an:** Nach der Zeit fragt die App, wie oft du absetzen musstest. Mehr als 30 am Stück heißt zu leicht, dann kommt mehr Gewicht oder eine schwerere Übung. Die Menge folgt weiter den offenen Sätzen.
+
+### Geändert
+- **Leichter zweiter Tag:** Bei vier oder mehr Tagen liegen am zweiten weder Fahrtspiel noch Bestie. Dafür dürfen die anderen Tage bis 70 Minuten dauern. Barbarian, Mercenary, Huntsman, Gladiator, Pugilist und Olympian haben dafür eine neue Reihenfolge der Tage.
+- **Olympian:** Das lange Fahrtspiel liegt am Oberkörpertag, nicht mehr an einem Schnellkrafttag. Die Landmine Rotational Press ist zum Hüfttag gewandert.
+- **Reps for Time** zeigt nur noch Übung, Menge und Uhr, ohne Portionen. Nach der Antwort klappt die Karte zu.
+- **Kontrastpaar:** 90 s Pause, wenn statt der Langhantel eine leichtere Variante läuft, etwa DB Bulgarian Split Squat.
+
+### Behoben
+- **Halteübungen:** Nach Hollow Hold und allen anderen Halteübungen startet jetzt die Pause.
+- **L-Sit:** Jede Stufe hat ihre eigene Beschreibung. Der Stütz ist frei wählbar.
+
+Neue Reihenfolgen gelten in einer laufenden Phase nach Jahr › laufende Phase › „Übernehmen“, alles andere sofort.
+
 ## [2.1.1] (2026-12-23)
 
 ### Neu

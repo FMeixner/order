@@ -19,7 +19,8 @@ import { inReentry } from "./reentry";
 import { dayMods, remembered, withDay } from "./dayadj";
 import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
-import { cardioKeepShape, cardioTargets } from "./cardiokeep";
+import { cardioKeepShape, cardioTargets, lightShape } from "./cardiokeep";
+import { swordKeepShape } from "./swordkeep";
 import { powerKeepShape } from "./powerkeep";
 import { hardKeepShape } from "./hardkeep";
 import { skillKeepShape } from "./skillkeep";
@@ -519,7 +520,7 @@ export function focusForCached(state: AppState, b: PlanBlock, week: number): Foc
 
 /** Stand der Wochenrechnung (2.0.1). Erhöhen, sobald sich ändert, was an welchem Tag steht: Erledigte Einheiten aus einem älteren
     Stand gelten dann als fest. Sonst verschwände eine Übung, die die neue Rechnung auf einen schon erledigten Tag legt. */
-export const WEEK_RULES = 4;
+export const WEEK_RULES = 5;
 /** Lief die Einheit nach einem älteren Stand: andere Rechnung oder andere Ordensfassung (vor „Übernehmen“)? */
 /** Supersets haben immer gleich viele Sätze je Übung (2.0.4, Friedrich): letzte Stelle vor der Anzeige, der kleinere Partner zieht nach */
 function equalSets(f: Focus): Focus {
@@ -652,8 +653,11 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
       y = powerKeepShape(y, keepDays, week);
       // Skill-Erhalt (1.99): je Stern-Domäne ein Satz, frisch am Anfang; danach die Grundmuster, die sonst fehlen
       y = skillKeepShape(state, b, week, y, keepDays);
+      // Schwert-Erhalt (2.2): einmal pro Woche Schwert, wenn der Orden keins hat
+      y = swordKeepShape(y, keepDays);
       return baseKeepShape(y, keepDays);
     };
+    shaped = lightShape(shaped, keepDays);
     // Der Tag für das Fahrtspiel entscheidet am stärksten über die Länge der Tage (1.99): die ersten drei Möglichkeiten
     // durchrechnen, mit Supersets und Ausgleich, und die mit dem kürzesten längsten Tag nehmen; die Summe der Woche zählt ein Zehntel (2.0)
     const targets = cardioTargets(shaped, keepDays).slice(0, 3);

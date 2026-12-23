@@ -15,7 +15,7 @@
   "travel": true,
   "modules": ["correctives", "beast"],
   "successors": ["olympian", "acrobat", "pugilist"],
-  "week_4": ["parkour", "bestie_rotation", "kraft_sprung", "parkour_frei"],
+  "week_4": ["kraft_sprung", "parkour_frei", "parkour", "bestie_rotation"],
   "week_3": ["parkour", "bestie_rotation", "kraft_sprung"],
   "two_day": [
     {"name": "Parkour", "location": "reise", "minutes": 60, "cap": 75, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"], "skillDims": ["legs", "control"], "blocks": [

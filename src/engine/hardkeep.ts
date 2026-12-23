@@ -3,7 +3,7 @@
    die harte Einheit. Sie bekommt hier nur ihre Mindestlänge; fehlt sie ganz (und gibt es keine harten Läufe oder
    Intervalle), kommt eine Plage ans Ende des kürzesten Tages ohne Bestie. */
 import type { Block, Focus, Role } from "../types";
-import { beastLast, type KeepDay } from "./cardiokeep";
+import { beastLast, lightRole, type KeepDay } from "./cardiokeep";
 import { keepMinutes } from "./slots";
 
 export const HARD_MIN = 5;
@@ -35,7 +35,8 @@ export function hardKeepShape(f: Focus, days: KeepDay[]): Focus {
   }
   const free = roles.filter((r) => eligible(r) && !f.roles[r].blocks.some((b) => b.type === "beast"));
   if (!free.length) return f;
-  const rk = free.sort((a, b) => Number(beastLast(f, a)) - Number(beastLast(f, b)) || keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
+  const light = lightRole(days);
+  const rk = free.sort((a, b) => Number(a === light) - Number(b === light) || Number(beastLast(f, a)) - Number(beastLast(f, b)) || keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
   const role = f.roles[rk];
   let at = role.blocks.length;
   while (at > 0 && role.blocks[at - 1].type === "module" && ["sharpen", "flow", "breath", "scan"].includes((role.blocks[at - 1] as { module: string }).module)) at--;

@@ -33,7 +33,7 @@ describe("Phase einfrieren", () => {
     const b = { ...p[0], sharpen: "off", frozen: { at: "2026-09-28", foci: { assassin: old } } };
     const f = focusFor({ ...s, plan: [b, p[1]] }, b, 2)!;
     // Bestien setzt die Woche (Cardio-Erhalt und zweite Bestie, 1.96); gezählt wird der Orden selbst
-    expect(f.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").flatMap(blockSlots).length).toBe(old.roles.arme_schultern.blocks.flatMap(blockSlots).length);
+    expect(f.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast" && !(x.type === "single" && x.slot.id.startsWith("pk-"))).flatMap(blockSlots).length).toBe(old.roles.arme_schultern.blocks.flatMap(blockSlots).length);
     expect(newerFocus(b)).toBe(true);
     const nb = refreeze(b, "2026-10-07");
     expect(newerFocus(nb)).toBe(false);

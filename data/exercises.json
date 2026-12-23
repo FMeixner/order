@@ -1795,14 +1795,16 @@
     "equip": "bodyweight"
   },
   "L-Sit": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "desc": "Stütz auf Ringen, Griffen, Barren oder Boden, oder im Hang an der Stange; das ist egal. Beine gestreckt und geschlossen waagerecht nach vorn, Zehen zeigen nach vorn. Schultern tief, Arme durchgedrückt."
   },
   "L-Sit (Single-Leg)": {
-    "equip": "bodyweight"
+    "equip": "bodyweight",
+    "desc": "Stütz auf Ringen, Griffen, Barren oder Boden, oder im Hang an der Stange; das ist egal. Ein Bein gestreckt nach vorn, das andere Knie angezogen. Nach der Hälfte der Zeit wechseln."
   },
   "L-Sit (Tuck)": {
     "equip": "bodyweight",
-    "desc": "Stütz auf Barren, Boden oder Griffen, Knie angezogen vor dem Körper halten."
+    "desc": "Stütz auf Ringen, Griffen, Barren oder Boden, oder im Hang an der Stange; das ist egal. Knie angezogen vor dem Körper halten. Schultern tief, Arme durchgedrückt."
   },
   "Landmine Rotational Press": {
     "equip": "barbell",

@@ -148,6 +148,8 @@ export interface Role {
   cap?: number;
   /** Eine verlegte Bestie kommt nur hierher, wenn kein anderer Tag offen ist (2.0.6) */
   beast_last?: true;
+  /** Tag für das lange Fahrtspiel (2.2), wenn die Automatik falsch läge, z. B. bei Orden voller Schnellkrafttage */
+  cardio_day?: true;
   /** Festes Reps for Time am Ende des Tages (2.1); ersetzt in dieser Woche das automatische */
   rft?: { name: string; reps: number };
   /** Listen aus data/modules/correctives.json */
@@ -510,7 +512,7 @@ export interface Session {
   startedAt?: string;
   finishedAt?: string;
   /** Reps for Time dieser Einheit (1.99) */
-  rft?: { name: string; reps: number; sets: number; packet: number; muscle: string; side?: boolean; seconds: number; clean: boolean };
+  rft?: { name: string; reps: number; sets: number; packet: number; muscle: string; side?: boolean; seconds: number; /** bis 2.1 */ clean?: boolean; /** so oft abgesetzt (2.2); 3 = dreimal oder öfter */ breaks?: number; kg?: number };
   done: boolean;
 }
 

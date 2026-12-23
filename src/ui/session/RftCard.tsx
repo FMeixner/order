@@ -1,39 +1,55 @@
-/* Reps for Time (1.99): offene Sätze der Woche als kurzes Ende. Die Uhr führt durch Portionen; „unsauber“ zählt für die Woche,
-   aber nicht als Bestzeit. */
-import type { BeastStep } from "../../engine/beaststeps";
-import { rftKey, type Rft } from "../../engine/rft";
+/* Reps for Time (1.99, ab 2.2 ohne Portionen): eine Übung, eine Menge, eine Uhr. Danach fragt die Karte, wie oft abgesetzt wurde;
+   daraus rechnet `rft.ts` Päckchen und Last fürs nächste Mal. Mit der Antwort klappt die Karte zu. */
+import { useState } from "react";
+import { PACKET_MAX, PACKET_MIN, rftKey, type Rft } from "../../engine/rft";
 import type { Session } from "../../types";
 import { Seg } from "../common";
+import { NumInput } from "../NumInput";
 import { fmt } from "../Timer";
 import { BeastTimer } from "./BeastCard";
 import { sessionId, type SessionCtx } from "./ctx";
 import { dropToday } from "./items";
 
+const BREAKS = [{ value: "0", label: "Gar nicht" }, { value: "1", label: "1×" }, { value: "2", label: "2×" }, { value: "3", label: "3× oder öfter" }] as const;
+const SAID = ["ohne Absetzen", "1× abgesetzt", "2× abgesetzt", "3× oder öfter abgesetzt"];
+
 export function RftCard({ rft, ctx, session, mut }: { rft: Rft; ctx: SessionCtx; session?: Session; mut: (fn: (s: Session) => Session) => void }) {
   const sid = sessionId(ctx.block.id, ctx.week, ctx.roleKey);
   const key = rftKey(rft);
   const res = session?.rft;
+  const [open, setOpen] = useState(res?.breaks == null);
+  const [kg, setKg] = useState<number | undefined>(res?.kg ?? rft.kg);
   const times = (ctx.state.rftTimes?.[key] ?? []).filter((x) => x.session !== sid);
-  const rounds = Math.ceil(rft.reps / rft.packet);
-  const steps: BeastStep[] = Array.from({ length: rounds }, (_, i) => ({ text: `${i < rounds - 1 ? rft.packet : rft.reps - rft.packet * (rounds - 1)} ${rft.name}`, round: i + 1 }));
-  const store = (seconds: number, clean: boolean) => {
-    mut((s) => ({ ...s, rft: { ...rft, seconds, clean }, entries: { ...s.entries, "rft": { key: "rft", slotId: "rft", name: `${rft.name} (for Time)`, prog: "reps", sets: Array.from({ length: rft.sets }, () => ({ done: true, reps: Math.round(rft.reps / rft.sets) })) } } }) as Session);
-    ctx.update((st) => {
-      const rest = (st.rftTimes?.[key] ?? []).filter((x) => x.session !== sid);
-      return { ...st, rftTimes: { ...(st.rftTimes ?? {}), [key]: clean ? [...rest, { date: ctx.date, seconds, session: sid }] : rest } };
-    });
+  const title = `${rft.reps} ${rft.name}`;
+  const store = (seconds: number, breaks?: number, load = kg) => {
+    mut((s) => ({ ...s, rft: { ...rft, seconds, ...(breaks != null ? { breaks } : {}), ...(load != null ? { kg: load } : {}) }, entries: { ...s.entries, "rft": { key: "rft", slotId: "rft", name: `${rft.name} (for Time)`, prog: "reps", sets: Array.from({ length: rft.sets }, () => ({ done: true, reps: Math.round(rft.reps / rft.sets), ...(load != null ? { weight: load } : {}) })) } } }));
+    ctx.update((st) => ({ ...st, rftTimes: { ...(st.rftTimes ?? {}), [key]: [...(st.rftTimes?.[key] ?? []).filter((x) => x.session !== sid), { date: ctx.date, seconds, session: sid }] } }));
   };
+  if (res && !open) return (
+    <button className="ex-row done" onClick={() => setOpen(true)} aria-label={`${title} erledigt, aufklappen`}>
+      <span className="ex-dot" aria-hidden>✓</span>
+      <span className="ex-name">{title}</span>
+      <span className="ex-dose">{fmt(res.seconds)}</span>
+    </button>
+  );
+  const run = res?.breaks != null ? res.reps / (res.breaks + 1) : null;
   return (
     <section className="card stack">
       <div className="block-label amber">Reps for Time</div>
-      <h3 className="ex-title">{rft.reps} {rft.name}</h3>
-      <div className="muted small">{rft.fixed ? "Fester Abschluss dieses Tages." : `Diese Woche sind für ${rft.muscle} noch Sätze offen, das hier holt sie auf.`} Zügig, aber sauber: in Portionen zu etwa {rft.packet}, kurz absetzen, weiter.{rft.side ? " Seiten im Wechsel, beide zusammen gezählt." : ""} Wird die Technik schlecht, Pause machen.</div>
-      <BeastTimer times={times} saved={res?.seconds ?? null} steps={steps} rounds={rounds} watchKey={`${sid}|rft`} title={`${rft.reps} ${rft.name}`} onSave={(sec) => store(sec, res?.clean ?? true)} />
+      <h3 className="ex-title">{title}</h3>
+      <div className="muted small">{rft.fixed ? "" : `Holt diese Woche offene Sätze für ${rft.muscle} auf. `}So schnell wie sauber möglich. Absetzen ist erlaubt.{rft.side ? " Beide Seiten zusammen gezählt." : ""}</div>
+      {rft.kg != null && (
+        <div className="kg-line">
+          <NumInput className="kg-in" value={kg} onChange={(v) => { setKg(v ?? undefined); if (res) store(res.seconds, res.breaks, v ?? undefined); }} aria-label="Gewicht" />
+          <span className="muted small">kg {ctx.profile.kettlebells.length ? "Kettlebell" : "Kurzhantel"}</span>
+        </div>
+      )}
+      <BeastTimer times={times} saved={res?.seconds ?? null} steps={[]} rounds={1} watchKey={`${sid}|rft`} title={title} onSave={(sec) => store(sec, res?.breaks)} />
       {res && (
-        <div className="row wrap small" style={{ gap: 8, alignItems: "center" }}>
-          <span className="muted">Bis zum Ende sauber?</span>
-          <Seg value={res.clean ? "ja" : "nein"} options={[{ value: "ja", label: "Ja" }, { value: "nein", label: "Nein" }]} onChange={(v) => store(res.seconds, v === "ja")} />
-          {!res.clean && <span className="muted">Zählt für die Woche, nicht als Bestzeit ({fmt(res.seconds)}).</span>}
+        <div className="stack tight small">
+          <span>Wie oft musstest du absetzen?</span>
+          <Seg value={res.breaks != null ? String(res.breaks) : ""} options={BREAKS as unknown as { value: string; label: string }[]} onChange={(v) => { store(res.seconds, Number(v)); setOpen(false); }} />
+          {run != null && <span className="muted">{SAID[res.breaks!]}: {run > PACKET_MAX ? "Nächstes Mal kommt mehr Last." : run < PACKET_MIN ? "Nächstes Mal wird es leichter." : "Die Last passt."}</span>}
         </div>
       )}
       {!res && <div className="row"><button className="btn ghost small" onClick={() => ctx.update((st) => dropToday(st, sid, "rft"))}>Heute nicht</button></div>}

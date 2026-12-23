@@ -2,7 +2,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { FLOWS, FOCUS_BY_ID, SHARPEN } from "../data";
 import type { BeastResult, Block, Role, Session, WeaponModule } from "../types";
-import { estimateRole } from "../engine/duration";
+import { contrastRest, estimateRole } from "../engine/duration";
 import { swapRunBeast } from "../engine/cardio";
 import { asWeaponBlock, isWeaponModule, MODULE_LABEL, moduleDrills, pathLevel, runFormat, pathNext, PATHS, coolDrills, roleAt, roleDrills, shortSwordDrills, weekdayOf, isTestWeek } from "../engine/plan";
 import { dayMods } from "../engine/dayadj";
@@ -422,7 +422,7 @@ function ItemCard({ it, ctx, session, mut, nextBeast, tech }: { it: Item; ctx: S
   if (b.type === "module" && it.drills) return <ModuleCard it={it} ctx={ctx} session={session} mut={mut} />;
   if (b.type === "contrast") {
     const [heavy, expl] = it.resolved;
-    const transfer = b.transfer ?? 30, rest = b.rest ?? 180;
+    const transfer = b.transfer ?? 30, rest = contrastRest(b.rest, b.heavy.name, heavy?.name);
     return (
       <section className="card contrast">
         <div className="block-label amber">Kontrastpaar</div>

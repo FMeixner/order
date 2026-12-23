@@ -16,7 +16,7 @@
   "modules": ["correctives", "beast"],
   "successors": ["knight", "slayer", "mercenary", "troubadour"],
   "sources": ["Schoenfeld, Ogborn & Krieger (2016)"],
-  "week_4": ["oben_a", "unten_a", "oben_b", "unten_b"],
+  "week_4": ["unten_a", "oben_a", "unten_b", "oben_b"],
   "week_3": ["oben_a", "unten_a", "oben_b"],
   "two_day": [
     {"name": "Ganzkörper A", "location": "home", "minutes": 65, "cap": 75, "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"], "blocks": [

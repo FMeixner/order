@@ -4,7 +4,7 @@
    Skill-Karte übt, eine Übung dieser Stufe ohnehin im Plan steht oder sie zuletzt in einer Bestie dran war.
    Das Kurzschwert-Modul zählt nicht dazu und bleibt, wie es ist. */
 import type { AppState, Block, EquipmentProfile, Focus, PlanBlock, Slot } from "../types";
-import type { KeepDay } from "./cardiokeep";
+import { keepRank, type KeepDay } from "./cardiokeep";
 import { addDays, beastById } from "./plan";
 import { blockSlots } from "./patterns";
 import { POWER_KEEP_IDS } from "./powerkeep";
@@ -66,7 +66,8 @@ export function skillKeepShape(state: AppState, b: PlanBlock, week: number, f: F
   }
   const dims = STAR_DIMS.filter((d) => !covered.has(d));
   if (!dims.length) return f;
-  const cand = ok.map((d) => ({ role: d.role, slots: dims.flatMap((x) => { const c = keepStep(x, lv[x], d.profile!, { log, ticks, dirty }); return c ? [slotOf(x, c)] : []; }), min: keepMinutes(f.roles[d.role]) }))
+  const rank = keepRank(f, days);
+  const cand = ok.map((d) => ({ role: d.role, slots: dims.flatMap((x) => { const c = keepStep(x, lv[x], d.profile!, { log, ticks, dirty }); return c ? [slotOf(x, c)] : []; }), min: rank(d.role) }))
     .filter((x) => x.slots.length).sort((x, y) => y.slots.length - x.slots.length || x.min - y.min)[0];
   if (!cand) return f;
   const role = f.roles[cand.role];

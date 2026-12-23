@@ -81,6 +81,12 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 - `src/engine/slots.ts` – gemeinsame Helfer (`isStrength`, `isHeavy`, `planMinutes`).
 - `src/store.ts` – Zustand im `localStorage` unter `order:v1`, Migrationen für alte Stände (Testfälle in `src/fixtures/`).
 
+## Leichter Tag, Schwert, Päckchen (2.2, Friedrich 23.12.2026)
+- **Leichter Tag:** der zweite von vier oder mehr Tagen (`lightRole` in `cardiokeep.ts`). Kein Fahrtspiel, keine Bestie, nichts dazu ab `LIGHT_FULL`/`LIGHT_MAX`; die anderen Tage dürfen bis 70 Minuten wachsen. `cardio_day` in der Rolle legt den Fahrtspiel-Tag fest (Olympian: Oberkörper, weil alle anderen Tage Schnellkraft sind). Test: `leicht-2.2.test.ts`. Schwere Beinübung an Tag 2 haben noch Smith und Kensei (offen, Entscheidung des Nutzers).
+- **Schwert-Erhalt:** `swordkeep.ts`, Ansage-Drill `klinge` einmal pro Woche, wenn kein Schwert-Modul im Plan steht. Aufwärmhiebe zählen nicht.
+- **Reps for Time:** Menge = offene Sätze × Päckchen, Päckchen 5–30. Antwort `breaks` je Einheit; über 30 am Stück mehr Last oder nächste Übung (`rft.ts`), nie mehr Sätze. In der Oberfläche keine Portionen zeigen.
+- **Pause nach Halteübungen** läuft wie nach jedem Satz (`onSetDone`). **Kontrastpaar:** 90 s, wenn statt der Langhantel Kurzhantel, Kettlebell oder Körpergewicht läuft (`contrastRest`).
+
 ## Robustheit, Ladezeit, Wartung (2.1.1)
 - **Laden:** Nur „Heute“ steckt im Startpaket. Alle anderen Reiter und großen Fenster kommen in `App.tsx` über `load` (`React.lazy`) und werden 1,5 s nach dem Start nachgeladen. Neue Reiter oder große Dialoge dort eintragen. Aus `Today.tsx`/`SessionView.tsx` nichts aus `Help`, `Setup`, `Dashboard`, `YearWizard`, `Almanac` oder `PlanEditor` importieren, sonst wandert es zurück ins Startpaket.
 - **Offline:** `public/sw.js` ist eine Vorlage, `swList` in `vite.config.ts` trägt Dateiliste und Kennung ein. Dateien mit Prüfsumme aus dem Cache, die Seite aus dem Netz mit 3 s Frist. Nie Daten unter gleichbleibendem Namen in `assets/` legen.

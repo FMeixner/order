@@ -143,7 +143,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
   const { sug, prof, band: lastBand } = slotSuggestion(r, ctx);
   const entry: SessionEntry = session?.entries[r.key] ?? { key: r.key, slotId: r.slotId, name: sug.name, prog: r.prog, sets: [] };
   const sets: SetEntry[] = Array.from({ length: r.kind === "timer" || r.kind === "interval" ? 1 : r.sets }, (_, i) => entry.sets[i] ?? { done: false });
-  const desc = EXERCISES[sug.name]?.desc ?? EXERCISES[r.name]?.desc;
+  const desc = EXERCISES[sug.name] ? EXERCISES[sug.name].desc : EXERCISES[r.name]?.desc; // nie die Beschreibung einer anderen Stufe
   // Eingemessenes AMRAP (1.52): ab dann eine feste Zahl wie jede andere Übung
   const rp0 = parseReps(r.reps ?? "");
   const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false, lo: sug.targetReps, hi: sug.targetReps } : rp0;
@@ -414,7 +414,10 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
           {sets.map((s, i) => (
             <button key={i} className={`set-btn ${s.done ? "done" : ""}`} onClick={() => {
               if (s.done) return writeSet(i, { done: false });
-              t.countdown(sug.name, sug.seconds ?? 20, () => { writeSet(i, { done: true, seconds: sug.seconds ?? 20 }); });
+              t.countdown(sug.name, sug.seconds ?? 20, () => {
+                writeSet(i, { done: true, seconds: sug.seconds ?? 20 });
+                onSetDone(sets.every((x, k) => k === i || x.done), sug.name); // Pause auch nach Halteübungen (2.2)
+              });
             }}>{s.done ? "✓" : fmt(sug.seconds ?? 20)}</button>
           ))}
         </div>

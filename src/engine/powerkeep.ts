@@ -4,7 +4,7 @@
    ermüdet und submaximal. Zugleich trägt der Slot den Weitsprung-Messpunkt (erster Satz, `messkin.ts`). */
 import type { Block, Focus, Role, Slot } from "../types";
 import { roleAxes } from "./axes";
-import type { KeepDay } from "./cardiokeep";
+import { keepRank, type KeepDay } from "./cardiokeep";
 import { keepMinutes } from "./slots";
 
 /** Ab so vielen Achsenminuten Schnellkraft gilt die Woche als versorgt */
@@ -21,7 +21,8 @@ export function powerKeepShape(f: Focus, days: KeepDay[], week: number): Focus {
   if (!roles.length || roles.reduce((s, r) => s + roleAxes(f.roles[r]).schnellkraft, 0) >= POWER_KEEP_MIN) return f;
   const ok = roles.filter((r) => days.some((d) => d.role === r && d.eligible));
   if (!ok.length) return f;
-  const target = ok.slice().sort((a, b) => keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
+  const rank = keepRank(f, days);
+  const target = ok.slice().sort((a, b) => rank(a) - rank(b))[0];
   const role = f.roles[target];
   let i = 0;
   while (i < role.blocks.length && leads(role.blocks[i])) i++;
