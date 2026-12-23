@@ -9,7 +9,7 @@ import { addDays, beastById } from "./plan";
 import { blockSlots } from "./patterns";
 import { POWER_KEEP_IDS } from "./powerkeep";
 import { slotsFor } from "./sharpen";
-import { planMinutes } from "./slots";
+import { keepMinutes } from "./slots";
 import { critMet, maxStar, pathOf, practiceFor, STAR_DIMS, starLevels, starLog, STARS, weakestDims, type StarCrit, type StarDim } from "./stars";
 import { available } from "./resolve";
 import { EXERCISES } from "../data";
@@ -66,7 +66,7 @@ export function skillKeepShape(state: AppState, b: PlanBlock, week: number, f: F
   }
   const dims = STAR_DIMS.filter((d) => !covered.has(d));
   if (!dims.length) return f;
-  const cand = ok.map((d) => ({ role: d.role, slots: dims.flatMap((x) => { const c = keepStep(x, lv[x], d.profile!, { log, ticks, dirty }); return c ? [slotOf(x, c)] : []; }), min: planMinutes(f.roles[d.role]) }))
+  const cand = ok.map((d) => ({ role: d.role, slots: dims.flatMap((x) => { const c = keepStep(x, lv[x], d.profile!, { log, ticks, dirty }); return c ? [slotOf(x, c)] : []; }), min: keepMinutes(f.roles[d.role]) }))
     .filter((x) => x.slots.length).sort((x, y) => y.slots.length - x.slots.length || x.min - y.min)[0];
   if (!cand) return f;
   const role = f.roles[cand.role];
@@ -74,5 +74,5 @@ export function skillKeepShape(state: AppState, b: PlanBlock, week: number, f: F
   while (i < role.blocks.length && leads(role.blocks[i])) i++;
   const blk: Block = cand.slots.length > 1 ? { type: "superset", rest: 60, slots: cand.slots, own: true, keep: "skill" } : { type: "single", slot: cand.slots[0], keep: "skill" };
   const grown = { ...role, blocks: [...role.blocks.slice(0, i), blk, ...role.blocks.slice(i)] };
-  return { ...f, roles: { ...f.roles, [cand.role]: { ...grown, cap: Math.round((role.cap ?? Math.max(role.minutes, f.session_min)) + planMinutes(grown) - planMinutes(role)) } } };
+  return { ...f, roles: { ...f.roles, [cand.role]: { ...grown, cap: Math.round((role.cap ?? Math.max(role.minutes, f.session_min)) + keepMinutes(grown) - keepMinutes(role)) } } };
 }

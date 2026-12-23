@@ -8,7 +8,7 @@ import type { KeepDay } from "./cardiokeep";
 import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, secondOf, type PatternId } from "./patterns";
 import { isFocused } from "./pools";
 import { available } from "./resolve";
-import { planMinutes } from "./slots";
+import { keepMinutes } from "./slots";
 
 const FILL: Partial<Record<PatternId, Omit<Slot, "id" | "sets" | "note">>> = {
   squat: { name: "KB Goblet Squat", reps: "8-15", prog: "double" } as Slot,
@@ -49,7 +49,7 @@ export function baseKeepShape(f: Focus, days: KeepDay[]): Focus {
   const gaps = ok.length ? missingPatterns(f, roles) : [];
   if (!gaps.length) return f;
   const slot = (p: PatternId): Slot => ({ ...FILL[p]!, id: `bk-${p}`, sets: BASE_SETS, rest: 75, note: `Grundmuster ${PATTERN_NAME[p]}: Der Orden trainiert es diese Woche sonst nicht. Zwei harte Sätze halten es.` } as Slot);
-  const shortest = (x: Focus) => ok.slice().sort((a, b) => planMinutes(x.roles[a]) - planMinutes(x.roles[b]))[0];
+  const shortest = (x: Focus) => ok.slice().sort((a, b) => keepMinutes(x.roles[a]) - keepMinutes(x.roles[b]))[0];
   const dual = (rk: string): { slot: Slot; covers: PatternId[] } | null => {
     const at = days.filter((d) => d.role === rk).map((d) => d.profile);
     if (!at.length || at.some((p) => !p)) return null;
@@ -61,11 +61,11 @@ export function baseKeepShape(f: Focus, days: KeepDay[]): Focus {
     return null;
   };
   const first = shortest(f), two = dual(first);
-  const useTwo = two && (!isFocused(f.goals?.primary) || planMinutes(f.roles[first]) + 5 >= DUAL_FROM) ? two : null;
+  const useTwo = two && (!isFocused(f.goals?.primary) || keepMinutes(f.roles[first]) + 5 >= DUAL_FROM) ? two : null;
   const plain = build(f, gaps, null, first, slot, shortest);
   if (!useTwo) return plain;
   // Nur, wenn der längste Tag dadurch nicht länger wird (die übrigen Lücken können anders fallen)
-  const longest = (x: Focus) => Math.max(...roles.map((r) => planMinutes(x.roles[r])));
+  const longest = (x: Focus) => Math.max(...roles.map((r) => keepMinutes(x.roles[r])));
   const smart = build(f, gaps, useTwo, first, slot, shortest);
   return longest(smart) <= longest(plain) + 0.5 ? smart : plain;
 }
@@ -81,7 +81,7 @@ function build(f: Focus, gaps: PatternId[], useTwo: { slot: Slot; covers: Patter
     let at = role.blocks.length;
     while (at > 0 && endModule(role.blocks[at - 1])) at--;
     const grown = { ...role, blocks: [...role.blocks.slice(0, at), blk, ...role.blocks.slice(at)] };
-    out = { ...out, roles: { ...out.roles, [rk]: { ...grown, cap: Math.round((role.cap ?? Math.max(role.minutes, f.session_min)) + planMinutes(grown) - planMinutes(role)) } } };
+    out = { ...out, roles: { ...out.roles, [rk]: { ...grown, cap: Math.round((role.cap ?? Math.max(role.minutes, f.session_min)) + keepMinutes(grown) - keepMinutes(role)) } } };
   }
   return out;
 }

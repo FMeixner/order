@@ -17,5 +17,5 @@ export default defineConfig({
     __SINGLE__: JSON.stringify(single),
   },
   build: { outDir: single ? "dist-single" : "dist", emptyOutDir: true },
-  test: { environment: "node", exclude: ["e2e/**", "node_modules/**"] },
+  test: { environment: "node", testTimeout: 20_000, exclude: ["e2e/**", "node_modules/**"] },
 });

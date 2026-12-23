@@ -227,13 +227,11 @@ function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => st
 const secMemo = new WeakMap<AppState, Env["sec"]>();
 const secOf = (state: AppState): Env["sec"] => { let m = secMemo.get(state); if (!m) secMemo.set(state, (m = new WeakMap())); return m; };
 
-/** Längster Tag der Woche in Minuten, zum Vergleich zweier Fassungen */
-export const longestDay = (state: AppState, f: Focus, days: DenseDay[], week: number): number =>
-  Math.max(0, ...days.map((d) => (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0)));
-
-/** Minuten der ganzen Woche */
-export const weekMinutes = (state: AppState, f: Focus, days: DenseDay[], week: number): number =>
-  days.reduce((n, d) => n + (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0), 0);
+/** Bewertung einer Woche, zum Vergleich zweier Fassungen: längster Tag in Minuten, dazu ein Zehntel der Wochensumme */
+export function weekScore(state: AppState, f: Focus, days: DenseDay[], week: number): number {
+  const t = days.map((d) => (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0));
+  return Math.max(0, ...t) + t.reduce((n, v) => n + v, 0) / 10;
+}
 
 const DAY_LONG: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 

@@ -5,7 +5,7 @@
 import type { Block, Focus, Role, Slot } from "../types";
 import { roleAxes } from "./axes";
 import type { KeepDay } from "./cardiokeep";
-import { planMinutes } from "./slots";
+import { keepMinutes } from "./slots";
 
 /** Ab so vielen Achsenminuten Schnellkraft gilt die Woche als versorgt */
 export const POWER_KEEP_MIN = 5;
@@ -21,12 +21,12 @@ export function powerKeepShape(f: Focus, days: KeepDay[], week: number): Focus {
   if (!roles.length || roles.reduce((s, r) => s + roleAxes(f.roles[r]).schnellkraft, 0) >= POWER_KEEP_MIN) return f;
   const ok = roles.filter((r) => days.some((d) => d.role === r && d.eligible));
   if (!ok.length) return f;
-  const target = ok.slice().sort((a, b) => planMinutes(f.roles[a]) - planMinutes(f.roles[b]))[0];
+  const target = ok.slice().sort((a, b) => keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
   const role = f.roles[target];
   let i = 0;
   while (i < role.blocks.length && leads(role.blocks[i])) i++;
   const grown: Role = { ...role, blocks: [...role.blocks.slice(0, i), { type: "single", slot: slotFor(week) }, ...role.blocks.slice(i)] };
   // Das Zeitfenster wächst genau um die Sprünge: Die Bestie des Tages bleibt, wie sie wäre
-  const next: Role = { ...grown, cap: (role.cap ?? Math.max(role.minutes, f.session_min)) + planMinutes(grown) - planMinutes(role) };
+  const next: Role = { ...grown, cap: (role.cap ?? Math.max(role.minutes, f.session_min)) + keepMinutes(grown) - keepMinutes(role) };
   return { ...f, roles: { ...f.roles, [target]: next } };
 }

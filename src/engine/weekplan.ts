@@ -24,7 +24,7 @@ import { powerKeepShape } from "./powerkeep";
 import { hardKeepShape } from "./hardkeep";
 import { skillKeepShape } from "./skillkeep";
 import { baseKeepShape } from "./basekeep";
-import { condenseShape, longestDay, weekMinutes, type DenseDay } from "./condense";
+import { condenseShape, weekScore, type DenseDay } from "./condense";
 
 // Ohne den Trapez-Ausklang (1.51.3, 2 Min), der jede Einheit beendet: Er soll keine Übung aus der Drei-Tage-Form verdrängen
 const est = (r: Role) => planMinutes(r) - 2;
@@ -620,7 +620,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     if (targets.length < 2) shaped = sockel(shaped, targets[0]);
     else {
       const dd = denseDays(shaped);
-      const tries = targets.map((t) => { const x = sockel(shaped, t); const c = condenseShape(state, b, x, dd, week, { even: evenWeek }); return { x, max: longestDay(state, c, dd, week) + weekMinutes(state, c, dd, week) / 10 }; });
+      const tries = targets.map((t) => { const x = sockel(shaped, t); return { x, max: weekScore(state, condenseShape(state, b, x, dd, week, { even: evenWeek }), dd, week) }; });
       shaped = tries.reduce((best, t) => (t.max < best.max - 1 ? t : best)).x;
     }
   }

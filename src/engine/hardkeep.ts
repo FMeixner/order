@@ -4,7 +4,7 @@
    Intervalle), kommt eine Plage ans Ende des kürzesten Tages ohne Bestie. */
 import type { Block, Focus, Role } from "../types";
 import type { KeepDay } from "./cardiokeep";
-import { planMinutes } from "./slots";
+import { keepMinutes } from "./slots";
 
 export const HARD_MIN = 5;
 /** So viel Platz bekommt die harte Bestie mindestens (kurze Plagen dauern 5–8 Minuten) */
@@ -35,10 +35,10 @@ export function hardKeepShape(f: Focus, days: KeepDay[]): Focus {
   }
   const free = roles.filter((r) => eligible(r) && !f.roles[r].blocks.some((b) => b.type === "beast"));
   if (!free.length) return f;
-  const rk = free.sort((a, b) => planMinutes(f.roles[a]) - planMinutes(f.roles[b]))[0];
+  const rk = free.sort((a, b) => keepMinutes(f.roles[a]) - keepMinutes(f.roles[b]))[0];
   const role = f.roles[rk];
   let at = role.blocks.length;
   while (at > 0 && role.blocks[at - 1].type === "module" && ["sharpen", "flow", "breath", "scan"].includes((role.blocks[at - 1] as { module: string }).module)) at--;
   const beast: BeastBlock = { type: "beast", id: `hard-${rk}`, classes: ["plage"], hardKeep: true };
-  return put(rk, { ...role, blocks: [...role.blocks.slice(0, at), beast, ...role.blocks.slice(at)], cap: Math.max(role.cap ?? 0, role.minutes, f.session_min, Math.ceil((planMinutes(role) + 11) / 5) * 5) });
+  return put(rk, { ...role, blocks: [...role.blocks.slice(0, at), beast, ...role.blocks.slice(at)], cap: Math.max(role.cap ?? 0, role.minutes, f.session_min, Math.ceil((keepMinutes(role) + 11) / 5) * 5) });
 }

@@ -5,7 +5,7 @@
 import type { Block, EquipmentProfile, Focus } from "../types";
 import { BEASTS } from "../data";
 import { roleAxes } from "./axes";
-import { planMinutes } from "./slots";
+import { keepMinutes } from "./slots";
 import { CLASS_RANGE } from "./plan";
 
 export const CARDIO_KEEP_MIN = 30;
@@ -32,14 +32,14 @@ export function cardioTargets(f: Focus, days: KeepDay[]): string[] {
   const roles = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped);
   if (!roles.length || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return [];
   const own = (r: string) => f.roles[r].blocks.some((b) => b.type === "beast" && !b.rotation);
-  const rest = new Map(roles.map((r) => [r, planMinutes({ ...f.roles[r], blocks: f.roles[r].blocks.filter((b) => b.type !== "beast" || !!b.rotation) })]));
+  const rest = new Map(roles.map((r) => [r, keepMinutes({ ...f.roles[r], blocks: f.roles[r].blocks.filter((b) => b.type !== "beast" || !!b.rotation) })]));
   return roles.filter((r) => days.some((d) => d.role === r && d.eligible)).sort((a, b) => rest.get(a)! - rest.get(b)! || Number(own(b)) - Number(own(a)));
 }
 
 export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | undefined = cardioTargets(f, days)[0]): Focus {
   if (!target) return f;
   const ok = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped && days.some((d) => d.role === r && d.eligible));
-  const len = (r: string) => planMinutes(f.roles[r]);
+  const len = (r: string) => keepMinutes(f.roles[r]);
   const role = f.roles[target];
   const i = role.blocks.findIndex((b) => b.type === "beast" && !b.rotation);
   // Ohne Bestie: als letztes Trainingselement, vor einem Schwerpunkt-Platzhalter am Ende
