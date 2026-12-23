@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.5] (2026-12-23)
+
+### Geändert
+- **Bestie am Beintag wieder erlaubt:** Die Einschränkung aus 2.0.4 ist zurückgenommen. Verlegt die App eine Bestie, zählt wieder nur, welcher Tag am kürzesten ist.
+
 ## [2.0.4] (2026-12-23)
 
 ### Behoben

@@ -3,7 +3,7 @@ import { FOCI } from "../data";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { AppState, Block, Focus, PlanBlock, Session } from "../types";
 import { applyPairEdit } from "./pairs";
-import { blockSlots, legDay } from "./patterns";
+import { blockSlots } from "./patterns";
 import { dayRoleMap } from "./plan";
 import { resolveSlot } from "./resolve";
 import { focusFor } from "./weekplan";
@@ -43,13 +43,5 @@ describe("Supersets und Bestie nach einem Update (2.0.4)", () => {
       expect(after.roles[rk].blocks.some(classic)).toBe(false);
       expect(names(after, rk)).toEqual(names(plan, rk));
     }
-  });
-  it("Hatte der erledigte Tag keine Bestie, kommt sie nicht auf den Beintag", () => {
-    const { st, b } = mk("kensei", { Di: "g", Mi: "h", Fr: "h", Sa: "r" }), plan = focusFor(st, b, 1)!, d = plan.roles.druecken;
-    const s = { id: "b:1:druecken", date: "2026-12-22", blockId: "b", focusId: "kensei", week: 1, role: "druecken", profileId: "g", entries: {}, drills: {}, done: true, plan: { ...d, blocks: d.blocks.filter((x) => x.type !== "beast"), even: 2 } } as unknown as Session;
-    const after = focusFor({ ...st, sessions: [s] }, b, 1)!;
-    expect(legDay(after.roles.beine_rumpf)).toBe(true);
-    expect(after.roles.beine_rumpf.blocks.some(classic)).toBe(false);
-    expect(after.roles.ganzkoerper.blocks.some(classic)).toBe(true);
   });
 });

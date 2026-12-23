@@ -5,7 +5,6 @@
 import type { Block, EquipmentProfile, Focus } from "../types";
 import { BEASTS } from "../data";
 import { roleAxes } from "./axes";
-import { legDay } from "./patterns";
 import { keepMinutes } from "./slots";
 import { CLASS_RANGE } from "./plan";
 
@@ -56,7 +55,7 @@ export function cardioKeepShape(f: Focus, days: KeepDay[], target: string | unde
     const orig = role.blocks[i] as BeastBlock;
     // Ein erledigter Tag, der schon eine klassische Bestie hatte, zählt (2.0.4): Es kommt keine zweite dazu
     const had = days.some((d) => !ok.includes(d.role) && !f.roles[d.role]?.skipped && f.roles[d.role]?.blocks.some((b) => b.type === "beast" && !b.cardioKeep && b.pace !== "easy"));
-    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => Number(legDay(f.roles[a])) - Number(legDay(f.roles[b])) || len(a) - len(b))[0]; // nicht an den Beintag, solange ein anderer frei ist (2.0.4)
+    const host = had ? undefined : ok.filter((r) => r !== target && !f.roles[r].blocks.some((b) => b.type === "beast")).sort((a, b) => len(a) - len(b))[0];
     if (host) {
       const h = f.roles[host];
       let k = h.blocks.length;
