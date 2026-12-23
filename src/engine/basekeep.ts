@@ -5,7 +5,9 @@
    Orden weicht dafür. Schnellkraft, Bestien und Schwert zählen nicht als Sätze eines Musters. */
 import type { Block, Focus, Slot } from "../types";
 import type { KeepDay } from "./cardiokeep";
-import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, type PatternId } from "./patterns";
+import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, secondOf, type PatternId } from "./patterns";
+import { isFocused } from "./pools";
+import { available } from "./resolve";
 import { planMinutes } from "./slots";
 
 const FILL: Partial<Record<PatternId, Omit<Slot, "id" | "sets" | "note">>> = {
@@ -19,11 +21,23 @@ const FILL: Partial<Record<PatternId, Omit<Slot, "id" | "sets" | "note">>> = {
   twist: { name: "Cable Woodchopper", home: "KB Russian Twist", reise: "Russian Twist", reps: "10-15/Seite", prog: "double" } as Slot,
 };
 export const BASE_SETS = 2;
+/** Zwei Lücken, eine Übung (2.0): Übungen mit zwei Aufgaben, ohne Voraussetzung. Das spart die zweite Übung samt Umbau. */
+const DUAL: { covers: [PatternId, PatternId]; slots: Omit<Slot, "id" | "sets" | "note">[] }[] = [
+  { covers: ["push_v", "twist"], slots: [{ name: "KB Press (Half-Kneeling)", reps: "8-12/Seite", prog: "double" }, { name: "Landmine Press (Half-Kneeling)", reps: "8-12/Seite", prog: "double" }] },
+  { covers: ["pull_h", "twist"], slots: [{ name: "Cable Rotational Row", reps: "8-12/Seite", prog: "double" }, { name: "KB Rotational Row", reps: "8-12/Seite", prog: "double" }] },
+  { covers: ["squat", "twist"], slots: [{ name: "KB Twisting Lunge", reps: "8-12/Seite", prog: "double" }] },
+];
+/** In Muskel- und Kraft-Orden erst, wenn der kürzeste Tag mit dem Superset so lang würde (Minuten); sonst sind zwei gezielte Übungen besser */
+const DUAL_FROM = 55;
 
 /** Grundmuster, die in dieser Woche keinen harten Satz haben */
 export function missingPatterns(f: Focus, roles: string[]): PatternId[] {
   const have = new Set<PatternId | null>();
-  for (const r of roles) for (const b of f.roles[r]?.blocks ?? []) for (const s of blockSlots(b)) if (isPatternSlot(s)) have.add(patternOf(s.name));
+  for (const r of roles) for (const b of f.roles[r]?.blocks ?? []) for (const s of blockSlots(b)) if (isPatternSlot(s)) {
+    have.add(patternOf(s.name));
+    // Zweites Muster zählt halb: ab zwei Sätzen ist der eine harte Satz da
+    if ((s.sets ?? 3) >= 2) have.add(secondOf(s.name));
+  }
   return BASE_PATTERNS.filter((p) => !have.has(p));
 }
 
@@ -35,11 +49,34 @@ export function baseKeepShape(f: Focus, days: KeepDay[]): Focus {
   const gaps = ok.length ? missingPatterns(f, roles) : [];
   if (!gaps.length) return f;
   const slot = (p: PatternId): Slot => ({ ...FILL[p]!, id: `bk-${p}`, sets: BASE_SETS, rest: 75, note: `Grundmuster ${PATTERN_NAME[p]}: Der Orden trainiert es diese Woche sonst nicht. Zwei harte Sätze halten es.` } as Slot);
+  const shortest = (x: Focus) => ok.slice().sort((a, b) => planMinutes(x.roles[a]) - planMinutes(x.roles[b]))[0];
+  const dual = (rk: string): { slot: Slot; covers: PatternId[] } | null => {
+    const at = days.filter((d) => d.role === rk).map((d) => d.profile);
+    if (!at.length || at.some((p) => !p)) return null;
+    for (const d of DUAL) {
+      if (!d.covers.every((p) => gaps.includes(p))) continue;
+      const s = d.slots.find((x) => at.every((p) => available(x.name, p!)));
+      if (s) return { covers: d.covers, slot: { ...s, id: `bk-${d.covers.join("-")}`, sets: BASE_SETS, rest: 75, note: `Grundmuster ${d.covers.map((p) => PATTERN_NAME[p]).join(" und ")}: Der Orden trainiert beide diese Woche sonst nicht. Eine Übung hält hier zwei Muster und spart Zeit.` } as Slot };
+    }
+    return null;
+  };
+  const first = shortest(f), two = dual(first);
+  const useTwo = two && (!isFocused(f.goals?.primary) || planMinutes(f.roles[first]) + 5 >= DUAL_FROM) ? two : null;
+  const plain = build(f, gaps, null, first, slot, shortest);
+  if (!useTwo) return plain;
+  // Nur, wenn der längste Tag dadurch nicht länger wird (die übrigen Lücken können anders fallen)
+  const longest = (x: Focus) => Math.max(...roles.map((r) => planMinutes(x.roles[r])));
+  const smart = build(f, gaps, useTwo, first, slot, shortest);
+  return longest(smart) <= longest(plain) + 0.5 ? smart : plain;
+}
+
+function build(f: Focus, gaps: PatternId[], useTwo: { slot: Slot; covers: PatternId[] } | null, first: string, slot: (p: PatternId) => Slot, shortest: (x: Focus) => string): Focus {
   let out = f;
-  for (let i = 0; i < gaps.length; i += 2) {
-    const pair = gaps.slice(i, i + 2).map(slot);
+  const left = useTwo ? gaps.filter((p) => !useTwo.covers.includes(p)) : gaps;
+  const adds: Slot[][] = [...(useTwo ? [[useTwo.slot]] : []), ...Array.from({ length: Math.ceil(left.length / 2) }, (_, i) => left.slice(i * 2, i * 2 + 2).map(slot))];
+  for (const [i, pair] of adds.entries()) {
     const blk: Block = pair.length > 1 ? { type: "superset", rest: 75, slots: pair, keep: "base" } : { type: "single", slot: pair[0], keep: "base" };
-    const rk = ok.slice().sort((a, b) => planMinutes(out.roles[a]) - planMinutes(out.roles[b]))[0];
+    const rk = i === 0 && useTwo ? first : shortest(out);
     const role = out.roles[rk];
     let at = role.blocks.length;
     while (at > 0 && endModule(role.blocks[at - 1])) at--;

@@ -4,7 +4,7 @@ import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import { WEEKDAYS, type AppState, type PlanBlock, type Session, type Weekday } from "../types";
 import { collectItems } from "../ui/session/items";
 import { estimateRole } from "./duration";
-import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf } from "./patterns";
+import { BASE_PATTERNS, blockSlots, isPatternSlot, PATTERN_NAME, patternOf, secondOf } from "./patterns";
 import { addDays, dayRoleMap } from "./plan";
 import { forTime } from "./rft";
 import { pulseTrend, vo2FromPulse } from "./performance";
@@ -26,7 +26,7 @@ describe("Sockel (1.99)", () => {
   it.each(ORDERS)("%s: jedes Grundmuster hat jede Woche einen harten Satz", (id) => {
     const { st, b } = mk(id);
     for (const w of [1, 2]) {
-      const have = new Set(days(st, b, w).flatMap((d) => d.r.blocks).flatMap(blockSlots).filter(isPatternSlot).map((s) => patternOf(s.name)));
+      const have = new Set(days(st, b, w).flatMap((d) => d.r.blocks).flatMap(blockSlots).filter(isPatternSlot).flatMap((s) => [patternOf(s.name), secondOf(s.name)]));
       expect(BASE_PATTERNS.filter((p) => !have.has(p)).map((p) => PATTERN_NAME[p]), `${id} W${w}`).toEqual([]);
     }
   });
@@ -63,11 +63,14 @@ describe("Zeit gewinnen (1.99)", () => {
       for (const s of want) { const hit = got.filter((x) => x.id === s.id); expect(hit.length, `${id} ${s.name}`).toBe(1); expect(hit[0].sets, s.name).toBe(s.sets); }
     }
   });
-  it("Supersets: gleiche Satzzahl, nie zwei Griffübungen, nie dieselben Muskeln", () => {
+  it("Supersets: höchstens ein Satz Unterschied, nie dieselben Muskeln", () => {
     for (const id of ORDERS) {
       const { st, b } = mk(id);
       for (const d of days(st, b, 1)) for (const x of d.r.blocks) if (x.type === "superset" && x.slots.some((s) => s.why?.some((y) => y.startsWith("Als Superset, um Zeit")))) {
-        expect(new Set(x.slots.map((s) => s.sets ?? 3)).size, x.slots.map((s) => s.name).join()).toBe(1);
+        const n = x.slots.map((s) => s.sets ?? 3);
+        expect(Math.abs(n[0] - n[1]), x.slots.map((s) => s.name).join()).toBeLessThanOrEqual(1);
+        // Die Übung mit weniger Sätzen steht hinten: Ihr letzter Satz ist die Pause der anderen
+        expect(n[0]).toBeGreaterThanOrEqual(n[1]);
         const [a, c] = x.slots.map((s) => musclesOf(s.name));
         expect(Object.keys(a).some((m) => a[m] === 1 && c[m] === 1)).toBe(false);
       }
@@ -131,7 +134,8 @@ describe("Reps for Time (1.99)", () => {
         const last = x[x.length - 1];
         expect(last.rft).toBeTruthy();
         expect(forTime(last.rft!.name)).toBe(true);
-        expect([25, 50]).toContain(last.rft!.reps);
+        expect(last.rft!.reps).toBeGreaterThanOrEqual(10);
+        expect(last.rft!.reps).toBeLessThanOrEqual(100);
         expect(x.some((y) => y.beast && y.block.type === "beast" && !y.block.cardioKeep && y.block.pace !== "easy")).toBe(false);
       }
     }

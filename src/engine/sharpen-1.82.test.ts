@@ -7,7 +7,7 @@ import { AXIS_ORDER, orderProfile } from "./axes";
 import { setSkip, toggleMod } from "./dayadj";
 import { setDeload } from "./deload";
 import { estimateRole } from "./duration";
-import { dayRoleMap } from "./plan";
+import { beastClass, dayRoleMap } from "./plan";
 import { SLOT_BUDGET } from "./sharpen";
 import { focusFor } from "./weekplan";
 
@@ -99,7 +99,7 @@ describe("Manuelle Schwerpunkte mit sichtbarer Wirkung (1.82)", () => {
     expect(sharpenBlocks(f).filter((x) => x.block.variant === "skill" && x.block.deep)).toHaveLength(4);
     for (const rk of roles) expect(skillSets(manual.state, manual.b, f, rk).every((n) => n === 3)).toBe(true);
     expectWindows(manual.state, manual.b, f);
-    const beast = (state: AppState, b: PlanBlock, focus: Focus) => itemsFor(state, b, focus, "ziehen").flatMap((x) => x.beast ? [x.beast.id] : []);
+    const beast = (state: AppState, b: PlanBlock, focus: Focus) => roles.flatMap((rk) => itemsFor(state, b, focus, rk)).flatMap((x) => x.beast ? [beastClass(x.beast.minutes)] : []).sort();
     expect(beast(manual.state, manual.b, f)).toEqual(beast(auto.state, auto.b, a));
     const extra = (weekMinutes(manual.state, manual.b, f) - weekMinutes(auto.state, auto.b, a)) / weekMinutes(manual.state, manual.b, f);
     expect(extra).toBeLessThan(SLOT_BUDGET + 0.01);

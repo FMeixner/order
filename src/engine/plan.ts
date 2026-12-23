@@ -1,4 +1,5 @@
 /* Jahresplan, Blockwochen, Rollen auf Trainingstage, Orden-Vorschläge, Bestien-Auswahl, Warm-up-Dosis. */
+import { fillFor, hasPools, withFill } from "./pools";
 import { beastDose, DOSE_GROUPS, doseWeek, groupShare, isAdvancedBeast, type DoseWeek } from "./dose";
 import { beastLocSub, hasLocText, mixesStations } from "./cardio";
 import { dayMods, withDay } from "./dayadj";
@@ -55,9 +56,9 @@ export function blockWeeks(b: PlanBlock): number {
 export const TEST_BLOCK = "test";
 export const isTestBlock = (b: PlanBlock | null | undefined) => b?.focusId === TEST_BLOCK;
 /** Orden einer Phase: eingefrorener Stand, sonst die aktuellen Daten */
-export const blockFocus = (b: PlanBlock, id: string = b.focusId): Focus | undefined => b.frozen?.foci?.[id] ?? FOCUS_BY_ID[id];
+export const blockFocus = (b: PlanBlock, id: string = b.focusId): Focus | undefined => { const f = b.frozen?.foci?.[id] ?? FOCUS_BY_ID[id]; return f && b.fill ? withFill(f, b.fill) : f; };
 /** Gestartete Phasen ohne Stand bekommen den aktuellen Stand der Orden-Daten (mit den Orden eines Medleys) */
-export function freezePlan(plan: PlanBlock[], today: string): PlanBlock[] | null {
+export function freezePlan(plan: PlanBlock[], today: string, state?: Pick<AppState, "sessions">): PlanBlock[] | null {
   let changed = false;
   const out = plan.map((b) => {
     const f = FOCUS_BY_ID[b.focusId];
@@ -65,7 +66,9 @@ export function freezePlan(plan: PlanBlock[], today: string): PlanBlock[] | null
     changed = true;
     const foci: Record<string, Focus> = { [f.id]: f };
     for (const id of f.medley ?? []) if (FOCUS_BY_ID[id]) foci[id] = FOCUS_BY_ID[id];
-    return { ...b, frozen: { at: today, foci: JSON.parse(JSON.stringify(foci)) } };
+    const pooled = Object.values(foci).filter(hasPools);
+    const { fill: _f, ...rest } = b; void _f;
+    return { ...rest, frozen: { at: today, foci: JSON.parse(JSON.stringify(foci)) }, ...(pooled.length ? { fill: Object.assign({}, ...pooled.map((x) => fillFor(x, state ?? { sessions: [] }, b.start))) } : {}) };
   });
   return changed ? out : null;
 }
@@ -75,8 +78,8 @@ export function newerFocus(b: PlanBlock): boolean {
   return Object.entries(b.frozen.foci).some(([id, f]) => FOCUS_BY_ID[id] && JSON.stringify(FOCUS_BY_ID[id]) !== JSON.stringify(f));
 }
 /** Neue Fassung übernehmen: Stand auf die aktuellen Daten setzen */
-export function refreeze(b: PlanBlock, today: string): PlanBlock {
-  return { ...b, frozen: undefined, ...(freezePlan([{ ...b, frozen: undefined }], today)?.[0] ?? {}) };
+export function refreeze(b: PlanBlock, today: string, state?: Pick<AppState, "sessions">): PlanBlock {
+  return { ...b, frozen: undefined, fill: undefined, ...(freezePlan([{ ...b, frozen: undefined, fill: undefined }], today, state)?.[0] ?? {}) };
 }
 /** Ordensnamen: weibliche Fassung (Queen, Huntress …), wenn das Profil „weiblich“ ist und nichts anderes gewählt wurde */
 let female = false;

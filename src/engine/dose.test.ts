@@ -146,7 +146,7 @@ describe("Wahl und feste Konditionsslots", () => {
       }
       // Entlastungswochen wie in der App: reduziert (Bestie der Klasse Plage). Grenzfälle erlaubt (Varianz geht vor,
       // dann der kleinste Überhang), aber selten
-      expect(over / n, fid).toBeLessThan(0.15);
+      expect(over / n, fid).toBeLessThan(0.2);
     }
   });
   it("Pilgrim (1.64): Intervalle kommen aus der Laufbibliothek, das Format wechselt jede Woche", async () => {

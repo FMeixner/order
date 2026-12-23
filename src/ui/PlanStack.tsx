@@ -8,7 +8,7 @@ import { blockWeeks, fmtDate, focusName, isTestBlock, newerFocus, refreeze } fro
 import { canShrink, isPast, resizeBlock, testAfter } from "../engine/stack";
 import { blockProfile } from "../engine/axes";
 import { AxisBand } from "./Axes";
-import type { PlanBlock, Section } from "../types";
+import type { PlanBlock, Section, Session } from "../types";
 import { OrderMark } from "./OrderIcon";
 import { Modal } from "./common";
 
@@ -28,8 +28,8 @@ function StatusIcon({ kind }: { kind: "läuft" | "empfohlen" | "gewählt" }) {
 /** Farbe je Hauptziel (Band und Kartenrand) */
 const goalColor = (id: string) => `var(--goal-${FOCUS_BY_ID[id]?.goals.primary ?? "none"}, var(--border-lit))`;
 
-export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onKlammer, testView, setTestView }: {
-  plan: PlanBlock[]; today: string; sections?: Section[];
+export function PlanStack({ plan, today, sessions, sections, onChange, onView, onEdit, onKlammer, testView, setTestView }: {
+  plan: PlanBlock[]; today: string; sessions?: Session[]; sections?: Section[];
   onChange: (p: PlanBlock[]) => void; onView: (b: PlanBlock) => void; onEdit: (b: PlanBlock) => void;
   onKlammer?: (k: KlammerView) => void; testView: PlanBlock | null; setTestView: (b: PlanBlock | null) => void;
 }) {
@@ -105,7 +105,7 @@ export function PlanStack({ plan, today, sections, onChange, onView, onEdit, onK
               {newerFocus(b) && (
                 <div className="row wrap small">
                   <span className="muted">Neue Fassung des Ordens verfügbar. Diese Phase läuft mit dem Stand vom {fmtDate(b.frozen!.at)}.</span>
-                  <button className="btn ghost small" onClick={() => { if (confirm("Neue Fassung des Ordens für diese Phase übernehmen? Übungen und Tage können sich ändern, Einträge im Log bleiben.")) onChange(plan.map((x) => (x.id === b.id ? refreeze(x, today) : x))); }}>Übernehmen</button>
+                  <button className="btn ghost small" onClick={() => { if (confirm("Neue Fassung des Ordens für diese Phase übernehmen? Übungen und Tage können sich ändern, Einträge im Log bleiben.")) onChange(plan.map((x) => (x.id === b.id ? refreeze(x, today, { sessions: sessions ?? [] }) : x))); }}>Übernehmen</button>
                 </div>
               )}
             </div>

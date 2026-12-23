@@ -18,7 +18,8 @@ export function musclesOf(name: string): Share {
   if (!hit) muscleMemo.set(name, (hit = Object.freeze({ ...findMuscles(name) }) as Share));
   return hit;
 }
-function findMuscles(name: string): Share {
+function findMuscles(full: string): Share {
+  const name = full.replace(/ \(for Time\)$/, "");
   if (M.exercises[name]) return M.exercises[name];
   for (const [g, members] of Object.entries(SWAP_GROUPS)) if (members.includes(name) && M.groups[g]) return M.groups[g];
   return PATTERNS.find((p) => p.rx.test(name))?.s ?? {};

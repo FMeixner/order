@@ -1,0 +1,41 @@
+{
+  "_info": "Reps for Time (2.0, Friedrich 23.12.2026): Übungen je Muskel in drei Stufen, leicht → mittel → schwer. min = so viele Wiederholungen am Stück müssen geloggt sein (oder das Können-Häkchen skill gesetzt), bevor die App die Übung wählt; ohne min frei. packet = Portion, wenn noch nichts geloggt ist; sonst gelten die Päckchen aus packets.json. side = Seiten im Wechsel. Nicht dabei: Handstand Push-Ups (müde auf dem Kopf landen). Werte sind Setzungen.",
+  "groups": [
+    {"id": "press_h", "muscle": "Brust", "levels": [
+      [{"name": "Push-Up (Kneeling)"}],
+      [{"name": "Push-Up"}, {"name": "Diamond Push-Up", "min": 10, "packet": 12}, {"name": "Push-Up (Deficit)", "min": 10, "packet": 12}, {"name": "Ring Push-Up", "min": 8, "packet": 12}],
+      [{"name": "Archer Push-Up", "min": 5, "packet": 6, "side": true}, {"name": "Clap Push-Up", "min": 5, "packet": 6}, {"name": "Pseudo Planche Push-Up", "min": 6, "packet": 6}]]},
+    {"id": "dips", "muscle": "Brust", "levels": [
+      [{"name": "Chair Dip"}],
+      [{"name": "Dip", "min": 8, "skill": "dip"}],
+      [{"name": "Ring Dip", "min": 8, "packet": 6}]]},
+    {"id": "press_v", "muscle": "Schultern", "levels": [
+      [],
+      [{"name": "Pike Push-Up", "min": 8, "packet": 8}],
+      [{"name": "Pike Push-Up (Feet Elevated)", "min": 6, "packet": 6}]]},
+    {"id": "pull_h", "muscle": "Rücken", "levels": [
+      [{"name": "Ring Row", "packet": 12}, {"name": "Inverted Row", "packet": 12}],
+      [{"name": "Ring Row (Feet Elevated)", "min": 8, "packet": 10}, {"name": "Inverted Row (Feet Elevated)", "min": 8, "packet": 10}],
+      [{"name": "Archer Ring Row", "min": 5, "packet": 6, "side": true}, {"name": "Archer Inverted Row", "min": 5, "packet": 6, "side": true}]]},
+    {"id": "pull_v", "muscle": "Rücken", "levels": [
+      [{"name": "Band Pull-Up", "packet": 8}],
+      [{"name": "Pull-Up", "min": 5, "skill": "pullup"}, {"name": "Chin-Up", "min": 5, "skill": "pullup"}],
+      [{"name": "Chest-to-Bar Pull-Up", "min": 5, "packet": 4}, {"name": "Archer Pull-Up", "min": 3, "packet": 4, "side": true}]]},
+    {"id": "legs", "muscle": "Quadrizeps", "levels": [
+      [{"name": "Bodyweight Squat"}],
+      [{"name": "Split Jump", "packet": 16, "side": true}, {"name": "Squat Jump", "packet": 12}, {"name": "Cossack Squat", "min": 6, "packet": 10, "side": true}],
+      [{"name": "Pistol Squat (Box)", "min": 5, "packet": 8, "side": true}, {"name": "Pistol Squat", "min": 5, "skill": "pistol", "packet": 6, "side": true}, {"name": "Shrimp Squat", "min": 5, "packet": 6, "side": true}]]},
+    {"id": "hip", "muscle": "Gesäß", "levels": [
+      [{"name": "Glute Bridge"}],
+      [{"name": "KB Swing"}, {"name": "Single-Leg Glute Bridge", "packet": 16, "side": true}],
+      [{"name": "Slider Leg Curl", "min": 8, "packet": 8}]]},
+    {"id": "core", "muscle": "Rumpf", "levels": [
+      [{"name": "Sit-Up"}],
+      [{"name": "Jackknife"}, {"name": "Russian Twist", "side": true}],
+      [{"name": "Hanging Leg Raise", "min": 8, "packet": 8}, {"name": "Windshield Wipers (Lying)", "packet": 12, "side": true}]]},
+    {"id": "full", "muscle": "Quadrizeps", "levels": [
+      [],
+      [{"name": "DB Thruster", "min": 8, "packet": 10}],
+      []]}
+  ]
+}

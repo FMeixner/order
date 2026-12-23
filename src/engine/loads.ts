@@ -103,6 +103,12 @@ export function kbWeights(p: Pick<EquipmentProfile, "kettlebells">): number[] {
   return [...new Set(p.kettlebells)].sort((a, b) => a - b);
 }
 
+/** Ort aus Sicht einer Übung (2.0): Double-KB-Übungen kennen nur Gewichte, die es doppelt gibt */
+export function pairProfile<T extends Pick<EquipmentProfile, "kettlebells">>(p: T, needsPair: boolean): T {
+  const pairs = needsPair ? kbPairs(p) : [];
+  return pairs.length ? { ...p, kettlebells: pairs } : p;
+}
+
 /** Kettlebell-Paare (1.91, Friedrich): ein Gewicht, das zweimal in der Liste steht, ist ein Paar (16; 16; 24 → 16) */
 export function kbPairs(p: Pick<EquipmentProfile, "kettlebells">): number[] {
   return kbWeights(p).filter((w) => p.kettlebells.filter((x) => x === w).length >= 2);

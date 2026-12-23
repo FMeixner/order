@@ -33,7 +33,7 @@ describe("Tagesanpassung", () => {
     const ds = days(s0);
     const last = ds[ds.length - 1];
     const sLast = toggleMod(s0, s0.plan[0], 2, last.role, last.day, "short");
-    for (const d of ds.slice(0, -1)) expect(sets(sLast, d.role)).toBe(sets(s0, d.role));
+    for (const d of ds.slice(0, -1)) expect(sets(sLast, d.role)).toBeGreaterThanOrEqual(sets(s0, d.role)); // mehr nur, wenn eine Übung nicht mehr auf den kurzen Tag wandert (2.0)
     expect(focusFor(sLast, sLast.plan[0], 2)!.roles[last.role].name).toContain("(Kurztag)");
     expect(sets(sLast, last.role)).toBeLessThanOrEqual(sets(s0, last.role));
     const first = ds[0];

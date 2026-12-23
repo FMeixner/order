@@ -6,7 +6,7 @@ import { timeBias } from "../engine/sequence";
 import { KCAL_LABEL } from "../engine/kcal";
 import { orderTips } from "../engine/nutrition";
 import { NutritionList } from "./Nutrition";
-import type { Kcal, KlammerDef, Section } from "../types";
+import type { Kcal, KlammerDef, Section, Session } from "../types";
 import { addDays, blockFocus, blockWeeks, fitScore, fmtDate, focusName, isoDate, isTestBlock, mondayOf } from "../engine/plan";
 import { uid } from "../store";
 import type { EquipmentProfile, Focus, Load, PlanBlock, UserProfile, Weekday } from "../types";
@@ -227,7 +227,7 @@ export function newBlock(plan: PlanBlock[]): PlanBlock {
   return { id: uid("b"), focusId: "", label: "", start, end: addDays(start, 7 * 10 - 1), load: "medium", travel: false };
 }
 
-export function PlanList({ switcher, net, plan, profiles, days, user, sections, deficits, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number; /** Orden mittendrin wechseln (1.99) */ switcher?: (b: PlanBlock, close: () => void) => React.ReactNode }) {
+export function PlanList({ sessions, switcher, net, plan, profiles, days, user, sections, deficits, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { sessions?: Session[]; net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number; /** Orden mittendrin wechseln (1.99) */ switcher?: (b: PlanBlock, close: () => void) => React.ReactNode }) {
   const aim: Aim = aimIn ?? (deficits?.length ? "deficits" : "allround");
   const [edit, setEdit] = useState<PlanBlock | null>(null);
   // Antippen zeigt erst, was der Orden abbildet; Bearbeiten ist der zweite Schritt
@@ -253,7 +253,7 @@ export function PlanList({ switcher, net, plan, profiles, days, user, sections, 
       <YearTimeline plan={plan} sections={sections} today={today} balance view={yearView} onView={onYearView} onBlock={open} onJump={jump} onKlammer={onKlammer} onTest={(b) => setTestView(b)} />
       {/* 1.63: Netz unter der Draufsicht des Jahres */}
       {net}
-      <PlanStack plan={plan} today={today} sections={sections} onChange={onChange} onKlammer={onKlammer}
+      <PlanStack plan={plan} today={today} sessions={sessions} sections={sections} onChange={onChange} onKlammer={onKlammer}
         onView={(b) => setView(b)} onEdit={(b) => setEdit(b)} testView={testView} setTestView={setTestView} />
       {gaps.length > 0 && <div className="note warn row"><Sign kind="warn" /> {gaps.join("; ")}</div>}
       <div className="row wrap">

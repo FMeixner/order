@@ -32,9 +32,10 @@ function resolved(id: string, p: EquipmentProfile) {
 }
 
 describe("Verbindliche Kensei-Ersatzwege (1.82)", () => {
-  it("Pull-Up: mit Stange das Original, ohne Stange trotz Band nur der aktivierende Notfall", () => {
+  it("Pull-Up: mit Stange das Original, ohne Stange Band Pulldown aus dem Pool (2.0), ohne Band der aktivierende Notfall", () => {
     expect(resolved("ke-z-1", withBar).name).toBe("Pull-Up");
-    const fallback = resolved("ke-z-1", bands);
+    expect(resolved("ke-z-1", bands).name).toBe("Band Pulldown");
+    const fallback = resolved("ke-z-1", bare);
     expect(fallback.name).toBe("Y-T-W (Prone)");
     expect(fallback.emergency).toBe(true);
     expect(fallback.activation).toBe(true);
@@ -63,10 +64,8 @@ describe("Verbindliche Kensei-Ersatzwege (1.82)", () => {
   it("Ring Row und Archer Ring Row behalten ihre kuratierte Bandkette", () => {
     expect(resolved("ke-z-2", bands).name).toBe("Band Row");
     expect(resolved("ke-g-2", bands).name).toBe("Band Archer Row (One-Arm)");
-    const fallback = resolved("ke-g-2", bare);
-    expect(fallback.name).toBe("Y-T-W (Prone)");
-    expect(fallback.activation).toBe(true);
-    expect(fallback.original).toBe("Archer Ring Row");
+    // Ohne Band und Ringe: Table Row aus dem Pool (2.0) statt nur Aktivierung
+    expect(resolved("ke-g-2", bare).name).toBe("Table Row");
   });
 
   it("Ring Fly und DB Fly: Band Fly vor Deficit und Push-Up", () => {

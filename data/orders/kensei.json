@@ -19,26 +19,26 @@
   "two_day": [
     {"name": "Ganzkörper A", "location": "gym", "minutes": 65, "cap": 75, "warmup": ["short_base", "sword_prep", "lower_prep", "kensei_prep"], "cooldown": ["cd_lower"], "skillDims": ["legs", "push"], "blocks": [
         {"type": "single", "slot": {"id": "ke-b-1-z1", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 4, "reps": "6-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "ke-g-4-z1", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "ke-d-1-z1", "core": true, "name": "Ring Dip", "sets": 4, "reps": "6-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "ke-z-1-z1", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-g-4-z1", "pool": "hinge", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-d-1-z1", "pool": "dips", "core": true, "name": "Ring Dip", "sets": 4, "reps": "6-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-z-1-z1", "pool": "pull_vertical", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},
         {"type": "single", "slot": {"id": "ke-b-2-z1", "core": true, "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
-        {"type": "single", "slot": {"id": "ke-b-4-z1", "name": "Single-Leg Calf Raise", "sets": 2, "reps": "12-20/Seite", "prog": "reps"}},
-        {"type": "single", "slot": {"id": "ke-z-1b-z1", "name": "Hanging Leg Raise", "sets": 2, "reps": "8-12", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "ke-b-4-z1", "pool": "calves", "name": "Single-Leg Calf Raise", "sets": 2, "reps": "12-20/Seite", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "ke-z-1b-z1", "pool": "abs", "name": "Hanging Leg Raise", "sets": 2, "reps": "8-12", "prog": "reps"}},
         {"type": "single", "slot": {"id": "ke-d-2-z1", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "6-10", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Feet Elevated)", "Wall Handstand Push-Up (Partial)", "Wall Handstand Push-Up"], "rest": 105}},
-        {"type": "single", "slot": {"id": "ke-g-1-z1", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
-        {"type": "single", "slot": {"id": "ke-g-3-z1", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}}
+        {"type": "single", "slot": {"id": "ke-g-1-z1", "pool": "press_flat", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "ke-g-3-z1", "pool": "fly", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}}
     ]},
     {"name": "Ganzkörper B", "location": "home", "minutes": 60, "cap": 75, "warmup": ["short_base", "sword_prep", "full_prep", "kensei_prep"], "cooldown": ["cd_general"], "skillDims": ["legs", "push"], "blocks": [
-        {"type": "single", "slot": {"id": "ke-g-4-z2", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-g-4-z2", "pool": "hinge", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 4, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ke-b-1-z2", "core": true, "name": "BB Back Squat", "home": {"name": "DB Bulgarian Split Squat", "reps": "8-12/Seite", "prog": "double"}, "reise": {"name": "Bodyweight Squat", "reps": "15-30", "prog": "reps"}, "sets": 3, "reps": "6-10", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "ke-d-3-z2", "name": "Ring Push-Up", "sets": 2, "reps": "8-15", "prog": "reps", "rest": 90}},
-        {"type": "single", "slot": {"id": "ke-z-2-z2", "core": true, "name": "Ring Row", "sets": 4, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
-        {"type": "single", "slot": {"id": "ke-d-4-z2", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 60}},
-        {"type": "single", "slot": {"id": "ke-z-3-z2", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"}},
+        {"type": "single", "slot": {"id": "ke-d-3-z2", "pool": "press_flat", "name": "Ring Push-Up", "sets": 2, "reps": "8-15", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "ke-z-2-z2", "pool": "row", "core": true, "name": "Ring Row", "sets": 4, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
+        {"type": "single", "slot": {"id": "ke-d-4-z2", "pool": "lateral_raise", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "ke-z-3-z2", "pool": "biceps", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 2, "reps": "10-12", "prog": "double"}},
         {"type": "single", "slot": {"id": "ke-b-6-z2", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 2, "prog": "hold", "rest": 45}},
-        {"type": "single", "slot": {"id": "ke-z-4-z2", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}},
-        {"type": "single", "slot": {"id": "ke-g-2-z2", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
+        {"type": "single", "slot": {"id": "ke-z-4-z2", "pool": "rear_delt", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}},
+        {"type": "single", "slot": {"id": "ke-g-2-z2", "pool": "row", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}},
         {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
     ]}
   ],
@@ -48,11 +48,11 @@
       "warmup": ["short_base", "sword_prep", "shoulder_prep", "kensei_sword", "kensei_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
-        {"type": "contrast", "transfer": 20, "rest": 120, "heavy": {"id": "ke-d-1", "core": true, "name": "Ring Dip", "sets": 3, "reps": "6-10", "prog": "double"}, "explosive": {"id": "ke-d-1x", "name": "Clap Push-Up", "sets": 3, "reps": "5", "prog": "none"}},
+        {"type": "contrast", "transfer": 20, "rest": 120, "heavy": {"id": "ke-d-1", "pool": "dips", "core": true, "name": "Ring Dip", "sets": 3, "reps": "6-10", "prog": "double"}, "explosive": {"id": "ke-d-1x", "name": "Clap Push-Up", "sets": 3, "reps": "5", "prog": "none"}},
         {"type": "single", "slot": {"id": "ke-d-2", "core": true, "name": "Pike Push-Up", "sets": 3, "reps": "6-10", "prog": "ladder", "ladder": ["Pike Push-Up", "Pike Push-Up (Feet Elevated)", "Wall Handstand Push-Up (Partial)", "Wall Handstand Push-Up"], "rest": 105}},
-        {"type": "single", "slot": {"id": "ke-d-3", "name": "Ring Push-Up", "sets": 3, "reps": "8-15", "prog": "reps", "rest": 90}},
-        {"type": "single", "slot": {"id": "ke-d-4", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
-        {"type": "single", "slot": {"id": "ke-d-5", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}}
+        {"type": "single", "slot": {"id": "ke-d-3", "pool": "press_flat", "name": "Ring Push-Up", "sets": 3, "reps": "8-15", "prog": "reps", "rest": 90}},
+        {"type": "single", "slot": {"id": "ke-d-4", "pool": "lateral_raise", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
+        {"type": "single", "slot": {"id": "ke-d-5", "pool": "anti_extension", "name": "Dead Bug", "sets": 3, "reps": "8/Seite", "prog": "reps", "rest": 45}}
       ]
     },
     "beine_rumpf": {
@@ -64,7 +64,7 @@
         {"type": "single", "slot": {"id": "ke-b-2", "core": true, "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "ke-b-3", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 3, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"]},
-          {"id": "ke-b-4", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps"}
+          {"id": "ke-b-4", "pool": "calves", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps"}
         ]},
         {"type": "single", "slot": {"id": "ke-b-5", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 45}}
       ]
@@ -74,12 +74,12 @@
       "warmup": ["short_base", "sword_prep", "shoulder_prep", "kensei_sword", "kensei_prep"], "cooldown": ["cd_upper"],
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
-        {"type": "single", "slot": {"id": "ke-z-1", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},
-        {"type": "single", "slot": {"id": "ke-z-2", "core": true, "name": "Ring Row", "sets": 3, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
-        {"type": "single", "slot": {"id": "ke-z-2b", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}},
+        {"type": "single", "slot": {"id": "ke-z-1", "pool": "pull_vertical", "core": true, "name": "Pull-Up", "reise": {"name": "Band Pull-Up", "reps": "6-10", "prog": "reps"}, "sets": 4, "reps": "5-8", "prog": "ladder", "ladder": ["Band Pull-Up", "Pull-Up"], "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-z-2", "pool": "row", "core": true, "name": "Ring Row", "sets": 3, "reps": "10-15", "prog": "ladder", "ladder": ["Ring Row", "Ring Row (Feet Elevated)"], "rest": 90}},
+        {"type": "single", "slot": {"id": "ke-z-2b", "pool": "abs", "name": "Hanging Leg Raise", "reise": {"name": "Hollow Hold", "kind": "hold", "hold": 30, "prog": "hold"}, "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}},
         {"type": "superset", "rest": 60, "slots": [
-          {"id": "ke-z-3", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
-          {"id": "ke-z-4", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+          {"id": "ke-z-3", "pool": "biceps", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
+          {"id": "ke-z-4", "pool": "rear_delt", "name": "DB Rear Delt Fly", "reise": {"name": "Band Face Pull", "reps": "15-20", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
         ]},
         {"type": "single", "slot": {"id": "ke-z-5", "name": "DB Wrist Curl", "reise": {"name": "Wrist Prep", "emergency": true, "activation": true, "reps": "10", "prog": "reps"}, "sets": 2, "reps": "12-15", "prog": "double", "rest": 45}},
         {"type": "beast", "id": "ke-z-bst", "classes": ["plage"]}
@@ -91,11 +91,11 @@
       "blocks": [
         {"type": "module", "module": "sharpen", "variant": "skill"},
         {"type": "superset", "rest": 90, "slots": [
-          {"id": "ke-g-1", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"},
-          {"id": "ke-g-2", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}
+          {"id": "ke-g-1", "pool": "press_flat", "name": "Archer Push-Up", "sets": 3, "reps": "5-8/Seite", "prog": "reps"},
+          {"id": "ke-g-2", "pool": "row", "name": "Archer Ring Row", "sets": 3, "reps": "5-8/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "ke-g-3", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}},
-        {"type": "single", "slot": {"id": "ke-g-4", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
+        {"type": "single", "slot": {"id": "ke-g-3", "pool": "fly", "name": "Ring Fly", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 75}},
+        {"type": "single", "slot": {"id": "ke-g-4", "pool": "hinge", "core": true, "name": "BB Romanian Deadlift", "home": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "emergency": true, "activation": false, "reps": "10-15/Seite", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "ke-g-5", "name": "KB Goblet Jump Squat", "chain": ["KB Goblet Jump Squat", "KB Goblet Squat", "Bodyweight Squat", "Bodyweight Squat (Assisted)"], "sets": 3, "reps": "AMRAP", "prog": "weight", "rest": 90, "reise": {"name": "Bodyweight Squat", "emergency": true, "activation": true, "reps": "15-30", "prog": "reps"}}}
       ]
     },
@@ -105,8 +105,8 @@
         {"type": "single", "slot": {"id": "bx-ke-hs", "name": "Wall Handstand (Chest to Wall)", "kind": "hold", "hold": 30, "max": 60, "step": 5, "sets": 4, "prog": "hold", "rest": 60}},
         {"type": "single", "slot": {"id": "bx-ke-ls", "name": "L-Sit (Tuck)", "kind": "hold", "hold": 10, "sets": 4, "prog": "ladder", "ladder": ["L-Sit (Tuck)", "L-Sit (Single-Leg)", "L-Sit"], "rest": 60}},
         {"type": "superset", "rest": 45, "slots": [
-          {"id": "bx-ke-lr", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "15-20", "prog": "double"},
-          {"id": "bx-ke-hc", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
+          {"id": "bx-ke-lr", "pool": "lateral_raise", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 3, "reps": "15-20", "prog": "double"},
+          {"id": "bx-ke-hc", "pool": "biceps", "name": "DB Hammer Curl", "reise": {"name": "Ring Curl", "prog": "reps"}, "sets": 3, "reps": "12-15", "prog": "double"}
         ]}
       ]
     }

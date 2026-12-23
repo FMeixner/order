@@ -142,6 +142,7 @@ for (const b of beasts) {
   }
 }
 
+const poolData = read("modules/pools.json").pools;
 const files = readdirSync(join(root, "orders")).filter((f) => f.endsWith(".json"));
 const focusIds = new Set();
 const allFoci = files.map((f) => [f, read(join("orders", f))]);
@@ -186,6 +187,12 @@ for (const [f, d] of allFoci) {
     const prev = slotIds.get(s.id);
     if (prev && prev !== s.name) err(f, `${ctx}: Slot-ID ${s.id} doppelt mit anderer Übung (${prev} / ${s.name})`);
     slotIds.set(s.id, s.name);
+    if (s.ranked) err(f, `${s.id}: ranked gehört nicht in Ordensdateien`);
+    if (s.pool) {
+      const po = poolData[s.pool];
+      if (!po) err(f, `${s.id}: Pool "${s.pool}" unbekannt`);
+      else if (!po.members.some((m) => m.name === s.name || (m.ladder ?? []).includes(s.name))) err(f, `${s.id}: "${s.name}" steht nicht im Pool ${s.pool}`);
+    }
     if (s.prog && !PROGS.has(s.prog)) err(f, `${ctx} ${s.id}: unbekannte prog "${s.prog}"`);
     const names = [s.name, ...(s.chain ?? [])];
     if (s.chain && s.chain[0] !== s.name) err(f, `${ctx} ${s.id}: mechanischer Dropsatz beginnt mit ${s.name}`);
@@ -291,6 +298,14 @@ for (const [f, d] of allFoci) {
   for (const [k, fam] of Object.entries(pk.families)) if (!testIds.has(fam.test)) err("packets.json", `Familie ${k}: Test ${fam.test} fehlt`);
 }
 
+// Reps for Time (2.0): drei Stufen je Gruppe, Übungen im Katalog
+{
+  for (const g of read("modules/rft.json").groups) {
+    if (g.levels.length !== 3) err("rft.json", `${g.id}: braucht drei Stufen`);
+    for (const x of g.levels.flat()) if (!exercises[x.name]) err("rft.json", `${g.id}: "${x.name}" fehlt in exercises.json`);
+  }
+}
+
 // Pools (Pool-Slots, Paket 1): Mitglieder im Katalog, Merkmale vollständig, Pool-Name eindeutig
 {
   const pools = read("modules/pools.json").pools;
@@ -300,6 +315,9 @@ for (const [f, d] of allFoci) {
     if (new Set(names).size !== names.length) err("pools.json", `Pool ${id}: doppelte Übungen`);
     for (const m of p.members) {
       if (!exercises[m.name]) err("pools.json", `Pool ${id}: "${m.name}" fehlt in exercises.json`);
+      for (const n of [...(m.ladder ?? []), ...(m.need ? [m.need.name] : [])]) if (!exercises[n]) err("pools.json", `Pool ${id}: "${n}" (Leiter oder Voraussetzung von ${m.name}) fehlt in exercises.json`);
+      if (m.ladder && !m.ladder.includes(m.name)) err("pools.json", `Pool ${id}: Leiter von ${m.name} enthält die Übung nicht`);
+      for (const a of m.also ?? []) if (!pools[a] || a === id) err("pools.json", `Pool ${id}: Nebenpool "${a}" von ${m.name} unbekannt`);
       if (![1, 2, 3].includes(m.stretch) || typeof m.bilateral !== "boolean" || !m.group) err("pools.json", `Pool ${id}: "${m.name}" ohne vollständige Merkmale`);
     }
   }

@@ -3,6 +3,7 @@ import { EXERCISES, GUIDED, GUIDED_HEAVY, SWAP_GROUPS } from "../data";
 import type { Choice, Equip, EquipmentProfile, Finish, Prog, Slot, SlotKind, Tier } from "../types";
 import { hasBands } from "../types";
 import { isLoadable, loadScale, kbPairs } from "./loads";
+import { alsoOf, memberOf, poolOf, POOLS, rankedOf } from "./pools";
 import { ladderStart, regressions, skillOk, type SkillSet } from "./skills";
 
 export interface Resolved {
@@ -57,6 +58,8 @@ export interface Resolved {
   guideRule?: "never" | "high";
   /** Anpassungen durch die App, für die Details */
   why?: string[];
+  /** Pool-Stelle (2.0): Aufgabe, aus der die Übung gewählt ist */
+  pool?: string;
   /** Übung, die ohne Tausch dran wäre */
   original: string;
   /** Übungen, die im Slot selbst stehen (Studio, Zuhause, Unterwegs, Leiter) */
@@ -202,8 +205,45 @@ function slotNames(slot: Slot): string[] {
   return [slot.name, n(slot.home), n(slot.reise), ...(slot.ladder ?? [])].filter((x): x is string => !!x);
 }
 
+/** Übung aus dem Pool an der Stelle: Dosis bleibt, nur die Form folgt der Übung (je Seite, Halten, Meter, Leiter) */
+function memberSlot(slot: Slot, name: string): Slot {
+  const m = memberOf(slot.pool!, name);
+  const f = m?.form ?? {};
+  const hold = f.kind === "hold";
+  let reps = f.reps ?? (slot.kind === "hold" ? "8-15" : slot.reps ?? "8-12");
+  if (!f.reps && !hold) {
+    const side = /\/Seite$/.test(reps);
+    if (m && !m.bilateral && !side && /^[\d\s–-]+$/.test(reps)) reps += "/Seite";
+    if (m?.bilateral && side) reps = reps.replace(/\/Seite$/, "");
+  }
+  const load = isLoadable(equipOf(name));
+  const prog: Prog = f.prog ?? (slot.prog === "none" ? "none" : m?.ladder ? "ladder" : load ? "double" : "reps");
+  return {
+    id: slot.id, name: m?.ladder?.[0] ?? name, core: slot.core, guided: slot.guided, sets: slot.sets, rest: slot.rest, rotation: slot.rotation, gate_week: slot.gate_week, finish: slot.finish, why: slot.why,
+    ...(hold ? { kind: "hold" as const, hold: f.hold, max: (f.hold ?? 30) + 30, step: 5 } : { reps }), prog, ...(m?.ladder && prog === "ladder" ? { ladder: m.ladder } : {}),
+  };
+}
+/** Pool-Stelle (2.0): die Rangliste der Phase durchgehen, das erste Mitglied zählt, das am Ort geht. Danach die alte Ersatzleiter. */
+function resolvePool(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?: SkillSet): Resolved | null {
+  const names = POOLS[slot.pool!].name;
+  const own = resolveBase(slot, p, reduced, skills, true), curated = own ?? resolveBase(slot, p, reduced, skills);
+  for (const name of rankedOf(slot)) {
+    // Die Übung des Ordens steht für ihre ganze kuratierte Ersatzkette (etwa Ring Row → Band Row); der Notfall kommt nach dem Pool
+    if (name === slot.name) { const r = own ?? (curated && !curated.emergency ? curated : null); if (r) return { ...r, pool: slot.pool }; continue; }
+    const s = memberSlot(slot, name);
+    if (!available(s.name, p, skills)) continue;
+    const r = resolveBase(s, p, reduced, skills, true);
+    if (!r) continue;
+    // Dieselbe Übung wie im Notfall: Der Hinweis „aktiviert nur“ bleibt
+    if (!own && curated?.name === r.name) return { ...curated, pool: slot.pool };
+    const why = own ? `Aus dem Pool „${names}“: ${own.name} lief zuletzt oft, darum ist diesmal eine andere Übung dran.` : `Aus dem Pool „${names}“: ${slot.name} geht hier nicht, das ist die nächste passende Übung.`;
+    return { ...r, pool: slot.pool, why: [...(r.why ?? []), why], alts: [...new Set([...slotNames(slot), ...r.alts])] };
+  }
+  return curated && { ...curated, pool: slot.pool };
+}
+
 export function resolveSlot(slot: Slot, p: EquipmentProfile, reduced = false, swap?: string, skills?: SkillSet): Resolved | null {
-  let base = resolveBase(slot, p, reduced, skills);
+  let base = slot.pool && POOLS[slot.pool] ? resolvePool(slot, p, reduced, skills) : resolveBase(slot, p, reduced, skills);
   let synthetic = false;
   // Ein verfügbarer manueller Tausch darf auch eine sonst unauflösbare Katalogstelle retten.
   if (!base && swap && available(swap, p, skills)) {
@@ -260,7 +300,8 @@ function walkEmergency(name: string, out: Set<string>, seen: Set<string> = new S
   }
 }
 
-function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?: SkillSet): Resolved | null {
+/** `strict`: nur die Übungen der Stelle selbst, ohne Ersatzketten aus dem Katalog */
+function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?: SkillSet, strict = false): Resolved | null {
   let chosen: { c: Choice; tier: Tier; original: string; replaced: boolean; twin?: boolean } | null = null;
   let regressedFrom: string | undefined;
   const cands = VARIANT_ORDER.map((t) => ({ t, c: choiceFor(slot, t) })).filter((x): x is { t: Tier; c: Choice } => !!x.c);
@@ -293,6 +334,8 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
     // Zusatzlast fehlt: dieselbe Übung ohne Last, außer der Orden hat dafür eine eigene Variante.
     if (!cands.some((x) => x.c !== c && x.c.name === c.name && loadOk(x.c, p))) { chosen = { c: { ...c, load: undefined }, tier: t, original: c.name, replaced: false }; break; }
   }
+
+  if (!chosen && strict) return null;
 
   // Zweiter Durchgang: verfügbare direkte und rekursive Ersatzaktionen aus der Bibliothek. Direkte Katalog-Notfälle
   // bleiben vor rekursiven Umwegen; die Variante mit dem wenigsten Equipment kommt zuerst.
@@ -436,20 +479,25 @@ export function compactRest(rest: number): number {
   return rest;
 }
 
-/** Tauschoptionen für eine Stelle: alle Übungen aus den passenden Tauschgruppen,
-    die Alternativen des Slots und die geführte Variante. Verfügbare zuerst. */
+/** Tauschoptionen für eine Stelle: der ganze Pool (2.0) in seiner Reihenfolge, Übungen, die diese Aufgabe mit erledigen,
+    die alten Tauschgruppen, die Alternativen des Slots und die geführte Variante. Verfügbare zuerst. */
 export function swapOptions(r: Resolved, p: EquipmentProfile, skills?: SkillSet): { name: string; available: boolean }[] {
   const seeds = new Set([r.original, ...r.alts]);
   const out = new Set<string>(r.alts);
+  const pools = new Set([r.pool, ...[...seeds, r.name].map(poolOf)].filter((x): x is string => !!x));
+  for (const id of pools) POOLS[id].members.forEach((m) => out.add(m.name));
+  for (const x of Object.values(POOLS)) for (const m of x.members) if (alsoOf(m.name).some((q) => pools.has(q))) out.add(m.name);
   for (const members of Object.values(SWAP_GROUPS)) if (members.some((m) => seeds.has(m))) members.forEach((m) => out.add(m));
   for (const s of seeds) if (GUIDED[s]) out.add(GUIDED[s].to);
+  const order = [...pools].flatMap((id) => POOLS[id].members.map((m) => m.name));
+  const rank = (n: string) => { const i = order.indexOf(n); return i < 0 ? 999 : i; };
   out.delete(r.name);
   // Geführt (etwa Seated Dip Machine statt Dip): das freie Original bleibt wählbar (1.50)
   if (!r.guided) out.delete(r.original);
   return [...out]
     .filter((name) => !r.emergencyAlts?.includes(name))
     .map((name) => ({ name, available: available(name, p, skills) }))
-    .sort((a, b) => Number(b.available) - Number(a.available) || a.name.localeCompare(b.name));
+    .sort((a, b) => Number(b.available) - Number(a.available) || rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
 }
 
 /* ---------- Geführte Varianten bei hoher Phasenlast ---------- */

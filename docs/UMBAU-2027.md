@@ -39,7 +39,7 @@ Reihenfolge nach Wirkung: A (Cardio-Erhalt) betrifft fast jeden Orden; F (Freela
 
 ## C. Reps for Time
 
-✓ 1.99.0 (`rft.ts`). Freigegeben: Jackknife, Sit-Up, Push-Up, Push-Up (Kneeling), Ring Row, Bodyweight Squat, KB Swing (Vorschlag, Liste prüft Friedrich).
+✓ 1.99.0, ausgebaut in 2.0.0 (Friedrich, 23.12.2026): Übungen in drei Stufen je Muskel in `data/modules/rft.json`, Stufe nach Ziel des Ordens und Können, Menge nach offenen Sätzen × eigener Portion, die letzten vier pausieren. Handstand Push-Ups bewusst nicht. Das ersetzt `forTime` und die festen Mengen 25/50/75/100.
 
 **Zweck:** offene Sätze der Woche ausgleichen; zugleich ein Schnelligkeits-Touchpoint (zwei Speed-Elemente pro Woche sind erwünscht).
 
@@ -91,11 +91,11 @@ Das Anpassen-Blatt bekommt „Diese Woche: 2 · 3 · 4 Tage“ (wirkt sofort, ve
 
 ## Bibliothek (laufend)
 
-Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Pioneer-Stil, Olympic Lifts, Double KB, Anti-Rotation, Sprünge, Push Press, Good Morning, Back Extension). Katalogeinträge erst nach Freigabe.
+Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Bioneer-Stil, Olympic Lifts, Double KB, Anti-Rotation, Sprünge, Push Press, Good Morning, Back Extension). ✓ 2.0.0: am 23.12.2026 freigegeben, 56 Übungen im Katalog.
 
 ## I. Gedankenexperiment Sockel + Fokus (Friedrich, 22.12.2026, offen)
 
-✓ 1.99.0: Skill-Erhalt, Grundmuster, Verdichtung mit Ausgleich der Tage, Sätze je Bewegungsmuster, Schwerpunkt entfernt. Offen: Freelancer (F) und Pool-Slots nach Durchsicht der Tabelle.
+✓ 1.99.0: Skill-Erhalt, Grundmuster, Verdichtung mit Ausgleich der Tage, Sätze je Bewegungsmuster, Schwerpunkt entfernt. 2.0.0: Pools mit Kensei als Pilot, Übungen mit zwei Aufgaben, Verdichtung ab 60 Minuten. Offen: Freelancer (F), Pools für die übrigen Orden nach dem Pilot.
 
 **Idee:** Ein Sockel hält alle Fitness-Komponenten auf Erhaltungsniveau. Die übrige Zeit (1–2 Stunden pro Woche) füllt der Fokus der Saison: ein Ziel, bei Hybriden höchstens zwei. Das bisherige Schwerpunkt-Konzept entfällt.
 

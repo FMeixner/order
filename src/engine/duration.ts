@@ -38,7 +38,7 @@ function repsOf(reps: string | undefined): number {
 }
 
 /** Sekunden Arbeit in einem Satz */
-function workOf(s: Slot, p: EquipmentProfile, red = false): number {
+export function workOf(s: Slot, p: EquipmentProfile, red = false): number {
   const r = resolveSlot(s, p, red);
   if (!r) return 0;
   if (r.kind === "timer") return (r.minutes ?? 10) * 60;
@@ -96,9 +96,9 @@ export function blockSeconds(b: Block, p: EquipmentProfile, red = false, boost =
       return (SETUP + work) * pace.setup + ((n - 1) * work + rest) * k + (r.finish ? FINISH_SEC[r.finish.kind] : 0) + clusterSec;
     }
     case "superset": {
-      const rounds = Math.max(...b.slots.map((s) => setsOf(s, p, red)));
-      const work = b.slots.reduce((sum, s) => sum + workOf(s, p) + 15, 0);
-      return SETUP * b.slots.length * pace.setup + rounds * work + (rounds - 1) * (b.rest ?? 60);
+      // Jede Übung mit ihren eigenen Sätzen (2.0); die Pause startet nach jedem Satz der letzten Übung außer dem letzten
+      const sets = b.slots.map((s) => setsOf(s, p, red));
+      return SETUP * b.slots.length * pace.setup + b.slots.reduce((sum, s, i) => sum + sets[i] * (workOf(s, p) + 15), 0) + Math.max(0, sets[sets.length - 1] - 1) * (b.rest ?? 60);
     }
     case "contrast": {
       const rounds = setsOf(b.heavy, p, red);

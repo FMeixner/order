@@ -6,9 +6,10 @@ import { focusFor } from "../engine/weekplan";
 import type { AppState, Block } from "../types";
 import { Collapse } from "./common";
 
+const num = (n: number | undefined) => (n ?? 0).toLocaleString("de-DE");
 export function PatternRows({ planned, done }: { planned: PatternSets; done?: PatternSets }) {
   const row = (p: PatternId) => (planned[p] || done?.[p] ? (
-    <div key={p} className="preview-row"><span>{PATTERN_NAME[p]}</span><span className="mono muted">{done ? `${done[p] ?? 0} von ${planned[p] ?? 0}` : planned[p]}</span></div>
+    <div key={p} className="preview-row"><span>{PATTERN_NAME[p]}</span><span className="mono muted">{done ? `${num(done[p])} von ${num(planned[p])}` : num(planned[p])}</span></div>
   ) : null);
   return <><div>{BASE_PATTERNS.map(row)}</div>{EXTRA_PATTERNS.some((p) => planned[p] || done?.[p]) && <div><div className="field-label sub">Ergänzung</div>{EXTRA_PATTERNS.map(row)}</div>}</>;
 }
@@ -29,7 +30,7 @@ export function PatternCard({ state, today }: { state: AppState; today: string }
     <Collapse title="Sätze diese Woche" meta={`${n} von ${BASE_PATTERNS.length} Grundmustern`}>
       <div className="stack">
         <PatternRows planned={x.planned} done={x.done} />
-        <p className="muted small">Harte Sätze je Bewegungsmuster aus deinen Übungen. Sprünge, Bestien und Schwert zählen extra. Jedes Grundmuster hat mindestens einen Platz in der Woche.</p>
+        <p className="muted small">Harte Sätze je Bewegungsmuster aus deinen Übungen. Übungen mit zwei Aufgaben zählen im zweiten Muster halb. Sprünge, Bestien und Schwert zählen extra. Jedes Grundmuster hat mindestens einen Platz in der Woche.</p>
       </div>
     </Collapse>
   );

@@ -44,6 +44,10 @@ export interface Slot {
   guided?: "never" | "high";
   /** Übung auf Stufe gym (Studio). */
   name: string;
+  /** Pool-Stelle (2.0): Bewegungsaufgabe aus pools.json. Die Übung `name` führt den Pool an, danach kommen seine Mitglieder */
+  pool?: string;
+  /** Rangliste der Phase für diese Pool-Stelle (aus `PlanBlock.fill`, nicht in Ordensdateien) */
+  ranked?: string[];
   /** Ersatz zuhause. Fehlt: wie gym. null: entfällt. */
   home?: string | Choice | null;
   /** Ersatz unterwegs. Fehlt: wie home. null: entfällt. */
@@ -215,8 +219,6 @@ export type Equip =
   | "band" | "bodyweight" | "cardio" | "skill" | "sandbag" | "other" | "none";
 
 export interface Exercise {
-  /** Für Reps for Time freigegeben (1.99): unter Ermüdung sicher und sinnvoll schnell */
-  forTime?: boolean;
   equip: Equip;
   /** Ohne Gewicht, aber mit Zusatzlast steigerbar: nach der Wiederholungsgrenze geht es mit Weste oder Gürtel weiter */
   weighted?: boolean;
@@ -335,6 +337,8 @@ export interface PlanBlock {
   travel: boolean;
   /** Stand der Orden-Daten zu Beginn der Phase: Änderungen an den Orden gelten erst ab der nächsten Phase oder nach „übernehmen“ */
   frozen?: { at: string; foci: Record<string, Focus> };
+  /** Ranglisten der Pool-Stellen, beim Start der Phase gebildet (2.0): Slot-Id → Übungen in Reihenfolge */
+  fill?: Record<string, string[]>;
   /** Kurztag: diese Rolle nur mit drei Kernübungen, die übrigen Tage gleichen aus, wenn das Ziel leidet */
   shortRole?: string;
   /** Abweichender Wochenplan für diesen Block (z. B. Semesterferien). Fehlt: globaler Wochenplan. */
@@ -498,7 +502,7 @@ export interface Session {
   startedAt?: string;
   finishedAt?: string;
   /** Reps for Time dieser Einheit (1.99) */
-  rft?: { name: string; reps: number; sets: number; packet: number; muscle: string; seconds: number; clean: boolean };
+  rft?: { name: string; reps: number; sets: number; packet: number; muscle: string; side?: boolean; seconds: number; clean: boolean };
   done: boolean;
 }
 

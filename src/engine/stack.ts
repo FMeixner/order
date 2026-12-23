@@ -96,7 +96,7 @@ export function splitBlock(plan: PlanBlock[], id: string, newId: string, today: 
   const first = Math.ceil(blockWeeks(b) / 2);
   const mid = addDays(mondayOf(b.start), 7 * first);
   if (mid <= today) return plan;
-  const { frozen: _f, shortRole: _s, meso: _m, accent: _a, ...rest } = b; void _f; void _s; void _m; void _a;
+  const { frozen: _f, fill: _p, shortRole: _s, meso: _m, accent: _a, ...rest } = b; void _f; void _p; void _s; void _m; void _a;
   // In einer Klammer bleiben beide Hälften in der Klammer: ein Orden mehr ist dort gewollt, die Klammer hält das Ziel
   if (b.klammer && b.meso) return [...plan.map((x) => (x.id === id ? { ...x, end: addDays(mid, -1) } : x)), { ...rest, id: newId, start: mid, meso: b.meso, accent: b.accent, pin: undefined }];
   return [...plan.map((x) => x.id === id ? { ...x, end: addDays(mid, -1), meso: undefined, accent: undefined } : b.meso && x.meso === b.meso ? { ...x, meso: undefined, accent: undefined } : x), { ...rest, id: newId, start: mid }];

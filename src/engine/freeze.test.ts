@@ -1,3 +1,4 @@
+import { blockSlots } from "./patterns";
 import { describe, expect, it } from "vitest";
 import { FOCUS_BY_ID } from "../data";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
@@ -32,11 +33,13 @@ describe("Phase einfrieren", () => {
     const b = { ...p[0], sharpen: "off", frozen: { at: "2026-09-28", foci: { assassin: old } } };
     const f = focusFor({ ...s, plan: [b, p[1]] }, b, 2)!;
     // Bestien setzt die Woche (Cardio-Erhalt und zweite Bestie, 1.96); gezählt wird der Orden selbst
-    expect(f.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(3);
+    expect(f.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").flatMap(blockSlots).length).toBe(old.roles.arme_schultern.blocks.flatMap(blockSlots).length);
     expect(newerFocus(b)).toBe(true);
     const nb = refreeze(b, "2026-10-07");
     expect(newerFocus(nb)).toBe(false);
-    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks.filter((x) => !("keep" in x && x.keep) && !(x.type === "module" && x.module === "sharpen") && x.type !== "beast").length).toBe(FOCUS_BY_ID.assassin.roles.arme_schultern.blocks.filter((x) => x.type !== "beast").length);
+    // Übernommen heißt: genau die Woche, die ein frischer Start ergibt
+    const fresh = p[0];
+    expect(focusFor({ ...s, plan: [nb, p[1]] }, nb, 2)!.roles.arme_schultern.blocks).toEqual(focusFor({ ...s, plan: [fresh, p[1]] }, fresh, 2)!.roles.arme_schultern.blocks);
   });
   it("Medley: die Orden der Rotation werden mit eingefroren", () => {
     const s = state();

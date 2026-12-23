@@ -62,7 +62,7 @@ export default function App() {
   // Gestartete Phasen behalten den Stand ihres Ordens; spätere Änderungen an den Orden-Daten gelten erst nach „übernehmen“
   const todayIso = isoDate(new Date());
   useEffect(() => {
-    if (freezePlan(state.plan, todayIso)) update((s) => ({ ...s, plan: freezePlan(s.plan, todayIso) ?? s.plan }));
+    if (freezePlan(state.plan, todayIso)) update((s) => ({ ...s, plan: freezePlan(s.plan, todayIso, s) ?? s.plan }));
   }, [state.plan, todayIso, update]);
   // 1.53: keine Testwochen mehr — künftige Testwochen gehen an die Phase davor zurück
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function App() {
               <div className="plan-head">
                 <button className="btn primary" onClick={() => setWizard(0)}>Jahr planen</button>
               </div>
-              <PlanList plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
+              <PlanList sessions={state.sessions} plan={state.plan} profiles={state.equipment} days={trainingDays(state).length} user={state.user} sections={state.sections} today={today}
                 deficits={deficits} deficitNames={deficitNames} aim={yearAimOf(state, deficits)} aims={state.yearAims} gymDays={gymDaysOf(state)} steer={steer}
                 net={<YearNetCard state={state} today={today} compact />}
                 onKlammer={() => setWizard(2)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}

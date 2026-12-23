@@ -27,7 +27,7 @@ export function RftCard({ rft, ctx, session, mut }: { rft: Rft; ctx: SessionCtx;
     <section className="card stack">
       <div className="block-label amber">Reps for Time</div>
       <h3 className="ex-title">{rft.reps} {rft.name}</h3>
-      <div className="muted small">Diese Woche sind für {rft.muscle} noch Sätze offen, das hier holt sie auf. Zügig, aber sauber: in Portionen zu etwa {rft.packet}, kurz absetzen, weiter. Wird die Technik schlecht, Pause machen.</div>
+      <div className="muted small">Diese Woche sind für {rft.muscle} noch Sätze offen, das hier holt sie auf. Zügig, aber sauber: in Portionen zu etwa {rft.packet}, kurz absetzen, weiter.{rft.side ? " Seiten im Wechsel, beide zusammen gezählt." : ""} Wird die Technik schlecht, Pause machen.</div>
       <BeastTimer times={times} saved={res?.seconds ?? null} steps={steps} rounds={rounds} watchKey={`${sid}|rft`} title={`${rft.reps} ${rft.name}`} onSave={(sec) => store(sec, res?.clean ?? true)} />
       {res && (
         <div className="row wrap small" style={{ gap: 8, alignItems: "center" }}>

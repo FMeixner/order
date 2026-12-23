@@ -18,7 +18,7 @@
    auf die Stufen des Profils um. Stand zuletzt »leicht« an, darf es dabei die nächsthöhere Stufe sein. */
 import type { AppState, EquipmentProfile, Feedback, Focus, SessionEntry, SlotState } from "../types";
 import { EXERCISES, TRANSFER } from "../data";
-import { loadScale, snapDown, snapNearest, stepLoad } from "./loads";
+import { loadScale, pairProfile, snapDown, snapNearest, stepLoad } from "./loads";
 import { musclesOf } from "./volume";
 import { parseReps, scaleReps, type Resolved } from "./resolve";
 
@@ -418,12 +418,14 @@ export function capStage(r: Resolved, st: SlotState | undefined, cap: number | n
   return { stage: i, reps: pred(i) };
 }
 
+const pairOnly = (name: string) => !!EXERCISES[name]?.needs?.includes("kbpair");
 /** Ersatzstufe ohne Gerät (1.87): Faktor der aktuellen Leiterstufe, 1 = Originalübung */
 export function rungScale(r: Resolved, stage: number): number {
   return r.ladderScale?.[stage] ?? 1;
 }
 
-export function suggest(r0: Resolved, st0: SlotState | undefined, weekInBlock = 1, p?: EquipmentProfile): Suggestion {
+export function suggest(r0: Resolved, st0: SlotState | undefined, weekInBlock = 1, p0?: EquipmentProfile): Suggestion {
+  const p = p0 && pairProfile(p0, pairOnly(r0.name));
   const s0 = st0 && p ? transferState(r0, st0, p) : st0 ?? EMPTY_STATE;
   const stage = r0.ladder ? Math.min(Math.max(s0.stage, r0.ladderStart ?? 0), r0.ladder.length - 1) : 0;
   // Ersatzstufe: gleiche Stufe, Bereich und Ziel ×Faktor, der gespeicherte Stand bleibt unberührt
@@ -510,7 +512,8 @@ export function backoffLoad(p: EquipmentProfile, r: Resolved, top: number): numb
 }
 
 /** Nach der Einheit: neuen Zustand berechnen */
-export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEntry, p: EquipmentProfile, today: string, bw?: number | null): SlotState {
+export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEntry, p0: EquipmentProfile, today: string, bw?: number | null): SlotState {
+  const p = pairProfile(p0, pairOnly(r.name));
   const s: SlotState = { ...(st ?? EMPTY_STATE), fb: [...(st?.fb ?? [])] };
   const cal = calibrate(st, entry);
   if (cal != null && cal !== 1) s.cal = cal; else delete s.cal;

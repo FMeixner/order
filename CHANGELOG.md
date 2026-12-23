@@ -2,6 +2,20 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.0.0] (2026-12-23)
+
+Pools statt fester Übungen, zuerst bei Kensei. Dazu mehr Vielfalt bei Reps for Time und noch einmal kürzere Tage.
+
+### Neu
+- **Pools (Pilot Kensei):** 30 Stellen im Orden beschreiben jetzt die Aufgabe, nicht die Übung. Die Übung des Ordens steht vorn; fehlt das Gerät, kommt die nächste passende. Was du viele Wochen trainiert hast, rückt beim nächsten Ordensstart nach hinten. Kontrastpaare, Skill-Leitern, Nordics, L-Sit und Wrist Curls bleiben fest. Läuft Kensei schon, bleibt die Phase, wie sie ist: Unter Jahr › laufende Phase holst du die neue Fassung mit „Übernehmen“.
+- **56 neue Übungen**, darunter Hanging Windshield Wipers, Typewriter Pull-Ups, Renegade Rows, Kettlebell-Paare, Rotational Rows und Landmine-Varianten. Schwere Übungen schlägt die App erst vor, wenn die Vorstufe sitzt.
+- **Übungen mit zwei Aufgaben:** Renegade Row, Drücken im Halbkniestand und ähnliche zählen beim zweiten Bewegungsmuster halb. Fehlen einer Woche zwei Grundmuster, reicht oft eine solche Übung statt zwei.
+- **Reps for Time mit drei Stufen:** von Push-Ups im Knien bis Archer Push-Ups, von Bodyweight Squats bis Pistols, dazu Pull-Ups, Dips, Pike Push-Ups und mehr. Stufe nach Orden und deinem Können, Menge nach offenen Sätzen und dem, was du am Stück schaffst. Die letzten vier pausieren.
+
+### Geändert
+- **Kürzere Tage:** Supersets haben nur noch die Pause, die ihre Übungen brauchen; jede behält ihre volle Erholung, der Satz des Partners liegt darin. Übungen mit einem Satz Unterschied und Halteübungen dürfen jetzt auch ins Superset. Ab 60 statt 70 Minuten läuft auch mittelschweres Drücken und Ziehen im Wechsel, zwei schwere Grundübungen nie. Tage gleichen sich schon ab acht Minuten Unterschied aus.
+- **Tauschliste:** Bei Pool-Übungen zeigt sie den ganzen Pool.
+
 ## [1.99.0] (2026-12-22)
 
 Der große Umbau: Der Orden ist dein Fokus, ein Sockel hält alles andere, und die Einheiten werden kürzer, ohne dass etwas wegfällt.

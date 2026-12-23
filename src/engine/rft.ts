@@ -1,31 +1,42 @@
-/* Reps for Time (1.99, Friedrich 22.12.2026, docs/UMBAU-2027.md C): offene Sätze der Woche als kurzes, schnelles Ende des letzten
+/* Reps for Time (1.99, ausgebaut 2.0; Friedrich 22./23.12.2026): offene Sätze der Woche als kurzes, schnelles Ende des letzten
    passenden Tages. Offen heißt: Wochenziel je Muskel minus Erledigtes und Geplantes; was ausgefallen ist, fehlt also.
-   Menge: etwa 12 Wiederholungen je offenem Satz, aufgerundet auf 25 / 50, nach ausgefallenen Tagen bis 100 (Setzung).
-   Nur Übungen mit `forTime` in exercises.json: unter Ermüdung sicher und sinnvoll schnell. Höchstens eine pro Woche, nie nach
-   einer Bestie auf Zeit (die ist das schon), nicht an Tagen über einer guten Stunde. */
-import { EXERCISES } from "../data";
+   - Übungen und Stufen stehen in data/modules/rft.json (leicht, mittel, schwer). Eine Übung kommt erst, wenn sie sitzt (geloggt oder Häkchen).
+   - Stufe nach Ziel des Ordens: Kraft und Skill die schwerste, die sitzt; Muskel, Schnellkraft und die übrigen die mittlere;
+     Kondition, Ausdauer und Fettverlust die leichte mit vielen Wiederholungen. Hohe Alltagslast: eine Stufe leichter.
+   - Menge: offene Sätze × eigene Portion am Stück, auf eine runde Zahl.
+   - Abwechslung: Was in den letzten vier Reps for Time dran war, pausiert, solange etwas anderes passt.
+   Höchstens eine pro Woche, nie nach einer Bestie auf Zeit (die ist das schon), nicht an Tagen über einer guten Stunde. */
+import rftJson from "../../data/modules/rft.json";
+import { EXERCISES, FOCUS_BY_ID } from "../data";
 import type { AppState, EquipmentProfile, PlanBlock, Weekday } from "../types";
 import { packetSize } from "./dose";
 import { addDays, dayRoleMap, doseAt, mondayOf, plannedRoles } from "./plan";
+import { bestReps } from "./pools";
 import { available } from "./resolve";
 import { allRuns } from "./runs";
 import { beastSets, musclesOf } from "./volume";
 import { WEEKDAYS } from "../types";
+import { weekLoad } from "./weekload";
 import { focusForCached } from "./weekplan";
 
-export interface Rft { name: string; reps: number; sets: number; /** Portionen, in denen es am Stück geht */ packet: number; muscle: string }
+export interface Rft { name: string; reps: number; sets: number; /** Portionen, in denen es am Stück geht */ packet: number; muscle: string; /** Seiten im Wechsel */ side?: boolean }
 export const RFT_MIN = 2;
 /** So lang darf der Tag davor höchstens sein (Minuten) */
 export const RFT_MAX_DAY = 62;
-const PICK: { muscle: string; names: string[]; cap: number }[] = [
-  { muscle: "Rumpf", names: ["Jackknife", "Sit-Up"], cap: 100 },
-  { muscle: "Brust", names: ["Push-Up", "Push-Up (Kneeling)"], cap: 100 },
-  { muscle: "Rücken", names: ["Ring Row"], cap: 50 },
-  { muscle: "Quadrizeps", names: ["Bodyweight Squat"], cap: 100 },
-  { muscle: "Gesäß", names: ["KB Swing"], cap: 100 },
-];
-export const forTime = (name: string) => !!EXERCISES[name]?.forTime;
+interface RftEx { name: string; min?: number; skill?: string; packet?: number; side?: boolean }
+export const RFT_GROUPS = (rftJson as unknown as { groups: { id: string; muscle: string; levels: RftEx[][] }[] }).groups;
+export const RFT_NAMES = new Set(RFT_GROUPS.flatMap((g) => g.levels.flat().map((x) => x.name)));
+export const forTime = (name: string) => RFT_NAMES.has(name);
 export const rftKey = (x: Pick<Rft, "name" | "reps">) => `${x.name}:${x.reps}`;
+const ROUND = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100];
+const CAP = [100, 75, 30];
+const RECENT = 4;
+
+/** Stufe 0–2 nach dem Hauptziel des Ordens */
+export function rftLevel(goal: string | undefined, high: boolean): number {
+  const l = goal === "strength" || goal === "skill" ? 2 : goal === "conditioning" || goal === "endurance" || goal === "fatloss" ? 0 : 1;
+  return high ? Math.max(0, l - 1) : l;
+}
 
 /** So viele Sätze aus der Lücke des Ordens zählen höchstens; was diese Woche ausgefallen ist, kommt ganz dazu */
 const GAP_MAX = 4;
@@ -61,11 +72,30 @@ export function rftDay(state: AppState, b: PlanBlock, week: number, skip: (role:
 
 export function rftFor(state: AppState, b: PlanBlock, week: number, role: string, p: EquipmentProfile, date: string): Rft | null {
   const open = openSets(state, b, week, role, date);
-  // Abwechslung: was zuletzt dran war, kommt nur, wenn sonst nichts offen ist
-  const lastName = state.sessions.filter((s) => s.done && s.rft && s.date < date).sort((x, y) => y.date.localeCompare(x.date))[0]?.rft?.name;
-  const cand = PICK.map((x) => ({ ...x, n: open[x.muscle] ?? 0, name: x.names.find((n) => forTime(n) && available(n, p) && !(p.quiet && EXERCISES[n]?.loud)) }))
-    .filter((x) => x.name && x.n >= RFT_MIN).sort((x, y) => Number(x.name === lastName) - Number(y.name === lastName) || y.n - x.n)[0];
-  if (!cand?.name) return null;
-  const reps = Math.min(cand.cap, Math.max(25, Math.ceil((cand.n * 12.5 - 1) / 25) * 25));
-  return { name: cand.name, reps, sets: Math.max(1, Math.round(reps / 12.5)), packet: Math.max(5, Math.min(reps, packetSize(cand.name, state.user, state))), muscle: cand.muscle };
+  const past = state.sessions.filter((s) => s.done && s.rft && s.date < date).sort((x, y) => y.date.localeCompare(x.date)).map((s) => s.rft!.name);
+  const recent = past.slice(0, RECENT);
+  // Können vor dieser Einheit: Was heute geloggt wird, ändert die Karte nicht mehr
+  const best = bestReps({ sessions: state.sessions.filter((s) => s.date < date) });
+  const ticks = new Set(state.user.skills ?? []);
+  const sits = (x: RftEx) => !x.min || (best.get(x.name) ?? 0) >= x.min || (!!x.skill && ticks.has(x.skill));
+  const want = rftLevel(FOCUS_BY_ID[b.focusId]?.goals?.primary, weekLoad(state.sections, b, week) === "high");
+  const cand = RFT_GROUPS.flatMap((g) => {
+    const n = open[g.muscle] ?? 0;
+    if (n < RFT_MIN) return [];
+    // Zielstufe, sonst leichter, sonst schwerer
+    const order = [want, want - 1, want - 2, want + 1, want + 2].filter((l) => l >= 0 && l < g.levels.length);
+    const l = order.find((k) => g.levels[k].some((x) => available(x.name, p) && !(p.quiet && EXERCISES[x.name]?.loud) && sits(x)));
+    return l === undefined ? [] : g.levels[l].filter((x) => available(x.name, p) && !(p.quiet && EXERCISES[x.name]?.loud) && sits(x)).map((x) => ({ x, l, n, muscle: g.muscle }));
+  });
+  // Neues vor Bekanntem: zuletzt Gemachtes hinten, dann der größte Rückstand, dann am längsten nicht (oder nie) dran
+  const ago = (name: string) => { const i = past.indexOf(name); return i < 0 ? 999 : i; };
+  const hit = cand.map((c, i) => ({ ...c, i })).sort((a, z) => Number(recent.includes(a.x.name)) - Number(recent.includes(z.x.name)) || Math.abs(a.l - want) - Math.abs(z.l - want) || z.n - a.n || ago(z.x.name) - ago(a.x.name) || a.i - z.i)[0];
+  if (!hit) return null;
+  const logged = best.get(hit.x.name);
+  const base = state.packets?.[hit.x.name] ?? hit.x.packet ?? packetSize(hit.x.name, state.user, state);
+  let packet = Math.max(2, Math.min(25, logged ? Math.round(Math.max(base, logged * 0.6)) : base));
+  if (hit.x.side && packet % 2) packet += 1;
+  const goal = Math.min(CAP[hit.l], hit.n * packet);
+  const reps = ROUND.reduce((a, r) => (Math.abs(r - goal) < Math.abs(a - goal) || (r > a && Math.abs(r - goal) === Math.abs(a - goal)) ? r : a), ROUND[0]);
+  return { name: hit.x.name, reps, sets: Math.max(1, Math.round(reps / packet)), packet: Math.min(reps, packet), muscle: hit.muscle, ...(hit.x.side ? { side: true } : {}) };
 }

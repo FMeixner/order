@@ -5,14 +5,17 @@
    2. Ausgleich: Ist ein Tag deutlich länger als ein anderer, wandern Ergänzungen dorthin — nur innerhalb des Splits
       (Drücken zu Drücken, Ziehen zu Ziehen, Beine zu Beinen; Rumpf, Waden und Unterarme passen überall), nur an einen Ort, an
       dem dieselbe Übung geht, und nicht neben einen Tag, der dasselbe schon als Kernübung hat.
-   3. Ab 70 Minuten zusätzlich: Kernübungen mit einer kleinen Übung in ihrer Pause (die Pause der Kernübung bleibt gleich lang),
-      und eine Übung darf auf ihre Kabelvariante wechseln, damit sie an derselben Station läuft.
-   Nie: die erste Kraftübung, zwei Griffübungen, ungleiche Satzzahlen, gleiche Muskeln, zwei verschiedene Geräte.
+   3. Ab 60 Minuten zusätzlich (2.0, vorher 70): Kernübungen mit einer kleinen Übung in ihrer Pause; Drücken und Ziehen als
+      Kernübungen im Wechsel, schwere Grundübungen (bis 6 Wiederholungen oder ab 150 s Pause) nie; eine Übung darf auf ihre Kabelvariante wechseln, damit sie an derselben Station läuft; Supersets
+      des Ordens bekommen nur noch die Pause, die ihre Übungen brauchen.
+   Die eigene Pause jeder Übung bleibt immer erhalten, der Satz des Partners liegt darin (`roundRest`). Gegenspieler im Wechsel
+   kosten keine Wiederholungen und bringen gleich viel Kraft und Muskel (Zhang et al., 2025).
+   Nie: die erste Kraftübung, zwei Griffübungen, gleiche Muskeln, zwei verschiedene Geräte, zwei Langhanteln, mehr als ein Satz Unterschied.
    Eigene Supersets und selbst getauschte Übungen gehen vor.
    Die Rechnung hängt nur am Wochenplan, nicht daran, was schon erledigt ist: So springt mitten in der Woche nichts um. */
 import { SWAP_GROUPS } from "../data";
 import { WEEKDAYS, type AppState, type Block, type EquipmentProfile, type Focus, type PlanBlock, type Role, type Slot, type UserProfile, type Weekday } from "../types";
-import { blockSeconds, estimateRole, roleSlots } from "./duration";
+import { blockSeconds, estimateRole, roleSlots, workOf } from "./duration";
 import { WARM_SEC, warmupKeys } from "./warmup";
 import { pairKey } from "./pairs";
 import { blockSlots, patternOf, type PatternId } from "./patterns";
@@ -20,11 +23,11 @@ import { available, equipOf, resolveSlot, swapKey, type Resolved } from "./resol
 import { isHeavy, isStrength } from "./slots";
 import { musclesOf } from "./volume";
 
-export const DENSE_FROM = 70;
+export const DENSE_FROM = 60;
 /** Ausgleich nur, wenn der längste Tag über dieser Dauer liegt … */
 export const EVEN_FROM = 55;
 /** … und so viele Minuten länger ist als der Zieltag */
-export const EVEN_GAP = 12;
+export const EVEN_GAP = 8;
 const MAX_MOVES = 2;
 
 /** Rollenhöhe der Kabelübungen: gleiche Höhe = eine Station ohne Umbau */
@@ -77,59 +80,85 @@ function fit(a: string, b: string): number {
 
 const strengthAt = (blocks: Block[]) => blocks.findIndex((b) => (b.type === "single" && isStrength(b.slot)) || (b.type === "superset" && b.keep !== "skill") || b.type === "contrast");
 
-interface Cand { i: number; s: Slot; name: string; sets: number; equip?: string; core: boolean; own: boolean }
+interface Cand { i: number; s: Slot; name: string; sets: number; rest: number; work: number; equip?: string; core: boolean; own: boolean }
 function candidates(r: Role, p: EquipmentProfile, e: Env, withCore: boolean): Cand[] {
   const first = strengthAt(r.blocks);
   return r.blocks.flatMap((b, i) => {
     if (i <= first || b.type !== "single" || b.keep === "skill" || b.keep === "rft") return [];
     const s = b.slot;
-    if (!isStrength(s) || s.finish || s.chain || s.cluster || s.checkpoint || s.gate_week || e.edited.has(s.id)) return [];
+    if (!["strength", "hold"].includes(s.kind ?? "strength") || s.finish || s.chain || s.cluster || s.checkpoint || s.gate_week || e.edited.has(s.id)) return [];
     const big = !!s.core || isHeavy(s);
     if (big && !withCore) return [];
     const own = !!e.swaps?.[swapKey(s.id, p.id)];
     const res = resolveSlot(s, p, false, e.swaps?.[swapKey(s.id, p.id)]);
-    return res && res.kind === "strength" ? [{ i, s, name: res.name, sets: res.sets, equip: equipOf(res.name), core: big, own }] : [];
+    return res && (res.kind === "strength" || res.kind === "hold") ? [{ i, s, name: res.name, sets: res.sets, rest: res.rest, work: workOf(s, p), equip: equipOf(res.name), core: big, own }] : [];
   });
 }
 
+/** Pause nach der Runde (2.0): so lang, dass jede Übung mindestens ihre eigene Pause bekommt. Der Satz des Partners samt Wechsel
+    (15 s) zählt mit, die beiden stören sich ja nicht. Nie unter 30 s, neben einer Kernübung 45, zwischen zwei Kernübungen 60. */
+const SWITCH = 15;
+export const roundRest = (a: Pick<Cand, "rest" | "work">, b: Pick<Cand, "rest" | "work">, floor: number) => Math.max(floor, Math.ceil(Math.max(a.rest - b.work - SWITCH, b.rest - a.work - SWITCH) / 5) * 5);
+/** Zwei Kernübungen im Wechsel nur als Gegenspieler am Oberkörper (Drücken und Ziehen), nie schwere Grundübungen (Regel seit 1.51) */
+const antaCore = (a: string, b: string) => { const x = patternOf(a), y = patternOf(b); return !!x && !!y && !LOWER.includes(x) && !!ANTA[x]?.includes(y); };
+
 const WHY = "Als Superset, um Zeit zu sparen. Sätze und Übungen bleiben alle.";
+type Hit = { a: Cand; b: Cand; to?: { which: "a" | "b"; name: string }; station?: string };
+function pairUp(r: Role, { a, b, to, station }: Hit): Role {
+  const part = (c: Cand): Slot => {
+    const { rest: _r, ...s } = c.s; void _r;
+    return to && c === (to.which === "a" ? a : b)
+      ? { ...s, name: to.name, home: undefined, reise: undefined, pool: undefined, ranked: undefined, why: [...(s.why ?? []), WHY, `${c.name} läuft hier am Kabel, weil es zur Station passt.`] }
+      : { ...s, why: [...(s.why ?? []), WHY] };
+  };
+  // Die Kernübung zuletzt, dann folgt ihr die Pause; bei ungleichen Sätzen die mit mehr Sätzen zuerst: Ihr letzter Satz folgt direkt auf den letzten des Partners
+  const [x, y] = a.sets !== b.sets ? (a.sets > b.sets ? [a, b] : [b, a]) : b.core || !a.core ? [a, b] : [b, a];
+  const core = a.core ? a : b.core ? b : a, off = core === a ? b : a;
+  const blk: Block = { type: "superset", rest: roundRest(a, b, a.core && b.core ? 60 : a.core || b.core ? 45 : 30), slots: [part(x), part(y)], ...(station ? { sameStation: true, label: `eine Station, Rolle ${station}` } : {}) };
+  return { ...r, blocks: r.blocks.flatMap((q, i) => (i === core.i ? [blk] : i === off.i ? [] : [q])) };
+}
 function condenseRole(r0: Role, p: EquipmentProfile, e: Env): Role {
   let r = r0;
   for (let guard = 0; guard < 10; guard++) {
-    const long = total(r, p, e) > DENSE_FROM;
+    const now = total(r, p, e), long = now > DENSE_FROM;
     const cands = candidates(r, p, e, long);
-    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => b.sets === a.sets && !(a.core && b.core) && !share(a.name, b.name) && !(GRIP.test(a.name) && GRIP.test(b.name))
-      // In die Pause einer Kernübung passt nur etwas Kleines, das sie nicht vorermüdet
-      && (!(a.core || b.core) || NEUTRAL.includes(patternOf((a.core ? b : a).name)!) || patternOf((a.core ? b : a).name) === "arms" && LOWER.includes(patternOf((a.core ? a : b).name)!))).map((b) => ({ a, b })))
-      .sort((x, y) => Number(x.a.core || x.b.core) - Number(y.a.core || y.b.core) || fit(x.a.name, x.b.name) - fit(y.a.name, y.b.name));
-    let hit: { a: Cand; b: Cand; to?: { which: "a" | "b"; name: string }; station?: string } | null = null;
-    for (const { a, b } of pairs) if (PULLEY[a.name] && PULLEY[a.name] === PULLEY[b.name]) { hit = { a, b, station: PULLEY[a.name] }; break; }
-    if (!hit) for (const { a, b } of pairs) if (!(p.has.machines && FIXED.has(a.equip ?? "") && FIXED.has(b.equip ?? "")) && !(a.equip === "cable" && b.equip === "cable")) { hit = { a, b }; break; }
-    if (!hit && long) for (const { a, b } of pairs) {
-      const via = (c: Cand, partner: Cand) => (c.own ? undefined : cableVariants(c.name).find((n) => PULLEY[n] === PULLEY[partner.name] && available(n, p) && !cands.some((x) => x.name === n) && !share(n, partner.name)));
-      const nb = PULLEY[a.name] ? via(b, a) : undefined, na = !nb && PULLEY[b.name] ? via(a, b) : undefined;
-      if (nb) { hit = { a, b, to: { which: "b", name: nb }, station: PULLEY[nb] }; break; }
-      if (na) { hit = { a, b, to: { which: "a", name: na }, station: PULLEY[na] }; break; }
-    }
-    if (!hit) break;
-    const { a, b, to, station } = hit;
-    const part = (c: Cand, which: "a" | "b"): Slot => {
-      const { rest: _r, ...s } = c.s; void _r;
-      return to?.which === which
-        ? { ...s, name: to.name, home: undefined, reise: undefined, why: [...(s.why ?? []), WHY, `${c.name} läuft hier am Kabel, weil es zur Station passt.`] }
-        : { ...s, why: [...(s.why ?? []), WHY] };
-    };
-    // Kernübung: Ihre Pause bleibt gleich lang, die kleine Übung (Satz und Wechsel, gut 50 s) liegt darin. Ergänzungen: kürzer, der Partner ist die Pause
-    const core = a.core ? a : b.core ? b : null;
-    const rest = core ? Math.max(45, (core.s.rest ?? 120) - 50) : Math.max(45, Math.min(75, Math.round(((a.s.rest ?? 75) + (b.s.rest ?? 75)) / 2 * 0.75)));
-    const [x, y] = b.core ? [part(b, "b"), part(a, "a")] : [part(a, "a"), part(b, "b")];
-    const at = core ? core.i : a.i, off = core ? (core === a ? b.i : a.i) : b.i;
-    const blk: Block = { type: "superset", rest, slots: [x, y], ...(station ? { sameStation: true, label: `eine Station, Rolle ${station}` } : {}) };
-    const next = { ...r, blocks: r.blocks.flatMap((q, i) => (i === at ? [blk] : i === off ? [] : [q])) };
-    if (total(next, p, e) >= total(r, p, e) - 0.5) break;
+    const pairs = cands.flatMap((a, x) => cands.slice(x + 1).filter((b) => (b.sets === a.sets || (!a.core && !b.core && Math.abs(a.sets - b.sets) === 1)) && !share(a.name, b.name) && !(GRIP.test(a.name) && GRIP.test(b.name))
+      // Zwei Kernübungen nur als Gegenspieler und nie zwei Langhanteln; sonst passt in die Pause einer Kernübung nur etwas Kleines, das sie nicht vorermüdet
+      && (a.core && b.core ? antaCore(a.name, b.name) && !isHeavy(a.s) && !isHeavy(b.s) && !(a.equip === "barbell" && b.equip === "barbell")
+        : !(a.core || b.core) || NEUTRAL.includes(patternOf((a.core ? b : a).name)!) || patternOf((a.core ? b : a).name) === "arms" && LOWER.includes(patternOf((a.core ? a : b).name)!))).map((b) => ({ a, b })))
+      .sort((x, y) => Number(x.a.core || x.b.core) - Number(y.a.core || y.b.core) || Number(x.a.sets !== x.b.sets) - Number(y.a.sets !== y.b.sets) || fit(x.a.name, x.b.name) - fit(y.a.name, y.b.name));
+    // Alle Möglichkeiten der Reihe nach, die erste, die Zeit bringt, gewinnt (bis 1.99 war nach der ersten Schluss)
+    const hits: Hit[] = [
+      ...pairs.filter(({ a, b }) => PULLEY[a.name] && PULLEY[a.name] === PULLEY[b.name]).map((x) => ({ ...x, station: PULLEY[x.a.name] })),
+      ...pairs.filter(({ a, b }) => !(p.has.machines && FIXED.has(a.equip ?? "") && FIXED.has(b.equip ?? "")) && !(a.equip === "cable" && b.equip === "cable")),
+      ...(long ? pairs.flatMap(({ a, b }): Hit[] => {
+        const via = (c: Cand, partner: Cand) => (c.own ? undefined : cableVariants(c.name).find((n) => PULLEY[n] === PULLEY[partner.name] && available(n, p) && !cands.some((x) => x.name === n) && !share(n, partner.name)));
+        const nb = PULLEY[a.name] ? via(b, a) : undefined, na = !nb && PULLEY[b.name] ? via(a, b) : undefined;
+        return nb ? [{ a, b, to: { which: "b", name: nb }, station: PULLEY[nb] }] : na ? [{ a, b, to: { which: "a", name: na }, station: PULLEY[na] }] : [];
+      }) : []),
+    ];
+    const next = hits.map((h) => pairUp(r, h)).find((x) => total(x, p, e) < now - 0.5);
+    if (!next) break;
     r = next;
   }
-  return r;
+  return tighten(r, p, e);
+}
+/** Supersets des Ordens an langen Tagen (2.0): Pause nach der Runde nur so lang, wie die Übungen sie brauchen. Kernübungen, Finisher und Eigenes bleiben */
+const OWN_REST = 75;
+function tighten(r: Role, p: EquipmentProfile, e: Env): Role {
+  if (total(r, p, e) <= DENSE_FROM) return r;
+  let any = false;
+  const blocks = r.blocks.map((b): Block => {
+    if (b.type !== "superset" || b.finisher || b.own || b.keep || b.slots.length !== 2 || b.slots.some((s) => s.core || isHeavy(s) || !isStrength(s) || e.edited.has(s.id))) return b;
+    const [x, y] = b.slots, n = b.slots.map((s) => resolveSlot(s, p, false, e.swaps?.[swapKey(s.id, p.id)])?.name);
+    if (!n[0] || !n[1] || share(n[0], n[1])) return b;
+    const need = Math.max(OWN_REST, b.rest ?? 60);
+    const rest = roundRest({ rest: x.rest ?? need, work: workOf(x, p) }, { rest: y.rest ?? need, work: workOf(y, p) }, 30);
+    if (rest >= (b.rest ?? 60)) return b;
+    any = true;
+    return { ...b, rest };
+  });
+  return any ? { ...r, blocks } : r;
 }
 
 /** Bereich einer Übung im Split; null = passt überall (Rumpf, Waden, Unterarme) */
@@ -202,6 +231,10 @@ const secOf = (state: AppState): Env["sec"] => { let m = secMemo.get(state); if 
 export const longestDay = (state: AppState, f: Focus, days: DenseDay[], week: number): number =>
   Math.max(0, ...days.map((d) => (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0)));
 
+/** Minuten der ganzen Woche */
+export const weekMinutes = (state: AppState, f: Focus, days: DenseDay[], week: number): number =>
+  days.reduce((n, d) => n + (f.roles[d.role]?.blocks.length ? estimateRole(f.roles[d.role], d.profile, state.user, week).total : 0), 0);
+
 const DAY_LONG: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 
 /** Supersets, Ausgleich zwischen den Tagen, danach noch einmal Supersets (die gewanderten Übungen finden neue Partner) */
@@ -224,6 +257,12 @@ export function condenseShape(state: AppState, b: PlanBlock, f: Focus, days: Den
   };
   const first = dense(f);
   if (!opts.even) return first;
-  const even = evenOut(first, days, e, (d) => DAY_LONG[d]);
-  return even === first ? first : dense(even);
+  // Zwei Wege (2.0): erst Supersets, dann verteilen — oder erst verteilen. Gepaartes wandert schwerer; der bessere Weg gewinnt
+  const name = (d: Weekday) => DAY_LONG[d];
+  const even = evenOut(first, days, e, name), raw = evenOut(f, days, e, name);
+  const a = even === first ? first : dense(even);
+  if (raw === f) return a;
+  const c = dense(raw);
+  const score = (x: Focus) => { const t = days.map((d) => (x.roles[d.role]?.blocks.length ? total(x.roles[d.role], d.profile, e) : 0)); return Math.max(0, ...t) + t.reduce((n, v) => n + v, 0) / 10; };
+  return score(c) < score(a) - 0.5 ? c : a;
 }

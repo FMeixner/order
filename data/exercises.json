@@ -600,8 +600,7 @@
     "equip": "skill"
   },
   "Bodyweight Squat": {
-    "equip": "bodyweight",
-    "forTime": true
+    "equip": "bodyweight"
   },
   "Box Jump": {
     "equip": "bodyweight",
@@ -1429,7 +1428,6 @@
   },
   "Jackknife": {
     "equip": "bodyweight",
-    "forTime": true,
     "desc": "Rückenlage, Arme über den Kopf und Beine gestreckt; beide gleichzeitig anheben und in der Mitte treffen, kontrolliert zurücklegen."
   },
   "BB Bench Press (Incline)": {
@@ -1686,7 +1684,6 @@
   },
   "KB Swing": {
     "equip": "kettlebell",
-    "forTime": true,
     "desc": "Hüfte nach hinten schieben, Kettlebell zwischen den Beinen, explosiv durch Hüftstreckung auf Brusthöhe schwingen.",
     "axes": {
       "schnellkraft": 0.5,
@@ -1795,8 +1792,7 @@
     "desc": "Oberarm am Körper, Ellbogen 90°, Schwert oder Stock waagerecht in der Hand. Den Unterarm nach außen drehen, Ellbogen bleibt am Körper, langsam zurück. Für die Rotatorenmanschette; mit Handgelenkgewicht schwerer."
   },
   "Push-Up (Kneeling)": {
-    "equip": "bodyweight",
-    "forTime": true
+    "equip": "bodyweight"
   },
   "L-Sit": {
     "equip": "bodyweight"
@@ -2145,7 +2141,6 @@
   },
   "Push-Up": {
     "equip": "bodyweight",
-    "forTime": true,
     "weighted": true
   },
   "Push-Up und Pull-Up Leiter": {
@@ -2221,7 +2216,6 @@
   },
   "Ring Row": {
     "equip": "bodyweight",
-    "forTime": true,
     "weighted": true,
     "needs": [
       "sling"
@@ -2593,8 +2587,7 @@
     }
   },
   "Sit-Up": {
-    "equip": "bodyweight",
-    "forTime": true
+    "equip": "bodyweight"
   },
   "Skin the Cat": {
     "equip": "bodyweight",
@@ -3536,5 +3529,801 @@
         "reps": "20/Seite"
       }
     ]
+  },
+  "Cable Pallof Press": {
+    "equip": "cable",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Pallof Press"
+      }
+    ],
+    "desc": "Seitlich zum Kabel, Griff mit beiden Händen vor der Brust. Arme gerade nach vorn strecken, kurz halten, zurück. Der Rumpf dreht nicht mit. Erst eine Seite komplett, dann die andere."
+  },
+  "Cable Pallof Press (Half-Kneeling)": {
+    "equip": "cable",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Pallof Press"
+      }
+    ],
+    "desc": "Pallof Press im Halbkniestand: Das Knie auf der Kabelseite steht am Boden, Becken gerade. Arme strecken, kurz halten, zurück. Nichts dreht mit."
+  },
+  "Landmine Anti-Rotation": {
+    "equip": "barbell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Pallof Press"
+      }
+    ],
+    "desc": "Stange in der Landmine, Ende mit gestreckten Armen vor dem Gesicht. In einem Bogen von Hüfte zu Hüfte führen, Hüfte und Rumpf bleiben vorn. Beide Seiten zählen als eine Wiederholung."
+  },
+  "Renegade Row": {
+    "equip": "dumbbell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Plank Shoulder Tap",
+        "reps": "10-15/Seite"
+      }
+    ],
+    "desc": "Liegestützposition auf zwei Kurzhanteln, Füße weit. Eine Hantel zur Hüfte ziehen, ohne dass sich das Becken dreht, Seiten im Wechsel."
+  },
+  "Single-Arm Ring Row": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "perSide": true,
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Ring Row"
+      }
+    ],
+    "desc": "Ringrudern mit einem Arm: Körper gerade und starr, Schultern bleiben parallel zum Boden. Schwerer mit den Füßen weiter vorn. Erst eine Seite komplett."
+  },
+  "Lizard Crawl": {
+    "equip": "bodyweight",
+    "space": true,
+    "axes": {
+      "kraft": 0.5,
+      "beweglichkeit": 0.5
+    },
+    "instead": [
+      {
+        "name": "Bear Crawl"
+      },
+      {
+        "name": "Mountain Climber",
+        "reps": "20/Seite"
+      }
+    ],
+    "desc": "Tief und lang krabbeln: Eine Hand greift weit vor, das Gegenbein zieht nach, die Brust bleibt knapp über dem Boden. Langsam, Seiten im Wechsel."
+  },
+  "Plank Shoulder Tap": {
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 1
+    },
+    "desc": "Hoher Stütz, Füße hüftbreit. Mit einer Hand die Gegenschulter antippen, ohne dass das Becken kippt, Seiten im Wechsel."
+  },
+  "Bird Dog": {
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 1
+    },
+    "desc": "Vierfüßlerstand: Gegenarm und Gegenbein lang strecken, zwei Sekunden halten, zurück. Der Rücken bleibt ruhig."
+  },
+  "Toes-to-Bar": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Hanging Leg Raise"
+      },
+      {
+        "name": "Jackknife"
+      }
+    ],
+    "desc": "Aus dem ruhigen Hang die gestreckten Beine heben, bis die Füße die Stange berühren, langsam ablassen. Strikt, ohne Schwung."
+  },
+  "KB Cross-Body Swing": {
+    "equip": "kettlebell",
+    "axes": {
+      "schnellkraft": 1
+    },
+    "instead": [
+      {
+        "name": "KB Woodchop"
+      }
+    ],
+    "desc": "Kettlebell quer vor dem Körper von einer Seite zur anderen schwingen. Der Schwung kommt aus der Hüftdrehung, der hintere Fuß dreht mit, die Arme lenken nur."
+  },
+  "Medicine Ball Rotational Slam": {
+    "equip": "none",
+    "needs": [
+      "medball"
+    ],
+    "loud": true,
+    "instead": [
+      {
+        "name": "Cable Woodchopper"
+      },
+      {
+        "name": "Band Woodchopper"
+      }
+    ],
+    "desc": "Ball über den Kopf führen, Rumpf drehen und den Ball kraftvoll neben den Fuß auf den Boden schlagen. Seiten im Wechsel."
+  },
+  "Cable Rotational Row": {
+    "equip": "cable",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Woodchopper"
+      }
+    ],
+    "desc": "Seitlich versetzt zum Kabel, Griff in einer Hand. Beim Rudern dreht der Oberkörper auf, langsam in die Vordrehung zurück. Erst eine Seite komplett."
+  },
+  "KB Rotational Row": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "KB Woodchop"
+      }
+    ],
+    "desc": "Hüfte gebeugt, freie Hand am Oberschenkel. Kettlebell zur Hüfte ziehen und die Schulter dabei nach oben aufdrehen, unten leicht vordrehen. Erst eine Seite komplett."
+  },
+  "Hanging Windshield Wipers": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Windshield Wipers (Lying)"
+      }
+    ],
+    "desc": "Im Hang die gestreckten Beine zur Stange heben und kontrolliert wie ein Scheibenwischer von Seite zu Seite führen. Leichter mit gebeugten Knien."
+  },
+  "Twisting Sit-Up": {
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 1
+    },
+    "desc": "Sit-Up mit Drehung: oben Ellbogen Richtung Gegenknie, langsam zurück. Seiten im Wechsel."
+  },
+  "Reverse Nordic Curl": {
+    "equip": "bodyweight",
+    "weighted": true,
+    "axes": {
+      "muskel": 1
+    },
+    "desc": "Kniend, Hüfte gestreckt. Den ganzen Körper wie ein Brett nach hinten lehnen, so weit es ohne Hohlkreuz geht, und mit der Oberschenkelkraft zurück. Knie weich unterlegen."
+  },
+  "KB Hack Squat": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Bodyweight Squat"
+      }
+    ],
+    "desc": "Kettlebell hinter dem Körper halten, Fersen leicht erhöht. Aufrecht tief beugen, Knie weit nach vorn, über die Fußballen hoch."
+  },
+  "KB Twisting Lunge": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "DB Reverse Lunge"
+      }
+    ],
+    "desc": "Kettlebell am Körper vor der Brust. Großer Ausfallschritt, unten den Oberkörper über das vordere Bein drehen, die Hüfte bleibt ruhig. Seiten im Wechsel."
+  },
+  "DB Step-Up": {
+    "equip": "dumbbell",
+    "needs": [
+      "box"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "DB Reverse Lunge"
+      }
+    ],
+    "desc": "Ganzen Fuß auf Box oder Bank setzen und nur mit dem oberen Bein hochdrücken, hinten nicht abstoßen. Langsam ab. Erst eine Seite komplett."
+  },
+  "Multi-Directional Lunge": {
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 1
+    },
+    "desc": "Je Seite im Wechsel ein Ausfallschritt nach vorn, zur Seite und nach hinten, jedes Mal ganz zurück in den Stand. Drei Schritte sind drei Wiederholungen."
+  },
+  "Hindu Squat": {
+    "equip": "bodyweight",
+    "axes": {
+      "muskel": 0.5,
+      "kondition": 0.5
+    },
+    "desc": "Flüssige Kniebeuge mit Armschwung: Beim Tiefgehen heben die Fersen ab und die Arme schwingen nach hinten, beim Hochkommen nach vorn. Gleichmäßiger Rhythmus."
+  },
+  "Squat Walk": {
+    "equip": "bodyweight",
+    "space": true,
+    "axes": {
+      "muskel": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "Hindu Squat"
+      }
+    ],
+    "desc": "In der tiefen Hocke in kleinen Schritten gehen, Oberkörper aufrecht, die Hüfte bleibt auf einer Höhe."
+  },
+  "Depth Jump": {
+    "equip": "bodyweight",
+    "needs": [
+      "box"
+    ],
+    "loud": true,
+    "instead": [
+      {
+        "name": "Box Jump"
+      },
+      {
+        "name": "Squat Jump"
+      }
+    ],
+    "desc": "Von einer kniehohen Box fallen lassen, nicht abspringen, beidbeinig landen und sofort so hoch wie möglich springen. Kurzer Bodenkontakt, volle Pause."
+  },
+  "BB Zercher Squat": {
+    "equip": "barbell",
+    "axes": {
+      "muskel": 0.5,
+      "kraft": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Goblet Squat"
+      },
+      {
+        "name": "KB Goblet Squat"
+      }
+    ],
+    "desc": "Stange in den Ellenbeugen, gepolstert, Unterarme vor der Brust. Aufrecht tief beugen, Ellbogen zwischen die Knie, Rumpf fest."
+  },
+  "Double KB Front Squat": {
+    "equip": "kettlebell",
+    "needs": [
+      "kbpair"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "KB Goblet Squat"
+      }
+    ],
+    "desc": "Zwei gleiche Kettlebells in der Frontposition, Ellbogen tief am Körper. Aufrecht tief beugen, Rumpf fest."
+  },
+  "BB Good Morning": {
+    "equip": "barbell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "BB Romanian Deadlift"
+      }
+    ],
+    "desc": "Stange wie bei der Kniebeuge auf dem Rücken, Knie leicht gebeugt. Hüfte weit nach hinten, Rücken gerade, bis zur Dehnung hinten am Oberschenkel. Leicht anfangen."
+  },
+  "Back Extension (45°)": {
+    "equip": "bodyweight",
+    "needs": [
+      "machines"
+    ],
+    "weighted": true,
+    "held": true,
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Single-Leg Romanian Deadlift"
+      }
+    ],
+    "desc": "Auf der 45°-Bank, Hüfte frei über dem Polster. Aus der Hüfte absenken und mit Gesäß und Beinrückseite aufrichten, oben nicht ins Hohlkreuz. Später mit Scheibe vor der Brust."
+  },
+  "Double KB Swing": {
+    "equip": "kettlebell",
+    "needs": [
+      "kbpair"
+    ],
+    "axes": {
+      "schnellkraft": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Swing mit zwei gleichen Kettlebells, Stand etwas breiter. Hüfte zurück, beide zwischen den Beinen durch, explosiv strecken bis Brusthöhe."
+  },
+  "BB Power Clean": {
+    "equip": "barbell",
+    "loud": true,
+    "instead": [
+      {
+        "name": "BB Hang Power Clean"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Hantel vom Boden: Beine drücken, über dem Knie Hüfte explosiv strecken, Ellbogen schnell unter die Stange und in leichter Beuge auf den Schultern fangen."
+  },
+  "BB Hang Power Snatch": {
+    "equip": "barbell",
+    "loud": true,
+    "instead": [
+      {
+        "name": "DB Snatch"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Breiter Griff, Hantel über dem Knie. Hüfte explosiv strecken, die Stange nah am Körper in einem Zug über Kopf bringen und in leichter Beuge fangen. Leicht und sauber."
+  },
+  "KB Snatch": {
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "DB Snatch"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Aus dem Swing in einem Zug über Kopf: Hand früh durch den Griff stecken, damit die Kugel weich aufliegt. Erst eine Seite komplett."
+  },
+  "KB Clean": {
+    "equip": "kettlebell",
+    "instead": [
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Aus dem Swing nah am Körper in die Frontposition führen, die Hand dreht um den Griff, die Kugel landet weich am Unterarm. Erst eine Seite komplett."
+  },
+  "Double KB Clean": {
+    "equip": "kettlebell",
+    "needs": [
+      "kbpair"
+    ],
+    "instead": [
+      {
+        "name": "KB Clean"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Zwei gleiche Kettlebells aus dem Swing gleichzeitig in die Frontposition führen, weich landen lassen."
+  },
+  "KB Cross-Body Clean and Press": {
+    "equip": "kettlebell",
+    "axes": {
+      "schnellkraft": 0.5,
+      "muskel": 0.5
+    },
+    "instead": [
+      {
+        "name": "KB Press (Half-Kneeling)"
+      }
+    ],
+    "desc": "Kettlebell vor dem Fuß, mit dem Gegenarm quer darüber greifen. Mit Drehung in die Frontposition umsetzen, dann strikt über Kopf drücken, ohne Beinschub. Erst eine Seite komplett."
+  },
+  "Typewriter Push-Up": {
+    "equip": "bodyweight",
+    "perSide": true,
+    "axes": {
+      "muskel": 0.5,
+      "kraft": 0.5
+    },
+    "instead": [
+      {
+        "name": "Archer Push-Up"
+      },
+      {
+        "name": "Push-Up"
+      }
+    ],
+    "desc": "Weiter Stütz, tief absenken und unten von einer Hand zur anderen wandern, der freie Arm streckt sich. Erst danach hochdrücken."
+  },
+  "KB Floor Press": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Push-Up"
+      }
+    ],
+    "desc": "Rückenlage am Boden, Knie angestellt. Kettlebell aus der Ruhe der Oberarme nach oben drücken, langsam ablegen."
+  },
+  "Straight Bar Dip": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "weighted": true,
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Dip"
+      },
+      {
+        "name": "Chair Dip"
+      }
+    ],
+    "desc": "Stütz auf der Reckstange, Beine leicht vor dem Körper. Brust zur Stange absenken und wieder ganz strecken."
+  },
+  "Double KB Press": {
+    "equip": "kettlebell",
+    "needs": [
+      "kbpair"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "DB Shoulder Press"
+      },
+      {
+        "name": "KB Press (Half-Kneeling)"
+      }
+    ],
+    "desc": "Zwei gleiche Kettlebells aus der Frontposition strikt über Kopf drücken, Rippen unten, Gesäß fest."
+  },
+  "DB Push Press": {
+    "equip": "dumbbell",
+    "axes": {
+      "schnellkraft": 0.5,
+      "muskel": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Shoulder Press"
+      },
+      {
+        "name": "Pike Push-Up"
+      }
+    ],
+    "desc": "Kurzhanteln auf den Schultern, kurz in die Knie federn und mit dem Beinschub über Kopf drücken. Langsam ablassen."
+  },
+  "BB Push Press": {
+    "equip": "barbell",
+    "axes": {
+      "schnellkraft": 0.5,
+      "kraft": 0.5
+    },
+    "instead": [
+      {
+        "name": "BB Overhead Press"
+      },
+      {
+        "name": "DB Push Press"
+      }
+    ],
+    "desc": "Langhantel auf den Schultern, kurz in die Knie federn und explosiv über Kopf drücken. Oben fest stehen, kontrolliert abfangen."
+  },
+  "Landmine Press (Half-Kneeling)": {
+    "equip": "barbell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "KB Press (Half-Kneeling)"
+      }
+    ],
+    "desc": "Halbkniestand, Stangenende auf Schulterhöhe an der Seite des knienden Beins. Schräg nach vorn-oben drücken, der Rumpf bleibt gerade. Erst eine Seite komplett."
+  },
+  "Bodyweight Triceps Extension": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Diamond Push-Up"
+      }
+    ],
+    "desc": "Hände schulterbreit an Ringen, TRX oder tiefer Stange, Körper gerade und schräg. Nur die Ellbogen beugen, bis der Kopf unter den Händen ist, und strecken. Schwerer, je tiefer die Griffe."
+  },
+  "L-Sit Pull-Up": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "axes": {
+      "muskel": 0.5,
+      "skill": 0.5
+    },
+    "instead": [
+      {
+        "name": "Pull-Up"
+      },
+      {
+        "name": "Band Pull-Up"
+      }
+    ],
+    "desc": "Klimmzug mit gestreckten Beinen waagerecht nach vorn. Leichter mit angezogenen Knien."
+  },
+  "Typewriter Pull-Up": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "perSide": true,
+    "axes": {
+      "muskel": 0.5,
+      "kraft": 0.5
+    },
+    "instead": [
+      {
+        "name": "Pull-Up"
+      },
+      {
+        "name": "Band Pull-Up"
+      }
+    ],
+    "desc": "Weiter Griff. Oben an der Stange mit dem Kinn von einer Hand zur anderen wandern, dann langsam ablassen."
+  },
+  "Commando Pull-Up": {
+    "equip": "bodyweight",
+    "needs": [
+      "bar"
+    ],
+    "perSide": true,
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Pull-Up"
+      },
+      {
+        "name": "Band Pull-Up"
+      }
+    ],
+    "desc": "Seitlich unter der Stange, Hände direkt hintereinander. Hochziehen und den Kopf abwechselnd links und rechts an der Stange vorbeiführen."
+  },
+  "Front Lever Row (Tuck)": {
+    "equip": "bodyweight",
+    "needs": [
+      "hang"
+    ],
+    "axes": {
+      "muskel": 0.5,
+      "skill": 0.5
+    },
+    "instead": [
+      {
+        "name": "Ring Row (Feet Elevated)"
+      },
+      {
+        "name": "Ring Row"
+      }
+    ],
+    "desc": "Hang, Knie zur Brust, Rücken waagerecht. In dieser Haltung zur Stange rudern, ohne dass die Hüfte fällt."
+  },
+  "Double KB Row": {
+    "equip": "kettlebell",
+    "needs": [
+      "kbpair"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "DB Row (Two-Arm)"
+      },
+      {
+        "name": "KB Single-Arm Row"
+      }
+    ],
+    "desc": "Hüfte weit gebeugt, zwei gleiche Kettlebells gleichzeitig zur Hüfte ziehen, unten lang dehnen."
+  },
+  "KB Single-Arm Row": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Row"
+      }
+    ],
+    "desc": "Freie Hand auf Bank oder Oberschenkel, Rücken gerade. Kettlebell zur Hüfte ziehen, unten lang dehnen. Erst eine Seite komplett."
+  },
+  "Cable Straight-Arm Pulldown": {
+    "equip": "cable",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "DB Pullover"
+      },
+      {
+        "name": "Band Pulldown"
+      }
+    ],
+    "desc": "Rolle oben, Arme fast gestreckt. Stange oder Seil im Bogen zu den Oberschenkeln ziehen, oben lang dehnen, Rippen unten."
+  },
+  "KB Goblet Curl": {
+    "equip": "kettlebell",
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Ring Curl"
+      },
+      {
+        "name": "Band Curl"
+      }
+    ],
+    "desc": "Kettlebell mit beiden Händen am Horn, Ellbogen am Körper. Langsam beugen und ganz strecken. Leicht, dafür viele Wiederholungen."
+  },
+  "Ring Face Pull": {
+    "equip": "bodyweight",
+    "needs": [
+      "sling"
+    ],
+    "axes": {
+      "muskel": 1
+    },
+    "instead": [
+      {
+        "name": "Band Face Pull"
+      },
+      {
+        "name": "Y-T-W (Prone)"
+      }
+    ],
+    "desc": "An Ringen oder TRX schräg hängen, Arme lang. Griffe zu den Schläfen ziehen, Ellbogen hoch, Schulterblätter zusammen. Schwerer mit den Füßen weiter vorn."
+  },
+  "Wall Ball": {
+    "equip": "none",
+    "needs": [
+      "medball",
+      "wall"
+    ],
+    "loud": true,
+    "axes": {
+      "muskel": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Thruster"
+      },
+      {
+        "name": "Bodyweight Squat"
+      }
+    ],
+    "desc": "Medizinball vor der Brust, tief beugen und mit dem Schwung der Beine an ein hohes Ziel an der Wand werfen, weich fangen und direkt weiter."
+  },
+  "Sandbag Over Shoulder": {
+    "equip": "sandbag",
+    "loud": true,
+    "space": true,
+    "axes": {
+      "kraft": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "Sandbag Ground-to-Shoulder"
+      },
+      {
+        "name": "DB Thruster"
+      }
+    ],
+    "desc": "Sandsack vom Boden auf den Schoß, von dort zur Brust und in einem Zug über die Schulter nach hinten abwerfen. Umdrehen, andere Seite."
+  },
+  "Sandbag Bear Hug Carry": {
+    "equip": "sandbag",
+    "space": true,
+    "axes": {
+      "kraft": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Farmer's March",
+        "reps": "40 Schritte"
+      }
+    ],
+    "desc": "Sandsack vor der Brust umarmen, Rücken gerade, in kurzen Schritten gehen und ruhig weiteratmen."
+  },
+  "DB Overhead Carry": {
+    "equip": "dumbbell",
+    "space": true,
+    "axes": {
+      "kraft": 0.5,
+      "beweglichkeit": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Farmer's March",
+        "reps": "40 Schritte"
+      }
+    ],
+    "desc": "Hanteln mit gestreckten Armen über Kopf, Rippen unten, Schultern aktiv. Langsam und aufrecht gehen."
+  },
+  "KB Front Rack Carry": {
+    "equip": "kettlebell",
+    "space": true,
+    "axes": {
+      "kraft": 0.5,
+      "kondition": 0.5
+    },
+    "instead": [
+      {
+        "name": "KB Suitcase March",
+        "reps": "40 Schritte"
+      }
+    ],
+    "desc": "Kettlebell in der Frontposition, Ellbogen am Körper, Rumpf gerade. Eine Strecke je Seite, mit zwei gleichen Kettlebells beide zugleich."
   }
 }

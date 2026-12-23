@@ -330,24 +330,36 @@ export function Help() {
         <li><strong>Orden und Sockel</strong> (seit 1.99): Der Orden ist dein Fokus, der Sockel hält alles andere. Jede Woche prüft die App, ob der Orden eine Fähigkeit schon trainiert; nur was fehlt, kommt dazu. Die Übungen des Ordens bleiben alle stehen, der Tag darf dafür etwas länger werden. Der frühere Schwerpunkt entfällt. Hast du in einer laufenden Phase von Hand einen gewählt, bleibt er bis zu ihrem Ende.</li>
         <li><strong>Ausdauer:</strong> eine ruhige Einheit ab 30 Minuten, meist als Fahrtspiel-Bestie. <strong>Harte Einheit:</strong> mindestens fünf Minuten, meist die Bestie auf Zeit. <strong>Schnellkraft:</strong> 3 × 3 Sprünge, frisch am Anfang.</li>
         <li><strong>Skill:</strong> einmal pro Woche ein Satz je Stern-Domäne (Drücken, Ziehen, Beine, Körperbeherrschung), auf der Stufe, an der du gerade arbeitest. Zusammen etwa fünf Minuten. Was der Orden oder eine Bestie der letzten Zeit schon geübt hat, fällt weg. Das Kurzschwert bleibt, wie es ist.</li>
-        <li><strong>Grundmuster:</strong> Kniebeugen, Hüftbeugen, Drücken und Ziehen waagerecht und senkrecht, Rumpf beugen und halten, Drehen und Tragen. Fehlt eines in der Woche, kommen zwei Sätze dazu, zwei Lücken am selben Tag als Superset. Kraft und Muskeln hielten sich in Studien mit einer Einheit pro Woche und einem harten Satz je Übung (Spiering et al., 2021).</li>
+        <li><strong>Grundmuster:</strong> Kniebeugen, Hüftbeugen, Drücken und Ziehen waagerecht und senkrecht, Rumpf beugen und halten, Drehen und Tragen. Fehlt eines in der Woche, kommen zwei Sätze dazu, zwei Lücken am selben Tag als Superset. Übungen mit zwei Aufgaben (etwa Kettlebell-Drücken im Halbkniestand: Drücken und gegen die Drehung halten) zählen beim zweiten Muster halb und können zwei Lücken auf einmal schließen. Kraft und Muskeln hielten sich in Studien mit einer Einheit pro Woche und einem harten Satz je Übung (Spiering et al., 2021).</li>
         <li>Der Sockel ruht an Kurz-, Leise- und Schonend-Tagen, in Entlastungs- und in Zwei-Tage-Wochen.</li>
       </ul>
       </Sec>
 
       <Sec title="Wie spart die App Zeit?">
       <ul>
-        <li><strong>Supersets</strong> (seit 1.99): Zwei Ergänzungsübungen, die sich nicht in die Quere kommen, laufen im Wechsel: Gegenspieler, Ober- und Unterkörper oder zwei Kabelübungen an derselben Station. Kein Satz und keine Wiederholung fällt weg. Nie im Superset: die erste Kraftübung, zwei Griffübungen, zwei verschiedene Geräte.</li>
-        <li><strong>Lange Tage:</strong> Ab 70 Minuten bekommt auch eine Hauptübung eine kleine Übung in ihre Pause; die Pause selbst bleibt gleich lang. Eine Übung darf dafür auf ihre Kabelvariante wechseln.</li>
+        <li><strong>Supersets</strong> (seit 1.99): Zwei Ergänzungsübungen, die sich nicht in die Quere kommen, laufen im Wechsel: Gegenspieler, Ober- und Unterkörper oder zwei Kabelübungen an derselben Station. Kein Satz und keine Wiederholung fällt weg. Nie im Superset: die erste Kraftübung, zwei Griffübungen, zwei verschiedene Geräte, zwei Langhanteln.</li>
+        <li><strong>Pause im Superset</strong> (seit 2.0): Sie wirkt kurz, oft nur 30 s. Jede Übung bekommt trotzdem ihre volle Pause, denn während der Partner dran ist, ruht sie. Im Vergleich brachten Supersets gleich viel Kraft und Muskel wie Sätze nacheinander, in kürzerer Zeit; sie fühlen sich dafür anstrengender an (Zhang et al., 2025).</li>
+        <li><strong>Lange Tage:</strong> Ab 60 Minuten bekommt auch eine Hauptübung eine kleine Übung in ihre Pause, und mittelschweres Drücken und Ziehen läuft im Wechsel. Zwei schwere Grundübungen nie. Die Pause jeder Übung bleibt gleich lang. Eine Übung darf dafür auf ihre Kabelvariante wechseln.</li>
         <li><strong>Ausgleich zwischen den Tagen:</strong> Ist ein Tag deutlich länger als ein anderer, wandern bis zu zwei Ergänzungen auf den kürzeren. Drücken bleibt bei Drücken, Ziehen bei Ziehen, Beine bei Beinen; Rumpf, Waden und Unterarme passen überall. Nur dorthin, wo dieselbe Übung geht.</li>
         <li>Eigene Supersets und getauschte Übungen gehen vor. Ein Superset lässt sich an der Übung jederzeit lösen.</li>
       </ul>
       </Sec>
 
+      <Sec title="Woher kommen die Übungen eines Ordens?">
+      <ul>
+        <li><strong>Pools</strong> (seit 2.0, zuerst bei Kensei): Eine Stelle im Orden beschreibt die Aufgabe, etwa „Drücken flach“. Dafür gibt es einen Pool passender Übungen. Die Übung des Ordens steht vorn. Fehlt am Ort das Gerät, kommt die nächste, die dort geht.</li>
+        <li><strong>Abwechslung:</strong> Hast du eine Übung viele Wochen trainiert, rückt sie beim nächsten Ordensstart nach hinten und kommt später wieder. Kleine Übungen wechseln früher als Hauptübungen, schwere Grundübungen in Kraft-Orden am spätesten. Wie schnell, ist ein gesetzter Wert, kein Studienergebnis.</li>
+        <li><strong>Innerhalb einer Phase bleibt alles gleich</strong>, damit du dich steigern kannst. „Übung tauschen“ zeigt den ganzen Pool.</li>
+        <li>Sehr schwere Übungen schlägt die App erst vor, wenn du die Vorstufe geschafft hast. Von Hand wählen kannst du sie immer.</li>
+        <li><strong>Zwei Aufgaben auf einmal:</strong> Übungen wie Renegade Rows trainieren zwei Muster. Orden für Kondition, Athletik und Skill bevorzugen sie, Muskel- und Kraft-Orden nehmen sie nur als Ersatz oder wenn die Zeit knapp ist.</li>
+      </ul>
+      </Sec>
+
       <Sec title="Was ist Reps for Time?">
       <ul>
-        <li>Sind in der Woche noch Sätze offen, etwa weil etwas ausgefallen ist, endet der letzte Tag mit einer Übung auf Zeit: 25 oder 50 Wiederholungen, nach verpassten Tagen bis 100. Zügig und in Portionen; „Bis zum Ende sauber?“ entscheidet, ob die Zeit als Bestzeit zählt.</li>
-        <li>Nur mit Übungen, die auch müde sicher und schnell gehen, etwa Push-Ups, Sit-Ups, Jackknives, Ring Rows, Kniebeugen ohne Gewicht, Kettlebell Swings. Nicht nach einer Bestie auf Zeit und nicht, wenn der Tag schon lang ist.</li>
+        <li>Sind in der Woche noch Sätze offen, etwa weil etwas ausgefallen ist, endet der letzte Tag mit einer Übung auf Zeit. Die Menge kommt aus deinen offenen Sätzen und dem, was du am Stück schaffst: bei schweren Übungen 10 bis 30, bei leichten bis 100. Zügig und in Portionen; „Bis zum Ende sauber?“ entscheidet, ob die Zeit als Bestzeit zählt.</li>
+        <li><strong>Drei Stufen</strong> (seit 2.0), etwa Push-Ups im Knien, Push-Ups oder Diamond Push-Ups, Archer Push-Ups. Kraft- und Skill-Orden nehmen das Schwerste, das bei dir sitzt, Muskel-Orden die Mitte, Kondition und Ausdauer das Leichte mit vielen Wiederholungen. Bei hoher Alltagslast eine Stufe leichter.</li>
+        <li>Eine schwere Übung kommt erst, wenn du sie schon mehrmals am Stück geloggt hast. Was in den letzten vier Reps for Time dran war, macht Pause. Nicht nach einer Bestie auf Zeit und nicht, wenn der Tag schon lang ist.</li>
       </ul>
       </Sec>
 
