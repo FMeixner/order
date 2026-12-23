@@ -64,12 +64,16 @@
       {"name": "Sandbag Deadlift", "stretch": 2, "bilateral": true, "group": "sandbag"},
       {"name": "Band Deadlift", "stretch": 1, "bilateral": true, "group": "band"}
     ]},
-    "swing": {"name": "Explosive Hüftstreckung", "from": ["Swing", "Sumo Pull"], "members": [
+    "swing": {"name": "Explosive Hüftstreckung", "from": ["Swing", "Sumo Pull", "Umsetzen", "Reißen"], "members": [
       {"name": "KB Swing", "stretch": 2, "bilateral": true, "group": "kettlebell"},
       {"name": "Double KB Swing", "stretch": 2, "bilateral": true, "group": "kettlebell"},
       {"name": "BB Hang Power Clean", "stretch": 2, "bilateral": true, "group": "barbell"},
       {"name": "BB Power Clean", "stretch": 2, "bilateral": true, "group": "barbell", "need": {"name": "BB Hang Power Clean", "reps": 3}},
       {"name": "BB Hang Power Snatch", "stretch": 2, "bilateral": true, "group": "barbell", "need": {"name": "BB Hang Power Clean", "reps": 5}},
+      {"name": "BB Clean", "stretch": 3, "bilateral": true, "group": "barbell", "need": {"name": "BB Power Clean", "reps": 2}},
+      {"name": "BB Power Snatch", "stretch": 2, "bilateral": true, "group": "barbell", "need": {"name": "BB Hang Power Snatch", "reps": 3}},
+      {"name": "BB Snatch", "stretch": 3, "bilateral": true, "group": "barbell", "need": {"name": "BB Power Snatch", "reps": 2}},
+      {"name": "BB Muscle Snatch", "stretch": 2, "bilateral": true, "group": "barbell", "need": {"name": "BB Hang Power Clean", "reps": 5}},
       {"name": "BB Jump Shrug", "stretch": 2, "bilateral": true, "group": "barbell"},
       {"name": "KB Sumo High Pull", "stretch": 2, "bilateral": true, "group": "kettlebell"},
       {"name": "DB Snatch", "stretch": 2, "bilateral": false, "group": "dumbbell"},

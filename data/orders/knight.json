@@ -11,6 +11,7 @@
       "strength"
     ]
   },
+  "focus_muscles": ["Rücken", "Brust", "Schultern", "Bizeps", "Trizeps"],
   "class": {
     "primary": "muskel",
     "secondary": "kraft"
@@ -443,7 +444,7 @@
     "push": {
       "name": "Vorderseite A",
       "location": "gym",
-      "minutes": 40,
+      "minutes": 35,
       "warmup": [
         "short_base",
         "shoulder_prep"
@@ -499,25 +500,9 @@
               "reps": "AMRAP",
               "prog": "reps"
             },
-            "sets": 3,
+            "sets": 4,
             "reps": "8-10",
             "prog": "double"
-          }
-        },
-        {
-          "type": "single",
-          "slot": {
-            "id": "cl-lb-3",
-            "name": "Leg Extension",
-            "home": {
-              "name": "Sissy Squat",
-              "prog": "reps"
-            },
-            "sets": 4,
-            "reps": "12-15",
-            "prog": "double",
-            "rest": 90,
-            "note": "Eine Runde, bis die Beine brennen: im letzten Satz nach dem Versagen 20 % runter und weiter."
           }
         },
         {
@@ -541,7 +526,7 @@
     "pull": {
       "name": "Rückseite A",
       "location": "gym",
-      "minutes": 55,
+      "minutes": 45,
       "warmup": [
         "short_base",
         "shoulder_prep"
@@ -557,7 +542,6 @@
           {"id": "cl-ua-5a", "name": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 4, "reps": "10-12", "prog": "double", "rest": 60, "note": "Trizeps am Rückseitentag: frisch und direkt, gedrückt wird an den Vorderseitentagen."}
         ]},
         {"type": "single", "slot": {"id": "cl-ub-2", "core": true, "name": "DB Row (Chest-Supported)", "home": "DB Row (Two-Arm)", "reise": {"name": "Band Row", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "cl-la-3", "name": "Leg Curl (Seated)", "home": {"name": "Nordic Curl Negative", "reps": "4-8", "prog": "reps"}, "reise": {"name": "Slider Leg Curl", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 90}},
         {"type": "single", "slot": {"id": "cl-la-4", "name": "Calf Raise (Standing)", "home": {"name": "Single-Leg Calf Raise", "reps": "12-20/Seite", "prog": "reps"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}}
       ]
     },

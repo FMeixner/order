@@ -56,7 +56,7 @@ export interface DenseDay { role: string; day: Weekday; profile: EquipmentProfil
 const share = (a: string, b: string) => { const x = musclesOf(a), y = musclesOf(b); return Object.keys(x).some((m) => (x[m] ?? 0) >= 0.5 && (y[m] ?? 0) >= 0.5 && x[m] + y[m] > 1); };
 const cableVariants = (name: string) => Object.entries(SWAP_GROUPS).filter(([g, m]) => SWAPPABLE.includes(g) && m.includes(name)).flatMap(([, m]) => m).filter((n) => PULLEY[n] && n !== name);
 /** Dauer wie `estimateRole`, aber schnell genug für viele Versuche: Warm-up und Cool-down je Rolle einmal, Blöcke gemerkt */
-interface Env { user: UserProfile; week: number; /** Dein Tempo zu Wochenbeginn (2.0.1) */ pace: Pace; paceKey: string; swaps: AppState["swaps"]; edited: Set<string>; frame: Map<string, number>; sec: WeakMap<Block, Map<string, { sec: number; slots: Resolved[] }>> }
+interface Env { user: UserProfile; week: number; /** Dein Tempo zu Wochenbeginn (2.0.1) */ pace: Pace; paceKey: string; swaps: AppState["swaps"]; edited: Set<string>; joined: Set<string>; frame: Map<string, number>; sec: WeakMap<Block, Map<string, { sec: number; slots: Resolved[] }>> }
 function total(r: Role, p: EquipmentProfile, e: Env): number {
   const pk = `${e.paceKey}|${p.id}|${e.week}|${p.quiet ? "q" : ""}${p.tight ? "t" : ""}`;
   const fk = `${r.name}|${pk}`;
@@ -207,7 +207,7 @@ function evenOut(f: Focus, days: DenseDay[], e: Env, dayName: (d: Weekday) => st
       const cands = r.blocks.flatMap((b, i) => {
         if (i <= first || left <= 2 || (b.type !== "single" && b.type !== "superset") || b.keep || (b.type === "superset" && (b.finisher || b.own))) return [];
         const ss = blockSlots(b);
-        if (ss.some((s) => !isStrength(s) || s.pin || s.core || isHeavy(s) || s.checkpoint || s.gate_week || e.edited.has(s.id))) return [];
+        if (ss.some((s) => !isStrength(s) || s.pin || s.core || isHeavy(s) || s.checkpoint || s.gate_week || e.joined.has(s.id))) return [];
         const names = ss.map((s) => resolveSlot(s, src.profile, false, e.swaps?.[swapKey(s.id, src.profile.id)])?.name);
         const rg = names.map((n) => (n ? regionOf(n) : undefined));
         return names.some((n) => !n) || rg.some((x) => x === undefined) ? [] : [{ i, b, names: names as string[], rg: rg as (Region | null)[], min: L - total({ ...r, blocks: r.blocks.filter((_, k) => k !== i) }, src.profile, e) }];
@@ -280,8 +280,10 @@ function stationShape(f: Focus, days: DenseDay[], e: Env): Focus {
   return roles ? { ...f, roles } : f;
 }
 export function condenseShape(state: AppState, b: PlanBlock, f: Focus, days: DenseDay[], week: number, opts: { even: boolean }): Focus {
+  // Gelöstes darf weiter wandern (2.3): Sonst spränge eine Übung, die schon verlegt war, beim Lösen auf ihren alten Tag zurück
+  const joined = new Set(Object.entries(state.pairEdits ?? {}).filter(([k]) => days.some((d) => k === pairKey(f.id, d.role))).flatMap(([, l]) => l.flatMap((x) => (x.op === "join" ? [x.a, x.b] : []))));
   const edited = new Set(Object.entries(state.pairEdits ?? {}).filter(([k]) => days.some((d) => k === pairKey(f.id, d.role))).flatMap(([, l]) => l.flatMap((x) => (x.op === "join" ? [x.a, x.b] : [x.id]))));
-  const e: Env = { user: state.user, week, pace: weekPace(state, b, week, f), paceKey: `${b.id}|${b.start}|${f.id}`, swaps: state.swaps, edited, frame: new Map(), sec: secOf(state) };
+  const e: Env = { user: state.user, week, pace: weekPace(state, b, week, f), paceKey: `${b.id}|${b.start}|${f.id}`, swaps: state.swaps, edited, joined, frame: new Map(), sec: secOf(state) };
   f = stationShape(f, days, e);
   const dense = (x: Focus): Focus => {
     let roles: Focus["roles"] | null = null;

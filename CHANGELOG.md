@@ -2,6 +2,22 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.3.0] (2026-12-23)
+
+### Neu
+- **Olympian lernt Reißen und Umsetzen:** Am Beintag steht der Snatch vorn, am Hüfttag der Clean, beide frisch. Der Weg geht in vier Stufen von leichten Vorübungen bis zum vollen Lift. Die nächste Stufe kommt erst, wenn die jetzige an zwei Einheiten gelaufen ist und nicht schwer war.
+- **Fokus statt überall Aufbau:** Slayer, Knight, Barbarian und Mercenary bauen ihre Fokusmuskeln mit mindestens 12 Sätzen pro Woche auf, die übrigen laufen auf Erhalten.
+- Neue Übungen: BB Muscle Snatch, BB Power Snatch, BB Snatch, BB Clean.
+
+### Geändert
+- **Weniger Übungen, kürzere Tage** bei Slayer, Knight, Barbarian, Mercenary, Smith und Assassin. Ganze Übungen fallen weg, wo es nötig ist, bekommt eine andere einen Satz mehr.
+- **Olympian** drückt wieder mit der Langhantel, dazu kommt der Push Press. Bei drei Tagen bleiben Snatch, Clean und Oberkörper.
+
+### Behoben
+- Löst du ein Superset, springt die gelöste Übung nicht mehr auf einen anderen Tag.
+
+In einer laufenden Phase über Jahr › laufende Phase › „Übernehmen“.
+
 ## [2.2.0] (2026-12-23)
 
 ### Neu

@@ -561,7 +561,6 @@ describe("Wochenform", () => {
     const k3 = shapeFocus(FOCUS_BY_ID.knight, 3);
     const names = k3.week_3.flatMap((k) => k3.roles[k].blocks.flatMap((b) => (b.type === "single" ? [b.slot.name] : b.type === "superset" ? b.slots.map((x) => x.name) : [])));
     // Vorderseite/Rückseite (1.76): die kurze Vorderseite A geht in den anderen drei Tagen auf
-    expect(names).toContain("Leg Extension");
     expect(names).toContain("Smith Machine Shoulder Press");
   });
   it("fünf Tage: Zusatztag in der Mitte", () => {

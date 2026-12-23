@@ -16,7 +16,7 @@ describe("Satzende: Myo-Reps, Drop-Set, mechanischer Drop", () => {
     expect(r.finish?.chain?.[0]).toBe(r.name);
   });
   it("Drop-Set nur mit Gewicht in Stufen; Myo-Reps an Kraftübungen", () => {
-    expect(resolveSlot(slot("barbarian", "oben_b", "ba-ob-0"), home)!.finish?.kind).toBe("drop");
+    expect(resolveSlot(slot("assassin", "kraft_a", "ka-6"), home)!.finish?.kind).toBe("drop");
     expect(resolveSlot(slot("barbarian", "oben_a", "ba-oa-0"), home)!.finish?.kind).toBe("myo");
   });
   it("Entlastungswoche: kein Satzende", () => {

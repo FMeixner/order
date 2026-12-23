@@ -87,6 +87,11 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 - **Reps for Time:** Menge = offene Sätze × Päckchen, Päckchen 5–30. Antwort `breaks` je Einheit; über 30 am Stück mehr Last oder nächste Übung (`rft.ts`), nie mehr Sätze. In der Oberfläche keine Portionen zeigen.
 - **Pause nach Halteübungen** läuft wie nach jedem Satz (`onSetDone`). **Kontrastpaar:** 90 s, wenn statt der Langhantel Kurzhantel, Kettlebell oder Körpergewicht läuft (`contrastRest`).
 
+## Fokusmuskeln und Lernweg (2.3, Friedrich 23.12.2026)
+- **`focus_muscles`** im Orden: diese Muskeln laufen von `FOCUS_MIN` (12) bis zum oberen Richtwert, alle anderen auf Erhalten (`doseTrajectory`). Ohne Angabe wie bisher. Zeit spart man mit ganzen Übungen, nicht mit einzelnen Sätzen; fällt ein Fokusmuskel unter 12, bekommt eine vorhandene Übung einen Satz mehr. Ersetzt den alten Richtwert „etwa 10“ für Fokusmuskeln.
+- **`stages`** am Slot (`lernweg.ts`): Stufen einer Langhantel-Übung, bei Olympian Snatch und Clean. Nie nach Kalender allein weiterschalten: zwei Einheiten auf der Stufe, zuletzt nicht schwer. `guided: "never"`.
+- Kein Schalter „Zeit sparen / Alles geben“.
+
 ## Robustheit, Ladezeit, Wartung (2.1.1)
 - **Laden:** Nur „Heute“ steckt im Startpaket. Alle anderen Reiter und großen Fenster kommen in `App.tsx` über `load` (`React.lazy`) und werden 1,5 s nach dem Start nachgeladen. Neue Reiter oder große Dialoge dort eintragen. Aus `Today.tsx`/`SessionView.tsx` nichts aus `Help`, `Setup`, `Dashboard`, `YearWizard`, `Almanac` oder `PlanEditor` importieren, sonst wandert es zurück ins Startpaket.
 - **Offline:** `public/sw.js` ist eine Vorlage, `swList` in `vite.config.ts` trägt Dateiliste und Kennung ein. Dateien mit Prüfsumme aus dem Cache, die Seite aus dem Netz mit 3 s Frist. Nie Daten unter gleichbleibendem Namen in `assets/` legen.
@@ -104,7 +109,7 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 - Lieber 4 Sätze einer Übung als 2 + 2 von zwei ähnlichen: weniger Übungswechsel spart Zeit und Kopf.
 - Einseitige Übungen nach Ziel: Kraft und Hypertrophie erst eine Seite komplett, dann die andere (schwächere Seite zuerst, Wiederholungen angleichen); Power und Kondition im Wechsel (Jumping Lunges, Skater Jumps, Bestien).
 - Favoriten des Nutzers (`data/modules/favorites.json`, mit Einteilung erste Wahl / gut / Nische) nur als Entscheidung zwischen gleichwertigen Optionen, nicht als Vorgabe. Wird ein Favorit gesetzt, wo er nicht gleichwertig ist, den Grund dazuschreiben. Neue Favoriten dort ergänzen und einordnen.
-- Richtwert etwa 10 harte Sätze pro Muskel und Woche, mit möglichst wenigen Übungen; im Defizit eher am unteren Rand.
+- Richtwert mindestens 12 harte Sätze pro Fokusmuskel und Woche, 4–6 für die übrigen (2.3), mit möglichst wenigen Übungen; im Defizit eher am unteren Rand.
 - Ein Kurztag verdichtet (Herald-Logik): Kernübungen zuerst, Gegenspieler als Supersets, dann weniger Sätze, Ziel 30 Minuten; Bestie eine Klasse kürzer, jede Schwertübung einen Satz weniger. An jedem Tag wählbar; kein Deload, sondern Zeit. Fällt Kurz in eine Entlastungswoche, gilt die Entlastung, Kurz kürzt nur noch.
 - Herald ist der Orden für Wochen mit wenig Zeit: wählbar, halb passend für Stier und Bär, nie Vorschlag des Planers (`orderScore`: unter 35 Minuten −3).
 - Entlastung (Rhythmus ab Woche 5 alle vier) rastet auf einen Ordenswechsel ±2 Wochen ein (`rhythmWeeks` in `deload.ts`).

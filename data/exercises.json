@@ -3902,6 +3902,84 @@
     ],
     "desc": "Hantel vom Boden: Beine drücken, über dem Knie Hüfte explosiv strecken, Ellbogen schnell unter die Stange und in leichter Beuge auf den Schultern fangen."
   },
+  "BB Muscle Snatch": {
+    "equip": "barbell",
+    "axes": {
+      "schnellkraft": 0.5,
+      "skill": 0.5
+    },
+    "instead": [
+      {
+        "name": "DB Snatch"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Breiter Griff, leichte Stange aus der Hüfte. Hüfte strecken, Stange nah am Körper hochziehen und ohne Abtauchen in einem Zug über Kopf drehen. Beine bleiben nach dem Strecken gestreckt. Lernt den Weg der Stange."
+  },
+  "BB Power Snatch": {
+    "equip": "barbell",
+    "loud": true,
+    "axes": {
+      "schnellkraft": 1
+    },
+    "instead": [
+      {
+        "name": "BB Hang Power Snatch"
+      },
+      {
+        "name": "DB Snatch"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Breiter Griff, Hantel vom Boden. Beine drücken, über dem Knie die Hüfte explosiv strecken, Stange nah am Körper in einem Zug über Kopf und in leichter Beuge mit gestreckten Armen fangen."
+  },
+  "BB Snatch": {
+    "equip": "barbell",
+    "loud": true,
+    "axes": {
+      "schnellkraft": 0.5,
+      "skill": 0.5
+    },
+    "instead": [
+      {
+        "name": "BB Power Snatch"
+      },
+      {
+        "name": "BB Hang Power Snatch"
+      },
+      {
+        "name": "DB Snatch"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Reißen: wie der Power Snatch, aber unter die Stange ziehen und in der tiefen Kniebeuge mit gestreckten Armen fangen, dann aufstehen. Voraussetzung: tiefe Überkopf-Kniebeuge mit leerer Stange sitzt. Misslingt ein Versuch, Stange nach vorn oder hinten fallen lassen und weggehen."
+  },
+  "BB Clean": {
+    "equip": "barbell",
+    "loud": true,
+    "axes": {
+      "schnellkraft": 0.5,
+      "skill": 0.5
+    },
+    "instead": [
+      {
+        "name": "BB Power Clean"
+      },
+      {
+        "name": "BB Hang Power Clean"
+      },
+      {
+        "name": "KB Swing"
+      }
+    ],
+    "desc": "Umsetzen: wie der Power Clean, aber unter die Stange ziehen, in der tiefen Kniebeuge auf den Schultern fangen, Ellbogen hoch, dann aufstehen. Voraussetzung: tiefer Front Squat sitzt. Misslingt ein Versuch, Stange nach vorn fallen lassen und zurücktreten."
+  },
   "BB Hang Power Snatch": {
     "equip": "barbell",
     "loud": true,

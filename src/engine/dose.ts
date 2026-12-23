@@ -198,6 +198,8 @@ export function wavePos(plan: PlanBlock[], pb: PlanBlock, week: number): { stage
 
 const trajMemo = new WeakMap<AppState, Map<string, DoseWeek[] | null>>();
 /** Trajektorie des Ordens: alle Wochen, geplant zu Beginn. null ohne Orden und für Testwochen. */
+/** Baz-Valle et al. (2022): 12–20 Sätze je Woche für Trainierte */
+export const FOCUS_MIN = 12;
 export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks): DoseWeek[] | null {
   if (isTestBlock(pb)) return null;
   const f = blockFocus(pb);
@@ -216,6 +218,9 @@ export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks)
   const band = (mode: DoseMode, a: number, b: number, k: number): [number, number] =>
     mode === "progress" ? [a, b] : mode === "soft" ? [k, a] : [k, k];
   const [mA, mB] = band(modes.muscle, lo, hi, keep);
+  // Fokus (2.3, Friedrich): Fokusmuskeln wachsen ab mindestens FOCUS_MIN Sätzen, alle anderen laufen auf Erhalten
+  const foc = modes.muscle === "progress" ? f.focus_muscles : undefined, fA = user.level === "einsteiger" || user.volumeRange ? lo : Math.max(lo, FOCUS_MIN);
+  const target = (mu: string, t: number) => (!foc ? mA + (mB - mA) * t : foc.includes(mu) ? fA + (Math.max(fA, hi) - fA) * t : keep);
   const [cA, cB] = band(modes.cardio, clo, chi, CARDIO_KEEP);
   const raw: DoseWeek[] = [];
   for (let w = 1; w <= total; w++) {
@@ -226,7 +231,7 @@ export function doseTrajectory(state: AppState, pb: PlanBlock, hooks: DoseHooks)
     const fixed = hooks.fixedSets(state, pb, w);
     const fixedCardio = hooks.fixedCardio(state, pb, w);
     const muscle: Share = {};
-    for (const mu of DOSE_MUSCLES) muscle[mu] = (mu === "Rumpf" ? coreTarget(user) : mA + (mB - mA) * t) * fac;
+    for (const mu of DOSE_MUSCLES) muscle[mu] = (mu === "Rumpf" ? coreTarget(user) : target(mu, t)) * fac;
     raw.push({ week: w, stage: s.stage, pos: s.pos, len: s.len, deload, muscle, cap: {}, fixed, cardio: (cA + (cB - cA) * t) * fac, fixedCardio, modes, lowered: [] });
   }
   // Machbarkeit vor dem Start: Was die Bestienplätze einer Gruppe nicht erreichen, senkt die ganze Welle ihrer Muskeln

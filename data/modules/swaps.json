@@ -1,6 +1,18 @@
 {
   "_info": "Tauschgruppen: Übungen mit ähnlichem Bewegungsmuster. Tippt man im Training auf ⇄, bietet die App alle Übungen aus den Gruppen an, in denen die aktuelle Übung steht, dazu die Alternativen des Slots. Eine Übung darf in mehreren Gruppen stehen. Nur Übungen aus exercises.json. Halteübungen gehören nicht hierher.",
   "groups": {
+    "Umsetzen": [
+      "BB Clean",
+      "BB Power Clean",
+      "BB Hang Power Clean",
+      "BB Jump Shrug"
+    ],
+    "Reißen": [
+      "BB Snatch",
+      "BB Power Snatch",
+      "BB Hang Power Snatch",
+      "BB Muscle Snatch"
+    ],
     "Kniebeuge": [
       "BB Back Squat",
       "BB Front Squat",

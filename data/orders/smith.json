@@ -63,7 +63,6 @@
         {"type": "single", "slot": {"id": "pf-2-2", "core": true, "name": "BB Overhead Press", "home": "DB Shoulder Press", "sets": 4, "reps": "5", "prog": "topset", "step": 1, "rest": 180}},
         {"type": "single", "slot": {"id": "pf-2-3", "core": true, "name": "BB Row", "home": "Ring Row", "sets": 3, "reps": "8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "pf-2-4", "name": "BB Hip Thrust", "home": "DB Hip Thrust", "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "pf-2-5a", "name": "DB Lateral Raise", "sets": 3, "reps": "12-15", "prog": "double", "rest": 60}},
         {"type": "superset", "rest": 30, "sameStation": true, "label": "eine Station, Rolle oben", "slots": [
           {"id": "pf-2-5b", "name": "Cable Crunch", "home": {"name": "DB Sit-Up", "reps": "10-15"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 60},
           {"id": "pf-1-5a", "name": "Cable Face Pull", "home": "Band Face Pull", "sets": 3, "reps": "12-15", "prog": "double", "pin": true}
@@ -80,8 +79,7 @@
         {"type": "superset", "rest": 85, "slots": [
           {"id": "pf-3-3", "core": true, "name": "Chin-Up", "load": "plate", "home": {"name": "Chin-Up", "load": "plate"}, "sets": 3, "reps": "6-8", "prog": "double", "rest": 150},
           {"id": "pf-3-5b", "name": "DB Lateral Raise", "sets": 3, "reps": "12-15", "prog": "double"}
-        ]},
-        {"type": "single", "slot": {"id": "pf-3-5a", "name": "Cable Row (Seated)", "home": "DB Row (Two-Arm)", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}}
+        ]}
       ]
     },
     "kraft_4": {
@@ -93,7 +91,6 @@
         {"type": "single", "slot": {"id": "pf-4-3", "name": "DB Farmer's Carry", "sets": 3, "reps": "30 m", "prog": "weight", "rest": 120}},
         {"type": "single", "slot": {"id": "pf-4-4", "name": "Ab Wheel Rollout (Kneeling)", "sets": 3, "reps": "8-12", "prog": "ladder", "ladder": ["Ab Wheel Rollout (Kneeling)", "Ab Wheel Rollout (Kneeling, Long)", "Ab Wheel Rollout (Standing, Partial)"], "rest": 60}},
         {"type": "single", "slot": {"id": "pf-4-5", "core": true, "name": "Cable Lat Pulldown", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 3, "reps": "8-10", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "pf-4-6b", "name": "DB Hammer Curl", "sets": 3, "reps": "10-12", "prog": "double", "rest": 60}},
         {"type": "beast", "id": "pf-bst", "classes": ["plage"]}
       ]
     },

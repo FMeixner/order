@@ -5,6 +5,7 @@
   "tagline": "Masse, wo immer du bist.",
   "description": "Muskelaufbau ohne Studio: Kurzhanteln, Bänder, Klimmzugstange und der eigene Körper, zu Hause, im Hotel, unterwegs. Klarer Fokus auf Muskelaufbau, mit Übungen in tiefer Dehnung und nah am Muskelversagen, weil die Lasten leichter sind als im Studio. Jede Einheit beginnt mit einer Isolation für den Muskel, den die erste Grundübung trifft. Bestien tragen mit.",
   "goals": {"primary": "hypertrophy", "secondary": ["strength"]},
+  "focus_muscles": ["Rücken", "Quadrizeps", "Beinbeuger", "Gesäß"],
   "class": {"primary": "muskel", "secondary": "kraft"},
   "nutrition": "surplus",
   "load_fit": "high",
@@ -70,7 +71,7 @@
       "name": "Unterkörper A", "location": "home", "minutes": 50,
       "warmup": ["short_base", "lower_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ba-ua-0", "name": "Slider Leg Curl", "sets": 2, "reps": "8-12", "prog": "reps", "rest": 60, "note": "Zum Einstieg: wärmt vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen.", "finish": {"kind": "myo"}}},
+        {"type": "single", "slot": {"id": "ba-ua-0", "name": "Slider Leg Curl", "sets": 4, "reps": "8-12", "prog": "reps", "rest": 60, "note": "Zum Einstieg: wärmt vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "ba-ua-1", "core": true, "name": "DB Bulgarian Split Squat", "reise": {"name": "DB Split Squat", "prog": "reps", "reps": "12-20/Seite"}, "sets": 4, "reps": "8-12/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere (schwächere zuerst)"}},
         {"type": "single", "slot": {"id": "ba-ua-2", "core": true, "name": "DB Romanian Deadlift", "reise": {"name": "Single-Leg Romanian Deadlift", "prog": "reps", "reps": "10-15/Seite"}, "sets": 4, "reps": "8-12", "prog": "double", "rest": 120, "note": "Hüfte weit zurück bis zur Dehnung hinten"}},
         {"type": "superset", "rest": 30, "slots": [
@@ -81,10 +82,9 @@
       ]
     },
     "oben_b": {
-      "name": "Oberkörper B", "location": "home", "minutes": 50,
+      "name": "Oberkörper B", "location": "home", "minutes": 45,
       "warmup": ["short_base", "shoulder_prep", "thoracic_roller"], "cooldown": ["cd_upper"],
       "blocks": [
-        {"type": "single", "slot": {"id": "ba-ob-0", "name": "DB Lateral Raise", "reise": {"name": "Band Lateral Raise", "prog": "reps"}, "sets": 2, "reps": "15-20", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt vor und ermüdet den Muskel leicht vor, die Grundübung danach braucht weniger Aufwärmen.", "finish": {"kind": "drop"}}},
         {"type": "superset", "rest": 65, "slots": [
           {"id": "ba-ob-1", "core": true, "name": "DB Shoulder Press (Seated)", "reise": {"name": "Pike Push-Up", "prog": "reps", "reps": "6-12"}, "sets": 3, "reps": "8-12", "prog": "double", "rest": 120},
           {"id": "ba-ob-4", "name": "DB Pullover", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "15-20"}, "sets": 3, "reps": "10-12", "prog": "double", "rest": 75, "note": "tief über den Kopf in die Dehnung", "finish": {"kind": "myo"}}
@@ -93,7 +93,6 @@
           {"id": "ba-ob-2", "core": true, "name": "Chin-Up", "reise": {"name": "Band Pulldown", "prog": "reps", "reps": "12-15"}, "sets": 4, "reps": "6-10", "prog": "reps"},
           {"id": "ba-ob-r1", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 4, "prog": "hold"}
         ]},
-        {"type": "single", "slot": {"id": "ba-ob-3", "core": true, "name": "Archer Push-Up", "sets": 3, "reps": "5-10/Seite", "prog": "reps", "rest": 90, "finish": {"kind": "mech", "chain": ["Archer Push-Up", "Push-Up", "Push-Up (Kneeling)"]}}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "ba-ob-5a", "name": "DB Overhead Triceps Extension", "reise": {"name": "Band Overhead Triceps Extension", "prog": "reps"}, "sets": 3, "reps": "10-12", "prog": "double"},
           {"id": "ba-ob-5b", "name": "Band Pull-Apart", "sets": 3, "reps": "15-20", "prog": "reps"}
@@ -107,7 +106,7 @@
         {"type": "single", "slot": {"id": "ba-ub-1", "core": true, "name": "KB Goblet Squat (Paused)", "reise": {"name": "DB Split Squat", "prog": "reps", "reps": "15-20/Seite"}, "sets": 4, "reps": "10-15", "prog": "double", "rest": 90, "note": "unten 2 s"}},
         {"type": "single", "slot": {"id": "ba-ub-2", "core": true, "name": "DB Hip Thrust", "reise": {"name": "Glute Bridge", "prog": "reps", "reps": "15-25"}, "sets": 3, "reps": "10-15", "prog": "double", "rest": 90}},
         {"type": "single", "slot": {"id": "ba-ub-3", "name": "KB Cossack Squat", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 75}},
-        {"type": "single", "slot": {"id": "ba-ub-4", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 90}},
+        {"type": "single", "slot": {"id": "ba-ub-4", "name": "Nordic Curl Negative", "sets": 4, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 90}},
         {"type": "single", "slot": {"id": "ba-ub-5", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "12-20/Seite", "prog": "reps", "rest": 45, "finish": {"kind": "myo"}}}
       ]
     },

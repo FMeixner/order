@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "olympian",
   "name": "Olympian",
-  "tagline": "Schnell und sprungkräftig, auf Kraft gebaut.",
-  "description": "Explosivität auf einer Kraftbasis: Kontrastpaare aus schwer und explosiv, Sprints und Sprünge mit voller Pause, immer am Anfang, solange du frisch bist. Nordic Curls schützen die hinteren Oberschenkel. Fortschritt heißt schneller und höher; die Bestien bleiben kurz, damit nichts die Spritzigkeit frisst.",
+  "tagline": "Reißen und Umsetzen lernen, schnell und sprungkräftig werden.",
+  "description": "Olympisches Gewichtheben als Weg zur Schnellkraft: An einem Tag steht das Reißen (Snatch) vorn, an einem das Umsetzen (Clean), beide frisch und zuerst. Du beginnst mit leichten Vorübungen und arbeitest dich in vier Stufen zum vollen Lift vor. Die nächste Stufe kommt erst, wenn die jetzige sitzt. Dazu Kniebeugen mit Sprung, Push Press, Sprints und Nordic Curls für die hinteren Oberschenkel. Wenige Wiederholungen, volle Pausen, saubere Technik vor Gewicht.",
   "goals": {"primary": "power", "secondary": ["speed", "strength"]},
   "class": {"primary": "athletik", "secondary": "kraft"},
   "nutrition": "maintenance",
@@ -15,16 +15,26 @@
   "travel": true,
   "modules": ["correctives", "beast"],
   "successors": ["smith", "scout", "huntsman", "troubadour"],
-  "sources": ["Seitz & Haff (2016)", "van Dyk et al. (2019)"],
+  "sources": ["Morris et al. (2022)", "Seitz & Haff (2016)", "van Dyk et al. (2019)"],
   "week_4": ["power_unten", "sprint", "power_hinge", "kraft_oben"],
-  "week_3": ["power_unten", "kraft_oben", "sprint"],
+  "week_3": ["power_unten", "power_hinge", "kraft_oben"],
   "two_day": [
     {"name": "Kraft und Power", "location": "gym", "minutes": 55, "cap": 75, "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"], "blocks": [
+        {"type": "single", "slot": {"id": "at-u-0-z1", "core": true, "guided": "never", "name": "BB Muscle Snatch", "home": {"name": "DB Snatch", "reps": "4/Seite"}, "reise": {"name": "Broad Jump", "reps": "3", "prog": "none"}, "sets": 3, "reps": "3", "prog": "weight", "rest": 120, "stages": [
+          {"name": "BB Muscle Snatch", "note": "Leicht: Die Stange bleibt nah am Körper und landet mit gestreckten Armen über Kopf."},
+          {"name": "BB Hang Power Snatch", "from": 3, "note": "Erst die Hüfte ganz strecken, dann fangen. Gewicht nur so hoch, wie jede Wiederholung gleich aussieht."},
+          {"name": "BB Power Snatch", "from": 5, "reps": "2", "note": "Vom Boden: ruhig bis zum Knie, dann explosiv."},
+          {"name": "BB Snatch", "from": 8, "reps": "2", "note": "Ganz unter die Stange, tief fangen. Nur, wenn die Überkopf-Kniebeuge mit leerer Stange sitzt, sonst eine Stufe zurücktauschen."}
+        ]}},
+        {"type": "single", "slot": {"id": "at-h-0-z1", "core": true, "guided": "never", "name": "BB Jump Shrug", "home": "KB Clean", "reise": {"name": "Squat Jump", "reps": "3", "prog": "none"}, "sets": 3, "reps": "3", "prog": "weight", "rest": 120, "stages": [
+          {"name": "BB Jump Shrug", "note": "Nur die explosive Hüftstreckung, ohne Fangen. Arme bleiben lang."},
+          {"name": "BB Hang Power Clean", "from": 3, "note": "Aus der Hüfte, Ellbogen schnell nach vorn, auf den Schultern fangen."},
+          {"name": "BB Power Clean", "from": 5, "reps": "2", "note": "Vom Boden: ruhig bis zum Knie, dann explosiv."},
+          {"name": "BB Clean", "from": 8, "reps": "2", "note": "Ganz unter die Stange, tief fangen und aufstehen. Nur, wenn der tiefe Front Squat sitzt, sonst eine Stufe zurücktauschen."}
+        ]}},
         {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "at-u-2-z1", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 4, "reps": "4-5", "prog": "double"}, "explosive": {"id": "at-u-2x-z1", "name": "Squat Jump", "reise": "Split Jump", "sets": 4, "reps": "5", "prog": "none"}},
         {"type": "single", "slot": {"id": "at-h-2-z1", "core": true, "name": "Trap Bar Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "4-6", "prog": "double", "rest": 180}},
-        {"type": "single", "slot": {"id": "at-o-1-z1", "core": true, "name": "Medicine Ball Chest Pass", "reise": "Clap Push-Up", "sets": 3, "reps": "3", "prog": "none", "rest": 90}},
         {"type": "superset", "rest": 150, "slots": [{"id": "at-o-2a-z1", "core": true, "name": "BB Bench Press", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"}, {"id": "at-o-2b-z1", "core": true, "name": "Pull-Up", "load": "plate", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"}]},
-        {"type": "single", "slot": {"id": "at-u-5-z1", "core": true, "name": "BB Hip Thrust", "home": "DB Hip Thrust", "sets": 2, "reps": "6-8", "prog": "double", "rest": 120}},
         {"type": "single", "slot": {"id": "at-h-4-z1", "name": "Nordic Curl Negative", "sets": 2, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}}
     ]},
     {"name": "Sprint und Sprung", "location": "reise", "minutes": 55, "cap": 75, "warmup": ["run_prep", "jump_prep"], "cooldown": ["cd_lower"], "blocks": [
@@ -42,26 +52,29 @@
       "name": "Power Beine", "location": "gym", "minutes": 40,
       "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
       "blocks": [
+        {"type": "single", "slot": {"id": "at-u-0", "core": true, "guided": "never", "name": "BB Muscle Snatch", "home": {"name": "DB Snatch", "reps": "4/Seite"}, "reise": {"name": "Broad Jump", "reps": "3", "prog": "none"}, "sets": 5, "reps": "3", "prog": "weight", "rest": 120, "stages": [
+          {"name": "BB Muscle Snatch", "note": "Leicht: Die Stange bleibt nah am Körper und landet mit gestreckten Armen über Kopf."},
+          {"name": "BB Hang Power Snatch", "from": 3, "note": "Erst die Hüfte ganz strecken, dann fangen. Gewicht nur so hoch, wie jede Wiederholung gleich aussieht."},
+          {"name": "BB Power Snatch", "from": 5, "reps": "2", "note": "Vom Boden: ruhig bis zum Knie, dann explosiv."},
+          {"name": "BB Snatch", "from": 8, "reps": "2", "note": "Ganz unter die Stange, tief fangen. Nur, wenn die Überkopf-Kniebeuge mit leerer Stange sitzt, sonst eine Stufe zurücktauschen."}
+        ]}},
         {"type": "contrast", "transfer": 20, "rest": 150, "heavy": {"id": "at-u-2", "core": true, "name": "BB Back Squat", "home": "KB Goblet Squat", "reise": {"name": "DB Split Squat", "prog": "reps"}, "sets": 4, "reps": "4-5", "prog": "double"}, "explosive": {"id": "at-u-2x", "name": "Squat Jump", "reise": "Split Jump", "sets": 4, "reps": "5", "prog": "none"}},
-        {"type": "single", "slot": {"id": "at-u-3", "core": true, "name": "DB Bulgarian Split Squat", "reise": {"name": "DB Bulgarian Split Squat", "prog": "reps"}, "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90}},
-        {"type": "single", "slot": {"id": "at-u-4", "name": "Copenhagen Plank", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 45, "note": "pro Seite"}},
-        {"type": "single", "slot": {"id": "at-u-5", "core": true, "name": "BB Hip Thrust", "home": "DB Hip Thrust", "sets": 3, "reps": "6-8", "prog": "double", "rest": 120}},
-        {"type": "single", "slot": {"id": "at-u-6", "name": "Hanging Leg Raise", "sets": 3, "reps": "8-12", "prog": "reps", "rest": 60}}
+        {"type": "superset", "rest": 60, "slots": [
+          {"id": "at-u-4", "name": "Copenhagen Plank", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "note": "pro Seite"},
+          {"id": "at-u-6", "name": "Hanging Leg Raise", "sets": 3, "reps": "8-12", "prog": "reps"}
+        ]}
       ]
     },
     "kraft_oben": {
       "name": "Kraft Oberkörper", "cardio_day": true, "location": "gym", "minutes": 40,
       "warmup": ["short_base", "shoulder_prep"], "cooldown": ["cd_upper"],
       "blocks": [
-        {"type": "single", "slot": {"id": "at-o-1", "core": true, "name": "Medicine Ball Chest Pass", "reise": "Clap Push-Up", "sets": 4, "reps": "3", "prog": "none", "rest": 90}},
-        {"type": "superset", "rest": 150, "between": 30, "slots": [
-          {"id": "at-o-2a", "core": true, "name": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"},
-          {"id": "at-o-2b", "core": true, "name": "Pull-Up", "load": "plate", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"}
+        {"type": "single", "slot": {"id": "at-o-0", "core": true, "guided": "never", "name": "BB Push Press", "home": "DB Push Press", "reise": {"name": "Pike Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "3-5", "prog": "double", "rest": 120, "note": "Sitzt der Hang Power Clean, bring die Stange damit auf die Schultern: So übst du ihn ein zweites Mal pro Woche."}},
+        {"type": "superset", "rest": 120, "between": 30, "slots": [
+          {"id": "at-o-2a", "core": true, "name": "BB Bench Press", "home": "DB Bench Press", "reise": {"name": "Push-Up", "reps": "AMRAP-2", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double"},
+          {"id": "at-o-4a", "name": "DB Row (Chest-Supported)", "home": "DB Row (Two-Arm)", "sets": 4, "reps": "8-10", "prog": "double"}
         ]},
-        {"type": "superset", "rest": 60, "slots": [
-          {"id": "at-o-4a", "name": "DB Row (Chest-Supported)", "home": "DB Row (Two-Arm)", "sets": 3, "reps": "8-10", "prog": "double"},
-          {"id": "at-o-4b", "name": "Cable Face Pull", "home": "Band Face Pull", "sets": 3, "reps": "12-15", "prog": "double"}
-        ]}
+        {"type": "single", "slot": {"id": "at-o-2b", "core": true, "name": "Pull-Up", "load": "plate", "home": {"name": "Pull-Up", "reps": "AMRAP-2", "prog": "reps"}, "reise": {"name": "Band Pulldown", "reps": "10-12", "prog": "reps"}, "sets": 4, "reps": "5-6", "prog": "double", "rest": 120}}
       ]
     },
     "sprint": {
@@ -78,11 +91,15 @@
       "name": "Power Hüfte", "location": "gym", "minutes": 45,
       "warmup": ["short_base", "jump_prep"], "cooldown": ["cd_lower"],
       "blocks": [
-        {"type": "single", "slot": {"id": "at-h-1", "core": true, "name": "Broad Jump", "sets": 5, "reps": "3", "prog": "none", "rest": 90}},
-        {"type": "single", "slot": {"id": "at-h-2", "core": true, "name": "Trap Bar Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 4, "reps": "4-6", "prog": "double", "rest": 180}},
-        {"type": "single", "slot": {"id": "at-h-3", "core": true, "name": "KB Swing", "reise": {"name": "Band Pull-Through", "prog": "reps"}, "sets": 4, "reps": "10", "prog": "weight", "rest": 90}},
+        {"type": "single", "slot": {"id": "at-h-0", "core": true, "guided": "never", "name": "BB Jump Shrug", "home": "KB Clean", "reise": {"name": "Squat Jump", "reps": "3", "prog": "none"}, "sets": 5, "reps": "3", "prog": "weight", "rest": 120, "stages": [
+          {"name": "BB Jump Shrug", "note": "Nur die explosive Hüftstreckung, ohne Fangen. Arme bleiben lang."},
+          {"name": "BB Hang Power Clean", "from": 3, "note": "Aus der Hüfte, Ellbogen schnell nach vorn, auf den Schultern fangen."},
+          {"name": "BB Power Clean", "from": 5, "reps": "2", "note": "Vom Boden: ruhig bis zum Knie, dann explosiv."},
+          {"name": "BB Clean", "from": 8, "reps": "2", "note": "Ganz unter die Stange, tief fangen und aufstehen. Nur, wenn der tiefe Front Squat sitzt, sonst eine Stufe zurücktauschen."}
+        ]}},
+        {"type": "single", "slot": {"id": "at-h-1", "core": true, "name": "Broad Jump", "sets": 4, "reps": "3", "prog": "none", "rest": 90}},
+        {"type": "single", "slot": {"id": "at-h-2", "core": true, "name": "Trap Bar Deadlift", "home": "KB Deadlift", "reise": {"name": "Band Romanian Deadlift", "prog": "reps"}, "sets": 3, "reps": "4-6", "prog": "double", "rest": 180}},
         {"type": "single", "slot": {"id": "at-h-4", "name": "Nordic Curl Negative", "sets": 3, "reps": "3-6", "prog": "ladder", "ladder": ["Nordic Curl Negative", "Nordic Curl"], "rest": 120}},
-        {"type": "single", "slot": {"id": "at-o-3", "name": "Landmine Rotational Press", "home": "KB Press (Half-Kneeling)", "reise": {"name": "Band Rotational Press", "prog": "reps"}, "sets": 3, "reps": "6/Seite", "prog": "double", "rest": 90}},
         {"type": "beast", "id": "at-bst", "classes": ["plage"]}
       ]
     },

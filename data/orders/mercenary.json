@@ -5,6 +5,7 @@
   "tagline": "Kurzhanteln gibt es überall. Kraft auch.",
   "description": "Kraft mit dem, was überall steht: zum größten Teil Kurzhantel, gewürzt mit Körperkraft-Skills wie Archer Pull-Ups, Archer Push-Ups und Pistols, dazu explosive Snatches. Keine schwere Last vom Boden, darum auch in vollen Wochen gut verträglich.",
   "goals": {"primary": "hypertrophy", "secondary": ["strength", "skill"]},
+  "focus_muscles": ["Gesäß", "Rücken"],
   "class": {"primary": "muskel", "secondary": "kraft"},
   "nutrition": "any",
   "load_fit": "high",
@@ -48,12 +49,11 @@
   ],
   "roles": {
     "druck_beine": {
-      "name": "Drücken und Beine", "location": "home", "minutes": 35,
+      "name": "Drücken", "location": "home", "minutes": 30,
       "warmup": ["short_base", "shoulder_prep", "lower_prep"], "cooldown": ["cd_general"],
       "blocks": [
         {"type": "single", "slot": {"id": "me-a-0", "name": "DB Lateral Raise", "sets": 2, "reps": "12-15", "prog": "double", "rest": 45, "note": "Zum Einstieg: wärmt die Schulter vor, ohne die Brust für das Drücken zu ermüden.", "finish": {"kind": "myo"}}},
         {"type": "single", "slot": {"id": "me-a-1", "core": true, "name": "DB Bench Press", "sets": 4, "reps": "6-8", "prog": "double", "rest": 150}},
-        {"type": "single", "slot": {"id": "me-a-2", "core": true, "name": "DB Goblet Reverse Lunge", "sets": 3, "reps": "6-8/Seite", "prog": "double", "rest": 90, "note": "erst eine Seite komplett, dann die andere"}},
         {"type": "single", "slot": {"id": "me-a-3", "name": "Archer Push-Up", "sets": 3, "reps": "4-8/Seite", "prog": "reps", "rest": 90, "note": "Skill: der gestreckte Arm hilft nur so viel wie nötig."}},
         {"type": "single", "slot": {"id": "me-a-4", "name": "Hollow Hold", "kind": "hold", "hold": 20, "max": 45, "step": 5, "sets": 3, "prog": "hold", "rest": 30}}
       ]
@@ -95,7 +95,6 @@
           {"id": "me-d-2", "core": true, "name": "DB Bench Press (Incline)", "sets": 3, "reps": "6-8", "prog": "double"},
           {"id": "me-d-r1", "name": "Russian Twist", "sets": 3, "reps": "10/Seite", "prog": "reps"}
         ]},
-        {"type": "single", "slot": {"id": "me-d-3", "name": "DB Row (Two-Arm)", "sets": 3, "reps": "8-10", "prog": "double", "rest": 90}},
         {"type": "superset", "rest": 60, "slots": [
           {"id": "me-d-4a", "name": "DB Hammer Curl", "sets": 2, "reps": "10-12", "prog": "double"},
           {"id": "me-d-4b", "name": "DB Overhead Triceps Extension", "sets": 2, "reps": "10-12", "prog": "double"}

@@ -84,6 +84,8 @@ export interface Slot {
   note?: string;
   /** Dosis ist ein Vorschlag, noch nicht bestätigt */
   proposal?: boolean;
+  /** Lernweg (2.3): Stufen von leicht nach schwer, `from` = früheste Woche (`lernweg.ts`) */
+  stages?: { name: string; from?: number; sets?: number; reps?: string; note?: string }[];
   /** Erst ab dieser Blockwoche freigeschaltet */
   gate_week?: number;
   /** Satzende (1.10): der letzte Satz läuft verlängert — Myo-Reps, Drop-Set (Gewicht runter) oder mechanischer Drop
@@ -178,6 +180,8 @@ export type OrderClass = "muskel" | "kraft" | "athletik" | "kondition" | "ausdau
 export const ORDER_CLASS_LABEL: Record<OrderClass, string> = { muskel: "Muskel", kraft: "Kraft", athletik: "Athletik", kondition: "Kondition", ausdauer: "Ausdauer", skill: "Skill", beweglichkeit: "Beweglichkeit", wohlbefinden: "Wohlbefinden", mischung: "Mischung" };
 
 export interface Focus {
+  /** Muskeln im Aufbau (2.3), alle anderen laufen auf Erhalten; fehlt: alle im Aufbau, wenn das Ziel Muskel oder Kraft ist */
+  focus_muscles?: string[];
   schema: 1;
   /** Dosis je Achse (1.22): überschreibt, was aus den Zielen folgt (progress | soft | maintain) */
   dose?: { muscle?: "progress" | "soft" | "maintain"; cardio?: "progress" | "soft" | "maintain" };

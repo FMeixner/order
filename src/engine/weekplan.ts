@@ -21,6 +21,7 @@ import { applySlots, expandKenseiManualWindows } from "./sharpen";
 import { deloadShape, isDeloaded } from "./deload";
 import { cardioKeepShape, cardioTargets, lightShape } from "./cardiokeep";
 import { swordKeepShape } from "./swordkeep";
+import { stageShape } from "./lernweg";
 import { powerKeepShape } from "./powerkeep";
 import { hardKeepShape } from "./hardkeep";
 import { skillKeepShape } from "./skillkeep";
@@ -568,7 +569,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   // außerhalb der Rollen — sonst hielte die Wochenplanung sie für einen Zusatztag
   const twoKeys = (raw.two_day ?? []).map((_r, i) => `__two_${i}`);
   const withTwo = twoKeys.length ? { ...raw, roles: { ...raw.roles, ...Object.fromEntries(twoKeys.map((k, i) => [k, raw.two_day![i]])) } } : raw;
-  const lf = highLoadFinish(highLoadShape(withTwo, bw, week), bw);
+  const lf = highLoadFinish(highLoadShape(stageShape(state, b, week, withTwo), bw, week), bw);
   const twoRoles = twoKeys.map((k) => lf.roles[k]).filter(Boolean);
   const f = twoKeys.length ? { ...lf, roles: Object.fromEntries(Object.entries(lf.roles).filter(([k]) => !twoKeys.includes(k))) } : lf;
   const n = weekDayCount(state, b, week);
