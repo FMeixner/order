@@ -535,8 +535,8 @@ function partRuns(items: Item[], star: string): { cat: RunCat; title: string; id
   const out: { cat: RunCat; title: string; idx: number[] }[] = [];
   items.forEach((it, i) => {
     const last = out[out.length - 1];
-    // Skill-Karte Schwert (2.4): Die Ansage direkt danach gehört dazu
-    const [cat, title]: [RunCat, string] = last?.title === star && it.call ? ["sword", star] : catOf(it);
+    // Die Ansage direkt nach dem Schwertblock gehört dazu (2.4)
+    const [cat, title]: [RunCat, string] = last?.cat === "sword" && it.call?.variant === "klinge" ? ["sword", last.title] : catOf(it);
     if (last && last.cat === cat && last.title === title) last.idx.push(i);
     else out.push({ cat, title, idx: [i] });
   });

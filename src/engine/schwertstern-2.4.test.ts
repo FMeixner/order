@@ -1,6 +1,6 @@
 /* 2.4 (Friedrich 23.12.2026): Schwert als fünfter Sternbereich, Skill-Karte Schwert in Kensei, Ansagen folgen dem Lernweg */
 import { describe, expect, it } from "vitest";
-import { CALLS } from "../data";
+import { CALLS, FOCI } from "../data";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { AppState, Block, PlanBlock } from "../types";
 import { callView } from "./call";
@@ -104,5 +104,17 @@ describe("Skill-Karte Schwert", () => {
     const ds = week("knight", { g: true, h: true });
     expect(ds.some((d) => has(d.r, "stern"))).toBe(false);
     expect(ds.some((d) => has(d.r, "klinge"))).toBe(true);
+  });
+  it("Orden mit eigenem Schwertblock: Ansage nur, solange ein Nachweis fehlt, direkt nach dem Block (2.4.1)", () => {
+    const own = FOCI.filter((f) => week(f.id, { g: true, h: true }).some((d) => d.r.blocks.some((b) => b.type === "module" && b.module === "sword" && b.variant !== "stern")));
+    expect(own.length).toBeGreaterThan(3);
+    for (const f of own) {
+      const calls = (skills: string[]) => week(f.id, { g: true, h: true }, skills).flatMap((d) => { expect(d.min, f.id).toBeLessThanOrEqual(70.5); return d.r.blocks.flatMap((b, i) => (b.type === "module" && b.variant === "klinge" ? [{ b, before: d.r.blocks[i - 1] }] : [])); });
+      const none = calls([]).length;
+      expect(calls(["schwert_hiebe", callSkill(1)]).length, f.id).toBe(none);
+      const open = calls(["schwert_hiebe"]);
+      expect(open.length, f.id).toBe(1);
+      if (!none) { expect(open[0].b, f.id).toMatchObject({ short: true }); expect(open[0].before, f.id).toMatchObject({ module: "sword" }); }
+    }
   });
 });

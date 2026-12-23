@@ -2,6 +2,11 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.4.1] (2026-12-23)
+
+### Neu
+- **Schwert-Sterne in Orden mit eigenem Schwertblock:** Fehlt einem Stern noch der Nachweis auf Ansage, folgen einmal pro Woche direkt nach dem Schwertblock zwei Runden Ansage, gut zwei Minuten. Ist der Nachweis da, fallen sie wieder weg.
+
 ## [2.4.0] (2026-12-23)
 
 ### Neu
