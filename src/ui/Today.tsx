@@ -1,5 +1,6 @@
 import { todayAnchor, type TransitionInfo } from "../engine/transition";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { FREELANCER } from "../engine/freelance";
 import { compassOf } from "../engine/compass";
 import { klammerName } from "../engine/klammer";
 import { KCAL_LABEL } from "../engine/kcal";
@@ -16,11 +17,12 @@ import { reentryWindow } from "../engine/reentry";
 import { dayMods, missedSessions, rememberMod, remembered, setShortWeek, setSkip, toggleMod, withDay, type DayKey, type FixKey } from "../engine/dayadj";
 import { deloadAdvice, isDeloaded, setDeload } from "../engine/deload";
 
+const Freelance = lazy(() => import("./Freelance").then((m) => ({ default: m.Freelance })));
 const FIX_LABEL: Record<FixKey, string> = { short: "Kurz", quiet: "Leise", tight: "Kein Platz", gentle: "Schonend" };
 
 const DAY_NAME: Record<Weekday, string> = { Mo: "Montag", Di: "Dienstag", Mi: "Mittwoch", Do: "Donnerstag", Fr: "Freitag", Sa: "Samstag", So: "Sonntag" };
 import { exportState } from "../store";
-import { Seg } from "./common";
+import { Modal, Seg } from "./common";
 import { TransitionNotice } from "./TransitionDialog";
 import { Interview } from "./Interview";
 import { NutritionList } from "./Nutrition";
@@ -43,6 +45,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const [pick, setPick] = useState<Weekday | null>(null);
   const [view, setView] = useState<{ id: string; w: number } | null>(null);
   const [adjust, setAdjust] = useState(false);
+  const [units, setUnits] = useState(false);
   if (transition) return <TransitionNotice info={transition} onOpen={() => onTransition?.()} />;
   if (!block) {
     const nb = nextBlock(state.plan, today);
@@ -254,6 +257,14 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const shortWeek = (on: boolean) => update((st) => unpinBeasts(setShortWeek(st, block, week, openRoles, on), (s) => s.blockId === block.id && s.week === week));
   return (
     <div className="stack">
+      {/* Freelancer (2.5): erst einrichten, dann trainieren; an festen Tagen führt der Knopf zur Einheit */}
+      {block.focusId === FREELANCER && (!block.own || focus.roles[sel?.role ?? ""]?.own) && (
+        <div className="note small row between wrap">
+          <span>{block.own ? "Feste Einheit: Die App ändert hier nichts." : "Trag deine festen Einheiten ein und wähl deine Ziele. Bis dahin läuft ein schlichter Ganzkörperplan."}</span>
+          <button className={`btn small${block.own ? "" : " primary"}`} onClick={() => setUnits(true)}>{block.own ? "Einheiten bearbeiten" : "Freelancer einrichten"}</button>
+        </div>
+      )}
+      {units && <Modal title="Feste Einheiten und Ziele" onClose={() => setUnits(false)} wide><Suspense fallback={<div className="muted small">Lädt …</div>}><Freelance state={state} update={update} block={block} today={today} onClose={() => setUnits(false)} /></Suspense></Modal>}
       {isCur && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
       {needBackup && (
         <div className="note small row between wrap">

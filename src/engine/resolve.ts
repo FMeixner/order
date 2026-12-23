@@ -42,6 +42,8 @@ export interface Resolved {
   amrapSeconds?: number;
   checkpoint?: string;
   loadable: boolean;
+  /** Keine Steigerung durch die App (2.5) */
+  steady?: boolean;
   /** Weste im Superset (1.46): dieselbe Weste wie der Partner (dessen Gewicht), Wiederholungen ab 6 */
   vestShared?: { partner: string; kg: number | null; reps?: number };
   /** AMRAP nur zum Einmessen (1.52) */
@@ -312,8 +314,11 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
   }
   for (const name of slot.ladder ?? []) collectEmergencyNames(name, emergencyAlts);
 
+  // Feste Einheit (2.5): genau diese Übung, auch wenn der Ort sie nicht kennt
+  if (slot.fixed) { reduced = false; chosen = { c: { name: slot.name }, tier: "gym", original: slot.name, replaced: false }; }
+
   // Erster Durchgang: Varianten des Ordens, die am Ort gehen (Hauptübung zuerst).
-  for (const { t, c } of cands) {
+  if (!chosen) for (const { t, c } of cands) {
     // Als Notfall markierte Ordensvarianten sind der letzte kuratierte Ausweg, nicht der erste Reise-Fallback.
     if (c.emergency) continue;
     const ladderHere = !!slot.ladder && (t === "gym" || c.name === slot.name);
@@ -417,6 +422,7 @@ function resolveBase(slot: Slot, p: EquipmentProfile, reduced: boolean, skills?:
   const baseSets = c.sets ?? slot.sets ?? 1;
   return {
     slotId: slot.id,
+    ...(slot.steady ? { steady: true } : {}),
     key: `${slot.id}|${c.name}`,
     name: c.name,
     tier: pick.tier,

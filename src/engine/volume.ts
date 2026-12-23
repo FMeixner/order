@@ -1,30 +1,14 @@
 /* Sätze pro Muskel und Woche, aus den abgeschlossenen Einheiten. Wertneutral: ein Richtwert, kein Soll. */
 import { allRuns, isHunt } from "./runs";
-import { SWAP_GROUPS } from "../data";
-import musclesJson from "../../data/modules/muscles.json";
 import type { AppState, PlanBlock, UserProfile } from "../types";
 import { addDays, beastById, blockAt, blockFocus, isTestBlock, isTestWeek, mondayOf, plannedRoles, weekInBlock } from "./plan";
 import { beastDose, cardioRange } from "./dose";
 import { isDeloaded } from "./deload";
 
+export { MUSCLES, musclesOf } from "./muscles";
+import { musclesOf } from "./muscles";
+
 type Share = Record<string, number>;
-const M = musclesJson as unknown as { muscles: string[]; groups: Record<string, Share>; exercises: Record<string, Share>; patterns: [string, Share][] };
-export const MUSCLES = M.muscles;
-const PATTERNS = M.patterns.map(([rx, s]) => ({ rx: new RegExp(rx, "i"), s }));
-
-const muscleMemo = new Map<string, Share>();
-export function musclesOf(name: string): Share {
-  let hit = muscleMemo.get(name);
-  if (!hit) muscleMemo.set(name, (hit = Object.freeze({ ...findMuscles(name) }) as Share));
-  return hit;
-}
-function findMuscles(full: string): Share {
-  const name = full.replace(/ \(for Time\)$/, "");
-  if (M.exercises[name]) return M.exercises[name];
-  for (const [g, members] of Object.entries(SWAP_GROUPS)) if (members.includes(name) && M.groups[g]) return M.groups[g];
-  return PATTERNS.find((p) => p.rx.test(name))?.s ?? {};
-}
-
 /** Bestien zählen nach Päckchen (dose.ts): Wiederholungen am Stück je Niveau, ein Päckchen = ein halber Satz.
     Laufen, Rudern, Pausen zählen nicht als Sätze. */
 export { BEAST_FACTOR } from "./dose";

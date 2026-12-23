@@ -1066,3 +1066,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .pen-btn::before { inset: -9px -8px; }
 .sc-group { min-height: 36px; }
 .modal:focus { outline: none; }
+
+/* Körperkarte und Freelancer (2.5) */
+.bodymap { display: flex; justify-content: center; gap: 12px; }
+.bodymap figure { margin: 0; flex: 0 1 170px; text-align: center; }
+.bodymap svg { width: 100%; height: auto; display: block; }
+.bodymap:not(.tap) figure { flex-basis: 100px; }
+.bm-out { fill: var(--surface2); stroke: var(--border-lit); stroke-width: 0.8; }
+.bm-out path { stroke: none; }
+.bm-m { fill: var(--muted); fill-opacity: 0.22; stroke: var(--surface); stroke-width: 0.8; }
+.bm-m.on { fill: var(--teal); }
+.bodymap.tap .bm-m { cursor: pointer; }
+.bm-m:focus-visible { outline: none; stroke: var(--text); stroke-width: 1.4; }
+.own-dose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.list-row.still { cursor: default; }

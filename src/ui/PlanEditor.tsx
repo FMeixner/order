@@ -8,6 +8,7 @@ import { orderTips } from "../engine/nutrition";
 import { NutritionList } from "./Nutrition";
 import type { Kcal, KlammerDef, Section, Session } from "../types";
 import { addDays, blockFocus, blockWeeks, fitScore, fmtDate, focusName, isoDate, isTestBlock, mondayOf } from "../engine/plan";
+import { FREELANCER } from "../engine/freelance";
 import { uid } from "../store";
 import type { EquipmentProfile, Focus, Load, PlanBlock, UserProfile, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
@@ -227,13 +228,14 @@ export function newBlock(plan: PlanBlock[]): PlanBlock {
   return { id: uid("b"), focusId: "", label: "", start, end: addDays(start, 7 * 10 - 1), load: "medium", travel: false };
 }
 
-export function PlanList({ sessions, switcher, net, plan, profiles, days, user, sections, deficits, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { sessions?: Session[]; net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number; /** Orden mittendrin wechseln (1.99) */ switcher?: (b: PlanBlock, close: () => void) => React.ReactNode }) {
+export function PlanList({ sessions, switcher, freelance, net, plan, profiles, days, user, sections, deficits, onChange, today, aim: aimIn, steer, onKlammer, aims, gymDays, yearView, onYearView, ideas, onIdeas }: { sessions?: Session[]; net?: React.ReactNode; ideas?: Idea[]; onIdeas?: (x: Idea[]) => void; yearView?: YearView; onYearView?: (v: YearView) => void; plan: PlanBlock[]; profiles: EquipmentProfile[]; days?: number; user?: UserProfile; sections?: Section[]; deficits?: DeficitWeights; deficitNames?: string[]; onChange: (p: PlanBlock[]) => void; today: string; aim?: Aim; steer?: DeficitWeights; testPolicy?: "each" | "twice" | "none"; onKlammer?: (k: KlammerView) => void; aims?: AimPrio[]; gymDays?: number; /** Orden mittendrin wechseln (1.99) */ switcher?: (b: PlanBlock, close: () => void) => React.ReactNode; freelance?: (b: PlanBlock, close: () => void) => React.ReactNode }) {
   const aim: Aim = aimIn ?? (deficits?.length ? "deficits" : "allround");
   const [edit, setEdit] = useState<PlanBlock | null>(null);
   // Antippen zeigt erst, was der Orden abbildet; Bearbeiten ist der zweite Schritt
   const [view, setView] = useState<PlanBlock | null>(null);
   const [testView, setTestView] = useState<PlanBlock | null>(null);
   const [swap, setSwap] = useState<PlanBlock | null>(null);
+  const [units, setUnits] = useState<PlanBlock | null>(null);
   const sorted = [...plan].sort((a, b) => a.start.localeCompare(b.start));
   const open = (b: PlanBlock) => (blockFocus(b) ? setView(b) : setEdit(b));
   // Zeitstrahl › Detailstreifen: zur Karte der Phase springen und sie kurz hervorheben (die Liste bleibt der Ort zum Bearbeiten)
@@ -268,6 +270,7 @@ export function PlanList({ sessions, switcher, net, plan, profiles, days, user, 
               <span className="muted small">{fmtDate(view.start)} – {fmtDate(view.end)} · {view.label || "–"} · Last {LOAD_LABEL[view.load]} · {blockWeeks(view)} Wochen</span>
               <span className="row">
                 {switcher && view.start <= today && view.end >= today && <button className="btn ghost small" onClick={() => { setSwap(view); setView(null); }}>Orden wechseln</button>}
+                {freelance && view.focusId === FREELANCER && view.end >= today && <button className="btn primary small" onClick={() => { setUnits(view); setView(null); }}>Feste Einheiten und Ziele</button>}
                 <button className="btn small" onClick={() => { setEdit(view); setView(null); }}>Phase bearbeiten</button>
               </span>
             </div>
@@ -275,6 +278,7 @@ export function PlanList({ sessions, switcher, net, plan, profiles, days, user, 
           </div>
         </Modal>
       )}
+      {units && freelance && <Modal title="Feste Einheiten und Ziele" onClose={() => setUnits(null)} wide>{freelance(units, () => setUnits(null))}</Modal>}
       {swap && switcher && <Modal title="Orden wechseln" onClose={() => setSwap(null)} wide>{switcher(swap, () => setSwap(null))}</Modal>}
       {edit && (
         <Modal title={plan.some((x) => x.id === edit.id) ? "Phase bearbeiten" : "Neue Phase"} onClose={() => setEdit(null)} wide>

@@ -51,7 +51,7 @@ describe("Werkzeug in jedem Orden", () => {
   it("jeder Orden arbeitet mindestens einmal pro Woche mit dem Kurzschwert (Harlequin erbt, 1.75)", () => {
     const tool = new Set(["Klingen-Seitheben", "Schwert-Hebeln", "Klingen-Außenrotation"]);
     for (const f of Object.values(FOCUS_BY_ID)) {
-      if (f.medley?.length) continue;
+      if (f.medley?.length || f.manual) continue;
       const hit = f.week_4.some((k) => {
         const r = f.roles[k];
         return r.blocks.some((b) => (b.type === "module" && b.module === "sword") || (b.type === "single" && tool.has(b.slot.name)) || (b.type === "superset" && b.slots.some((s) => tool.has(s.name))))

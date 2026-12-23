@@ -30,7 +30,18 @@ export interface Choice {
   scale?: number;
 }
 
+/** Eigene Übung (2.5): Gerät und Muskeln (1 = Hauptmuskel, 0,5 = mitbeteiligt); Sporttermin mit Anstrengung 1–3 */
+export interface OwnExercise { equip: Equip; muscles: Record<string, number>; sport?: 1 | 2 | 3 }
+export interface OwnItem { id?: string; name: string; sets: number; reps?: string; hold?: number; rest?: number; /** Steigerung durch die App (sonst bestimmt sie der Trainer) */ progress?: true; note?: string }
+/** Feste Einheit des Freelancers (2.5) */
+export interface OwnUnit { id: string; name: string; day: Weekday; kind: "training" | "sport"; items: OwnItem[]; minutes?: number; effort?: 1 | 2 | 3; /** Warm-up und Cool-down der App */ prep?: boolean }
+export interface OwnPlan { units: OwnUnit[]; /** höchstens zwei, das erste zählt mehr */ goals: AxisId[]; /** Trainingstage beim Einrichten */ days: Weekday[] }
+
 export interface Slot {
+  /** Feste Einheit (2.5): genau diese Übung, kein Ersatz, keine Kürzung */
+  fixed?: true;
+  /** Keine Steigerung durch die App: Gewicht vom letzten Mal, Wiederholungen wie eingetragen */
+  steady?: true;
   /** Bleibt an seinem Tag (2.0.3): Der Ausgleich zwischen den Tagen verschiebt die Übung nicht */
   pin?: true;
   /** Stabile Kennung. Historie und Gewichte hängen daran (plus Übungsname). */
@@ -143,6 +154,8 @@ export type Block =
 export type WeaponModule = "sword" | "longsword" | "stab";
 
 export interface Role {
+  /** Feste Einheit des Freelancers (2.5): Die App ändert sie nicht; `prep` = mit Warm-up und Cool-down */
+  own?: { prep: boolean };
   name: string;
   location: Tier;
   minutes: number;
@@ -219,6 +232,10 @@ export interface Focus {
   modules?: string[];
   successors?: string[];
   sources?: string[];
+  /** Nur von Hand wählbar, nie vorgeschlagen (2.5, Freelancer) */
+  manual?: true;
+  /** Rollen je Zahl der Trainingstage (2.5, vom Freelancer erzeugt, nicht in Ordensdateien) */
+  byDays?: Record<number, string[]>;
   week_4: string[];
   week_3: string[];
   /** „Diese Woche nur zwei Tage“ (1.73): eigene Zwei-Tage-Form des Ordens, Tag 1 und Tag 2. Nur halten, nicht aufbauen. */
@@ -344,6 +361,8 @@ export const hasBands = (p: Pick<EquipmentProfile, "has" | "bands">): boolean =>
 export interface Section { id: string; name: string; start: string; end: string; load: Load; travel?: boolean }
 
 export interface PlanBlock {
+  /** Freelancer (2.5): feste Einheiten und Ziele dieser Phase */
+  own?: OwnPlan;
   id: string;
   focusId: string;
   start: string; // ISO-Datum, Montag
@@ -623,6 +642,8 @@ export interface AppState {
   /** Technikabfrage (1.61): letzte Bewertung je Übung (Schlüssel „drill:<id>“ oder „slot:<slotId>|<Name>“) */
   /** 1.75: Waffen-Lernwege aufs Kurzschwert übertragen (einmalig) */
   weaponMerge?: boolean;
+  /** Eigene Übungen und Sporttermine (2.5) nach Name */
+  ownExercises?: Record<string, OwnExercise>;
   tech?: Record<string, { r: TechRating; date: string; /** Einheiten in Folge „perfekt“, diese eingeschlossen (1.62) */ n?: number; /** Serie aus früheren Tagen, für Umbewerten am selben Tag */ n0?: number }>;
   /** „Nicht heute“ bei Messpunkten (1.62): Test-Id → Tag. Gilt nur an diesem Tag, die nächste Einheit fragt wieder. */
   messLater?: Record<string, string>;

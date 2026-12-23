@@ -18,6 +18,8 @@ const PATHS: Record<string, string> = {
   /** Barbarian: Doppelaxt */
   barbarian: "M24 6v38M24 10c-6-4-14-3-18 2 3 6 10 9 18 6M24 10c6-4 14-3 18 2-3 6-10 9-18 6M20 44h8",
   /** Gladiator: Arena-Bogen mit hängendem Sandsack */
+  /** Freelancer: Wegweiser mit zwei Schildern */
+  freelancer: "M24 5v39M17 44h14M24 9h13l5 5-5 5H24zM24 22H11l-5 5 5 5h13z",
   gladiator: "M8 44V26a16 16 0 0 1 32 0v18M24 24c5 0 7 4 7 8s-2 9-7 9-7-5-7-9 2-8 7-8zM24 24v-5M20 19h8",
   monk: "M37 15A17 17 0 1 0 41 27M26 25a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
   paladin: "M10 6h28v6H10zM14 12v13c0 9 4 15 10 17 6-2 10-8 10-17V12M24 12v26M17 22h14",

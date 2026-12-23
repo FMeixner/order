@@ -195,6 +195,15 @@ export function Help() {
       </ul>
 
       </Sec>
+      <Sec title="Was ist der Freelancer?">
+      <ul>
+        <li>Ein Orden für alle, die schon etwas Festes in der Woche haben: Personal Training, Reha, Verein oder eigene Einheiten. Du wählst ihn selbst, die Jahresplanung schlägt ihn nie vor. Einrichten: in Heute auf „Freelancer einrichten“ oder im Jahr auf die Phase tippen, dann „Feste Einheiten und Ziele“.</li>
+        <li><strong>Einheit mit Übungen:</strong> aus dem Katalog oder als eigene Übung mit Gerät und Muskeln. Die App tauscht, kürzt und ergänzt dort nichts. Das Gewicht merkt sie sich, eine Steigerung schlägt sie nur vor, wenn du es bei der Übung anhakst. Warm-up und Cool-down lassen sich je Einheit abschalten.</li>
+        <li><strong>Sporttermin:</strong> Sportart, Minuten, Anstrengung und auf der Körperkarte die belasteten Muskeln. Das zählt als Ausdauer und Kondition, nicht als Krafttraining, und hält schwere Übungen für diese Muskeln vom Tag davor und danach möglichst fern.</li>
+        <li><strong>Freie Tage:</strong> Die App baut sie aus den Übungspools. Zuerst kommt, was der Woche fehlt, dann deine ein oder zwei Ziele; das erste zählt mehr. Der Sockel (Ausdauer, Grundmuster, Skill, Schwert) kommt nur auf freie Tage. Jede Übung dort kannst du tauschen. Bei Muskelaufbau zielt die App auf etwa 12 Sätze für große und 8 für kleine Muskeln, eine Setzung.</li>
+        <li>Änderst du Einheiten, Ziele oder Trainingstage, rechnet die App die offenen Tage sofort neu. Erledigtes bleibt. Fällt ein fester Termin aus, wandern seine Übungen nicht auf andere Tage.</li>
+      </ul>
+      </Sec>
       <Sec title="Was ist der Ansage-Drill?">
       <ul>
         <li>Die App ist dein Partner: Sie ruft zufällig eine Richtung, einen Hieb oder einen Schlag, per Sprache und in großer Schrift (wählbar: beides, nur Ton, nur Schrift). Du entscheidest im Moment und bewegst dich. Der Abstand zwischen den Ansagen ist zufällig, damit nichts vorhersehbar wird. Feste Farben: links blau, rechts orange, vor grün, zurück bernstein, „Nicht …!“ rot.</li>

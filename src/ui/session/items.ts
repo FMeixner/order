@@ -207,6 +207,8 @@ export function collectItems(ctx: SessionCtx): Item[] {
       if (b.type === "module" && b.module === "sharpen" && b.variant === "skill") { const xs = skillItems(ctx, b, role.skillDims); return xs.length ? xs : [{ block: b, resolved: [] }]; }
       return b.type === "beast" ? { ...beastItem(b), ...(cardio ? { cardio } : {}) } : otherItem(b);
     }).flat();
+  // Feste Einheit (2.5): keine Messpunkte, kein Tausch, nichts dazu
+  if (role.own) return all.filter((it) => it.resolved.length || it.beast !== undefined || it.drills || it.call);
   // Messpunkte an Sonderstellen (1.95): Cooper-Test statt einer Grundlageneinheit, 500 m Rudern vor der Bestie des Tages
   const coop = specialMessDue(ctx.state, ctx.profile, ctx.date, "endurance", { sid: sid0 });
   if (coop) {
@@ -321,7 +323,7 @@ export function collectItems(ctx: SessionCtx): Item[] {
   const rft = cur?.rft ?? (!done && !dropsOf(ctx.state, sid0).has("rft") && !ctx.reduced && !mods.short && !mods.gentle && !mods.skip && !isDeloaded(ctx.state, ctx.block, ctx.week) && !ctx.focus.medley
     // Festes Reps for Time im Orden (2.1) ersetzt das automatische der Woche
     ? Object.values(ctx.focus.roles).some((r) => r.rft) ? (role.rft && !timedBeast(role) ? fixedRft(ctx.state, role.rft, ctx.profile, at, openSets(ctx.state, ctx.block, ctx.week, ctx.roleKey, at)) : null) : !(ctx.dayDate && ctx.dayDate > ctx.date)
-    && rftDay(ctx.state, ctx.block, ctx.week, (r, day) => { const m = dayMods(ctx.state, ctx.block, ctx.week, r, day); return m.short || m.gentle || m.skip; }) === ctx.roleKey
+    && rftDay(ctx.state, ctx.block, ctx.week, (r, day) => { const m = dayMods(ctx.state, ctx.block, ctx.week, r, day); return m.short || m.gentle || m.skip || !!ctx.focus.roles[r]?.own; }) === ctx.roleKey
     && estimateRole(role, ctx.profile, ctx.state.user, ctx.week).total <= RFT_MAX_DAY ? rftFor(ctx.state, ctx.block, ctx.week, ctx.roleKey, ctx.profile, at) : null : null);
   if (rft) split.push({ block: { type: "single", slot: { id: "rft", name: rft.name } as Slot, keep: "rft" }, resolved: [], rft });
   const items: Item[] = split.filter((it) => it.rft || it.resolved.length || it.beast !== undefined || it.drills || it.sword || it.call || it.speed || it.dropped?.length || it.mess);

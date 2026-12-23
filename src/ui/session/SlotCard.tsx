@@ -85,7 +85,7 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
     raw0 = { ...suggest(r, { ...(st ?? EMPTY_STATE), stage: seed }, ctx.week, prof)};
   // Intensiv (1.51.7): der nächste Schritt, den die App nach einem geschafften Training geben würde (Gewicht oder Wdh).
   // Gespeichert wird nur, was du einträgst; das läuft danach ganz normal in die Progression.
-  const boosted = boostOf(ctx) && !!st && r.kind === "strength" && raw0.targetReps != null && (r.prog === "double" || r.prog === "reps" || r.prog === "ladder" || r.prog === "weight" || r.prog === "topset");
+  const boosted = !r.steady && boostOf(ctx) && !!st && r.kind === "strength" && raw0.targetReps != null && (r.prog === "double" || r.prog === "reps" || r.prog === "ladder" || r.prog === "weight" || r.prog === "topset");
   if (boosted) {
     const fake = { key: r.key, slotId: r.slotId, name: raw0.name, prog: r.prog, stage: raw0.stage, feedback: "ok", sets: Array.from({ length: r.sets }, () => ({ done: true, reps: raw0.targetReps!, weight: raw0.weight })) } as SessionEntry;
     const next = advance(r, { ...st!, stage: raw0.stage, target: raw0.targetReps, weight: raw0.weight ?? st!.weight }, fake, prof, ctx.date);
@@ -95,7 +95,7 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
   const lastEntry = [...ctx.state.sessions].filter((x) => x.done && x.entries[r.key]?.sets.some((y) => y.done)).sort((a, b) => b.date.localeCompare(a.date))[0]?.entries[r.key];
   // Auch die letzte Leiterstufe ohne Obergrenze (1.51.4): zuletzt 3 × 12 auf derselben Stufe → heute 13
   const topRung = r.prog === "ladder" && !!r.ladder && raw0.stage >= r.ladder.length - 1 && lastEntry?.name === raw0.name && raw0.repsLabel.endsWith("+");
-  const lastMin = lastEntry && (r.prog === "reps" || topRung) && lastEntry.sets.every((y) => y.done && y.reps != null) ? Math.min(...lastEntry.sets.map((y) => y.reps!)) : null;
+  const lastMin = !r.steady && lastEntry && (r.prog === "reps" || topRung) && lastEntry.sets.every((y) => y.done && y.reps != null) ? Math.min(...lastEntry.sets.map((y) => y.reps!)) : null;
   // Nächstes Ziel aus dem letzten Mal: +1, je Seite gezählt +2 und gerade (1.51.10)
   const nextReps = (m: number) => { const n = m + (/schwer/.test(lastEntry!.feedback ?? "") ? 0 : repStep(raw0.name)); return EXERCISES[raw0.name]?.perSide ? evenUp(n) : n; };
   const raw: Suggestion = lastMin != null && raw0.targetReps != null && lastMin >= raw0.targetReps
@@ -105,7 +105,7 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
   // das traf jede Übung im A/B-Wechsel bei jedem Mal, und über das Gespeicherte stapelte sich der Abzug.
   // Kraft hält bei Trainierten etwa drei Wochen (Bosquet et al., 2013; McMaster et al., 2013).
   const pausedDays = st?.updated && /^\d{4}-/.test(st.updated) ? daysBetween(st.updated, ctx.date) : 0;
-  const cut = pauseCut(pausedDays);
+  const cut = r.steady ? 0 : pauseCut(pausedDays);
   const sug0: Suggestion = cut && raw.weight != null && r.loadable
     ? { ...raw, weight: snapDown(prof, r.equip, raw.weight * (1 - cut)), gap: `Nach ${pausedDays} Tagen Pause ${Math.round(cut * 100)} % leichter. Danach geht es normal weiter.` }
     : raw;
@@ -124,7 +124,7 @@ export function slotSuggestion(r: Resolved, ctx: SessionCtx): { st: SlotState | 
 export function doseText(r: Resolved, sug: Suggestion, opts: { weight?: boolean; short?: boolean; band?: string } = {}): string {
   const rp0 = parseReps(r.reps ?? "");
   const rp = r.calibrate && rp0.amrap && sug.targetReps != null ? { ...rp0, amrap: false } : rp0;
-  const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
+  const concrete = !r.steady && r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
   if (r.kind === "timer") return `${sug.minutes ?? r.minutes ?? 10} Min`;
   if (r.kind === "interval" && r.interval) return `${r.interval.rounds} × ${fmt(r.interval.work)} / ${fmt(r.interval.rest)}`;
   if (r.kind === "hold") return `${r.sets} × ${sug.seconds ?? r.hold ?? 20} s`;
@@ -262,7 +262,7 @@ export function SlotCard({ r, ctx, session, mut, onSetDone, extra, onTrash, tras
     ? (lastReps.every((x) => x === lastReps[0]) ? `${lastReps.length} × ${lastReps[0]}` : lastReps.join("/")) + (lastW != null && lastW !== sug.weight ? ` mit ${kg(lastW)}` : "") + (otherRange ? ", anderer Bereich" : "")
     : null;
   // Konkrete Vorgabe statt des Bereichs: „3 × 13 · 10 kg“. Der Bereich steht in den Details.
-  const concrete = r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
+  const concrete = !r.steady && r.kind === "strength" && r.prog !== "none" && !rp.amrap && sug.targetReps != null;
   const doseLabel =
     (r.kind === "timer" ? `${sug.minutes} Min`
     : r.kind === "interval" && r.interval ? `${r.interval.rounds} × ${fmt(r.interval.work)} Arbeit, ${fmt(r.interval.rest)} Pause`

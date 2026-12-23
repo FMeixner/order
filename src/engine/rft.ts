@@ -7,11 +7,11 @@
    - Abwechslung: Was in den letzten vier Reps for Time dran war, pausiert, solange etwas anderes passt.
    Höchstens eine pro Woche, nie nach einer Bestie auf Zeit (die ist das schon), nicht an Tagen über einer guten Stunde. */
 import rftJson from "../../data/modules/rft.json";
-import { EXERCISES, FOCUS_BY_ID } from "../data";
+import { EXERCISES } from "../data";
 import type { AppState, EquipmentProfile, PlanBlock, Weekday } from "../types";
 import { packetSize } from "./dose";
 import { timedBeast } from "./duration";
-import { addDays, dayRoleMap, doseAt, mondayOf, plannedRoles } from "./plan";
+import { addDays, dayRoleMap, doseAt, mondayOf, plannedRoles, blockFocus } from "./plan";
 import { bestReps } from "./pools";
 import { available } from "./resolve";
 import { allRuns } from "./runs";
@@ -131,7 +131,7 @@ export function rftFor(state: AppState, b: PlanBlock, week: number, role: string
   // Können vor dieser Einheit: Was heute geloggt wird, ändert die Karte nicht mehr
   const best = bestReps({ sessions: state.sessions.filter((s) => s.date < date) });
   const fits = sitsWith(state, best), sits = (x: RftEx) => fits(x) && !outgrown(state, x, p, date);
-  const want = rftLevel(FOCUS_BY_ID[b.focusId]?.goals?.primary, weekLoad(state.sections, b, week) === "high");
+  const want = rftLevel(blockFocus(b)?.goals?.primary, weekLoad(state.sections, b, week) === "high");
   const cand = RFT_GROUPS.flatMap((g) => {
     const n = open[g.muscle] ?? 0;
     if (n < RFT_MIN) return [];

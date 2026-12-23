@@ -93,6 +93,13 @@ Einfach zu bedienen, visuell aufgeräumt, konkret – Details nur auf Wunsch (au
 - **`stages`** am Slot (`lernweg.ts`): Stufen einer Langhantel-Übung, bei Olympian Snatch und Clean. Nie nach Kalender allein weiterschalten: zwei Einheiten auf der Stufe, zuletzt nicht schwer. `guided: "never"`.
 - Kein Schalter „Zeit sparen / Alles geben“.
 
+## Freelancer (2.5, Friedrich 23.12.2026)
+- `freelance.ts` baut aus `PlanBlock.own` (Einheiten, Ziele, Trainingstage) einen Focus; `blockFocus` liefert ihn statt der Ordensdatei. `byDays` nennt die Rollen je Zahl der Trainingstage, `freelanceRoles` legt feste Einheiten auf ihren Wochentag. `freelancer.json` ist nur der Plan ohne Einrichtung. `manual: true` = nie vorschlagen.
+- **Feste Einheiten (`Role.own`, `Slot.fixed`) ändert die App nie.** `focusFor` stellt sie am Ende aus dem Original wieder her; Sockel, Verdichtung, Ausfall und Ausgleich dürfen nichts hinein- oder hinauslegen, `collectItems` kehrt dort früh um. Neue Schichten müssen `role.own` überspringen. Test: `freelance-2.5.test.ts`.
+- `steady` = keine Steigerung (Vorgabe wie eingetragen, Gewicht vom letzten Mal).
+- Eigene Übungen: `AppState.ownExercises`, eingehängt über `own.ts` (`registerOwn`, `bindCatalog`). `own.ts` importiert nichts aus `data.ts`, weil `store.ts` es lädt. `musclesOf` liegt seit 2.5 in `muscles.ts`.
+- `BodyMap.tsx`: Werte 1 und 0,5 je Muskel; ohne `onChange` nur Anzeige.
+
 ## Robustheit, Ladezeit, Wartung (2.1.1)
 - **Laden:** Nur „Heute“ steckt im Startpaket. Alle anderen Reiter und großen Fenster kommen in `App.tsx` über `load` (`React.lazy`) und werden 1,5 s nach dem Start nachgeladen. Neue Reiter oder große Dialoge dort eintragen. Aus `Today.tsx`/`SessionView.tsx` nichts aus `Help`, `Setup`, `Dashboard`, `YearWizard`, `Almanac` oder `PlanEditor` importieren, sonst wandert es zurück ins Startpaket.
 - **Offline:** `public/sw.js` ist eine Vorlage, `swList` in `vite.config.ts` trägt Dateiliste und Kennung ein. Dateien mit Prüfsumme aus dem Cache, die Seite aus dem Netz mit 3 s Frist. Nie Daten unter gleichbleibendem Namen in `assets/` legen.

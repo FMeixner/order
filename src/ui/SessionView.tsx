@@ -50,6 +50,7 @@ function sessionMess(ctx: SessionCtx, skip?: string[]) {
   const { state, block, week, roleKey, focus } = ctx;
   const session = state.sessions.find((s) => s.id === sessionId(block.id, week, roleKey));
   if (session?.done && session.date < ctx.date) return {};
+  if (focus.roles[roleKey]?.own) return {}; // feste Einheit (2.5): nichts dazu
   const noEnd = dayMods(state, block, week, roleKey, weekdayOf(ctx.date)).short || isDeloaded(state, block, week) || isTestWeek(focus, block, week);
   // Vorschau eines späteren Tags (1.60): fällig nach dem geplanten Datum, nicht nach heute
   const at = ctx.dayDate && ctx.dayDate > ctx.date ? ctx.dayDate : ctx.date;

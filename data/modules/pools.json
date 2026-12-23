@@ -347,6 +347,7 @@
     "conqueror": {"calisthenics": 1, "band": 1},
     "dancer": {"calisthenics": 2},
     "gladiator": {"kettlebell": 1, "calisthenics": 1},
+    "freelancer": {},
     "harlequin": {},
     "herald": {"calisthenics": 1, "dumbbell": 2},
     "huntsman": {"calisthenics": 2},

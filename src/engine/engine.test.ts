@@ -171,8 +171,8 @@ describe("Progression", () => {
 });
 
 describe("Orden und Plan", () => {
-  it("lädt alle 25 Orden", () => {
-    expect(FOCI.length).toBe(25);
+  it("lädt alle 26 Orden", () => {
+    expect(FOCI.length).toBe(26);
   });
   it("jede Rolle ist mit jedem Standardprofil auflösbar", () => {
     for (const f of FOCI) for (const role of Object.values(f.roles)) for (const b of role.blocks) {
@@ -512,7 +512,7 @@ describe("hexed und Grundlagentempo", () => {
     expect(dayRoleMap({ ...five, sessions: [] }, b, f, 1).find((d) => d.day === "So")?.role).not.toBe("bonus");
   });
   it("jeder Orden hat mindestens eine Bestie pro Woche", () => {
-    for (const f of FOCI.filter((x) => !x.medley)) for (const ab of ["A", "B"]) {
+    for (const f of FOCI.filter((x) => !x.medley && !x.manual)) for (const ab of ["A", "B"]) {
       // 1.64: In den Lauf-Orden (Troubadour) trägt der Lauf, was sonst die Bestie trägt
       const n = f.week_4.flatMap((rk) => f.roles[rk].blocks).filter((b) => (b.type === "beast" || (b.type === "module" && b.module === "run")) && (!b.rotation || b.rotation === ab)).length;
       expect(n, `${f.id} ${ab}`).toBeGreaterThanOrEqual(1);
@@ -553,7 +553,7 @@ describe("Wochenform", () => {
     const { shapeFocus } = await import("./weekplan");
     const { estimateRole } = await import("./duration");
     const P = { gym, home, reise };
-    for (const f of FOCI.filter((x) => !x.medley)) {
+    for (const f of FOCI.filter((x) => !x.medley && !x.manual)) {
       const s = shapeFocus(f, 3);
       for (const k of s.week_3) expect(estimateRole(s.roles[k], P[s.roles[k].location]).total, `${f.id}.${k}`).toBeLessThanOrEqual(Math.max(f.roles[k].minutes, 60) + 8);
       expect(s.week_3.some((k) => s.roles[k].blocks.some((b) => b.type === "beast" || (b.type === "module" && b.module === "run"))), f.id).toBe(true);

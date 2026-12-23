@@ -1,4 +1,5 @@
 /* Jahresplan, Blockwochen, Rollen auf Trainingstage, Orden-Vorschläge, Bestien-Auswahl, Warm-up-Dosis. */
+import { FREELANCER, freelanceFocus, freelanceRoles } from "./freelance";
 import { fillFor, hasPools, withFill } from "./pools";
 import { beastDose, DOSE_GROUPS, doseWeek, groupShare, isAdvancedBeast, type DoseWeek } from "./dose";
 import { beastLocSub, hasLocText, mixesStations } from "./cardio";
@@ -56,7 +57,7 @@ export function blockWeeks(b: PlanBlock): number {
 export const TEST_BLOCK = "test";
 export const isTestBlock = (b: PlanBlock | null | undefined) => b?.focusId === TEST_BLOCK;
 /** Orden einer Phase: eingefrorener Stand, sonst die aktuellen Daten */
-export const blockFocus = (b: PlanBlock, id: string = b.focusId): Focus | undefined => { const f = b.frozen?.foci?.[id] ?? FOCUS_BY_ID[id]; return f && b.fill ? withFill(f, b.fill) : f; };
+export const blockFocus = (b: PlanBlock, id: string = b.focusId): Focus | undefined => { const f = b.own && id === FREELANCER ? freelanceFocus(b.own) : b.frozen?.foci?.[id] ?? FOCUS_BY_ID[id]; return f && b.fill ? withFill(f, b.fill) : f; };
 /** Gestartete Phasen ohne Stand bekommen den aktuellen Stand der Orden-Daten (mit den Orden eines Medleys) */
 export function freezePlan(plan: PlanBlock[], today: string, state?: Pick<AppState, "sessions">): PlanBlock[] | null {
   let changed = false;
@@ -66,7 +67,7 @@ export function freezePlan(plan: PlanBlock[], today: string, state?: Pick<AppSta
     changed = true;
     const foci: Record<string, Focus> = { [f.id]: f };
     for (const id of f.medley ?? []) if (FOCUS_BY_ID[id]) foci[id] = FOCUS_BY_ID[id];
-    const pooled = Object.values(foci).filter(hasPools);
+    const pooled = (b.own && f.id === FREELANCER ? [freelanceFocus(b.own)] : Object.values(foci)).filter(hasPools);
     const { fill: _f, ...rest } = b; void _f;
     return { ...rest, frozen: { at: today, foci: JSON.parse(JSON.stringify(foci)) }, ...(pooled.length ? { fill: Object.assign({}, ...pooled.map((x) => fillFor(x, state ?? { sessions: [] }, b.start))) } : {}) };
   });
@@ -135,6 +136,7 @@ export function placeOf(state: AppState, blockId: string, week: number, role: st
 
 /** Rollen in der Reihenfolge der Trainingstage */
 export function defaultRoles(f: Focus, nDays: number): string[] {
+  if (f.byDays) return f.byDays[Math.max(1, Math.min(7, nDays))] ?? [];
   if (nDays <= 3) return f.week_3.slice(0, Math.max(1, nDays));
   const base = [...f.week_4];
   // Fünfter Tag (1.64): der eigene Bonus des Ordens; der Grundlage-Tag als Zusatz entfällt
@@ -150,7 +152,7 @@ export function rolesFor(state: AppState, b: PlanBlock, focus?: Focus): string[]
   if (!f) return [];
   const n = trainingDays(state, b).length;
   const custom = state.roleOrder[b.id];
-  const def = defaultRoles(f, n);
+  const def = f.byDays && b.own ? freelanceRoles(f, b.own, trainingDays(state, b)) : defaultRoles(f, n);
   // Eigene Verteilung gilt, solange sie zur Zahl der Einheiten passt (bei mehr Tagen als Einheiten bleiben Tage frei)
   if (custom && custom.length === def.length && custom.every((r) => f.roles[r])) return custom;
   return def;
@@ -217,6 +219,10 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   const rest = live.map((d) => d.role).filter((r) => !used.has(r));
   // Nachgeholt (1.90): Freie Tage vor der zuletzt erledigten Einheit sind vorbei. Die offenen Einheiten rücken der Reihe
   // nach auf die folgenden Tage; was keinen Tag mehr findet, verdichtet `focusFor` (weekOverflow) auf die übrigen.
+  // Feste Einheiten (2.5) bleiben an ihrem Tag, solange er noch kommt
+  const own = focus ?? blockFocus(b);
+  const last = Math.max(...done.map((x) => WEEKDAYS.indexOf(weekdayOf(x.date))));
+  for (const d of live) if (own?.roles[d.role]?.own && rest.includes(d.role) && !out.has(d.day) && WEEKDAYS.indexOf(d.day) > last) { out.set(d.day, d.role); rest.splice(rest.indexOf(d.role), 1); }
   const lastDone = Math.max(...done.map((x) => WEEKDAYS.indexOf(weekdayOf(x.date))));
   for (const d of live) if (!out.has(d.day) && WEEKDAYS.indexOf(d.day) > lastDone && rest.length) out.set(d.day, rest.shift()!);
   return withDone(state, b, week, live.filter((d) => out.has(d.day)).map((d) => ({ ...d, role: out.get(d.day)! })));
@@ -1173,6 +1179,8 @@ function availableForUser(name: string, p: EquipmentProfile, user: UserProfile):
 
 export function roleDrills(role: Role, kind: "wu" | "cd", p: EquipmentProfile | undefined, user: UserProfile, week: number, mob?: Mobility): DrillView[] {
   const ed = role.drillEdit?.[kind];
+  // Feste Einheit ohne Warm-up der App (2.5): nur, was man selbst dazunimmt
+  if (role.own && !role.own.prep && !ed?.add.length) return [];
   // Ausrüstung: fehlt Black Roll oder Ball am Ort (ausdrücklich abgewählt), gilt der Ersatz oder die Übung fällt weg
   const missing = (d: Drill) => (d.needs ?? []).some((n) => p?.has[n] === false)
     || (!!d.exerciseRef && (!p || !availableForUser(d.exerciseRef, p, user)));

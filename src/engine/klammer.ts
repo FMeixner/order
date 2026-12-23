@@ -278,7 +278,7 @@ export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], st
 /** Orden im Jahr vor einem Datum (ohne Testwochen) — Grundlage für die Abwechslung übers Jahr */
 const yearBefore = (plan: PlanBlock[], at: string) => plan.filter((x) => !isTestBlock(x) && x.focusId && x.end < at && x.start >= addDays(at, -365)).map((x) => x.focusId);
 
-const candidates = (pool?: string[]) => (pool?.length ? FOCI.filter((f) => pool.includes(f.id)) : FOCI).filter((f) => f.id !== TEST_BLOCK);
+const candidates = (pool?: string[]) => (pool?.length ? FOCI.filter((f) => pool.includes(f.id)) : FOCI).filter((f) => f.id !== TEST_BLOCK && !f.manual);
 
 /* ---------- Kalorien je Klammer ---------- */
 
@@ -364,7 +364,7 @@ export function planYear(plan: PlanBlock[], sections: Section[], today: string, 
       // Von Hand gewählter Orden wandert nur mit, wenn er zum neuen Zeichen passt (1.61.2): sonst landete etwa ein
       // gepinnter Slayer nach dem Verschieben der Fenster immer wieder im Wolf (Kondition), wo er nicht hingehört
       // 1.64: auch wenn der Pin schon im selben Zeichen saß — passt er nicht (⦸), fällt er weg
-      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId] && bindOf(FOCUS_BY_ID[pinned.focusId], k) !== "none") { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; }
+      if (pinned?.pin?.focus && FOCUS_BY_ID[pinned.focusId] && bindOf(FOCUS_BY_ID[pinned.focusId], k) !== "none") { b.focusId = pinned.focusId; b.pin = { ...b.pin, focus: true }; if (pinned.own) b.own = pinned.own; }
       if (b.kcal === "deficit" && hasHighLoad(eff, b.start, b.end, b.load)) b.kcal = "maintenance";
       if (pinned?.pin?.kcal && pinned.kcal) { b.kcal = pinned.kcal; b.pin = { ...b.pin, kcal: true }; }
       if (!b.focusId) {

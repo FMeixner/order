@@ -1,5 +1,6 @@
 /* Lädt alle Inhalte aus /data. Eine neue Datei in data/orders/ ist nach dem nächsten Build automatisch ein neuer Orden. */
 import type { Beast, CallVariant, Cup, Drill, Exercise, Focus, Goal, KlammerDef, KlammerId, Norm, TestDef } from "./types";
+import { bindCatalog } from "./engine/own";
 import exercisesJson from "../data/exercises.json";
 import beastsJson from "../data/beasts.json";
 import correctivesJson from "../data/modules/correctives.json";
@@ -21,7 +22,7 @@ import klammernJson from "../data/modules/klammern.json";
 
 const fociModules = import.meta.glob("../data/orders/*.json", { eager: true, import: "default" }) as Record<string, Focus>;
 
-const ORDER = ["knight", "paladin", "smith", "olympian", "scout", "pilgrim", "troubadour", "outrider", "herald", "monk", "king", "alchemist", "acrobat", "dancer", "huntsman", "pugilist", "assassin", "slayer", "conqueror", "harlequin"];
+const ORDER = ["knight", "paladin", "smith", "olympian", "scout", "pilgrim", "troubadour", "outrider", "herald", "monk", "king", "alchemist", "acrobat", "dancer", "huntsman", "pugilist", "assassin", "slayer", "conqueror", "harlequin", "freelancer"];
 
 /* Grundlage-Tag (1.54) entfällt seit 1.64: Jeder Orden hat seinen eigenen fünften Tag, der sein Ziel vertieft.
    Gelaufen wird in den Lauf-Orden (Outrider, Troubadour, Pilgrim) mit der Laufbibliothek (runs.json). */
@@ -33,6 +34,7 @@ export const FOCI: Focus[] = Object.values(fociModules).sort((a, b) => {
 export const FOCUS_BY_ID: Record<string, Focus> = Object.fromEntries(FOCI.map((f) => [f.id, f]));
 
 export const EXERCISES = exercisesJson as Record<string, Exercise>;
+bindCatalog(EXERCISES);
 export const BEASTS = beastsJson as Beast[];
 export const BEAST_BY_ID: Record<string, Beast> = Object.fromEntries(BEASTS.map((b) => [b.id, b]));
 const CORRECTIVE_LISTS = (correctivesJson as unknown as { lists: Record<string, (Drill | string)[]> }).lists;

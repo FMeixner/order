@@ -17,7 +17,7 @@ const withTwo = FOCI.filter((o) => o.two_day?.length);
 
 describe("Diese Woche nur zwei Tage (1.73)", () => {
   it("jeder Orden mit fester Woche hat eine Zwei-Tage-Form", () => {
-    const missing = FOCI.filter((o) => o.week_4.length && !o.two_day?.length).map((o) => o.id);
+    const missing = FOCI.filter((o) => !o.manual && o.week_4.length && !o.two_day?.length).map((o) => o.id);
     expect(missing).toEqual([]);
   });
   it.each(withTwo.map((o) => [o.id]))("%s: zwei Tage mit größtem Abstand, die übrigen fallen aus, je Tag höchstens etwa 75 Min", (id) => {

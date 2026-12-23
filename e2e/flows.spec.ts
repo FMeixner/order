@@ -740,3 +740,52 @@ test("Halteübung im Superset: Pause nach dem Halten (2.2)", async ({ page }) =>
   await page.clock.runFor(30_000);
   await expect(page.getByText("Pause, dann nächste Runde").first()).toBeVisible();
 });
+
+test("Freelancer einrichten: Personal Training, Fußball mit Körperkarte, Ziel, dann steht die Woche (2.5)", async ({ page }) => {
+  const st = fixture("freelancer");
+  st.schedule = { Mo: "g", Di: "g", Do: "h", Fr: "g" };
+  await seed(page, st);
+  await page.goto("./");
+  await page.getByRole("button", { name: "Freelancer einrichten" }).click();
+  const m = page.getByRole("dialog");
+  await m.getByRole("button", { name: "+ Einheit mit Übungen" }).click();
+  await m.getByRole("radio", { name: "Di", exact: true }).click();
+  await m.getByLabel("Übung suchen").fill("back squat");
+  await m.getByRole("button", { name: "BB Back Squat", exact: true }).click();
+  await m.getByLabel("Wiederholungen BB Back Squat").fill("5");
+  // eigene Übung mit Muskeln von der Karte
+  await m.getByLabel("Übung suchen").fill("Belt Squat March");
+  await m.getByRole("button", { name: /als eigene Übung anlegen/ }).click();
+  await m.locator("svg").first().getByRole("button", { name: /Quadrizeps/ }).locator("ellipse").first().click();
+  await m.getByRole("button", { name: "Übung anlegen" }).click();
+  await expect(m.getByText("Belt Squat March")).toBeVisible();
+  await m.getByRole("button", { name: "Fertig" }).click();
+  await m.getByRole("button", { name: "+ Sporttermin" }).click();
+  await m.getByRole("button", { name: "Fußball" }).click();
+  await m.getByRole("radio", { name: "Do", exact: true }).click();
+  await m.locator("svg").first().getByRole("button", { name: /Rumpf/ }).locator("path").first().click();
+  await expect(m.getByRole("button", { name: "Rumpf", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await m.getByRole("button", { name: "Rumpf", exact: true }).click();
+  await m.getByRole("button", { name: "Rumpf", exact: true }).click();
+  await expect(m.getByRole("button", { name: "Rumpf (etwas)" })).toBeVisible();
+  await m.getByRole("button", { name: "Rumpf (etwas)" }).click();
+  await m.getByRole("button", { name: "Fertig" }).click();
+  await m.getByRole("button", { name: "Muskelaufbau" }).click();
+  await expect(m.getByText("Dienstag · Personal Training").last()).toBeVisible();
+  await m.getByRole("button", { name: /Ab jetzt so trainieren|Speichern/ }).click();
+  const s = await stored(page);
+  expect(s.plan[0].own!.units.map((u) => u.day)).toEqual(["Di", "Do"]);
+  expect(s.ownExercises!["Fußball"].muscles.Rumpf).toBeUndefined();
+  await page.locator(".day-btn").nth(1).click();
+  await expect(page.getByText("Feste Einheit: Die App ändert hier nichts.")).toBeVisible();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "BB Back Squat" }).first()).toBeVisible();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Belt Squat March" }).first()).toBeVisible();
+  await page.locator(".day-btn").nth(2).click();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Fußball" }).first()).toBeVisible();
+  await page.locator(".day-btn").nth(0).click();
+  await expect(page.getByText("Feste Einheit: Die App ändert hier nichts.")).toHaveCount(0);
+  // Neuladen hält alles
+  await page.reload();
+  await page.locator(".day-btn").nth(1).click();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Belt Squat March" }).first()).toBeVisible();
+});

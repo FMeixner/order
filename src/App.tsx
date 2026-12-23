@@ -9,6 +9,7 @@ import { dropFutureTests } from "./engine/stack";
 import { applyTransitionDecision, pendingTransition } from "./engine/transition";
 import { yearAimOf } from "./ui/SectionsCard";
 import { addDays, freezePlan, setOrderNames, trainingDays } from "./engine/plan";
+import { syncOwn } from "./engine/freelance";
 import { deficitsBefore, deficitWeights } from "./engine/sharpen";
 import { residualClocks } from "./engine/residual";
 import { steerWeights } from "./engine/steer";
@@ -33,10 +34,11 @@ const load = {
   Help: () => import("./ui/Help").then((m) => ({ default: m.Help })),
   Dashboard: () => import("./ui/Dashboard").then((m) => ({ default: m.Dashboard })),
   YearNetCard: () => import("./ui/YearNet").then((m) => ({ default: m.YearNetCard })),
+  Freelance: () => import("./ui/Freelance").then((m) => ({ default: m.Freelance })),
   SwitchOrder: () => import("./ui/SwitchOrder").then((m) => ({ default: m.SwitchOrder })),
 };
 const Almanac = lazy(load.Almanac), Onboarding = lazy(load.Onboarding), PlanList = lazy(load.PlanList), YearWizard = lazy(load.YearWizard),
-  Setup = lazy(load.Setup), Help = lazy(load.Help), Dashboard = lazy(load.Dashboard), YearNetCard = lazy(load.YearNetCard), SwitchOrder = lazy(load.SwitchOrder);
+  Setup = lazy(load.Setup), Help = lazy(load.Help), Dashboard = lazy(load.Dashboard), YearNetCard = lazy(load.YearNetCard), SwitchOrder = lazy(load.SwitchOrder), Freelance = lazy(load.Freelance);
 const warm = () => { for (const [k, f] of Object.entries(load)) if (k !== "Onboarding") f().catch(() => undefined); };
 const Wait = () => <div className="muted small" role="status" style={{ padding: 16 }}>Lädt …</div>;
 type Tab = "heute" | "plan" | "stand" | "almanach" | "setup";
@@ -77,6 +79,11 @@ export default function App() {
   useEffect(() => {
     if (freezePlan(state.plan, today)) update((s) => ({ ...s, plan: freezePlan(s.plan, today, s) ?? s.plan }));
   }, [state.plan, today, update]);
+  // Freelancer (2.5): neuer Wochenplan, neuer Vorschlag für die freien Tage
+  useEffect(() => {
+    const sync = (s: typeof state) => syncOwn(s.plan, (b) => trainingDays(s, b), today, s);
+    if (sync(state)) update((s) => ({ ...s, plan: sync(s) ?? s.plan }));
+  }, [state.plan, state.schedule, today, update]); // eslint-disable-line react-hooks/exhaustive-deps
   // 1.53: keine Testwochen mehr — künftige Testwochen gehen an die Phase davor zurück
   useEffect(() => {
     if (dropFutureTests(state.plan, today)) update((s) => ({ ...s, plan: dropFutureTests(s.plan, today) ?? s.plan }));
@@ -128,6 +135,7 @@ export default function App() {
                 onKlammer={() => setWizard(2)} yearView={state.yearView ?? "year"} onYearView={(yearView) => update((s) => ({ ...s, yearView }))}
                 ideas={state.ideas ?? []} onIdeas={(ideas) => update((s) => ({ ...s, ideas }))}
                 switcher={(b, close) => <SwitchOrder state={state} update={update} block={b} today={today} opts={{ aim: yearAimOf(state, deficits), deficits, steer }} onClose={close} />}
+                freelance={(b, close) => <Suspense fallback={<Wait />}><Freelance state={state} update={update} block={b} today={today} onClose={close} /></Suspense>}
                 onChange={(plan) => update((s) => ({ ...s, plan }))} />
             </div>
           )}

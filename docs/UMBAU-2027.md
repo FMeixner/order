@@ -62,6 +62,8 @@ Rangregel für Pools (ergänzt `docs/POOL-SLOTS.md`): tiefe Dehnung → beidseit
 
 ## F. Freelancer
 
+✓ 2.5.0 (`freelance.ts`). Entschieden (Friedrich, 23.12.2026): freie Tage aus den Pools, Sporttermine mit Körperkarte, Warm-up und Cool-down an festen Tagen abschaltbar.
+
 **Idee:** Ein Orden aus 1–4 selbst gebauten Einheiten (etwa aus dem Personal Training), die Vorrang haben. Die App füllt die übrigen Tage so auf, dass die Ziele der Woche erreicht werden.
 
 1. **Feste Einheiten bauen:** wie Warm-up/Cool-down bearbeiten, „+ Übung hinzufügen“ aus dem Katalog, Sätze/Wiederholungen je Übung. Gespeichert als eigene Rollen des Nutzers (nicht im Repo).
@@ -95,7 +97,7 @@ Vorschläge mit Status „neu“ in der Tabelle „Order-Pools“ (Bioneer-Stil,
 
 ## I. Gedankenexperiment Sockel + Fokus (Friedrich, 22.12.2026, offen)
 
-✓ 1.99.0: Skill-Erhalt, Grundmuster, Verdichtung mit Ausgleich der Tage, Sätze je Bewegungsmuster, Schwerpunkt entfernt. 2.0.0: Pools mit Kensei als Pilot, Übungen mit zwei Aufgaben, Verdichtung ab 60 Minuten. Offen: Freelancer (F), Pools für die übrigen Orden nach dem Pilot.
+✓ 1.99.0: Skill-Erhalt, Grundmuster, Verdichtung mit Ausgleich der Tage, Sätze je Bewegungsmuster, Schwerpunkt entfernt. 2.0.0: Pools mit Kensei als Pilot, Übungen mit zwei Aufgaben, Verdichtung ab 60 Minuten. 2.5.0: Freelancer. Offen: Pools für die übrigen Orden nach dem Pilot.
 
 **Idee:** Ein Sockel hält alle Fitness-Komponenten auf Erhaltungsniveau. Die übrige Zeit (1–2 Stunden pro Woche) füllt der Fokus der Saison: ein Ziel, bei Hybriden höchstens zwei. Das bisherige Schwerpunkt-Konzept entfällt.
 

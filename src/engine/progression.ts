@@ -114,6 +114,7 @@ export function loadedRange(name: string): string {
 }
 /** Hat die Übung die Grenze erreicht (Zustand „loaded“), läuft sie mit Zusatzlast wie eine Hantelübung */
 export function loadPhase(r: Resolved, st: SlotState | undefined, p: EquipmentProfile): Resolved {
+  if (r.steady) return r;
   const name = r.prog === "ladder" && r.ladder ? r.ladder[r.ladder.length - 1] : r.name;
   if (!st?.loaded || r.loadable || !EXERCISES[name]?.weighted || !loadScale(p, "plate")) return r;
   const atTop = r.prog === "ladder" ? !!r.ladder && st.stage >= r.ladder.length - 1 : r.prog === "reps";
@@ -502,6 +503,8 @@ export function suggest(r0: Resolved, st0: SlotState | undefined, weekInBlock = 
   let minutes: number | null = null;
   if (r.kind === "timer") minutes = r.prog === "minutes" ? Math.min(r.max ?? 999, Math.max(r.minutes ?? 10, s.target ?? r.minutes ?? 10)) : r.minutes ?? 10;
   void weekInBlock;
+  // Ohne Steigerung (2.5): genau die eingetragene Vorgabe
+  if (r.steady && rp.lo !== null) { targetReps = rp.hi ?? rp.lo; repsLabel = r.reps; gap = undefined; }
   // Je Seite gezählt (Archer-Varianten, 1.51.10): Wiederholungen immer gerade (beide Seiten gleich)
   if (targetReps != null && EXERCISES[name]?.perSide) targetReps = evenUp(targetReps);
   return { name, stage, weight, backoff, targetReps, repsLabel, seconds, minutes, hint, gap };
@@ -540,6 +543,8 @@ export function advance(r: Resolved, st: SlotState | undefined, entry: SessionEn
   const minReps = Math.min(...repsDone);
   const twiceHard = fb === "schwer" && prevFb === "schwer";
   const usedW = [...done].reverse().find((x) => x.weight != null)?.weight ?? s.weight;
+  // Feste Einheit ohne Steigerung (2.5): nur das Gewicht merken
+  if (r.steady) { s.weight = usedW; s.target = null; return s; }
   const allDone = done.length >= entry.sets.length;
 
   // Weste getragen (gemeinsame Weste im Superset): ab jetzt läuft die Übung mit Zusatzlast (1.52)

@@ -1,4 +1,5 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
+import { registerOwn } from "./engine/own";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, SpeedDomain, SpeedMode, Weekday } from "./types";
 
@@ -82,6 +83,7 @@ export function migrate(raw: unknown): AppState {
   }));
   s.equipment = list(s.equipment).map((e) => ({ ...e, has: e.has ?? ({} as EquipmentProfile["has"]), dumbbells: e.dumbbells ?? [], kettlebells: e.kettlebells ?? [], vest: e.vest ?? [], bands: e.bands ?? [], barbell: e.barbell ?? null }));
   s.schedule = s.schedule ?? {};
+  registerOwn(s.ownExercises);
   s.slots = s.slots ?? {};
   // 1.80: alte Sicherungen bekommen leere Ordenswechsel-Entscheidungen, vorhandene bleiben unverändert
   s.transitionDecisions = { ...(s.transitionDecisions ?? {}) };

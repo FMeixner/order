@@ -98,9 +98,9 @@ export function evaluateBlock(state: AppState, blockId: string): Evaluation {
   const goal = who5 != null && who5 < 52 ? "wellbeing" : weakest ? DOMAINS.find((d) => d.id === weakest.id)!.goal : null;
   // 1.77: Niedriges Wohlbefinden schlägt Elan-Orden vor (Mischung, neue Bewegungen, Ausdauer) statt Orden „für Erholung“
   const suggestions = goal === "wellbeing"
-    ? FOCI.filter((f) => f.goals.primary !== "test" && f.session_min >= 35 && f.week_4.length).sort((a, b) => elanScore(b) - elanScore(a)).slice(0, 3)
+    ? FOCI.filter((f) => !f.manual && f.goals.primary !== "test" && f.session_min >= 35 && f.week_4.length).sort((a, b) => elanScore(b) - elanScore(a)).slice(0, 3)
     : goal
-    ? FOCI.filter((f) => f.goals.primary !== "test")
+    ? FOCI.filter((f) => !f.manual && f.goals.primary !== "test")
         .map((f) => ({ f, pts: (f.goals.primary === goal ? 2 : 0) + (f.goals.secondary.includes(goal) ? 1 : 0) }))
         .filter((x) => x.pts > 0)
         .sort((a, b) => b.pts - a.pts)

@@ -2,6 +2,16 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.5.0] (2026-12-23)
+
+### Neu
+- **Freelancer:** ein Orden um deine festen Termine herum. Du trägst Personal Training, Reha oder eigene Einheiten mit Übungen, Sätzen und Wiederholungen ein, dazu Sporttermine wie Fußball oder Schwimmen. Die App ändert daran nichts.
+- **Freie Tage aus den Übungspools:** erst, was der Woche fehlt, dann deine ein oder zwei Ziele. Was ein fester Termin stark belastet, kommt am Tag davor und danach möglichst nicht dran.
+- **Körperkarte:** Muskeln vorn und hinten antippen, einmal stark, zweimal etwas. Für Sporttermine und eigene Übungen.
+- **Eigene Übungen:** Was nicht im Katalog steht, legst du mit Gerät und Muskeln an. Es zählt in Volumen und Verlauf mit.
+
+Wählbar unter Jahr › Phase › Orden. Die Jahresplanung schlägt den Freelancer nicht von selbst vor.
+
 ## [2.4.1] (2026-12-23)
 
 ### Neu

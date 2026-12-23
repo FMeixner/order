@@ -50,7 +50,7 @@ export function suggestSequence(plan: PlanBlock[], today: string, aim: Aim, defi
     for (const bm of beams) {
       const lastReal = [...bm.seq].reverse().find((x) => x !== TEST_BLOCK);
       const prev = lastReal ? FOCUS_BY_ID[lastReal] ?? null : null;
-      let options = locked ? [FOCUS_BY_ID[b.focusId]] : FOCI.filter((f) => fitScore(f, b.load).score >= 0);
+      let options = locked ? [FOCUS_BY_ID[b.focusId]] : FOCI.filter((f) => !f.manual && fitScore(f, b.load).score >= 0);
       if (!locked && b.meso) options = options.filter((f) => mesoPartFit(f) || f.id === b.focusId);
       // Akzent-Modus: Jeder Teil des Mesozyklus trägt die Ziel-Domäne als Hauptziel (Fallback: alle, wenn keiner passt)
       if (!locked && b.meso && b.accent) {
@@ -130,7 +130,7 @@ export function rankFor(plan: PlanBlock[], id: string, aim: Aim, deficits: Defic
   const before = sorted.filter((x) => x.start < b.start && !isTestBlock(x));
   const prev = before.length ? FOCUS_BY_ID[before[before.length - 1].focusId] ?? null : null;
   const used = sorted.filter((x) => x.id !== id && !isTestBlock(x)).map((x) => x.focusId);
-  return FOCI.filter((f) => fitScore(f, b.load).score >= 0 || f.id === b.focusId)
+  return FOCI.filter((f) => (!f.manual && fitScore(f, b.load).score >= 0) || f.id === b.focusId)
     .map((f) => {
       const st = stepScore(f, b, prev, used);
       const reasons = [...st.reasons];

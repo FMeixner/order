@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "freelancer",
+  "name": "Freelancer",
+  "tagline": "Deine festen Termine, der Rest passt sich an.",
+  "description": "Für alle, die schon etwas Festes in der Woche haben: Personal Training, Reha, Vereinssport oder eigene Einheiten. Du trägst sie ein, die App ändert daran nichts. Die freien Tage baut sie aus den Übungspools: erst, was der Woche fehlt, dann deine ein oder zwei Ziele. Was ein fester Termin stark belastet, bekommt am Tag davor und danach weniger. Ohne feste Einheiten ist es ein schlichter Ganzkörperplan.",
+  "goals": {"primary": "hypertrophy", "secondary": ["strength"]},
+  "nutrition": "any",
+  "load_fit": "high",
+  "level": "beginner–advanced",
+  "session_min": 55,
+  "weeks": {"min": 4, "max": 12},
+  "travel": true,
+  "manual": true,
+  "modules": ["correctives"],
+  "successors": ["knight", "troubadour", "outrider"],
+  "sources": ["Spiering et al. (2021)"],
+  "week_4": ["tag_a", "tag_b", "tag_c", "tag_d"],
+  "week_3": ["tag_a", "tag_b", "tag_c"],
+  "roles": {
+    "tag_a": {"name": "Ganzkörper A", "location": "gym", "minutes": 45, "warmup": ["auto"], "cooldown": ["cd_general"], "blocks": [
+      {"type": "single", "slot": {"id": "fl-press_flat", "pool": "press_flat", "name": "DB Bench Press", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-squat", "pool": "squat", "name": "BB Back Squat", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-row", "pool": "row", "name": "DB Row (Chest-Supported)", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-leg_curl", "pool": "leg_curl", "name": "Leg Curl (Seated)", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-abs", "pool": "abs", "name": "Cable Crunch", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-calves", "pool": "calves", "name": "Calf Raise (Standing)", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}}
+    ]},
+    "tag_b": {"name": "Ganzkörper B", "location": "gym", "minutes": 45, "warmup": ["auto"], "cooldown": ["cd_general"], "blocks": [
+      {"type": "single", "slot": {"id": "fl-hinge", "pool": "hinge", "name": "BB Romanian Deadlift", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-press_vertical", "pool": "press_vertical", "name": "DB Shoulder Press (Seated)", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-pull_vertical", "pool": "pull_vertical", "name": "Pull-Up", "sets": 3, "reps": "6-10", "prog": "reps", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-fly", "pool": "fly", "name": "DB Fly", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-biceps", "pool": "biceps", "name": "DB Biceps Curl (Incline)", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-triceps", "pool": "triceps", "name": "DB Overhead Triceps Extension", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}}
+    ]},
+    "tag_c": {"name": "Ganzkörper C", "location": "gym", "minutes": 45, "warmup": ["auto"], "cooldown": ["cd_general"], "blocks": [
+      {"type": "single", "slot": {"id": "fl-single_leg", "pool": "single_leg", "name": "DB Bulgarian Split Squat", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-press_flat-2", "pool": "press_flat", "name": "Push-Up (Deficit)", "sets": 3, "reps": "6-10", "prog": "reps", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-row-2", "pool": "row", "name": "Cable Row (Seated)", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-anti_rotation", "pool": "anti_rotation", "name": "Cable Pallof Press", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-leg_curl-2", "pool": "leg_curl", "name": "Leg Curl (Lying)", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-calves-2", "pool": "calves", "name": "DB Calf Raise (Deficit)", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}}
+    ]},
+    "tag_d": {"name": "Ganzkörper D", "location": "gym", "minutes": 45, "warmup": ["auto"], "cooldown": ["cd_general"], "blocks": [
+      {"type": "single", "slot": {"id": "fl-squat-2", "pool": "squat", "name": "BB Front Squat", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-press_flat-3", "pool": "press_flat", "name": "BB Bench Press", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-hinge-2", "pool": "hinge", "name": "DB Romanian Deadlift", "sets": 3, "reps": "6-10", "prog": "double", "rest": 105, "core": true}},
+      {"type": "single", "slot": {"id": "fl-abs-2", "pool": "abs", "name": "Hanging Leg Raise", "sets": 3, "reps": "10-15", "prog": "reps", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-lateral_raise", "pool": "lateral_raise", "name": "Cable Lateral Raise", "sets": 3, "reps": "10-15", "prog": "double", "rest": 60}},
+      {"type": "single", "slot": {"id": "fl-calves-3", "pool": "calves", "name": "Single-Leg Calf Raise", "sets": 3, "reps": "10-15", "prog": "reps", "rest": 60}}
+    ]}
+  },
+  "class": {"primary": "muskel", "secondary": "kraft"}
+}

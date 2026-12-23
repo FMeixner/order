@@ -83,7 +83,7 @@ export function openBlocks(plan: PlanBlock[], today: string, end: string): PlanB
 
 /** Wählbare Orden: alle mit eigenem Profil (kein Harlequin) */
 export function candidateOrders(): Focus[] {
-  return FOCI.filter((f) => !f.medley?.length && sum(orderProfile(f)) > 0);
+  return FOCI.filter((f) => !f.manual && !f.medley?.length && sum(orderProfile(f)) > 0);
 }
 
 /** Bis zu drei Ordensfolgen, deren Netz der Wunschform am nächsten kommt (Strahlsuche über die offenen Phasen).

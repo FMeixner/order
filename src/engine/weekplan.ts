@@ -154,7 +154,7 @@ export function mergeRoles(f: Focus, dropped: string[], kept: string[], opt: { c
 const cache = new WeakMap<Focus, Focus>();
 /** Orden in der Form für n Trainingstage (Cache je Datenstand: eingefrorene Phasen haben eigene Objekte) */
 export function shapeFocus(f: Focus, nDays: number): Focus {
-  if (nDays !== 3) return f;
+  if (nDays !== 3 || f.byDays) return f;
   if (!cache.has(f)) cache.set(f, compress(f));
   return cache.get(f)!;
 }
@@ -179,7 +179,7 @@ function quietMoves(state: AppState, b: PlanBlock, week: number, f: Focus, days:
     const beasts = roles[q.role].blocks.filter((x): x is Extract<Block, { type: "beast" }> => loud(x));
     roles[q.role] = { ...roles[q.role], blocks: roles[q.role].blocks.filter((x) => !loud(x)) };
     for (const beast of beasts) {
-      const cands = mods.filter((d) => d.role !== q.role && (fixed || d.i > q.i) && !d.m.quiet && !d.m.tight && !shortened.has(d.role) && !done.has(d.role) && roles[d.role])
+      const cands = mods.filter((d) => d.role !== q.role && (fixed || d.i > q.i) && !d.m.quiet && !d.m.tight && !shortened.has(d.role) && !done.has(d.role) && roles[d.role] && !roles[d.role].own)
         .sort((x, y) => Number(roles[x.role].blocks.some((z) => z.type === "beast")) - Number(roles[y.role].blocks.some((z) => z.type === "beast"))
           || (limit(y.role) - planMinutes(roles[y.role])) - (limit(x.role) - planMinutes(roles[x.role])));
       // Erst in voller Länge, sonst Klasse für Klasse kürzer (bis zur Plage)
@@ -313,7 +313,8 @@ function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: nu
   const dayOf = Object.fromEntries(days.map((d) => [d.role, WEEKDAYS.indexOf(d.day)]));
   const skipped = new Set(skips.map((d) => d.role));
   for (const d of skips) {
-    if (re(d.day)) {
+    // Eine feste Einheit (2.5) entfällt ganz: Ihre Übungen wandern nirgendwohin
+    if (re(d.day) || f.roles[d.role].own) {
       const r = f.roles[d.role];
       const dropped = r.blocks.flatMap((x) => (x.type === "beast" ? ["Bestie"] : slotsOf(x).map((s) => s.name)));
       f = { ...f, roles: { ...f.roles, [d.role]: { ...r, blocks: [], skipped: { moved: [], dropped, unresolved: [] } } } };
@@ -321,7 +322,7 @@ function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: nu
     }
     // „Diese Woche nur drei Tage“ (1.72): wie die feste Drei-Tage-Form einarbeiten, auf alle offenen Tage der Woche
     if (d.mods.three) {
-      const kept = days.filter((x) => x.role !== d.role && !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !re(x.day)).map((x) => x.role);
+      const kept = days.filter((x) => x.role !== d.role && !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !f.roles[x.role].own && !re(x.day)).map((x) => x.role);
       const r = f.roles[d.role];
       const before = new Set(kept.flatMap((k) => f.roles[k].blocks.flatMap((x) => (x.type === "beast" ? ["Bestie"] : x.type === "module" ? [`${x.module}:${x.variant}`] : slotsOf(x).map((s) => s.name)))));
       const roles = kept.length ? mergeRoles(f, [d.role], kept, { cap: 60, extra: 15, label: "Diese Woche drei Tage" }) : f.roles;
@@ -335,7 +336,7 @@ function applySkips(state: AppState, b: PlanBlock, week: number, f: Focus, n: nu
       continue;
     }
     // Freiwillige Tage (etwa Slayer am Samstag) übernehmen nichts: Sie können selbst ausfallen (1.51.5)
-    const targets = days.slice(d.i + 1).filter((x) => !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !re(x.day)).map((x) => ({ role: x.role, day: WEEKDAYS.indexOf(x.day) }));
+    const targets = days.slice(d.i + 1).filter((x) => !skipped.has(x.role) && !done.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional && !f.roles[x.role].own && !re(x.day)).map((x) => ({ role: x.role, day: WEEKDAYS.indexOf(x.day) }));
     const weekCount = days.filter((x) => !skipped.has(x.role) && f.roles[x.role] && !f.roles[x.role].optional).length;
     f = skipDay(f, state.user, { role: d.role, weekRoles, targets, dayOf, grow: d.mods.grow, weekCount, ab: isAWeek(week) ? "A" : "B", shorted });
   }
@@ -589,7 +590,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const weekRoles = defaultRoles(shaped, n);
     const days = dayRoleMap(state, b, shaped, week);
     const shorts = days.map((d, i) => ({ ...d, i, mods: dayMods(state, b, week, d.role, d.day) }))
-      .filter((d) => d.mods.short && !d.mods.gentle && shaped.roles[d.role])
+      .filter((d) => d.mods.short && !d.mods.gentle && shaped.roles[d.role] && !shaped.roles[d.role].own)
       .map((d) => ({ ...d, planned: remembered(state, b, d.role, d.day).short && state.dayAdj?.[`${b.id}:${week}:${d.role}`]?.short === undefined }))
       .sort((x, y) => Number(y.planned) - Number(x.planned) || x.i - y.i);
     const shortened = shortRoles;
@@ -597,7 +598,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const deload = isDeloaded(state, b, week);
     if (deload) shaped = deloadShape(shaped);
     for (const d of shorts) {
-      const targets = (d.planned ? weekRoles : days.slice(d.i + 1).map((x) => x.role)).filter((r) => !shortened.has(r) && r !== d.role);
+      const targets = (d.planned ? weekRoles : days.slice(d.i + 1).map((x) => x.role)).filter((r) => !shortened.has(r) && r !== d.role && !shaped.roles[r]?.own);
       shaped = deload ? shortDeload(shaped, d.role) : shortDay(shaped, d.role, state.user, weekRoles, targets).focus;
       shortened.add(d.role);
     }
@@ -612,9 +613,9 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const over = twoWeek ? [] : weekOverflow(state, b, shaped, week);
   if (over.length) {
     const doneRoles = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
-    const open = dayRoleMap(state, b, shaped, week).map((d) => d.role).filter((r) => !doneRoles.has(r) && shaped.roles[r] && !shaped.roles[r].skipped);
+    const open = dayRoleMap(state, b, shaped, week).map((d) => d.role).filter((r) => !doneRoles.has(r) && shaped.roles[r] && !shaped.roles[r].skipped && !shaped.roles[r].own);
     if (open.length) {
-      const merged = mergeRoles(shaped, over, open, { cap: 60, extra: 15, label: "Nachgeholt" });
+      const merged = mergeRoles(shaped, over.filter((r) => !shaped.roles[r].own), open, { cap: 60, extra: 15, label: "Nachgeholt" });
       const note = "Ein Tag wurde nachgeholt: was in dieser Woche keinen Tag mehr hat, ist auf die übrigen Tage verdichtet.";
       for (const r of over) merged[r] = { ...merged[r], blocks: [], skipped: { moved: [], dropped: [], unresolved: [], note } };
       shaped = { ...shaped, roles: merged };
@@ -629,7 +630,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const denseDays = (x: Focus): DenseDay[] => dayRoleMap(state, b, x, week).flatMap((d) => {
     const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
     const m = dayMods(state, b, week, d.role, d.day);
-    return p0 ? [{ role: d.role, day: d.day, profile: withDay(p0, m), fixed: ranOld.has(d.role) || m.short || m.quiet || m.gentle || m.skip || inReentry(state, dayDate(b, week, d.day)) }] : [];
+    return p0 ? [{ role: d.role, day: d.day, profile: withDay(p0, m), fixed: !!x.roles[d.role]?.own || ranOld.has(d.role) || m.short || m.quiet || m.gentle || m.skip || inReentry(state, dayDate(b, week, d.day)) }] : [];
   });
   const evenWeek = !isDeloaded(state, b, week) && !(week === 1 && b.start !== mondayOf(b.start));
   // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
@@ -644,7 +645,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
       const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
-      return { role: d.role, date: dayDate(b, week, d.day), profile: p0 && withDay(p0, m), eligible: !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
+      return { role: d.role, date: dayDate(b, week, d.day), profile: p0 && withDay(p0, m), eligible: !shaped.roles[d.role]?.own && !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
     });
     const sockel = (x: Focus, target?: string): Focus => {
       let y = cardioKeepShape(x, keepDays, target);
@@ -689,7 +690,11 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const packed = condenseShape(state, b, out, denseDays(out), week, { even: evenWeek && !twoWeek });
   const dense = { ...packed, roles: Object.fromEntries(Object.entries(packed.roles).map(([rk, r]) => [rk, { ...r, even: WEEK_RULES }])) };
   const edited = applyPairEdits(applyDrillEdits(dense, state.drillEdits), state.pairEdits);
-  const windowed = equalSets(expandKenseiManualWindows(state, b, week, edited));
+  const windowed0 = equalSets(expandKenseiManualWindows(state, b, week, edited));
+  // Feste Einheiten des Freelancers (2.5) stehen so da, wie sie eingetragen sind; nur eigene Änderungen gelten
+  const ownKeys = Object.keys(raw.roles).filter((rk) => raw.roles[rk].own && !windowed0.roles[rk]?.skipped);
+  const ownRoles = ownKeys.length ? applyPairEdits(applyDrillEdits({ ...raw, roles: Object.fromEntries(ownKeys.map((rk) => [rk, { ...raw.roles[rk], even: WEEK_RULES }])) }, state.drillEdits), state.pairEdits).roles : null;
+  const windowed = ownRoles ? { ...windowed0, roles: { ...windowed0.roles, ...ownRoles } } : windowed0;
   // Abgeschlossene Einheiten zeigen ihre Fassung vom Abschließen (1.51.12). Vorher fiel etwa der Ausgleich für
   // ausgefallene Tage nach dem Abschließen wieder heraus (erledigte Tage nehmen nichts mehr auf), und Langschwert
   // und Bestie, die ihm Platz gemacht hatten, standen plötzlich offen da.
