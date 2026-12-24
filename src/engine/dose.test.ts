@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI, FOCUS_BY_ID } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import type { AppState, Beast, PlanBlock } from "../types";
 import { collectItems } from "../ui/session/items";
@@ -96,7 +96,7 @@ describe("Welle und Trajektorie", () => {
   });
   it("Testwoche: keine Dosis; jede Woche jedes Ordens hat ein erreichbares Ziel", () => {
     expect(doseAt(state("knight"), { id: "t", focusId: "test", label: "", start: "2026-12-21", end: "2026-12-27", load: "medium", travel: false }, 1)).toBeNull();
-    for (const fid of Object.keys(FOCUS_BY_ID)) {
+    for (const fid of FOCI.map((f) => f.id)) {
       const st = state(fid, 10);
       for (let w = 1; w <= 10; w++) {
         const d = doseAt(st, st.plan[0], w);

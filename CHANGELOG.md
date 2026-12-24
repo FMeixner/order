@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.7.0] (2026-12-24)
+
+### Geändert
+- **Zehn Orden wählbar, sechzehn auf Halde:** Wählbar sind Kensei, Smith, Olympian, Dancer, Outrider, King, Skirmisher, Acrobat, Gladiator und Freelancer. Die übrigen stehen im Almanach unter „Auf Halde“ und kommen nach und nach zurück. Die Jahresplanung schlägt sie nicht mehr vor.
+- Phasen, die schon mit einem Orden auf Halde geplant sind, laufen weiter. Dein Verlauf bleibt vollständig.
+
+### Behoben
+- Die Empfehlung an einer Phase stellt Orden, die nicht zum Fokus passen, jetzt immer nach hinten, wie die Jahresplanung.
+
 ## [2.6.0] (2026-12-23)
 
 ### Neu

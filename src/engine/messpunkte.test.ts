@@ -3,7 +3,7 @@ import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import { messDue, messFor, MESSPUNKTE, vo2FromRow2k } from "./messpunkte";
 import { isTestWeek, NO_TESTWEEKS_FROM } from "./plan";
 import { dropFutureTests } from "./stack";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI, FOCUS_BY_ID } from "../data";
 
 const gym = EQUIPMENT_PRESETS[0].make();
 const def = (id: string) => MESSPUNKTE.find((d) => d.id === id)!;
@@ -58,7 +58,7 @@ describe("Keine Testwochen mehr (1.53)", () => {
 describe("Fünfter Tag ohne Grundlage-Schalter (1.64)", async () => {
   const { defaultRoles } = await import("./plan");
   it("kein Grundlage-Tag mehr; jeder Orden hat seinen eigenen fünften Tag", () => {
-    for (const f of Object.values(FOCUS_BY_ID)) expect(f.roles.zone2).toBeUndefined();
+    for (const f of FOCI) expect(f.roles.zone2).toBeUndefined();
     expect(defaultRoles(FOCUS_BY_ID.knight, 6)).not.toContain("zone2");
     expect(defaultRoles(FOCUS_BY_ID.king, 5)).toContain("bonus");
   });

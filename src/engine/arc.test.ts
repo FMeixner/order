@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./fullCatalog.testutil";
 import { FOCUS_BY_ID, KLAMMER_BY_ID } from "../data";
 import type { PlanBlock, Section } from "../types";
 import { compassOf } from "./compass";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./fullCatalog.testutil";
 import { FOCUS_BY_ID } from "../data";
 import type { Focus, PlanBlock } from "../types";
 import { blockWeeks, isTestBlock, isTestWeek } from "./plan";

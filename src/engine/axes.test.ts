@@ -38,7 +38,7 @@ describe("Achsenprofil aus dem Inhalt (1.53)", () => {
     }
   });
   it("Reinheits-Gate (1.56): Hybride sind bewusst geführt und nehmen nicht teil", () => {
-    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "alchemist", "conqueror", "gladiator", "monk", "outrider", "paladin", "troubadour"]);
+    expect(FOCI.filter((f) => f.hybrid).map((f) => f.id).sort()).toEqual(["acrobat", "gladiator", "outrider"]);
   });
   it("Achsen je Übung (1.68): Katalog schlägt Stichwort, Huntsman und Acrobat tragen Skill, Troubadour Kraft", () => {
     expect(orderProfile(FOCUS_BY_ID.huntsman).skill).toBeGreaterThanOrEqual(40);

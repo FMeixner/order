@@ -43,7 +43,7 @@ describe("Phase einfrieren", () => {
   });
   it("Medley: die Orden der Rotation werden mit eingefroren", () => {
     const s = state();
-    const h = Object.values(FOCUS_BY_ID).find((f) => f.medley?.length)!;
+    const h = FOCUS_BY_ID.harlequin;
     const p = freezePlan([{ ...s.plan[0], focusId: h.id }], "2026-10-07")!;
     for (const id of h.medley!) expect(p[0].frozen?.foci[id]).toBeTruthy();
   });

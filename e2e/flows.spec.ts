@@ -414,6 +414,8 @@ test("Skill-Karte Schwert in Kensei: Stufe und Ansage, Ja gibt beim Abschließen
   expect((await stored(page)).user.skills).toEqual(["schwert_hiebe"]);
   await page.getByRole("button", { name: /abschließen/i }).last().click();
   await expect.poll(async () => (await stored(page)).user.skills).toContain("schwert_ruf_1");
+  // Vor Freitag wird auf heute gebucht und der nächste offene Tag gezeigt: zurück zur erledigten Einheit
+  await page.locator(".day-btn").filter({ hasText: "✓" }).first().click();
   await expect(page.getByText("Skill · Schwert ★☆☆☆☆")).toBeVisible();
   await page.getByRole("button", { name: /Setup|Einstellungen/ }).first().click();
   await page.getByText("Können", { exact: true }).first().click();

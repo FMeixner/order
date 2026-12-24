@@ -27,11 +27,17 @@ const ORDER = ["knight", "paladin", "smith", "olympian", "scout", "pilgrim", "tr
 /* Grundlage-Tag (1.54) entfällt seit 1.64: Jeder Orden hat seinen eigenen fünften Tag, der sein Ziel vertieft.
    Gelaufen wird in den Lauf-Orden (Outrider, Troubadour, Pilgrim) mit der Laufbibliothek (runs.json). */
 
-export const FOCI: Focus[] = Object.values(fociModules).sort((a, b) => {
+/** Alle Orden, auch die auf Halde: für Verlauf und laufende Phasen (`FOCUS_BY_ID`) */
+const ALL: Focus[] = Object.values(fociModules).sort((a, b) => {
   const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.name.localeCompare(b.name);
 });
-export const FOCUS_BY_ID: Record<string, Focus> = Object.fromEntries(FOCI.map((f) => [f.id, f]));
+export const FOCUS_BY_ID: Record<string, Focus> = Object.fromEntries(ALL.map((f) => [f.id, f]));
+/** Wählbare Orden. Auf Halde (`shelf`, 2.7): nicht wählbar, nicht vorgeschlagen, nicht in den Prüfungen über alle Orden */
+export const FOCI: Focus[] = ALL.filter((f) => !f.shelf);
+export const SHELF: Focus[] = ALL.filter((f) => f.shelf);
+/** Wählbare Orden und der schon gesetzte, falls er auf Halde liegt */
+export const fociWith = (id?: string): Focus[] => { const f = id ? FOCUS_BY_ID[id] : undefined; return f?.shelf ? [f, ...FOCI] : FOCI; };
 
 export const EXERCISES = exercisesJson as Record<string, Exercise>;
 bindCatalog(EXERCISES);

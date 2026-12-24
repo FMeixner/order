@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRILL_LISTS, FOCUS_BY_ID } from "../data";
+import { FOCI, DRILL_LISTS, FOCUS_BY_ID } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import type { Role } from "../types";
 import { coolDrills, isHardEnd, roleDrills } from "./plan";
@@ -10,7 +10,7 @@ import { isStrength } from "./slots";
 describe("Warm-up und Cool-down (1.5)", () => {
   it("Warm-up-Listen enthalten keine Kraft- oder Aufbauübungen", () => {
     for (const gone of ["neck_complex", "core_prep", "db_er", "muscleup_tech"]) expect(DRILL_LISTS[gone]).toBeUndefined();
-    for (const f of Object.values(FOCUS_BY_ID)) for (const r of Object.values(f.roles)) for (const l of r.warmup ?? []) if (l !== "auto") expect(DRILL_LISTS[l], `${f.id}: ${l}`).toBeDefined();
+    for (const f of FOCI) for (const r of Object.values(f.roles)) for (const l of r.warmup ?? []) if (l !== "auto") expect(DRILL_LISTS[l], `${f.id}: ${l}`).toBeDefined();
   });
   it("Cool-down: große Dehnungen 45–60 s", () => {
     for (const l of ["cd_general", "cd_upper", "cd_lower"]) for (const d of DRILL_LISTS[l]) if (d.mode === "hold") expect(d.value).toBeGreaterThanOrEqual(45);
@@ -37,7 +37,7 @@ describe("Isolation zum Einstieg", () => {
     expect(bl[1].type === "single" && bl[1].slot.name).toBe("Smith Machine Shoulder Press");
   });
   it("höchstens zwei Isolationsübungen vor der ersten Grundübung", () => {
-    for (const f of Object.values(FOCUS_BY_ID)) for (const [k, r] of Object.entries(f.roles)) {
+    for (const f of FOCI) for (const [k, r] of Object.entries(f.roles)) {
       const singles = r.blocks.filter((b) => b.type === "single" || b.type === "superset" || b.type === "contrast");
       const firstCompound = singles.findIndex((b) => b.type !== "single" || (isStrength(b.slot) && !!halfOf(b.slot.name)));
       if (firstCompound > 0) expect(firstCompound, `${f.id}.${k}`).toBeLessThanOrEqual(2);

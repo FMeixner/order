@@ -4,6 +4,7 @@
   "name": "Scout",
   "tagline": "Schnell reagieren, Richtung wechseln.",
   "description": "Kurze, frische Einheiten mit voller Geschwindigkeit: Reaktion auf Ansage, Richtungswechsel, Sprints und Sprünge, die Klinge auf Zuruf, dazu ein Krafttag mit Hang Power Clean, Kniebeuge und Nordic Curls. Reaktion und Tempo leben von Qualität: volle Geschwindigkeit nur frisch, jeder Reiz zählt.",
+  "shelf": true,
   "goals": {"primary": "speed", "secondary": ["power", "strength"]},
   "class": {"primary": "athletik", "secondary": "kraft"},
   "nutrition": "maintenance",

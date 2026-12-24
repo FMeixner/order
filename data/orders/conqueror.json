@@ -4,6 +4,7 @@
   "name": "Conqueror", "name_w": "Conqueress",
   "tagline": "Unterwegs belastbar, stark zurück.",
   "description": "Für Reisezeiten: Belastbarkeit und Ausdauer werden besser, Kraft bleibt — mit Körpergewicht, Band und wenigen Langhantel-Übungen, wo es eine gibt. Eine Bestie kehrt regelmäßig als Zwischenwert wieder, damit du siehst, wo du stehst. Alles läuft an jedem Ort gleich.",
+  "shelf": true,
   "goals": {"primary": "conditioning", "secondary": ["strength", "endurance"]},
   "class": {"primary": "kondition", "secondary": "kraft"},
   "hybrid": true,

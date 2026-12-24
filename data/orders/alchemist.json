@@ -5,6 +5,7 @@
   "name_w": "Enchantress",
   "tagline": "Ruhiger Stand, weite Gelenke.",
   "description": "Bereitet Körper und Nerven auf den Auftritt vor: Kurzschwert und Atem, Balance, Haltungskraft für Schultern und Rumpf, ein Tag für Weite in Hüfte, Rücken und Schultern und ein ruhiger Zeptertanz mit dem Kurzschwert. Kraft bleibt erhalten, langsames Atmen beruhigt. Grundlage läuft über den Grundlage-Tag, Stimme über Anima.",
+  "shelf": true,
   "goals": {"primary": "mobility", "secondary": ["wellbeing"]},
   "class": {"primary": "beweglichkeit", "secondary": "muskel"},
   "hybrid": true,

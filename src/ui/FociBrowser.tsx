@@ -5,7 +5,7 @@ import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
 import { AxisBars, AxisLegend } from "./Axes";
 import { orderProfile } from "../engine/axes";
-import { CALLS, FLOWS, FOCI, FOCUS_BY_ID, KLAMMERN } from "../data";
+import { CALLS, FLOWS, FOCI, FOCUS_BY_ID, KLAMMERN, SHELF } from "../data";
 import { bindOf } from "../engine/klammer";
 import { primaryAxis } from "../engine/kcal";
 import { KlammerIcon, Sign } from "./Signs";
@@ -146,6 +146,18 @@ export function FociBrowser({ state }: { state: AppState }) {
           </div>
         </button>
       ))}
+      {SHELF.length > 0 && <Collapse title="Auf Halde" meta={`${SHELF.length} Orden`}>
+        <div className="stack">
+          <p className="muted small">Gerade nicht wählbar. Einheiten daraus bleiben im Verlauf.</p>
+          {SHELF.map((f) => (
+            <button key={f.id} className="focus-card solo" onClick={() => setOpen(f)}>
+              <OrderMark id={f.id} />
+              <div className="focus-name">{focusName(f.id)}</div>
+              <div className="focus-tag">{f.tagline}</div>
+            </button>
+          ))}
+        </div>
+      </Collapse>}
       {open && <Modal title={open.name} onClose={() => setOpen(null)} wide><FocusDetail f={open} profile={state.equipment[0]} days={trainingDays(state).length} skills={state.user.skills ? new Set(state.user.skills) : null} /></Modal>}
     </div>
   );

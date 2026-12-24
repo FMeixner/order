@@ -4,6 +4,7 @@
   "name": "Pugilist",
   "tagline": "Runden, die halten.",
   "description": "Kampfrunden: Technik und Beinarbeit, die unter Ermüdung halten. Schattenboxen und Klinge auf Ansage — die App ruft, du antwortest —, Schwertarbeit, wenn das Profil eins hat, und ein Krafttag mit Rotation und Rumpf. Nacken einmal pro Woche, gezielt.",
+  "shelf": true,
   "goals": {"primary": "skill", "secondary": ["conditioning"]},
   "class": {"primary": "skill", "secondary": "kondition"},
   "nutrition": "maintenance",

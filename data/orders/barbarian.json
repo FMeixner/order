@@ -4,6 +4,7 @@
   "name": "Barbarian", "name_w": "Barbarian",
   "tagline": "Masse, wo immer du bist.",
   "description": "Muskelaufbau ohne Studio: Kurzhanteln, Bänder, Klimmzugstange und der eigene Körper, zu Hause, im Hotel, unterwegs. Klarer Fokus auf Muskelaufbau, mit Übungen in tiefer Dehnung und nah am Muskelversagen, weil die Lasten leichter sind als im Studio. Jede Einheit beginnt mit einer Isolation für den Muskel, den die erste Grundübung trifft. Bestien tragen mit.",
+  "shelf": true,
   "goals": {"primary": "hypertrophy", "secondary": ["strength"]},
   "focus_muscles": ["Rücken", "Quadrizeps", "Beinbeuger", "Gesäß"],
   "class": {"primary": "muskel", "secondary": "kraft"},

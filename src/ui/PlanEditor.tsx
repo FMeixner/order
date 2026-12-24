@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OrderMark } from "./OrderIcon";
-import { FOCI, FOCUS_BY_ID } from "../data";
+import { fociWith, FOCUS_BY_ID } from "../data";
 import type { DeficitWeights } from "../engine/sequence";
 import { timeBias } from "../engine/sequence";
 import { KCAL_LABEL } from "../engine/kcal";
@@ -68,7 +68,7 @@ export function FocusPicker({ load, value, onPick, profile, days, restrict, klam
   const [detail, setDetail] = useState<Focus | null>(null);
   const [group, setGroup] = useState(0);
   const goals = GOAL_GROUPS[group].goals;
-  const ranked = [...FOCI]
+  const ranked = [...fociWith(value)]
     .map((f) => ({ f, ...fitScore(f, load) }))
     .filter(({ f }) => (!goals.length || goals.includes(f.goals.primary) || f.id === value) && (!restrict || restrict.includes(f.id) || f.id === value))
     .sort((a, b) => (b.score >= 0 ? 1 : 0) - (a.score >= 0 ? 1 : 0));

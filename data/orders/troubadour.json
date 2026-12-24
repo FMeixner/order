@@ -4,6 +4,7 @@
   "name": "Troubadour", "name_w": "Trobairitz",
   "tagline": "Kraft und Laufen.",
   "description": "Kraft und Laufen zu gleichen Teilen, an getrennten Tagen — und beide werden besser. Zwei Krafttage, ein ruhiger Lauf aus der Laufbibliothek (gewürzte Grundlage, Blocklauf, Fahrtspiel, langer Lauf im Wechsel) und ein Intervalllauf (4 × 4 Minuten, 15/15, Berg). Die Sorge vor dem Interferenzeffekt ist für Muskelmasse und Maximalkraft weitgehend unbegründet. Die Krafttage sind schwer: wenige Wiederholungen, lange Pausen. Schwere Kraft neben dem Laufen verbessert die Laufökonomie (Rønnestad & Mujika, 2014).",
+  "shelf": true,
   "goals": {"primary": "strength", "secondary": ["endurance", "wellbeing"]},
   "class": {"primary": "kraft", "secondary": "ausdauer"},
   "hybrid": true,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./fullCatalog.testutil";
 import { FOCI, FOCUS_BY_ID } from "../data";
 import type { Kcal, PlanBlock } from "../types";
 import { burnOf, HIGH_BURN, carriesAccent, kcalCheck, KCAL_LABEL, primaryAxis, recKcalOf } from "./kcal";

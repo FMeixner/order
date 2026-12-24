@@ -14,7 +14,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run validate
-      - run: npm test
+      # Auf main laufen die Tests im Pages-Workflow und halten dort die Veröffentlichung auf (2.7: nicht mehr doppelt)
+      - if: github.event_name == 'pull_request'
+        run: npm test
       - run: npm run build
       # Playwright-eigenes Chromium zuerst: es passt garantiert zur gepinnten @playwright/test-Version.
       # System-Chrome updatet sich auf den Runnern von selbst und kann den Playwright-Treiber brechen

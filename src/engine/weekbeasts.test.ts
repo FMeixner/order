@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayMods, withDay } from "./dayadj";
-import { FOCUS_BY_ID, SKILLS } from "../data";
+import { FOCI, SKILLS } from "../data";
 import { EQUIPMENT_PRESETS, emptyState } from "../store";
 import type { AppState } from "../types";
 import { collectItems, isRunBlock } from "../ui/session/items";
@@ -26,7 +26,7 @@ describe("Bestien über alle Trainingstage", () => {
   const all = SKILLS.skills.map((x) => x.id);
   const user = (s: AppState) => [s.user, { ...s.user, skills: [], skillTraining: true }, { ...s.user, skills: [] },
     ...["muscle_up", "pistol", "pullup", "dragon_flag"].map((drop) => ({ ...s.user, skills: all.filter((x) => x !== drop) }))];
-  for (const fid of Object.keys(FOCUS_BY_ID)) it(`${fid}: keine Bestie der Vorwoche, auch ohne Laufen`, () => {
+  for (const fid of FOCI.map((f) => f.id)) it(`${fid}: keine Bestie der Vorwoche, auch ohne Laufen`, () => {
     const s = emptyState();
     for (const u of user(s)) for (const noRunAll of [false, true]) for (const sched of [{ Mo: "g", Di: "r", Do: "h", Fr: "g" }, { Mo: "g", Di: "g", Do: "g", Fr: "g" }] as const) {
       let st: AppState = {
@@ -77,7 +77,7 @@ describe("Zwei Bestien an einem Tag", () => {
 describe("Leise (früher schweißfreier Ort)", () => {
   it("nur leise Bestien, kein Laufen, keine Intervalle, Finisher bleibt Superset", () => {
     const s0 = emptyState();
-    for (const fid of Object.keys(FOCUS_BY_ID)) {
+    for (const fid of FOCI.map((f) => f.id)) {
       const st: AppState = {
         ...s0, equipment: [{ ...gym, id: "g" }], schedule: { Mo: "g", Di: "g", Do: "g", Fr: "g" },
         dayFlags: { Mo: { quiet: true }, Di: { quiet: true }, Do: { quiet: true }, Fr: { quiet: true } },

@@ -1,4 +1,4 @@
-import { SWAP_GROUPS } from "../data";
+import { FOCI, SWAP_GROUPS } from "../data";
 import { describe, expect, it } from "vitest";
 import { FOCUS_BY_ID } from "../data";
 import { emptyState } from "../store";
@@ -18,7 +18,7 @@ const leg = (r: Role) => r.blocks.flatMap(slotsOf).some((s) => isStrength(s) && 
 const DAYS = [0, 1, 3, 4];
 
 describe("Woche verdichten (Fällt aus)", () => {
-  for (const f of Object.values(FOCUS_BY_ID)) {
+  for (const f of FOCI) {
     if (f.medley?.length) continue;
     const wr = defaultRoles(f, 4);
     const dayOf = Object.fromEntries(wr.map((k, i) => [k, DAYS[i]]));
@@ -70,7 +70,7 @@ describe("Woche verdichten (Fällt aus)", () => {
 
   it("Ohne Erlaubnis bleibt mehr offen als mit +15 Minuten (Stichprobe über alle Orden)", () => {
     let a = 0, b = 0;
-    for (const f of Object.values(FOCUS_BY_ID)) {
+    for (const f of FOCI) {
       if (f.medley?.length) continue;
       const wr = defaultRoles(f, 4);
       const dayOf = Object.fromEntries(wr.map((k, i) => [k, DAYS[i]]));
@@ -99,7 +99,7 @@ describe("Woche verdichten (Fällt aus)", () => {
   });
 
   it("Jede Kürzung eines Ausgleichstags steht in den Details der Übung (1.78)", () => {
-    for (const f of Object.values(FOCUS_BY_ID)) {
+    for (const f of FOCI) {
       if (f.medley?.length) continue;
       const wr = defaultRoles(f, 4);
       const dayOf = Object.fromEntries(wr.map((k, i) => [k, DAYS[i]]));

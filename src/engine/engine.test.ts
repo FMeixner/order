@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEASTS, FOCI, FOCUS_BY_ID, SKILLS } from "../data";
+import { SHELF, fociWith, BEASTS, FOCI, FOCUS_BY_ID, SKILLS } from "../data";
 import { EQUIPMENT_PRESETS, emptyState, migrate } from "../store";
 import type { AppState } from "../types";
 import type { EquipmentProfile, SessionEntry, Slot } from "../types";
@@ -171,8 +171,10 @@ describe("Progression", () => {
 });
 
 describe("Orden und Plan", () => {
-  it("lädt alle 26 Orden", () => {
-    expect(FOCI.length).toBe(26);
+  it("zehn Orden sind wählbar, sechzehn liegen auf Halde (2.7)", () => {
+    expect(FOCI.map((f) => f.id).sort()).toEqual(["acrobat", "dancer", "freelancer", "gladiator", "kensei", "king", "olympian", "outrider", "skirmisher", "smith"]);
+    expect(SHELF.length).toBe(16);
+    expect(fociWith("slayer")[0].id).toBe("slayer");
   });
   it("jede Rolle ist mit jedem Standardprofil auflösbar", () => {
     for (const f of FOCI) for (const role of Object.values(f.roles)) for (const b of role.blocks) {
@@ -758,7 +760,7 @@ describe("Keine Bestie zweimal hintereinander", () => {
     const s = sample();
     const users = [s.user, { ...s.user, skills: [], skillTraining: true }, { ...s.user, skills: ["pullup", "dip"], skillTraining: true }];
     const bad: string[] = [];
-    for (const f of Object.values(FOCUS_BY_ID)) {
+    for (const f of FOCI) {
       const blocks = Object.values(f.roles).flatMap((r) => r.blocks).filter((x) => x.type === "beast") as Extract<import("../types").Block, { type: "beast" }>[];
       for (const b of blocks) for (const user of users) for (const prof of [{ ...gym, id: "g" }, { ...reise, id: "r" }]) {
         const st = { ...s, user };
@@ -803,7 +805,7 @@ describe("Zeitbudget der Bestie", () => {
     const { estimateRole, blockSeconds } = await import("./duration");
     const { rotationLetter, focusFor } = await import("./weekplan");
     const s = sample();
-    for (const f of Object.values(FOCUS_BY_ID)) for (const [rk, role] of Object.entries(f.roles)) for (const b of role.blocks) {
+    for (const f of FOCI) for (const [rk, role] of Object.entries(f.roles)) for (const b of role.blocks) {
       if (b.type !== "beast" || b.pool?.length) continue;
       const st = { ...s, plan: [{ id: "b1", focusId: f.id, label: "", start: "2026-09-28", end: "2026-12-20", load: "medium" as const, travel: false }] };
       for (const prof of st.equipment) for (const week of [1, 2]) {

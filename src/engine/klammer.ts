@@ -272,13 +272,15 @@ export function rankInKlammer(plan: PlanBlock[], id: string, pool?: string[], st
   return candidates(pool)
     .filter((f) => orderFits(f, b, weeks) || f.id === b.focusId)
     .map((f) => ({ f, bind: bindOf(f, k), score: orderScore(f, k, b, posOf(i, parts.length), prev, usedInK, usedBefore, steer, aims, gymDays, dev, elan) }))
-    .sort((x, y) => y.score - x.score);
+    // Wie beim Planen: Was das Ziel des Fokus nicht trägt (⦸), steht hinten (2.7; fällt erst bei kleiner Auswahl auf)
+    .sort((x, y) => Number(x.bind === "none") - Number(y.bind === "none") || y.score - x.score);
 }
 
 /** Orden im Jahr vor einem Datum (ohne Testwochen) — Grundlage für die Abwechslung übers Jahr */
 const yearBefore = (plan: PlanBlock[], at: string) => plan.filter((x) => !isTestBlock(x) && x.focusId && x.end < at && x.start >= addDays(at, -365)).map((x) => x.focusId);
 
-const candidates = (pool?: string[]) => (pool?.length ? FOCI.filter((f) => pool.includes(f.id)) : FOCI).filter((f) => f.id !== TEST_BLOCK && !f.manual);
+// Hausorden, die auf Halde liegen, zählen nicht; bleibt keiner übrig, gelten alle wählbaren
+const candidates = (pool?: string[]) => (FOCI.some((f) => pool?.includes(f.id)) ? FOCI.filter((f) => pool!.includes(f.id)) : FOCI).filter((f) => f.id !== TEST_BLOCK && !f.manual);
 
 /* ---------- Kalorien je Klammer ---------- */
 

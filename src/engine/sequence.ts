@@ -2,7 +2,7 @@
    Beam-Suche über alle Phasen. Punkte für: passt zur Alltagslast und Reise, Länge passt zum Orden,
    gute Nachfolge (successors), keine Wiederholung direkt hintereinander, und am Ende die Jahresbalance
    (allround) oder der Anteil eines gewählten Schwerpunkts. Vergangene und laufende Phasen bleiben. */
-import { FOCI,FOCUS_BY_ID } from "../data";
+import { fociWith, FOCI, FOCUS_BY_ID } from "../data";
 import type { Focus,PlanBlock } from "../types";
 import { AXES,balanceOf,focusVector,goalVector,type AxisId,type Balance } from "./balance";
 import { carriesAccent } from "./kcal";
@@ -130,7 +130,7 @@ export function rankFor(plan: PlanBlock[], id: string, aim: Aim, deficits: Defic
   const before = sorted.filter((x) => x.start < b.start && !isTestBlock(x));
   const prev = before.length ? FOCUS_BY_ID[before[before.length - 1].focusId] ?? null : null;
   const used = sorted.filter((x) => x.id !== id && !isTestBlock(x)).map((x) => x.focusId);
-  return FOCI.filter((f) => (!f.manual && fitScore(f, b.load).score >= 0) || f.id === b.focusId)
+  return fociWith(b.focusId).filter((f) => (!f.manual && fitScore(f, b.load).score >= 0) || f.id === b.focusId)
     .map((f) => {
       const st = stepScore(f, b, prev, used);
       const reasons = [...st.reasons];

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "./fullCatalog.testutil";
 import { FOCUS_BY_ID, KLAMMER_BY_ID } from "../data";
 import type { AppState, Load, PlanBlock, Section } from "../types";
 import { addDays, blockWeeks, isTestBlock } from "./plan";

@@ -1,3 +1,4 @@
+import "./fullCatalog.testutil";
 import { describe, expect, it } from "vitest";
 import { BEASTS, FOCUS_BY_ID } from "../data";
 import type { PlanBlock } from "../types";

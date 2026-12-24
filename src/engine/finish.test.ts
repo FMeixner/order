@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI, FOCUS_BY_ID } from "../data";
 import { EQUIPMENT_PRESETS } from "../store";
 import { deloadShape } from "./deload";
 import { resolveSlot } from "./resolve";
@@ -50,7 +50,7 @@ describe("Cluster-Sätze", () => {
 describe("Werkzeug in jedem Orden", () => {
   it("jeder Orden arbeitet mindestens einmal pro Woche mit dem Kurzschwert (Harlequin erbt, 1.75)", () => {
     const tool = new Set(["Klingen-Seitheben", "Schwert-Hebeln", "Klingen-Außenrotation"]);
-    for (const f of Object.values(FOCUS_BY_ID)) {
+    for (const f of FOCI) {
       if (f.medley?.length || f.manual) continue;
       const hit = f.week_4.some((k) => {
         const r = f.roles[k];

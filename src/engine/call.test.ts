@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CALLS, FOCI } from "../data";
+import { CALLS, FOCUS_BY_ID } from "../data";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { Block } from "../types";
 import { callLevel, callSeconds, callView, nextCue, nextGap } from "./call";
@@ -59,7 +59,7 @@ describe("Ansage-Drill", () => {
     for (let i = 0; i < 50; i++) { const g = nextGap(CALLS.schritte); expect(g).toBeGreaterThanOrEqual(1500); expect(g).toBeLessThanOrEqual(4000); }
   });
   it("in den Orden: Scout, Skirmisher, Pugilist (King seit 1.54 ohne, Stimme übt Anima)", () => {
-    const uses = (id: string) => FOCI.find((f) => f.id === id)!.roles && Object.values(FOCI.find((f) => f.id === id)!.roles).some((r) => r.blocks.some((b) => b.type === "module" && b.module === "call"));
+    const uses = (id: string) => FOCUS_BY_ID[id].roles && Object.values(FOCUS_BY_ID[id].roles).some((r) => r.blocks.some((b) => b.type === "module" && b.module === "call"));
     for (const id of ["scout", "skirmisher", "pugilist"]) expect(uses(id), id).toBe(true);
     expect(uses("king")).toBe(false);
   });

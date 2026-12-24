@@ -234,6 +234,8 @@ export interface Focus {
   sources?: string[];
   /** Nur von Hand wählbar, nie vorgeschlagen (2.5, Freelancer) */
   manual?: true;
+  /** Auf Halde (2.7): bleibt für Verlauf und schon gesetzte Phasen, ist aber nicht wählbar */
+  shelf?: true;
   /** Rollen je Zahl der Trainingstage (2.5, vom Freelancer erzeugt, nicht in Ordensdateien) */
   byDays?: Record<number, string[]>;
   week_4: string[];

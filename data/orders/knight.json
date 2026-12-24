@@ -5,6 +5,7 @@
   "name_w": "Dame",
   "tagline": "Vorderseite und Rückseite im Wechsel – Arme doppelt.",
   "description": "Muskelaufbau als Vorderseite und Rückseite im Wechsel: Montag Rückseite schwer, Dienstag Vorderseite kurz (der Tag, auf den man Lust hat), Donnerstag Vorderseite zuhause mit schweren Kurzhanteln, Freitag Rückseite mit Bestie. Jeder Muskel zweimal pro Woche, kein Muskel an zwei Tagen hintereinander. Der Bizeps bekommt an den Vorderseitentagen frische, direkte Arbeit und arbeitet beim Ziehen mit, der Trizeps umgekehrt. Jede Einheit beginnt mit einer Isolationsübung.",
+  "shelf": true,
   "goals": {
     "primary": "hypertrophy",
     "secondary": [

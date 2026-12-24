@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI, FOCUS_BY_ID } from "../data";
 import { dayKind, dayTips, orderTips, waterLiters } from "./nutrition";
 
 describe("Ernährungstipps (1.52)", () => {
@@ -25,7 +25,7 @@ describe("Ernährungstipps (1.52)", () => {
       expect(dayTips(k, m, 80, 60).lines.length).toBeLessThanOrEqual(9); // 8 + Sauna (1.76)
   });
   it("alle Orden und Modi haben Text", () => {
-    for (const f of Object.values(FOCUS_BY_ID)) for (const m of ["surplus", "maintenance", "deficit"] as const) expect(orderTips(f, m, 80).lines.length).toBeGreaterThan(3);
+    for (const f of FOCI) for (const m of ["surplus", "maintenance", "deficit"] as const) expect(orderTips(f, m, 80).lines.length).toBeGreaterThan(3);
   });
 });
 

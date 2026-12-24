@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI, FOCUS_BY_ID } from "../data";
 import { emptyState, EQUIPMENT_PRESETS } from "../store";
 import type { Block, Focus, Slot } from "../types";
 import { estimateRole } from "./duration";
@@ -14,7 +14,7 @@ const slotsOf = (b: Block): Slot[] => (b.type === "single" ? [b.slot] : b.type =
 const strengthBlocks = (bs: Block[], ab: "A" | "B") => bs.filter((b) => (b.type === "single" || b.type === "superset" || b.type === "contrast") && (!b.rotation || b.rotation === ab));
 
 describe("Kurztag", () => {
-  for (const f of Object.values(FOCUS_BY_ID)) {
+  for (const f of FOCI) {
     if (f.medley?.length) continue;
     for (const n of [3, 4, 5]) {
       const wr = defaultRoles(f, n);

@@ -4,6 +4,7 @@
   "name": "Mercenary", "name_w": "Mercenary",
   "tagline": "Kurzhanteln gibt es überall. Kraft auch.",
   "description": "Kraft mit dem, was überall steht: zum größten Teil Kurzhantel, gewürzt mit Körperkraft-Skills wie Archer Pull-Ups, Archer Push-Ups und Pistols, dazu explosive Snatches. Keine schwere Last vom Boden, darum auch in vollen Wochen gut verträglich.",
+  "shelf": true,
   "goals": {"primary": "hypertrophy", "secondary": ["strength", "skill"]},
   "focus_muscles": ["Gesäß", "Rücken"],
   "class": {"primary": "muskel", "secondary": "kraft"},

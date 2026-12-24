@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_BY_ID } from "../data";
+import { FOCI } from "../data";
 import { musclesOf } from "./volume";
 import { isStrength } from "./slots";
 import { shapeFocus } from "./weekplan";
@@ -12,7 +12,7 @@ import type { Block, Slot } from "../types";
 const slotsOf = (b: Block): Slot[] => (b.type === "single" ? [b.slot] : b.type === "superset" ? b.slots : b.type === "contrast" ? [b.heavy, b.explosive] : []);
 const BIG = ["Brust", "Rücken", "Schultern", "Quadrizeps", "Gesäß", "Beinbeuger"], ARM = ["Bizeps", "Trizeps"];
 describe("Erhaltungsdosis in jedem Orden", () => {
-  for (const f0 of Object.values(FOCUS_BY_ID)) {
+  for (const f0 of FOCI) {
     if (f0.medley?.length) continue;
     for (const n of [4, 3]) it(`${f0.id} (${n} Tage)`, () => {
       const f = shapeFocus(f0, n); const v: Record<string, number> = {};

@@ -40,7 +40,7 @@ describe("Lernweg (2.3)", () => {
 });
 
 describe("Fokusmuskeln (2.3)", () => {
-  for (const f of FOCI.filter((x) => x.focus_muscles)) it(`${f.id}: Fokus im Plan ab 12 Sätzen, der Rest ohne eigenes Aufbauziel`, () => {
+  for (const f of Object.values(FOCUS_BY_ID).filter((x) => x.focus_muscles)) it(`${f.id}: Fokus im Plan ab 12 Sätzen, der Rest ohne eigenes Aufbauziel`, () => {
     const s = st(f.id), have: Record<string, number> = {};
     for (const r of plannedRoles(s, b(f.id), 2)) for (const [m, v] of Object.entries(r.sets)) have[m] = (have[m] ?? 0) + v;
     for (const m of f.focus_muscles!) expect(have[m], m).toBeGreaterThanOrEqual(["Bizeps", "Trizeps"].includes(m) ? 8 : 12); // Arme 8 bis 10 (2.6)

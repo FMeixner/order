@@ -4,6 +4,7 @@
   "name": "Paladin", "name_w": "Aegis",
   "tagline": "Sehnen stählen, Gelenke wappnen.",
   "description": "Belastbarkeit für die Strukturen, die Schwert und Schreibtisch gemeinsam fordern: Sehnen, Knie, Hüfte, Schulter, Ellbogen, Nacken und Handgelenke. Langsame Wirbelsäulenarbeit, isometrische Halte, und das Messer trainiert die Handgelenke mit. Fortschritt misst sich an Haltedauer und belastbaren Positionen.",
+  "shelf": true,
   "goals": {"primary": "mobility", "secondary": ["strength", "conditioning"]},
   "class": {"primary": "beweglichkeit", "secondary": "muskel"},
   "hybrid": true,
