@@ -89,6 +89,8 @@ export function refreeze(b: PlanBlock, today: string, state?: Pick<AppState, "se
 let female = false;
 export const setOrderNames = (u: Pick<UserProfile, "sex" | "orderNames">) => { female = u.sex === "w" && (u.orderNames ?? "auto") === "auto"; };
 export const focusName = (id: string) => (id === TEST_BLOCK ? "Testwoche" : (female && FOCUS_BY_ID[id]?.name_w) || FOCUS_BY_ID[id]?.name || "Orden fehlt");
+/** Name einer Phase: der fremde Plan, wenn einer läuft (2.8), sonst der Orden */
+export const blockName = (b: Pick<PlanBlock, "focusId" | "own">): string => (b.focusId === FREELANCER && b.own?.external?.name) || focusName(b.focusId);
 /** Folgt direkt eine eigene Testwoche? Dann entfällt die Testwoche im Orden, die letzte Woche spitzt zu (taperShape). */
 export function followedByTest(plan: PlanBlock[], b: PlanBlock): boolean {
   return plan.some((x) => isTestBlock(x) && x.start === addDays(b.end, 1));
@@ -196,6 +198,8 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   // als volle Woche 1, der Orden endet wie geplant (symmetrisch zum Ende bei früherem Abschluss).
   const wk = addDays(mondayOf(b.start), (week - 1) * 7);
   const live = base.filter((x) => { const d = addDays(wk, WEEKDAYS.indexOf(x.day)); return d >= b.start && d <= b.end; });
+  // Fremder Plan (2.8): Jede Einheit bleibt an ihrem Tag offen, auch wenn man sie erst später abhakt; nichts rückt oder verdichtet sich
+  if (b.own?.external) return live;
   // Angebrochene Woche: Erledigtes bleibt an seinem Tag, der Rest folgt in geplanter Reihenfolge auf die freien Tage.
   // So landet ein spontaner fünfter Tag am Sonntag nach den vier erledigten, nicht in der Wochenmitte.
   // Erledigtes hat Vorrang auf seinem Tag (1.88), auch wenn seine Rolle in der heutigen Form nicht mehr vorkommt
@@ -231,7 +235,7 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
 /** Einheiten der Woche ohne Tag (1.90): nach einem nachgeholten Tag passen die offenen Einheiten nicht mehr in die
     verbleibenden Tage. Sie werden nach den Regeln der Drei-Tage-Woche auf die offenen Tage verdichtet. */
 export function weekOverflow(state: AppState, b: PlanBlock, focus: Focus, week: number): string[] {
-  if (weekFrozen(state, b, week)) return [];
+  if (b.own?.external || weekFrozen(state, b, week)) return [];
   const planned = rolesFor(state, b, focus);
   const placed = new Set(dayRoleMap(state, b, focus, week).map((d) => d.role));
   const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));

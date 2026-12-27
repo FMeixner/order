@@ -1,16 +1,18 @@
 import { allRuns, isHunt } from "../engine/runs";
 import { useState } from "react";
 import { FOCUS_BY_ID, TESTWEEK } from "../data";
-import { beastById, fmtDate } from "../engine/plan";
+import { beastById, fmtDate, blockName } from "../engine/plan";
 import type { AppState, Session } from "../types";
 import { FEEDBACK_LABEL } from "../types";
 import { Collapse, kg } from "./common";
 import { fmt } from "./Timer";
 import { RavenChronicle, ravenOn } from "./Raven";
 
+/** Name der Einheit: Eigene und fremde Einheiten stehen nur in der abgeschlossenen Fassung */
+const roleOf = (s: Session) => s.plan?.name ?? FOCUS_BY_ID[s.focusId]?.roles[s.role]?.name ?? s.role;
+const orderOf = (s: Session, state: AppState) => { const b = s.plan?.own?.external ? state.plan.find((x) => x.id === s.blockId) : undefined; return b ? blockName(b) : s.plan?.own?.external ? "Fremder Plan" : FOCUS_BY_ID[s.focusId]?.name; };
 function sessionText(s: Session, state: AppState): string {
-  const f = FOCUS_BY_ID[s.focusId];
-  const lines = [isHunt(s) ? `## ${fmtDate(s.date)} · Freie Jagd` : `## ${fmtDate(s.date)} · ${f?.name ?? s.focusId} · ${f?.roles[s.role]?.name ?? s.role} (Woche ${s.week})`];
+  const lines = [isHunt(s) ? `## ${fmtDate(s.date)} · Freie Jagd` : `## ${fmtDate(s.date)} · ${orderOf(s, state) ?? s.focusId} · ${roleOf(s)} (Woche ${s.week})`];
   for (const e of Object.values(s.entries)) {
     const done = e.sets.filter((x) => x.done);
     if (!done.length) continue;
@@ -40,10 +42,9 @@ export function LogView({ state, today }: { state: AppState; today: string }) {
       {done.length === 0 && <div className="card muted">Noch nichts abgeschlossen.</div>}
       {ravenOn(state) && <RavenChronicle state={state} today={today} />}
       {done.slice(0, 60).map((s) => {
-        const f = FOCUS_BY_ID[s.focusId];
         const entries = Object.values(s.entries).filter((e) => e.sets.some((x) => x.done));
         return (
-          <Collapse key={s.id} title={`${fmtDate(s.date)} · ${isHunt(s) ? "Freie Jagd" : f?.roles[s.role]?.name ?? s.role}`} meta={isHunt(s) ? "außerhalb des Plans" : `${f?.name ?? ""} · W${s.week}`}>
+          <Collapse key={s.id} title={`${fmtDate(s.date)} · ${isHunt(s) ? "Freie Jagd" : roleOf(s)}`} meta={isHunt(s) ? "außerhalb des Plans" : `${orderOf(s, state) ?? ""} · W${s.week}`}>
             <ul className="slot-list">
               {entries.map((e) => (
                 <li key={e.key}>

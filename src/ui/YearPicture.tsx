@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FOCUS_BY_ID } from "../data";
 import { flagsOf, klammerName, klammernOf, type KlammerView } from "../engine/klammer";
-import { addDays, blockWeeks, daysBetween, fmtDate, focusName, isTestBlock, parseIso } from "../engine/plan";
+import { addDays, blockWeeks, daysBetween, fmtDate, focusName, isTestBlock, parseIso, blockName } from "../engine/plan";
 import { dauerlast } from "../engine/weekplan";
 import { weekLoads, windowOf, type Span, type YearView } from "../engine/yearview";
 import type { Kcal, Load, PlanBlock, Section } from "../types";
@@ -127,7 +127,7 @@ export function YearPicture({ plan, sections, today, window: win, labels, onBloc
             return (
               <button key={s.key} className={`yp-seg yp-ord ${b.end < today ? "past" : ""}`} style={{ flex: days(s), ["--c" as string]: goalColor(b.focusId) }} onClick={() => onBlock?.(b)} title={`${focusName(b.focusId)} · ${fmtDate(b.start)}–${fmtDate(b.end)}`} aria-label={focusName(b.focusId) || "Phase ohne Orden"}>
                 <OrderMark id={b.focusId} />
-                {wpx >= (labels ? NAME_PX - 20 : NAME_PX) && <span className="yp-txt">{focusName(b.focusId)}</span>}
+                {wpx >= (labels ? NAME_PX - 20 : NAME_PX) && <span className="yp-txt">{blockName(b)}</span>}
                 {flags.length > 0 && wpx >= 28 && <span className="yp-flag"><FlagSign flags={flags} /></span>}
               </button>
             );
@@ -159,7 +159,7 @@ function Detail({ k, secs, onJump, onKlammer, onTest }: { k: KlammerView; secs: 
       </div>
       <div className="yp-chips">
         {k.parts.map((p) => (
-          <button key={p.id} className="yp-chip" disabled={!onJump} onClick={() => onJump?.(p)}><OrderMark id={p.focusId} />{focusName(p.focusId)} <span className="muted">{blockWeeks(p)} Wo.</span></button>
+          <button key={p.id} className="yp-chip" disabled={!onJump} onClick={() => onJump?.(p)}><OrderMark id={p.focusId} />{blockName(p)} <span className="muted">{blockWeeks(p)} Wo.</span></button>
         ))}
         {k.test && <button className="yp-chip test" disabled={!onTest} onClick={() => onTest?.(k.test!)}>Testwoche</button>}
       </div>

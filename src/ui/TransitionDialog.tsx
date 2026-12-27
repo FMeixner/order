@@ -1,9 +1,9 @@
-import { addDays, fmtDate, focusName } from "../engine/plan";
+import { addDays, fmtDate, blockName } from "../engine/plan";
 import type { TransitionDecision, TransitionInfo } from "../engine/transition";
 import { Modal } from "./common";
 
-const previousName = (info: TransitionInfo) => focusName(info.previous.focusId);
-const nextName = (info: TransitionInfo) => focusName(info.next.focusId);
+const previousName = (info: TransitionInfo) => blockName(info.previous);
+const nextName = (info: TransitionInfo) => blockName(info.next);
 
 /** App-weiter Übergangsdialog. Schließen ist möglich, ersetzt aber keine der beiden ausdrücklichen Entscheidungen. */
 export function TransitionDialog({ info, onClose, onDecision }: { info: TransitionInfo; onClose: () => void; onDecision: (decision: TransitionDecision) => void }) {

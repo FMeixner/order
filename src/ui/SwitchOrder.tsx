@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { KLAMMER_BY_ID } from "../data";
 import { aimsOf, gymDaysOf, klammerName, rankInKlammer, shapeDev } from "../engine/klammer";
-import { blockWeeks, fmtDate, focusName } from "../engine/plan";
+import { blockWeeks, fmtDate, focusName, blockName } from "../engine/plan";
 import { switchCount, switchOrder, switchRows, type SwitchOpts, type SwitchRow, type SwitchWhen } from "../engine/switchorder";
 import { uid } from "../store";
 import type { AppState, PlanBlock } from "../types";
@@ -33,7 +33,7 @@ export function SwitchOrder({ state, update, block, today, opts, onClose }: { st
   };
   return (
     <div className="stack">
-      <p className="muted small">{focusName(block.focusId)} endet, der neue Orden fügt sich in den laufenden Fokus ein. Vergangenes und von Hand gesetzte Orden bleiben.{n ? ` In den letzten zwölf Monaten hast du ${n === 1 ? "einmal" : `${n}-mal`} gewechselt.` : ""}</p>
+      <p className="muted small">{blockName(block)} endet, der neue Orden fügt sich in den laufenden Fokus ein. Vergangenes und von Hand gesetzte Orden bleiben.{n ? ` In den letzten zwölf Monaten hast du ${n === 1 ? "einmal" : `${n}-mal`} gewechselt.` : ""}</p>
       <div className="sc-alts">
         {top.map((r) => (
           <button key={r.f.id} className={`sc-alt ${pick === r.f.id ? "on" : ""}`} aria-pressed={pick === r.f.id} onClick={() => setPick(r.f.id)}>

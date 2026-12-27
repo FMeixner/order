@@ -1080,3 +1080,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .bm-m:focus-visible { outline: none; stroke: var(--text); stroke-width: 1.4; }
 .own-dose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
 .list-row.still { cursor: default; }
+
+/* Fremder Plan (2.8) */
+.ext-axes { display: grid; gap: 8px; }
+.ext-axes label > :last-child { width: 88px; }

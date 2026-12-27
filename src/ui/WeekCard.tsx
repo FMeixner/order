@@ -1,6 +1,6 @@
 /* Deine Woche: je Wochentag Ort, gemerkte Anpassung und Einheit. In der Ordensübergabe auch den nächsten Orden vorplanen. */
 import { useState } from "react";
-import { blockWeeks, defaultRoles, focusName, fmtDate, freezeStartedWeek, rolesFor, scheduleFor, trainingDays, weekFrozen, weekInBlock } from "../engine/plan";
+import { blockWeeks, defaultRoles, fmtDate, freezeStartedWeek, rolesFor, scheduleFor, trainingDays, weekFrozen, weekInBlock, blockName } from "../engine/plan";
 import { focusForCached } from "../engine/weekplan";
 import { dayTargetOf, setDayCount, setWeekPlace, snapshotWeekPlan, weekTransitionWindow } from "../engine/transition";
 import type { AppState, Block, PlanBlock, Role, Weekday } from "../types";
@@ -60,8 +60,8 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
       <div className="stack week-card">
         {win.show && win.current && win.next && block && (
           <Seg value={block.id} options={[
-            { value: win.current.id, label: `${focusName(win.current.focusId)} · bis ${fmtDate(win.current.end)}` },
-            { value: win.next.id, label: `${focusName(win.next.focusId)} · ab ${fmtDate(win.next.start)}` },
+            { value: win.current.id, label: `${blockName(win.current)} · bis ${fmtDate(win.current.end)}` },
+            { value: win.next.id, label: `${blockName(win.next)} · ab ${fmtDate(win.next.start)}` },
           ]} onChange={setChoice} />
         )}
         {block && (
@@ -98,7 +98,7 @@ export function WeekCard({ state, update, today }: { state: AppState; update: Up
         <p className="muted small">
           {count < 2 ? "Die Orden brauchen mindestens 2 Trainingstage. " : ""}
           „kurz“, „leise“ und „eng“ (kein Platz) fixierst du im Anpassen-Menü der Einheit.
-          {focus && block ? (preview ? ` Änderungen gelten nur für ${focusName(block.focusId)}.` : ` Einheiten gelten für ${focusName(focus.id)}; wählst du eine doppelt, tauschen die Tage.`) : ""}
+          {focus && block ? (preview ? ` Änderungen gelten nur für ${blockName(block)}.` : ` Einheiten gelten für ${blockName(block)}; wählst du eine doppelt, tauschen die Tage.`) : ""}
           {preview ? " Tages-Flags gelten allgemein." : ""}
         </p>
         {block && own && (

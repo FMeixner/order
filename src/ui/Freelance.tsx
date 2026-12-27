@@ -1,7 +1,7 @@
 /* Freelancer einrichten (2.5): feste Einheiten eintragen, ein oder zwei Ziele wählen, Vorschlag für die freien Tage ansehen. */
 import { useMemo, useState } from "react";
 import { EXERCISES } from "../data";
-import { fixedSets, FREE_GOALS, freelanceFocus, freelanceRoles, withOwn } from "../engine/freelance";
+import { fillUnits, fixedSets, FREE_GOALS, freelanceFocus, freelanceRoles, unitMinutes, withOwn } from "../engine/freelance";
 import { musclesOf } from "../engine/muscles";
 import { isOwnExercise, registerOwn } from "../engine/own";
 import { scheduleFor, trainingDays } from "../engine/plan";
@@ -11,6 +11,7 @@ import { uid } from "../store";
 import type { AppState, AxisId, Block, Equip, OwnExercise, OwnItem, OwnPlan, OwnUnit, PlanBlock, Weekday } from "../types";
 import { BodyMap } from "./BodyMap";
 import { Check, Field, Seg } from "./common";
+import { ExternalForm } from "./ExternalPlan";
 import { NumInput } from "./NumInput";
 import { skillSet } from "./session/ctx";
 
@@ -27,7 +28,19 @@ const RUNS: Record<string, string> = { hart: "Laufintervall", ruhig: "Ruhiger La
 const label = (b: Block): string => (b.type === "beast" ? "Bestie" : b.type === "module" ? (b.module === "run" ? RUNS[b.variant] ?? "Lauf" : b.module === "flow" ? "Beweglichkeit" : "Skill-Karte") : "");
 const newUnit = (kind: OwnUnit["kind"], day: Weekday): OwnUnit => ({ id: uid("u"), name: kind === "sport" ? "" : "Personal Training", day, kind, items: [], ...(kind === "sport" ? { minutes: 60, effort: 2 as const, prep: false } : { prep: true }) });
 
-export function Freelance({ state, update, block, today, onClose }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; block: PlanBlock; today: string; onClose: () => void }) {
+type Props = { state: AppState; update: (fn: (s: AppState) => AppState) => void; block: PlanBlock; today: string; onClose: () => void };
+/** Eigene feste Einheiten oder ein fremder Plan (2.8) */
+export function Freelance(props: Props) {
+  const [mode, setMode] = useState<"units" | "plan">(props.block.own?.external ? "plan" : "units");
+  return (
+    <div className="stack">
+      <Seg value={mode} options={[{ value: "units", label: "Feste Einheiten" }, { value: "plan", label: "Fremder Plan" }]} onChange={(v) => setMode(v as "units" | "plan")} />
+      {mode === "plan" ? <ExternalForm {...props} /> : <Units {...props} />}
+    </div>
+  );
+}
+
+function Units({ state, update, block, today, onClose }: { state: AppState; update: (fn: (s: AppState) => AppState) => void; block: PlanBlock; today: string; onClose: () => void }) {
   const days = trainingDays(state, block);
   // Beim ersten Mal die Angaben der letzten Freelancer-Phase übernehmen
   const start = block.own ?? [...state.plan].filter((b) => b.own).sort((a, b) => b.start.localeCompare(a.start))[0]?.own;
@@ -37,6 +50,7 @@ export function Freelance({ state, update, block, today, onClose }: { state: App
   const [edit, setEdit] = useState<OwnUnit | null>(null);
   const free = days.filter((d) => !units.some((u) => u.day === d));
   const own: OwnPlan = useMemo(() => ({ units, goals, days }), [units, goals, days.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fills = useMemo(() => fillUnits(own), [own]);
   const homeless = units.filter((u) => !days.includes(u.day));
   const save = () => {
     update((s) => {
@@ -55,11 +69,12 @@ export function Freelance({ state, update, block, today, onClose }: { state: App
   return (
     <div className="stack freelance">
       <div className="block-label teal">1 · Feste Einheiten</div>
-      <p className="muted small">Personal Training, Reha, Verein: Die App ändert daran nichts und plant drum herum.</p>
+      <p className="muted small">Personal Training, Reha, Verein: Die App ändert daran nichts und plant drum herum. Bleibt in einer Einheit Zeit, kann sie auffüllen.</p>
       {[...units].sort((a, b) => days.indexOf(a.day) - days.indexOf(b.day)).map((u) => (
         <button key={u.id} className="list-row" onClick={() => setEdit(u)}>
           <strong>{DAY[u.day]} · {u.name}</strong>
           <span className="muted small">{u.kind === "sport" ? `${u.minutes} Min, ${EFFORT[(u.effort ?? 2) - 1].label}` : u.items.map((x) => x.name).join(", ") || "noch keine Übungen"}</span>
+          {u.fill ? <span className="muted small">{fills[u.id]?.length ? `Ergänzt: ${fills[u.id].map((s) => s.name).join(", ")}` : `Auffüllen bis ${u.fill} Min: ${u.fill - unitMinutes(u) < 5 ? "keine Restzeit" : "die Woche ist schon gedeckt"}`}</span> : null}
         </button>
       ))}
       {homeless.length > 0 && <div className="note small">{homeless.map((u) => DAY[u.day]).join(", ")} ist gerade kein Trainingstag. Die Einheit rückt auf den nächsten freien Tag. Trainingstage stellst du unter Setup › Deine Woche ein.</div>}
@@ -68,7 +83,7 @@ export function Freelance({ state, update, block, today, onClose }: { state: App
         : <p className="muted small">Alle Trainingstage sind belegt. Mehr Tage stellst du unter Setup › Deine Woche ein.</p>}
       {units.length > 0 && <><BodyMap value={heat} /><p className="muted small">So stark belasten deine festen Einheiten die Muskeln.</p></>}
 
-      <div className="block-label teal">2 · Ziele für die freien Tage</div>
+      <div className="block-label teal">2 · Ziele für freie Tage und Restzeit</div>
       <div className="chips">
         {FREE_GOALS.map((g) => { const i = goals.indexOf(g.id); return <button key={g.id} className={i >= 0 ? "on" : ""} aria-pressed={i >= 0} onClick={() => toggle(g.id)}>{i >= 0 && goals.length > 1 ? `${i + 1}. ` : ""}{g.name}</button>; })}
       </div>
@@ -182,6 +197,13 @@ function UnitEditor({ unit, days, onSave, onCancel, onDelete }: { unit: OwnUnit;
         </>
       )}
       <Check checked={u.prep ?? !sport} onChange={(prep) => setU({ ...u, prep })} label="Warm-up und Cool-down der App dazu" />
+      {!sport && <Check checked={u.fill != null} onChange={(on) => setU({ ...u, fill: on ? Math.max(60, unitMinutes(u) + 15) : undefined })} label="Restzeit auffüllen" />}
+      {!sport && u.fill != null && (
+        <div className="stack tight">
+          <Field label="Bis zu Minuten"><NumInput value={u.fill} onChange={(v) => setU({ ...u, fill: Math.max(0, Math.min(180, Math.round(v ?? 0))) })} aria-label="Auffüllen bis Minuten" /></Field>
+          <span className="muted small">Deine Übungen brauchen etwa {unitMinutes(u)} Min. Die App hängt höchstens zwei Übungen an: was der Woche für deine Ziele noch fehlt.</span>
+        </div>
+      )}
       {!make && <div className="sticky-actions">
         {onDelete && <button className="btn danger" onClick={onDelete}>Löschen</button>}
         <button className="btn ghost" onClick={onCancel}>Zurück</button>

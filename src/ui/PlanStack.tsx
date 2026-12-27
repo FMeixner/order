@@ -4,7 +4,7 @@ import { FOCUS_BY_ID, TESTWEEK } from "../data";
 import { Fragment, useState } from "react";
 import { flagsOf, klammerName, klammernOf, type KlammerView } from "../engine/klammer";
 import { FlagSign, KlammerIcon, Sign } from "./Signs";
-import { blockWeeks, fmtDate, focusName, isTestBlock, newerFocus, refreeze } from "../engine/plan";
+import { blockWeeks, blockName, fmtDate, isTestBlock, newerFocus, refreeze } from "../engine/plan";
 import { canShrink, isPast, resizeBlock, testAfter } from "../engine/stack";
 import { blockProfile } from "../engine/axes";
 import { AxisBand } from "./Axes";
@@ -84,7 +84,7 @@ export function PlanStack({ plan, today, sessions, sections, onChange, onView, o
                   <div className="sc-phase row">{b.label}{!k && b.kcal && <Sign kind={b.kcal} />}<FlagSign flags={flags} /></div>
                 )}
                 <div className="sc-order">
-                  <button className="sc-name" onClick={() => onView(b)}>{focusName(b.focusId)}</button>
+                  <button className="sc-name" onClick={() => onView(b)}>{blockName(b)}</button>
                   {now && <StatusIcon kind="läuft" />}
                   {b.pin?.focus && <Sign kind="pin" />}
                   {t && <button className="sc-ico test" onClick={() => setTestView(t)} aria-label={`Testwoche ${fmtDate(t.start)}`} title={`Testwoche ab ${fmtDate(t.start)}`}><OrderMark id="test" /></button>}

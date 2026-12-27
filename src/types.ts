@@ -34,8 +34,10 @@ export interface Choice {
 export interface OwnExercise { equip: Equip; muscles: Record<string, number>; sport?: 1 | 2 | 3 }
 export interface OwnItem { id?: string; name: string; sets: number; reps?: string; hold?: number; rest?: number; /** Steigerung durch die App (sonst bestimmt sie der Trainer) */ progress?: true; note?: string }
 /** Feste Einheit des Freelancers (2.5) */
-export interface OwnUnit { id: string; name: string; day: Weekday; kind: "training" | "sport"; items: OwnItem[]; minutes?: number; effort?: 1 | 2 | 3; /** Warm-up und Cool-down der App */ prep?: boolean }
-export interface OwnPlan { units: OwnUnit[]; /** höchstens zwei, das erste zählt mehr */ goals: AxisId[]; /** Trainingstage beim Einrichten */ days: Weekday[] }
+export interface OwnUnit { id: string; name: string; day: Weekday; kind: "training" | "sport"; items: OwnItem[]; minutes?: number; effort?: 1 | 2 | 3; /** Warm-up und Cool-down der App */ prep?: boolean; /** Restzeit auffüllen (2.8): bis zu so vielen Minuten ergänzt die App ein oder zwei Übungen. Fehlt: nichts dazu */ fill?: number }
+/** Fremder Plan (2.8), etwa aus einer anderen App oder vom Verein: Order plant die Einheiten nicht, hält aber das Jahr zusammen. Anteile je Achse in Prozent */
+export interface ExternalPlan { name: string; minutes: number; axes: Partial<Record<AxisId, number>> }
+export interface OwnPlan { units: OwnUnit[]; /** höchstens zwei, das erste zählt mehr */ goals: AxisId[]; /** Trainingstage beim Einrichten */ days: Weekday[]; /** Gesetzt: Jeder Trainingstag ist eine Einheit dieses Plans, `units` ruhen */ external?: ExternalPlan }
 
 export interface Slot {
   /** Feste Einheit (2.5): genau diese Übung, kein Ersatz, keine Kürzung */
@@ -154,8 +156,8 @@ export type Block =
 export type WeaponModule = "sword" | "longsword" | "stab";
 
 export interface Role {
-  /** Feste Einheit des Freelancers (2.5): Die App ändert sie nicht; `prep` = mit Warm-up und Cool-down */
-  own?: { prep: boolean };
+  /** Feste Einheit des Freelancers (2.5): Die App ändert sie nicht; `prep` = mit Warm-up und Cool-down; `external` = Einheit eines fremden Plans, `axes` ihre Anteile (2.8) */
+  own?: { prep: boolean; external?: true; axes?: Partial<Record<AxisId, number>> };
   name: string;
   location: Tier;
   minutes: number;

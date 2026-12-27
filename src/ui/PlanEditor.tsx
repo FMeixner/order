@@ -7,7 +7,7 @@ import { KCAL_LABEL } from "../engine/kcal";
 import { orderTips } from "../engine/nutrition";
 import { NutritionList } from "./Nutrition";
 import type { Kcal, KlammerDef, Section, Session } from "../types";
-import { addDays, blockFocus, blockWeeks, fitScore, fmtDate, focusName, isoDate, isTestBlock, mondayOf } from "../engine/plan";
+import { addDays, blockFocus, blockWeeks, fitScore, fmtDate, focusName, isoDate, isTestBlock, mondayOf, blockName } from "../engine/plan";
 import { FREELANCER } from "../engine/freelance";
 import { uid } from "../store";
 import type { EquipmentProfile, Focus, Load, PlanBlock, UserProfile, Weekday } from "../types";
@@ -190,7 +190,7 @@ export function BlockForm({ block, profiles, days, user, onSave, onCancel, onDel
       {onStructure && inPlan && b.end >= day && (weeks >= 2 || nx) && (
         <div className="row wrap">
           {weeks >= 2 && <button className="btn ghost small" onClick={() => onStructure(splitBlock(plan!, b.id, uid("b"), day))}>In zwei Phasen teilen</button>}
-          {nx && nx.start > day && <button className="btn ghost small" onClick={() => onStructure(mergeNext(plan!, b.id, day))}>Mit {focusName(nx.focusId)} verbinden</button>}
+          {nx && nx.start > day && <button className="btn ghost small" onClick={() => onStructure(mergeNext(plan!, b.id, day))}>Mit {blockName(nx)} verbinden</button>}
         </div>
       )}
 
@@ -264,13 +264,13 @@ export function PlanList({ sessions, switcher, freelance, net, plan, profiles, d
       </div>
       {onIdeas && ideas && <IdeasList ideas={ideas} onChange={onIdeas} />}
       {view && blockFocus(view) && (
-        <Modal title={focusName(view.focusId)} onClose={() => setView(null)} wide>
+        <Modal title={blockName(view)} onClose={() => setView(null)} wide>
           <div className="stack">
             <div className="row between wrap">
               <span className="muted small">{fmtDate(view.start)} – {fmtDate(view.end)} · {view.label || "–"} · Last {LOAD_LABEL[view.load]} · {blockWeeks(view)} Wochen</span>
               <span className="row">
                 {switcher && view.start <= today && view.end >= today && <button className="btn ghost small" onClick={() => { setSwap(view); setView(null); }}>Orden wechseln</button>}
-                {freelance && view.focusId === FREELANCER && view.end >= today && <button className="btn primary small" onClick={() => { setUnits(view); setView(null); }}>Feste Einheiten und Ziele</button>}
+                {freelance && view.focusId === FREELANCER && view.end >= today && <button className="btn primary small" onClick={() => { setUnits(view); setView(null); }}>{view.own?.external ? "Plan bearbeiten" : "Feste Einheiten und Ziele"}</button>}
                 <button className="btn small" onClick={() => { setEdit(view); setView(null); }}>Phase bearbeiten</button>
               </span>
             </div>
@@ -278,7 +278,7 @@ export function PlanList({ sessions, switcher, freelance, net, plan, profiles, d
           </div>
         </Modal>
       )}
-      {units && freelance && <Modal title="Feste Einheiten und Ziele" onClose={() => setUnits(null)} wide>{freelance(units, () => setUnits(null))}</Modal>}
+      {units && freelance && <Modal title="Freelancer einrichten" onClose={() => setUnits(null)} wide>{freelance(units, () => setUnits(null))}</Modal>}
       {swap && switcher && <Modal title="Orden wechseln" onClose={() => setSwap(null)} wide>{switcher(swap, () => setSwap(null))}</Modal>}
       {edit && (
         <Modal title={plan.some((x) => x.id === edit.id) ? "Phase bearbeiten" : "Neue Phase"} onClose={() => setEdit(null)} wide>

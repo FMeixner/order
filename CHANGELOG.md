@@ -2,6 +2,15 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.8.0] (2026-12-27)
+
+### Neu
+- **Fremder Plan:** Trainierst du eine Zeit lang nach einer anderen App oder einem Trainer, trägst du den Plan im Freelancer ein: Name, Wochen, Minuten und grob in Prozent, was er trainiert. Jede Einheit hakst du nur ab, auch nachträglich, auf Wunsch mit Befinden. Order ändert und ergänzt daran nichts, das Jahresnetz wächst mit.
+- **Restzeit auffüllen:** Ist eine feste Einheit kürzer als deine Zeit, hängt die App auf Wunsch höchstens zwei Übungen an, die der Woche für deine Ziele noch fehlen. Einschaltbar je Einheit, deine Übungen bleiben unverändert.
+
+### Behoben
+- Das Log zeigt bei festen Einheiten des Freelancers jetzt ihren Namen.
+
 ## [2.7.0] (2026-12-24)
 
 ### Geändert

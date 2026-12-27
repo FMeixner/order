@@ -75,6 +75,21 @@ function sessionMess(ctx: SessionCtx, skip?: string[]) {
 const minutesFor = (ctx: SessionCtx) => Math.max(5, Math.round((estimateRole(withoutDrops(roleAt(ctx.focus.roles[ctx.roleKey], ctx.profile), ctx.state, sessionId(ctx.block.id, ctx.week, ctx.roleKey)), ctx.profile, ctx.state.user, ctx.week, ctx.reduced, boostOf(ctx), paceFor(ctx.state, (ctx.focus.class ?? FOCUS_BY_ID[ctx.focus.id]?.class)?.primary), mobilityState(ctx.state)).total + messMinutes(sessionMess(ctx)) + (collectItems(ctx).some((it) => it.rft) ? 4 : 0)) / 5) * 5);
 
 /* ---------- Hauptansicht ---------- */
+/** Befinden (1.65) nach der Einheit */
+function Feeling({ value, onChange }: { value: number | null; onChange: (v: number | null) => void }) {
+  return (
+    <div className="stack fs">
+      <div className="small">Wie hat sich die Einheit angefühlt?</div>
+      <div className="fs-scale" role="radiogroup" aria-label="Befinden">
+        {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v) => (
+          <button key={v} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onChange(value === v ? null : v)}>{v > 0 ? `+${v}` : v}</button>
+        ))}
+      </div>
+      <div className="fs-ends muted" aria-hidden><span>sehr schlecht</span><span>neutral</span><span>sehr gut</span></div>
+    </div>
+  );
+}
+
 export function SessionView(ctx: SessionCtx) {
   const { state, update, focus, roleKey, week, block } = ctx;
   const role = roleAt(focus.roles[roleKey], ctx.profile);
@@ -229,6 +244,22 @@ export function SessionView(ctx: SessionCtx) {
     });
   };
 
+  // Einheit eines fremden Plans (2.8): nur abhaken, Befinden freiwillig
+  if (role.own?.external) return (
+    <div className="stack session">
+      <div className="card stack external-unit">
+        <div className="row between"><strong>{role.name}</strong><span className="row"><span className="muted">{role.minutes} Min</span>{ctx.headAction}</span></div>
+        {ctx.headPanel}
+        {session?.done
+          ? <><p className="note ok">Abgehakt am {session.date.split("-").reverse().join(".")}.</p>
+            <button className="btn ghost wide" onClick={() => update((st) => ({ ...st, feeling: st.feeling.filter((x) => x.sessionId !== id), sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: false } : s)) }))}>Haken zurücknehmen</button></>
+          : <><Feeling value={feeling} onChange={setFeeling} />
+            <button className="btn primary wide" onClick={() => { if (!session) mut((s) => s); finish(); }}>Einheit erledigt</button></>}
+      </div>
+      {session?.done && who5Due(state, block, week) && <Who5 update={update} block={block} week={week} today={ctx.date} />}
+    </div>
+  );
+
   return (
     <div className="stack session">
       <div className="session-head">
@@ -281,15 +312,7 @@ export function SessionView(ctx: SessionCtx) {
       {/* Befinden (1.65): im Cool-down, also erst am Ende der Einheit sichtbar; die Notiz zur Einheit entfällt */}
       <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")}
         footer={!session?.done && (
-          <div className="stack fs">
-            <div className="small">Wie hat sich die Einheit angefühlt?</div>
-            <div className="fs-scale" role="radiogroup" aria-label="Befinden">
-              {[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v) => (
-                <button key={v} role="radio" aria-checked={feeling === v} className={feeling === v ? "on" : ""} onClick={() => setFeeling(feeling === v ? null : v)}>{v > 0 ? `+${v}` : v}</button>
-              ))}
-            </div>
-            <div className="fs-ends muted" aria-hidden><span>sehr schlecht</span><span>neutral</span><span>sehr gut</span></div>
-          </div>
+          <Feeling value={feeling} onChange={setFeeling} />
         )} />
 
 

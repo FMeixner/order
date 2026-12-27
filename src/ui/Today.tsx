@@ -5,7 +5,7 @@ import { compassOf } from "../engine/compass";
 import { klammerName } from "../engine/klammer";
 import { KCAL_LABEL } from "../engine/kcal";
 import { KlammerIcon, Sign } from "./Signs";
-import { addDays, blockFocus, roleAt, blockAt, daysBetween, focusName, followedByTest, weaponTag, blockWeeks, dayRoleMap, placeOf, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
+import { addDays, blockFocus, roleAt, blockAt, daysBetween, blockName, focusName, followedByTest, weaponTag, blockWeeks, dayRoleMap, placeOf, fmtDate, isDeloadWeek, isTestWeek, mondayOf, nextBlock, weekdayOf, weekInBlock } from "../engine/plan";
 import type { AppState, Weekday } from "../types";
 import { WEEKDAYS } from "../types";
 import { SessionPreview, SessionView } from "./SessionView";
@@ -53,7 +53,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
       <div className="stack">
         <div className="card">
           <h2>Gerade keine Phase geplant</h2>
-          <p className="muted">{nb ? `Die nächste Phase beginnt am ${fmtDate(nb.start)} mit ${focusName(nb.focusId)}.` : "Lege im Plan eine Phase mit Orden an."}</p>
+          <p className="muted">{nb ? `Die nächste Phase beginnt am ${fmtDate(nb.start)} mit ${blockName(nb)}.` : "Lege im Plan eine Phase mit Orden an."}</p>
           <button className="btn primary" onClick={goPlan}>Zum Plan</button>
         </div>
       </div>
@@ -85,7 +85,8 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const lastBefore = [...state.sessions.filter((s) => s.done).map((s) => s.date), ...testDates].filter((d) => d < weekStart).sort().pop();
   const firstThis = state.sessions.filter((s) => s.done && s.date >= weekStart).map((s) => s.date).sort()[0] ?? today;
   const pauseDays = lastBefore ? daysBetween(lastBefore, firstThis) : 0;
-  const comeback = isCur && pauseDays >= 10;
+  const external = block.own?.external; // fremder Plan (2.8): keine Vorschläge zu Umfang und Entlastung
+  const comeback = isCur && pauseDays >= 10 && !external;
   // Vor der Testwoche (1.31): keine −1 Satz mehr, sondern die Zuspitzung in focusFor (taperShape)
   const sysReduced = deload || comeback;
   const days = dayRoleMap(state, block, focus, week);
@@ -99,7 +100,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
     ? (inWeek ? open.find((d) => d.day === todayWd) ?? open.find((d) => WEEKDAYS.indexOf(d.day) > ti) ?? open[0] : open[0])?.day ?? days[0]?.day
     : days[0]?.day;
   /** Datum für Einträge: heute in der laufenden Woche, sonst der Wochentag der gewählten Woche */
-  const dateFor = (d: Weekday) => (isCur ? today : addDays(weekStart, WEEKDAYS.indexOf(d)));
+  const dateFor = (d: Weekday) => { const at = addDays(weekStart, WEEKDAYS.indexOf(d)); return external ? (at < today ? at : today) : isCur ? today : at; }; // fremder Plan: nachträglich abgehakt zählt der geplante Tag
   const sel = days.find((d) => d.day === (pick ?? defaultDay));
   // Trainingsort für diesen Tag: Standard aus dem Wochenplan, heute umschaltbar
   // Erledigt ist eingefroren (1.87): Ort der abgeschlossenen Einheit, nicht der heutige Wochenplan
@@ -231,14 +232,14 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const backupAge = state.lastBackup ? daysBetween(state.lastBackup, today) : null;
   const needBackup = doneCount >= 3 && (backupAge == null || backupAge >= 14) && (state.autoBackup ?? "week") === "off";
   // Entlastungswoche: Vorschlag nach Rhythmus oder Signalen, nur für die laufende Woche und nie in Test- oder ohnehin leichten Wochen
-  const advice = isCur && !test && !sysReduced && !entlastet ? deloadAdvice(state, block, week, today) : null;
+  const advice = isCur && !external && !test && !sysReduced && !entlastet ? deloadAdvice(state, block, week, today) : null;
   const ease = (v: "ja" | "nein") => update((st) => setDeload(st, block, week, v));
   // Kurz-Woche nach mindestens zwei Ausfällen (1.51.7)
   const opt = (f: typeof focus | null, d: { role: string }) => ({ role: d.role, optional: !!f?.roles[d.role]?.optional });
   const prevFocus = isCur && week > 1 ? focusForCached(state, block, week - 1) : null;
   const swDecision = state.shortWeek?.[`${block.id}:${week}`];
   // Bei „Normal“ nicht mehr fragen; nach „kurz“ bleibt der Wechsel zum Wiedereinstieg möglich (1.51.9)
-  const missed = isCur && !test && !sysReduced && !entlastet && swDecision !== "nein"
+  const missed = isCur && !external && !test && !sysReduced && !entlastet && swDecision !== "nein"
     ? missedSessions(state, block, week, days.map((d) => opt(focus, d)), prevFocus ? dayRoleMap(state, block, prevFocus, week - 1).map((d) => opt(prevFocus, d)) : []) : null;
   const openRoles = days.filter((d) => !doneRoles.has(d.role) && !focus.roles[d.role]?.skipped && !focus.roles[d.role]?.optional).map((d) => d.role);
   const reWin = reentryWindow(state);
@@ -260,12 +261,12 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
       {/* Freelancer (2.5): erst einrichten, dann trainieren; an festen Tagen führt der Knopf zur Einheit */}
       {block.focusId === FREELANCER && (!block.own || focus.roles[sel?.role ?? ""]?.own) && (
         <div className="note small row between wrap">
-          <span>{block.own ? "Feste Einheit: Die App ändert hier nichts." : "Trag deine festen Einheiten ein und wähl deine Ziele. Bis dahin läuft ein schlichter Ganzkörperplan."}</span>
-          <button className={`btn small${block.own ? "" : " primary"}`} onClick={() => setUnits(true)}>{block.own ? "Einheiten bearbeiten" : "Freelancer einrichten"}</button>
+          <span>{external ? "Fremder Plan: Trainiere dort, hak hier ab." : block.own ? (focus.roles[sel?.role ?? ""]?.blocks.some((b) => b.type === "single" && !b.slot.fixed) ? "Feste Einheit: Deine Übungen bleiben, das Ende hat die App aufgefüllt." : "Feste Einheit: Die App ändert hier nichts.") : "Trag deine festen Einheiten oder einen fremden Plan ein. Bis dahin läuft ein schlichter Ganzkörperplan."}</span>
+          <button className={`btn small${block.own ? "" : " primary"}`} onClick={() => setUnits(true)}>{external ? "Plan bearbeiten" : block.own ? "Einheiten bearbeiten" : "Freelancer einrichten"}</button>
         </div>
       )}
-      {units && <Modal title="Feste Einheiten und Ziele" onClose={() => setUnits(false)} wide><Suspense fallback={<div className="muted small">Lädt …</div>}><Freelance state={state} update={update} block={block} today={today} onClose={() => setUnits(false)} /></Suspense></Modal>}
-      {isCur && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
+      {units && <Modal title="Freelancer einrichten" onClose={() => setUnits(false)} wide><Suspense fallback={<div className="muted small">Lädt …</div>}><Freelance state={state} update={update} block={block} today={today} onClose={() => setUnits(false)} /></Suspense></Modal>}
+      {isCur && !external && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
       {needBackup && (
         <div className="note small row between wrap">
           <span>{backupAge == null ? "Noch keine Sicherung." : `Letzte Sicherung vor ${backupAge} Tagen.`} Deine Daten liegen nur auf diesem Gerät.</span>
@@ -335,7 +336,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
         <div className="hero-top">
           <div>
             <div className="hero-name">
-              <div className="hero-focus">{focusName(baseFocus.id)}</div>
+              <div className="hero-focus">{external ? blockName(block) : focusName(baseFocus.id)}</div>
               {ravenOn(state) && <RavenBadge key={`${block.id}:${today}`} state={state} update={update} block={block} today={today} />}
             </div>
             {baseFocus.medley && <div className="muted small">Diese Woche: {focusName(focus.id)}</div>}

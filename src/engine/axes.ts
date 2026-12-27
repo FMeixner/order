@@ -89,6 +89,12 @@ function blockAxis(b: Block): [AxisId, number][] {
 /** Minuten je Achse einer Rolle (Rotationsblöcke halb) */
 export function roleAxes(r: Role): AxisShares {
   const out = zero();
+  // Einheit eines fremden Plans (2.8): Die Anteile stehen am Plan, der Inhalt ist hier unbekannt
+  if (r.own?.axes) {
+    const tot = AXIS_ORDER.reduce((t, a) => t + (r.own!.axes![a] ?? 0), 0);
+    if (tot > 0) for (const a of AXIS_ORDER) out[a] = (r.minutes * (r.own.axes[a] ?? 0)) / tot;
+    return out;
+  }
   for (const b of r.blocks) {
     const w = b.rotation === "A" || b.rotation === "B" ? 0.5 : 1;
     for (const [a, m] of blockAxis(b)) out[a] += m * w;
