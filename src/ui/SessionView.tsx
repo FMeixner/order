@@ -95,7 +95,9 @@ export function SessionView(ctx: SessionCtx) {
   const role = roleAt(focus.roles[roleKey], ctx.profile);
   const id = sessionId(block.id, week, roleKey);
   const session = state.sessions.find((s) => s.id === id);
-  const items = useMemo(() => collectItems(ctx).filter((it) => !it.sword || it.drills || it.resolved.length), [ctx]);
+  const tick = !!role.own?.tick;
+  // Nur als Ganzes abgehakt (2.9): Was von außen kommt, steht als Text oben; Karten gibt es nur für das, was Order ergänzt
+  const items = useMemo(() => collectItems(ctx).filter((it) => (!it.sword || it.drills || it.resolved.length) && !(tick && it.block.type === "single" && it.block.slot.fixed)), [ctx, tick]);
   const mess = useMemo(() => sessionMess(ctx), [ctx]);
   const env = useMemo(() => estimateEnv(state, ctx.date), [state, ctx.date]);
   // Aufwärmsätze nach Last und Risiko (erste schwere Übung je Körperhälfte), Gewicht aus dem Vorschlag
@@ -244,12 +246,17 @@ export function SessionView(ctx: SessionCtx) {
     });
   };
 
-  // Einheit eines fremden Plans (2.8): nur abhaken, Befinden freiwillig
-  if (role.own?.external) return (
+  const outside = tick ? role.blocks.flatMap((b) => (b.type === "single" && b.slot.fixed ? [b.slot] : [])) : [];
+  const outsideList = outside.some((s) => s.kind !== "timer") && (
+    <ul className="outside-list small">{outside.map((s) => <li key={s.id}><span>{s.name}</span><span className="muted">{s.sets} × {s.kind === "hold" ? `${s.hold} s` : s.reps}</span></li>)}</ul>
+  );
+  // Einheit von außen ohne Zusatz (2.8): nur abhaken, Befinden freiwillig
+  if (tick && !items.length) return (
     <div className="stack session">
       <div className="card stack external-unit">
         <div className="row between"><strong>{role.name}</strong><span className="row"><span className="muted">{role.minutes} Min</span>{ctx.headAction}</span></div>
         {ctx.headPanel}
+        {outsideList}
         {session?.done
           ? <><p className="note ok">Abgehakt am {session.date.split("-").reverse().join(".")}.</p>
             <button className="btn ghost wide" onClick={() => update((st) => ({ ...st, feeling: st.feeling.filter((x) => x.sessionId !== id), sessions: st.sessions.map((s) => (s.id === id ? { ...s, done: false } : s)) }))}>Haken zurücknehmen</button></>
@@ -270,7 +277,9 @@ export function SessionView(ctx: SessionCtx) {
         {session?.done && <p className="note ok">Abgeschlossen am {session.date.split("-").reverse().join(".")}. Änderungen sind noch möglich, die Progression ist aber schon fortgeschrieben.</p>}
       </div>
 
-      <DrillSection kind="wu" drills={warm} ctx={ctx} session={session} mut={mut} open={!!parts.wu} onToggle={() => flip("wu")} />
+      {tick && <div className="card stack tight"><div className="row between"><strong>Von außen</strong>{outside[0]?.kind === "timer" && <span className="muted">{outside[0].minutes} Min</span>}</div>{outsideList}<span className="muted small">Danach ergänzt Order:</span></div>}
+
+      {!tick && <DrillSection kind="wu" drills={warm} ctx={ctx} session={session} mut={mut} open={!!parts.wu} onToggle={() => flip("wu")} />}
 
       {mess.start && (
         <Part title="Messpunkt" tone="mess" open={parts.ms !== false} onToggle={() => flip("ms", true)}>
@@ -310,10 +319,10 @@ export function SessionView(ctx: SessionCtx) {
       )}
 
       {/* Befinden (1.65): im Cool-down, also erst am Ende der Einheit sichtbar; die Notiz zur Einheit entfällt */}
-      <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")}
+      {tick ? !session?.done && <Feeling value={feeling} onChange={setFeeling} /> : <DrillSection kind="cd" drills={cool} ctx={ctx} session={session} mut={mut} open={!!parts.cd} onToggle={() => flip("cd")}
         footer={!session?.done && (
           <Feeling value={feeling} onChange={setFeeling} />
-        )} />
+        )} />}
 
 
       <div className="card finish">

@@ -631,7 +631,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
   const denseDays = (x: Focus): DenseDay[] => dayRoleMap(state, b, x, week).flatMap((d) => {
     const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
     const m = dayMods(state, b, week, d.role, d.day);
-    return p0 ? [{ role: d.role, day: d.day, profile: withDay(p0, m), fixed: !!x.roles[d.role]?.own || ranOld.has(d.role) || m.short || m.quiet || m.gentle || m.skip || inReentry(state, dayDate(b, week, d.day)) }] : [];
+    return p0 ? [{ role: d.role, day: d.day, profile: withDay(p0, m), ...(x.roles[d.role]?.own ? { outside: true } : {}), fixed: !!x.roles[d.role]?.own || ranOld.has(d.role) || m.short || m.quiet || m.gentle || m.skip || inReentry(state, dayDate(b, week, d.day)) }] : [];
   });
   const evenWeek = !isDeloaded(state, b, week) && !(week === 1 && b.start !== mondayOf(b.start));
   // Cardio-Erhalt (1.93): ohne 30-Minuten-Ausdauereinheit wird an einem Tag die Bestie zur Fahrtspiel-Bestie.
@@ -646,7 +646,7 @@ export function focusFor(state: AppState, b: PlanBlock, week: number): Focus | n
     const keepDays = dayRoleMap(state, b, shaped, week).map((d) => {
       const m = dayMods(state, b, week, d.role, d.day);
       const p0 = state.equipment.find((e) => e.id === placeOf(state, b.id, week, d.role, d.profileId));
-      return { role: d.role, date: dayDate(b, week, d.day), profile: p0 && withDay(p0, m), eligible: !shaped.roles[d.role]?.own && !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
+      return { role: d.role, date: dayDate(b, week, d.day), profile: p0 && withDay(p0, m), ...(shaped.roles[d.role]?.own ? { outside: true } : {}), eligible: !shaped.roles[d.role]?.own && !doneR.has(d.role) && !m.short && !m.quiet && !m.gentle && !m.skip && !inReentry(state, dayDate(b, week, d.day)) };
     });
     const sockel = (x: Focus, target?: string): Focus => {
       let y = cardioKeepShape(x, keepDays, target);

@@ -1,5 +1,5 @@
 /* Jahresplan, Blockwochen, Rollen auf Trainingstage, Orden-Vorschläge, Bestien-Auswahl, Warm-up-Dosis. */
-import { FREELANCER, freelanceFocus, freelanceRoles } from "./freelance";
+import { FREELANCER, freelanceFocus, freelanceRoles, sourceName } from "./freelance";
 import { fillFor, hasPools, withFill } from "./pools";
 import { beastDose, DOSE_GROUPS, doseWeek, groupShare, isAdvancedBeast, type DoseWeek } from "./dose";
 import { beastLocSub, hasLocText, mixesStations } from "./cardio";
@@ -89,8 +89,8 @@ export function refreeze(b: PlanBlock, today: string, state?: Pick<AppState, "se
 let female = false;
 export const setOrderNames = (u: Pick<UserProfile, "sex" | "orderNames">) => { female = u.sex === "w" && (u.orderNames ?? "auto") === "auto"; };
 export const focusName = (id: string) => (id === TEST_BLOCK ? "Testwoche" : (female && FOCUS_BY_ID[id]?.name_w) || FOCUS_BY_ID[id]?.name || "Orden fehlt");
-/** Name einer Phase: der fremde Plan, wenn einer läuft (2.8), sonst der Orden */
-export const blockName = (b: Pick<PlanBlock, "focusId" | "own">): string => (b.focusId === FREELANCER && b.own?.external?.name) || focusName(b.focusId);
+/** Name einer Phase: der Plan von außen, wenn er die Woche prägt (2.8), sonst der Orden */
+export const blockName = (b: Pick<PlanBlock, "focusId" | "own">): string => (b.focusId === FREELANCER && b.own && sourceName(b.own)) || focusName(b.focusId);
 /** Folgt direkt eine eigene Testwoche? Dann entfällt die Testwoche im Orden, die letzte Woche spitzt zu (taperShape). */
 export function followedByTest(plan: PlanBlock[], b: PlanBlock): boolean {
   return plan.some((x) => isTestBlock(x) && x.start === addDays(b.end, 1));
@@ -197,14 +197,17 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   // dessen Woche 1 führt nur die Einheiten, die laut Wochenplan noch vor ihm liegen — die Woche zählt trotzdem
   // als volle Woche 1, der Orden endet wie geplant (symmetrisch zum Ende bei früherem Abschluss).
   const wk = addDays(mondayOf(b.start), (week - 1) * 7);
-  const live = base.filter((x) => { const d = addDays(wk, WEEKDAYS.indexOf(x.day)); return d >= b.start && d <= b.end; });
-  // Fremder Plan (2.8): Jede Einheit bleibt an ihrem Tag offen, auch wenn man sie erst später abhakt; nichts rückt oder verdichtet sich
-  if (b.own?.external) return live;
+  const all = base.filter((x) => { const d = addDays(wk, WEEKDAYS.indexOf(x.day)); return d >= b.start && d <= b.end; });
+  // Einheiten von außen, die man nur abhakt (2.8, 2.9): Sie bleiben an ihrem Tag offen, auch wenn der Haken erst später kommt. Alles andere rückt um sie herum
+  const pf = b.own ? focus ?? blockFocus(b) : null, pinned = all.filter((x) => pf?.roles[x.role]?.own?.tick);
+  const live = pinned.length ? all.filter((x) => !pinned.includes(x)) : all;
+  const join = (xs: typeof all) => withDone(state, b, week, [...pinned, ...xs].sort((x, y) => WEEKDAYS.indexOf(x.day) - WEEKDAYS.indexOf(y.day)));
+  if (pinned.length && !live.length) return join([]);
   // Angebrochene Woche: Erledigtes bleibt an seinem Tag, der Rest folgt in geplanter Reihenfolge auf die freien Tage.
   // So landet ein spontaner fünfter Tag am Sonntag nach den vier erledigten, nicht in der Wochenmitte.
   // Erledigtes hat Vorrang auf seinem Tag (1.88), auch wenn seine Rolle in der heutigen Form nicht mehr vorkommt
-  const done = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && (live.some((d) => d.role === x.role) || live.some((d) => d.day === weekdayOf(x.date))));
-  if (!done.length) return live;
+  const done = state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done && !pinned.some((d) => d.role === x.role) && (live.some((d) => d.role === x.role) || live.some((d) => d.day === weekdayOf(x.date))));
+  if (!done.length) return pinned.length ? join(live) : live;
   const out = new Map<Weekday, string>();
   // Ausgefallene Einheiten bleiben auf ihrem geplanten Tag (1.51.11): sonst rutschte ihr „Fällt aus“ mit
   const doneRoles = new Set(done.map((x) => x.role));
@@ -229,13 +232,13 @@ export function dayRoleMap(state: AppState, b: PlanBlock, focus?: Focus, week?: 
   for (const d of live) if (own?.roles[d.role]?.own && rest.includes(d.role) && !out.has(d.day) && WEEKDAYS.indexOf(d.day) > last) { out.set(d.day, d.role); rest.splice(rest.indexOf(d.role), 1); }
   const lastDone = Math.max(...done.map((x) => WEEKDAYS.indexOf(weekdayOf(x.date))));
   for (const d of live) if (!out.has(d.day) && WEEKDAYS.indexOf(d.day) > lastDone && rest.length) out.set(d.day, rest.shift()!);
-  return withDone(state, b, week, live.filter((d) => out.has(d.day)).map((d) => ({ ...d, role: out.get(d.day)! })));
+  return join(live.filter((d) => out.has(d.day)).map((d) => ({ ...d, role: out.get(d.day)! })));
 }
 
 /** Einheiten der Woche ohne Tag (1.90): nach einem nachgeholten Tag passen die offenen Einheiten nicht mehr in die
     verbleibenden Tage. Sie werden nach den Regeln der Drei-Tage-Woche auf die offenen Tage verdichtet. */
 export function weekOverflow(state: AppState, b: PlanBlock, focus: Focus, week: number): string[] {
-  if (b.own?.external || weekFrozen(state, b, week)) return [];
+  if (weekFrozen(state, b, week)) return [];
   const planned = rolesFor(state, b, focus);
   const placed = new Set(dayRoleMap(state, b, focus, week).map((d) => d.role));
   const done = new Set(state.sessions.filter((x) => x.blockId === b.id && x.week === week && x.done).map((x) => x.role));
@@ -637,6 +640,7 @@ function plannedWeekSets(state: AppState, pb: PlanBlock, week: number): Share {
     const prof = p0 && withDay(p0, dayMods(state, pb, week, d.role, d.day));
     const role = f.roles[d.role] && roleAt(f.roles[d.role], prof);
     if (!prof || !role) continue;
+    addTo(out, role.own?.sets ?? {});
     const ab = isAWeek(week) ? "A" : "B";
     // Der Sockel (Skill-Satz, Grundmuster, 1.99) steht wie der Cardio-Erhalt außerhalb der Dosis: Er nimmt den Bestien keinen Platz
     for (const r of roleSlots(role.blocks.filter((b) => (!b.rotation || b.rotation === ab) && !("keep" in b && b.keep)), prof)) if (r.kind === "strength" || r.kind === "hold") addTo(out, musclesOf(r.name), r.sets);
@@ -651,6 +655,13 @@ function muscleDeficit(have: Share): Share {
   if (!mean) return {};
   return Object.fromEntries(Object.entries(norm).map(([m, v]) => [m, Math.max(0, 1 - v / mean)]));
 }
+/** Grobe Einheit von außen (2.9): Nur ihr Anteil Ausdauer und Kondition zählt, nicht die ganze Dauer */
+function outsideCardio(r: Role, name: string): number | undefined {
+  const x = r.own?.axes, b = r.blocks.find((y) => y.type === "single" && y.slot.fixed && y.slot.name === name);
+  if (!x || b?.type !== "single") return undefined;
+  const tot = Object.values(x).reduce((t, v) => t + (v ?? 0), 0);
+  return tot ? ((b.slot.minutes ?? 0) * ((x.kondition ?? 0) + (x.ausdauer ?? 0))) / tot : 0;
+}
 /** Feste Konditionsminuten einer Ordenswoche: Intervalle ganz, Zeitblöcke (Läufe, Rudern) ganz, „locker“ zur Hälfte */
 function plannedCardio(state: AppState, pb: PlanBlock, week: number): number {
   const f = weekFocus(state, pb, week);
@@ -663,7 +674,7 @@ function plannedCardio(state: AppState, pb: PlanBlock, week: number): number {
     const ab = isAWeek(week) ? "A" : "B";
     for (const r of roleSlots(role.blocks.filter((b) => !b.rotation || b.rotation === ab), prof)) {
       if (r.kind === "interval" && r.interval) min += (r.interval.rounds * (r.interval.work + r.interval.rest)) / 60;
-      else if (r.kind === "timer") min += (r.minutes ?? 10) * (/locker|ausfahren|auslaufen|grundlage|gehen/i.test(r.name) ? 0.5 : 1);
+      else if (r.kind === "timer") min += outsideCardio(role, r.name) ?? (r.minutes ?? 10) * (/locker|ausfahren|auslaufen|grundlage|gehen/i.test(r.name) ? 0.5 : 1);
     }
   }
   return min;
@@ -681,13 +692,13 @@ export function plannedRoles(state: AppState, pb: PlanBlock, week: number): Plan
     const prof = p0 && withDay(p0, dayMods(state, pb, week, d.role, d.day));
     const role = f.roles[d.role] && roleAt(f.roles[d.role], prof);
     if (!prof || !role) return [];
-    const sets: Share = {};
+    const sets: Share = { ...(role.own?.sets ?? {}) };
     let cardio = 0;
     const blocks = role.blocks.filter((b) => !b.rotation || b.rotation === ab);
     for (const r of roleSlots(blocks, prof)) {
       if (r.kind === "strength" || r.kind === "hold") addTo(sets, musclesOf(r.name), r.sets);
       else if (r.kind === "interval" && r.interval) cardio += (r.interval.rounds * (r.interval.work + r.interval.rest)) / 60;
-      else if (r.kind === "timer") cardio += (r.minutes ?? 10) * (/locker|ausfahren|auslaufen|grundlage|gehen/i.test(r.name) ? 0.5 : 1);
+      else if (r.kind === "timer") cardio += outsideCardio(role, r.name) ?? (r.minutes ?? 10) * (/locker|ausfahren|auslaufen|grundlage|gehen/i.test(r.name) ? 0.5 : 1);
     }
     const beasts: { id: string; min: number }[] = [];
     for (const b of blocks.map((x) => finisherBlock(x, week) ?? x)) {

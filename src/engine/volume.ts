@@ -1,6 +1,6 @@
 /* Sätze pro Muskel und Woche, aus den abgeschlossenen Einheiten. Wertneutral: ein Richtwert, kein Soll. */
 import { allRuns, isHunt } from "./runs";
-import type { AppState, PlanBlock, UserProfile } from "../types";
+import type { AppState, PlanBlock, Role, UserProfile } from "../types";
 import { addDays, beastById, blockAt, blockFocus, isTestBlock, isTestWeek, mondayOf, plannedRoles, weekInBlock } from "./plan";
 import { beastDose, cardioRange } from "./dose";
 import { isDeloaded } from "./deload";
@@ -29,6 +29,14 @@ export function maintenanceVolume(u: UserProfile): number {
   return volumeRange(u)[0] / 2;
 }
 
+/** Sätze je Muskel einer Einheit, die man nur als Ganzes abhakt (2.9): grob aus Dauer und Schwerpunkt geschätzt, sonst aus den eingetragenen Übungen */
+export function tickSets(r: Role): Record<string, number> {
+  if (r.own?.sets) return r.own.sets;
+  const out: Record<string, number> = {};
+  for (const b of r.blocks) if (b.type === "single" && b.slot.fixed && b.slot.kind !== "timer") for (const [m, v] of Object.entries(musclesOf(b.slot.name))) out[m] = (out[m] ?? 0) + v * (b.slot.sets ?? 3);
+  return out;
+}
+
 export interface WeekVolume { monday: string; sessions: number; sets: Record<string, number>; running: boolean }
 
 /** Wochen mit Einheiten, neueste zuerst */
@@ -44,6 +52,8 @@ export function weeklyVolume(state: AppState, today: string): WeekVolume[] {
       if (!n) continue;
       for (const [m, f] of Object.entries(musclesOf(e.name))) w.sets[m] = (w.sets[m] ?? 0) + n * f;
     }
+    // Einheit von außen, nur abgehakt (2.9): geschätzte oder eingetragene Sätze
+    if (s.plan?.own?.tick) for (const [m, v] of Object.entries(tickSets(s.plan))) w.sets[m] = (w.sets[m] ?? 0) + v;
     // Bestien: halb gezählt
     const runs = allRuns(s).filter((x) => !!x.seconds);
     for (const r of runs) for (const [m, v] of Object.entries(beastSets(r.id, state.user, state))) w.sets[m] = (w.sets[m] ?? 0) + v;

@@ -1081,6 +1081,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shado
 .own-dose { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
 .list-row.still { cursor: default; }
 
-/* Fremder Plan (2.8) */
-.ext-axes { display: grid; gap: 8px; }
-.ext-axes label > :last-child { width: 88px; }
+/* Freelancer-Interview (2.9) */
+.freelance h3 { font-size: 18px; margin: 2px 0 0; }
+.iv-bar { height: 4px; border-radius: 2px; background: var(--surface2); overflow: hidden; }
+.iv-bar div { height: 100%; background: var(--teal); transition: width 0.2s; }
+.iv-day { display: grid; grid-template-columns: 28px 1fr; gap: 6px 8px; align-items: center; }
+.iv-day .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.iv-day select { grid-column: 2; }
+.iv-card { display: grid; gap: 4px; text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.iv-card.on { border-color: var(--teal); background: var(--teal-dim); }
+.iv-axes .seg { flex-wrap: nowrap; }
+.iv-axes .seg button { min-width: 58px; }
+.iv-axes .seg button:first-child { min-width: 38px; }
+.iv-rows { display: grid; border-top: 1px solid var(--border); }
+.iv-row { display: grid; grid-template-columns: 96px 1fr auto; gap: 8px; align-items: center; padding: 11px 2px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.iv-row.still { grid-template-columns: 96px 1fr; cursor: default; }
+.outside-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.outside-list li { display: flex; justify-content: space-between; gap: 12px; }
+.iv-effort .seg { flex-wrap: nowrap; gap: 4px; }
+.iv-effort .seg button { padding: 7px 6px; flex: 1; min-width: 0; font-size: 14px; }

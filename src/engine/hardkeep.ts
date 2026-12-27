@@ -5,10 +5,12 @@
 import type { Block, Focus, Role } from "../types";
 import { beastLast, lightRole, type KeepDay } from "./cardiokeep";
 import { keepMinutes } from "./slots";
+import { roleAxes } from "./axes";
 
 export const HARD_MIN = 5;
 /** So viel Platz bekommt die harte Bestie mindestens (kurze Plagen dauern 5–8 Minuten) */
 export const HARD_ROOM = 8;
+const OUTSIDE_MIN = 5;
 
 type BeastBlock = Extract<Block, { type: "beast" }>;
 const isHardBeast = (b: Block): b is BeastBlock => b.type === "beast" && !b.cardioKeep && b.pace !== "easy";
@@ -22,7 +24,9 @@ const isHardOther = (b: Block): boolean => {
 
 export function hardKeepShape(f: Focus, days: KeepDay[]): Focus {
   const roles = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped && f.roles[r].blocks.length);
-  if (!roles.length || roles.some((r) => f.roles[r].blocks.some(isHardOther))) return f;
+  // Kondition von außen zählt mit (2.9)
+  const outside = roles.filter((r) => f.roles[r].own?.tick).reduce((t, r) => t + roleAxes(f.roles[r]).kondition, 0);
+  if (!roles.length || outside >= OUTSIDE_MIN || roles.some((r) => f.roles[r].blocks.some(isHardOther))) return f;
   const eligible = (r: string) => days.some((d) => d.role === r && d.eligible);
   const put = (rk: string, role: Role): Focus => ({ ...f, roles: { ...f.roles, [rk]: role } });
   const have = roles.filter((r) => f.roles[r].blocks.some(isHardBeast));

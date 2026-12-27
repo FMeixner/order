@@ -89,10 +89,12 @@ function blockAxis(b: Block): [AxisId, number][] {
 /** Minuten je Achse einer Rolle (Rotationsblöcke halb) */
 export function roleAxes(r: Role): AxisShares {
   const out = zero();
-  // Einheit eines fremden Plans (2.8): Die Anteile stehen am Plan, der Inhalt ist hier unbekannt
+  // Grobe Einheit von außen (2.8): Die Anteile stehen an der Einheit, der Inhalt ist hier unbekannt. Aufgefülltes zählt dazu
   if (r.own?.axes) {
     const tot = AXIS_ORDER.reduce((t, a) => t + (r.own!.axes![a] ?? 0), 0);
-    if (tot > 0) for (const a of AXIS_ORDER) out[a] = (r.minutes * (r.own.axes[a] ?? 0)) / tot;
+    const outside = r.blocks.find((b) => b.type === "single" && b.slot.fixed), min = outside?.type === "single" ? outside.slot.minutes ?? r.minutes : r.minutes;
+    if (tot > 0) for (const a of AXIS_ORDER) out[a] = (min * (r.own.axes[a] ?? 0)) / tot;
+    for (const b of r.blocks) if (b !== outside) for (const [a, m] of blockAxis(b)) out[a] += m;
     return out;
   }
   for (const b of r.blocks) {

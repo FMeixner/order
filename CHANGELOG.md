@@ -2,6 +2,19 @@
 
 Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [2.9.0] (2026-12-28)
+
+### Neu
+- **Freelancer als Interview:** Eine Frage je Schritt: Wer plant welchen Tag? Was kommt von außen, und wie genau soll Order es kennen? Soll Order die Einheiten auffüllen, und worauf achtet es an seinen Tagen? Am Ende steht die Woche. Antippen ändert jede Antwort.
+- **Drei Stufen je Quelle:** grob (Dauer, Schwerpunkt, Muskeln, ein Haken), mit Übungen und einem Haken, oder mit Übungen und jedem Satz zum Loggen. Mehrere Quellen nebeneinander gehen, etwa eine andere App und ein Verein.
+- **Ausgleichen:** Order findet selbst, was neben den Einheiten von außen zu kurz kommt. Deckt die Woche schon fast alles, bleibt Orders Tag kurz und gehört dem Ziel. Mit „Skill“ üben Calisthenics und Schwert gemeinsam.
+- **Einheiten mit einem Haken zählen jetzt als Volumen:** Bei groben Einheiten schätzt die App die Sätze je Muskel, eher vorsichtig. Der Orden danach startet dadurch nicht mehr bei fast null.
+
+### Geändert
+- „Feste Einheiten“ und „Fremder Plan“ sind eins. Was du eingetragen hast, bleibt samt Haken erhalten.
+- Tage und Orte lassen sich im Interview nur für diese Phase festlegen. Auch Einheiten mit einem Haken lassen sich auffüllen.
+- Die Frage zum Ordensstart entfällt beim Freelancer. „Seiten ausgleichen“ steht weiter bei der Phase.
+
 ## [2.8.0] (2026-12-27)
 
 ### Neu

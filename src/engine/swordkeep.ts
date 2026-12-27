@@ -3,7 +3,7 @@
    „Klinge“ dazu: Die App ruft den Hieb, du antwortest. Knapp fünf Minuten, frisch am Anfang, am leichten Tag, solange der kurz bleibt, sonst am kürzesten.
    Das ist zugleich ein reaktiver Reiz; dass er die Schnellkraft erhält, ist nicht belegt. Deshalb zählt er im
    Schnellkraft-Erhalt nicht mit.
-   Orden mit `sword_star` (2.4, Kensei) bekommen stattdessen die Skill-Karte Schwert: Inhalt der Stufe, danach die Ansage in Kurzform.
+   Orden mit `sword_star` (2.4, Kensei; 2.9 Freelancer mit Ziel Skill) bekommen stattdessen die Skill-Karte Schwert: Inhalt der Stufe, danach die Ansage in Kurzform.
    Orden mit eigenem Schwertblock behalten ihn; solange einem Stern der Nachweis auf Ansage fehlt, hängt die Ansage in Kurzform daran (2.4.1).
    Ohne Schwert oder Stock am Ort der Woche entfällt er. */
 import { FOCUS_BY_ID } from "../data";
@@ -37,5 +37,5 @@ export function swordKeepShape(f: Focus, days: KeepDay[], skills?: string[] | nu
   const role = f.roles[target];
   let i = 0;
   while (i < role.blocks.length && leads(role.blocks[i])) i++;
-  return put(target, i, FOCUS_BY_ID[f.id]?.sword_star ? SWORD_STAR : [SWORD_KEEP]);
+  return put(target, i, f.sword_star || FOCUS_BY_ID[f.id]?.sword_star ? SWORD_STAR : [SWORD_KEEP]);
 }

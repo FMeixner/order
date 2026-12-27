@@ -22,6 +22,7 @@ const FILL: Partial<Record<PatternId, Omit<Slot, "id" | "sets" | "note">>> = {
   twist: { name: "Cable Woodchopper", home: "KB Russian Twist", reise: "Russian Twist", reps: "10-15/Seite", prog: "double" } as Slot,
 };
 export const BASE_SETS = 2;
+const PATTERN_MUSCLE: Partial<Record<PatternId, string>> = { squat: "Quadrizeps", hinge: "Beinbeuger", push_h: "Brust", push_v: "Schultern", pull_h: "Rücken", pull_v: "Rücken", core: "Rumpf", twist: "Rumpf" };
 /** Zwei Lücken, eine Übung (2.0): Übungen mit zwei Aufgaben, ohne Voraussetzung. Das spart die zweite Übung samt Umbau. */
 const DUAL: { covers: [PatternId, PatternId]; slots: Omit<Slot, "id" | "sets" | "note">[] }[] = [
   { covers: ["push_v", "twist"], slots: [{ name: "KB Press (Half-Kneeling)", reps: "8-12/Seite", prog: "double" }, { name: "Landmine Press (Half-Kneeling)", reps: "8-12/Seite", prog: "double" }] },
@@ -41,6 +42,10 @@ export function missingPatterns(f: Focus, roles: string[]): PatternId[] {
   }
   // Festes Reps for Time (2.1) deckt sein Muster ab
   for (const r of roles) { const x = f.roles[r]?.rft; if (x && f.roles[r].blocks.length && !timedBeast(f.roles[r])) have.add(patternOf(x.name)); }
+  // Grobe Einheiten von außen (2.9): Welche Übungen laufen, weiß die App nicht; ab zwei geschätzten Sätzen des Hauptmuskels gilt das Muster als versorgt
+  const outside: Record<string, number> = {};
+  for (const r of roles) for (const [m, n] of Object.entries(f.roles[r]?.own?.sets ?? {})) outside[m] = (outside[m] ?? 0) + n;
+  for (const [p, m] of Object.entries(PATTERN_MUSCLE)) if ((outside[m] ?? 0) >= BASE_SETS) have.add(p as PatternId);
   return BASE_PATTERNS.filter((p) => !have.has(p));
 }
 

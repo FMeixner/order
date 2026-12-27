@@ -1,13 +1,17 @@
-/* Freelancer (2.5, Friedrich 23.12.2026; docs/UMBAU-2027.md F): Orden um feste Einheiten von außen herum, etwa Personal Training,
-   Reha oder Vereinssport. Feste Einheiten verändert die App nie (`Role.own`), sie zählen aber voll in Volumen und Achsen.
+/* Freelancer (2.5, Friedrich 23.12.2026; docs/UMBAU-2027.md F; seit 2.9 mit Interview): Orden um alles herum, was von außen kommt,
+   etwa ein Plan aus einer anderen App, Personal Training, Reha oder Vereinssport. Eine Quelle (`Source`) hat einen Namen, Tage und eine
+   von drei Genauigkeiten: grob (Dauer und Schwerpunkt), mit Übungen und einem Haken, mit Übungen zum Loggen. Gespeichert wird je Tag
+   eine Einheit (`OwnUnit`). Einheiten von außen verändert die App nie (`Role.own`), sie zählen aber voll in Volumen und Achsen.
    Die freien Tage baut die App aus den Übungspools: Je Muskel zählt, was bis zum Ziel der Woche noch offen ist. Grundübungen zuerst.
    Was ein Nachbartag stark belastet, rückt nach hinten. Dazu kommen Bausteine für die Ziele (Sprung, Skill, Lauf, Bestie, Flow).
    Den Sockel (Ausdauer, Grundmuster, Skill, Schwert) legt `focusFor` wie bei jedem Orden darüber, nur auf die freien Tage.
    Zielsätze und Gewichte sind Setzungen; der Richtwert von 12 Sätzen je Fokusmuskel folgt Baz-Valle et al. (2022). */
 import { EXERCISES, FOCUS_BY_ID } from "../data";
-import { WEEKDAYS, type AppState, type PlanBlock, type AxisId, type Block, type ExternalPlan, type Focus, type Goal, type OrderClass, type OwnPlan, type OwnUnit, type Role, type Slot, type Weekday } from "../types";
+import { WEEKDAYS, type AppState, type PlanBlock, type AxisId, type Block, type Focus, type Goal, type OrderClass, type OwnPlan, type OwnUnit, type Role, type Slot, type Weekday } from "../types";
 import { fillFor, POOLS } from "./pools";
 import { musclesOf } from "./muscles";
+import { roleAxes } from "./axes";
+import { SPORT_AXES } from "./own";
 
 export const FREELANCER = "freelancer";
 export const FREE_GOALS: { id: AxisId; name: string }[] = [
@@ -28,16 +32,25 @@ const RARE = new Set(["BB Good Morning", "BB Zercher Squat", "KB Cossack Squat"]
 const BIG = new Set(["Brust", "Rücken", "Schultern", "Quadrizeps", "Beinbeuger"]);
 const HALF: Record<string, "oben" | "unten"> = { squat: "unten", hinge: "unten", single_leg: "unten", hip_thrust: "unten", leg_curl: "unten", calves: "unten", press_flat: "oben", press_vertical: "oben", row: "oben", pull_vertical: "oben", lateral_raise: "oben", rear_delt: "oben", biceps: "oben", triceps: "oben", fly: "oben" };
 
-/** Muskeln, die eine feste Einheit belastet: Sätze je Muskel; Sport zählt nicht als Sätze, aber für die Erholung */
+const mapOf = (u: OwnUnit): Record<string, number> => u.muscles ?? musclesOf(u.name);
+const axesOf = (u: OwnUnit): Partial<Record<AxisId, number>> => u.axes ?? SPORT_AXES[u.effort ?? 2];
+/** Grobe Einheit: Minuten je Satz samt Pause, und wie viele Muskeln ein Satz im Schnitt trifft. Beides Setzungen (2.9). */
+const SET_MIN = 3, PER_SET = 2;
+/** Sätze je Muskel einer Einheit von außen. Grob: aus Dauer, Anteil von Muskelaufbau und Kraft und der Körperkarte geschätzt, bei Sport also null */
 export function unitSets(u: OwnUnit): Record<string, number> {
   const out: Record<string, number> = {};
-  if (u.kind === "sport") return out;
+  if (u.kind === "sport") {
+    const x = axesOf(u), tot = Object.values(x).reduce((t, v) => t + (v ?? 0), 0), map = mapOf(u), sum = Object.values(map).reduce((t, v) => t + v, 0);
+    const work = tot && sum ? ((u.minutes ?? 60) * ((x.muskel ?? 0) + (x.kraft ?? 0))) / tot / SET_MIN : 0;
+    if (work) for (const [m, v] of Object.entries(map)) out[m] = Math.min(work, (work * PER_SET * v) / sum);
+    return out;
+  }
   for (const x of u.items) for (const [m, v] of Object.entries(musclesOf(x.name))) out[m] = (out[m] ?? 0) + v * x.sets;
   return out;
 }
 /** Belastung für die Nachbartage, 0 bis 1 je Muskel */
 function strain(u: OwnUnit): Record<string, number> {
-  if (u.kind === "sport") return Object.fromEntries(Object.entries(musclesOf(u.name)).map(([m, v]) => [m, v * ([0.4, 0.8, 1][(u.effort ?? 2) - 1])]));
+  if (u.kind === "sport") return Object.fromEntries(Object.entries(mapOf(u)).map(([m, v]) => [m, v * ([0.4, 0.8, 1][(u.effort ?? 2) - 1])]));
   return Object.fromEntries(Object.entries(unitSets(u)).map(([m, n]) => [m, Math.min(1, n / 4)]));
 }
 export function fixedSets(units: OwnUnit[]): Record<string, number> {
@@ -63,23 +76,26 @@ export function syncOwn(plan: PlanBlock[], daysOf: (b: PlanBlock) => Weekday[], 
   return changed ? out : null;
 }
 
-export const unitKey = (u: OwnUnit) => `fest_${u.id}`;
+/** `plan_<n>` stammt aus 2.8 (fremder Plan); so behalten abgehakte Einheiten ihren Platz */
+export const unitKey = (u: OwnUnit) => (/^plan_\d$/.test(u.id) ? u.id : `fest_${u.id}`);
 /** Geschätzte Minuten einer festen Einheit ohne Aufgefülltes */
 export const unitMinutes = (u: OwnUnit): number => (u.kind === "sport" ? u.minutes ?? 60 : Math.max(10, Math.round((10 + u.items.reduce((t, x) => t + (x.sets * ((x.hold ?? 40) + (x.rest ?? 90))) / 60, 0)) / 5) * 5));
 const slotMinutes = (s: Slot): number => ((s.sets ?? 3) * ((s.hold ?? 40) + (s.rest ?? 75))) / 60;
-function unitRole(u: OwnUnit, extra: Slot[] = []): Role {
+function unitRole(u: OwnUnit, extra: Slot[] = [], label = u.name): Role {
   const slot = (x: OwnUnit["items"][number], i: number): Slot => {
     const base = { id: `own-${u.id}-${x.id ?? i}`, name: x.name, sets: x.sets, rest: x.rest ?? 90, fixed: true, ...(x.progress ? {} : { steady: true }), ...(x.note ? { note: x.note } : {}) } as Slot;
     if (x.hold) return { ...base, kind: "hold", hold: x.hold, prog: "hold" };
     const eq = EXERCISES[x.name]?.equip;
     return { ...base, reps: x.reps || "8-12", prog: !eq || ["bodyweight", "none", "band", "skill", "cardio", "other"].includes(eq) ? "reps" : "double" };
   };
-  const blocks: Block[] = u.kind === "sport"
-    ? [{ type: "single", slot: { id: `own-${u.id}`, name: u.name, kind: "timer", minutes: u.minutes ?? 60, prog: "none", fixed: true } }]
-    : [...u.items.map((x, i): Block => ({ type: "single", slot: slot(x, i) })), ...extra.map((s): Block => ({ type: "single", slot: s }))];
+  const rough = u.kind === "sport", sets = rough ? unitSets(u) : {};
+  const blocks: Block[] = [
+    ...(rough ? [{ type: "single", slot: { id: `own-${u.id}`, name: u.name, kind: "timer", minutes: u.minutes ?? 60, prog: "none", fixed: true } } as Block] : u.items.map((x, i): Block => ({ type: "single", slot: slot(x, i) }))),
+    ...extra.map((s): Block => ({ type: "single", slot: s })),
+  ];
   const minutes = unitMinutes(u) + Math.round(extra.reduce((t, s) => t + slotMinutes(s), 0));
-  const prep = u.prep ?? u.kind !== "sport";
-  return { name: u.name, location: "gym", minutes, cap: Math.max(minutes, 60), warmup: prep ? ["auto"] : [], cooldown: prep ? ["cd_general"] : [], own: { prep }, blocks };
+  const tick = rough || !!u.tick, prep = tick ? false : u.prep ?? true;
+  return { name: label, location: "gym", minutes, cap: tick ? minutes : Math.max(minutes, 60), warmup: prep ? ["auto"] : [], cooldown: prep ? ["cd_general"] : [], own: { prep, ...(tick ? { tick: true as const } : {}), ...(rough ? { axes: axesOf(u) } : {}), ...(Object.keys(sets).length ? { sets } : {}) }, blocks };
 }
 
 /** Wochentage bei n Trainingstagen: die eigenen, wenn die Zahl stimmt, sonst die üblichen samt den Tagen der festen Einheiten */
@@ -103,7 +119,7 @@ interface Ctx { goals: AxisId[]; free: number; names: Set<string> }
 /** Wochenziel je Muskel. Startwerte der Staffel (2.6, ladder.ts): Muskelaufbau als Ziel 1 mit 12 und 8 Sätzen, als Ziel 2 mit 8 und 5; Kraft als Ziel 1 mit 9 und 5 */
 const targetOf = (goals: AxisId[]) => (m: string): number => { const [big, small] = goals[0] === "muskel" ? [12, 8] : goals[0] === "kraft" ? [9, 5] : goals.includes("muskel") ? [8, 5] : [6, 4]; return BIG.has(m) ? big : small; };
 
-/** Restzeit fester Einheiten auffüllen (2.8, Friedrich 27.12.2026): höchstens zwei Übungen je Einheit, nur wo `fill` gesetzt ist.
+/** Einheiten von außen auffüllen (2.8, seit 2.9 auch grobe): höchstens zwei Übungen je Einheit, nur wo `fill` gesetzt ist.
     Es zählt, was der Woche zum Ziel noch fehlt. Kein Bewegungsmuster doppelt, und was die Einheit oder ein Nachbartag stark belastet, rückt nach hinten.
     Eingetragenes bleibt, wie es ist. Zwei Übungen als Grenze sind eine Setzung. */
 export const FILL_MAX = 2;
@@ -115,7 +131,7 @@ export function fillUnits(p: OwnPlan): Record<string, Slot[]> {
   const load = new Map(p.units.map((u) => [u.id, strain(u)]));
   const near = (u: OwnUnit, m: string) => Math.max(0, ...p.units.map((x) => { const gap = Math.abs(WEEKDAYS.indexOf(x.day) - WEEKDAYS.indexOf(u.day)); return x.id !== u.id && Math.min(gap, 7 - gap) === 1 ? load.get(x.id)![m] ?? 0 : 0; }));
   for (const u of [...p.units].sort((a, b) => WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day))) {
-    if (u.kind === "sport" || !u.fill) continue;
+    if (!u.fill) continue;
     let room = u.fill - unitMinutes(u);
     const here = unitSets(u), taken = new Set(Object.keys(POOLS).filter((id) => POOLS[id].members.some((m) => u.items.some((x) => x.name === m.name))));
     const list: Slot[] = [];
@@ -161,6 +177,8 @@ function buildFree(p: OwnPlan, n: number, fills: Record<string, Slot[]> = {}): R
   const lifting = lead === "muskel" || lead === "kraft";
   const target = targetOf(goals);
   const near = (i: number, m: string) => Math.max(0, ...at.map((_u, j) => { const gap = Math.abs(WEEKDAYS.indexOf(days[i]) - WEEKDAYS.indexOf(days[j])); return j !== i && Math.min(gap, 7 - gap) === 1 ? load[j][m] ?? 0 : 0; }));
+  /** Anteil des Wochenziels, den die Einheiten von außen offen lassen */
+  const tracked = [...BIG, "Gesäß", "Bizeps", "Trizeps", "Waden", "Rumpf"], open = tracked.reduce((t, m) => t + Math.max(0, target(m) - (sets[m] ?? 0)), 0) / tracked.reduce((t, m) => t + target(m), 0);
   // Bausteine für die Ziele auf die freien Tage verteilen
   const extras: Block[][] = free.map(() => []), fronts: Block[][] = free.map(() => []);
   free.forEach((_i, k) => {
@@ -176,11 +194,13 @@ function buildFree(p: OwnPlan, n: number, fills: Record<string, Slot[]> = {}): R
   });
   return free.map((i, k) => {
     const busy = fronts[k].length + extras[k].length * 2;
-    const max = Math.max(2, (lifting ? (lead === "kraft" && !has("muskel") ? 5 : 6) : 5) - busy - (free.length === 1 || (free.length === 2 && busy > 2) ? 1 : 0));
+    // Deckt die Woche von außen schon fast alles (2.9), gehört der Tag dem Ziel: dann nur noch wenige oder keine Kraftübungen
+    const floor = lifting || open > 0.4 ? 3 : open > 0.15 || !busy ? 2 : 0;
+    const max = floor < 3 ? floor : Math.max(2, (lifting ? (lead === "kraft" && !has("muskel") ? 5 : 6) : 5) - busy - (free.length === 1 && n <= 3 ? 2 : free.length === 1 || (free.length === 2 && busy > 2) ? 1 : 0));
     const bigs = Math.min(max, max >= 5 ? 3 : 2);
     const today = new Set<string>(), blocks: Block[] = [];
     // Das Wochenziel verteilt sich auf die freien Tage; drei Übungen hat jeder Tag, auch wenn alles gedeckt ist
-    const need = (m: string) => Math.max(0, (target(m) * (k + 1)) / free.length - (sets[m] ?? 0)) + (blocks.length < 3 ? target(m) / (8 + (sets[m] ?? 0)) : 0);
+    const need = (m: string) => Math.max(0, (target(m) * (k + 1)) / free.length - (sets[m] ?? 0)) + (blocks.length < floor ? target(m) / (8 + (sets[m] ?? 0)) : 0);
     const muscles: Record<string, number> = {};
     const pick = (list: string[], small: boolean) => {
       let best = "", top = 0;
@@ -210,7 +230,7 @@ function buildFree(p: OwnPlan, n: number, fills: Record<string, Slot[]> = {}): R
     load[i] = Object.fromEntries(Object.entries(muscles).map(([m, v]) => [m, Math.min(1, v / 6)]));
     const all = [...fronts[k], ...blocks, ...extras[k]];
     const halves = new Set([...today].filter((x) => COMPOUND.includes(x)).map((x) => HALF[x]));
-    const name = halves.size > 1 ? "Ganzkörper" : halves.has("unten") ? "Unterkörper" : halves.has("oben") ? "Oberkörper" : "Freier Tag";
+    const name = halves.size > 1 ? "Ganzkörper" : halves.has("unten") ? "Unterkörper" : halves.has("oben") ? "Oberkörper" : FREE_GOALS.find((g) => g.id === lead)!.name;
     return { name, location: "gym", minutes: 45, warmup: ["auto"], cooldown: ["cd_general"], blocks: all } as Role;
   });
 }
@@ -230,20 +250,61 @@ function poolSlot(pool: string, name: string, nth: number, small: boolean, heavy
   return { id, pool, name, sets: strong ? 4 : 3, reps: `${reps}${/\/|m$|Schritte/.test(reps) || !EXERCISES[name]?.perSide ? "" : "/Seite"}`, prog: form?.prog ?? (loaded ? "double" : "reps"), rest: strong ? 150 : small ? 60 : 105, ...(small ? {} : { core: true }) };
 }
 
-/** Fremder Plan (2.8, Friedrich 27.12.2026): Jeder Trainingstag ist eine Einheit des Plans. Die App kennt nur Dauer und Anteile je Achse,
-    ändert nichts und füllt nichts auf: Sonst kämen die eigenen Vorlieben zurück, die ein fremder Plan ausgleichen soll. */
-export const topAxes = (x: ExternalPlan): AxisId[] => (Object.entries(x.axes) as [AxisId, number][]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([a]) => a);
-function externalFocus(p: OwnPlan, x: ExternalPlan): Focus {
-  const base = FOCUS_BY_ID[FREELANCER], goals = topAxes(x).length ? topAxes(x) : (["muskel"] as AxisId[]);
-  const roles: Focus["roles"] = {}, byDays: Record<number, string[]> = {}, keys = WEEKDAYS.map((_d, i) => `plan_${i + 1}`);
-  keys.forEach((k, i) => { roles[k] = { name: `Einheit ${i + 1}`, location: "gym", minutes: x.minutes, cap: x.minutes, warmup: [], cooldown: [], own: { prep: false, external: true, axes: x.axes },
-    blocks: [{ type: "single", slot: { id: `plan-${i + 1}`, name: x.name, kind: "timer", minutes: x.minutes, prog: "none", fixed: true } as Slot }] }; });
-  for (let n = 1; n <= 7; n++) byDays[n] = keys.slice(0, n);
-  const n = Math.min(7, Math.max(1, p.days.length || 4));
-  return { ...base, name: x.name, name_w: undefined, tagline: "Ein fremder Plan. Order hält das Jahr zusammen.", session_min: x.minutes,
-    description: "Die Einheiten kommen aus einem anderen Plan. Hier hakst du sie nur ab. Im Jahr zählen sie mit den Anteilen, die du eingetragen hast.",
-    goals: { primary: GOAL[goals[0]], secondary: goals.slice(1).map((g) => GOAL[g]) }, class: { primary: CLASS[goals[0]], ...(goals[1] ? { secondary: CLASS[goals[1]] } : {}) },
-    roles, byDays, week_4: byDays[n], week_3: byDays[3] };
+/* ---------- Woche von außen: Achsen, Ziele, Name ---------- */
+
+/** Minuten je Achse aller Einheiten von außen */
+function unitAxes(units: OwnUnit[]): Record<AxisId, number> {
+  const out = Object.fromEntries(FREE_GOALS.map((g) => [g.id, 0])) as Record<AxisId, number>;
+  for (const u of units) for (const [a, m] of Object.entries(roleAxes(unitRole(u)))) out[a as AxisId] += m;
+  return out;
+}
+/** Die ein oder zwei Achsen, die von außen am meisten trainiert werden */
+export function topAxes(units: OwnUnit[]): AxisId[] {
+  const x = unitAxes(units), list = (Object.keys(x) as AxisId[]).filter((a) => x[a] > 0).sort((a, b) => x[b] - x[a]);
+  return list.filter((a, i) => !i || x[a] >= x[list[0]] * 0.4).slice(0, 2);
+}
+/** Ausgewogene Woche als Maßstab fürs Ausgleichen (2.9). Eine Setzung, keine Empfehlung aus Studien */
+const EVEN: Record<AxisId, number> = { muskel: 0.24, kraft: 0.18, schnellkraft: 0.08, kondition: 0.14, ausdauer: 0.18, skill: 0.1, beweglichkeit: 0.08 };
+/** Was neben den Einheiten von außen am meisten zu kurz kommt; ohne Einheiten Muskelaufbau und Kraft */
+export function balanceGoals(units: OwnUnit[]): AxisId[] {
+  const x = unitAxes(units), tot = Object.values(x).reduce((t, v) => t + v, 0);
+  if (!tot) return ["muskel", "kraft"];
+  return (Object.keys(EVEN) as AxisId[]).map((a) => ({ a, gap: EVEN[a] - x[a] / tot })).filter((y) => y.gap > 0.02).sort((p, q) => q.gap - p.gap).slice(0, 2).map((y) => y.a);
+}
+/** Prägt eine einzige Quelle mindestens die halbe Woche, trägt die Phase ihren Namen */
+export function sourceName(p: OwnPlan): string | null {
+  const ids = new Set(p.units.map((u) => u.group ?? u.id));
+  return ids.size === 1 && p.units.length > 1 && p.units.length * 2 >= p.days.length ? p.units[0].name : null;
+}
+
+/* ---------- Quellen: so fragt das Interview (2.9) ---------- */
+
+export type Detail = "grob" | "haken" | "log";
+export interface Source {
+  id: string; name: string; days: Weekday[]; detail: Detail; minutes: number; effort: 1 | 2 | 3;
+  axes: Partial<Record<AxisId, number>>; muscles: Record<string, number>;
+  /** Übungen je Tag */ items: Partial<Record<Weekday, OwnUnit["items"]>>; prep: boolean; fill?: number;
+  /** Kennungen schon gespeicherter Einheiten: Daran hängen Haken und Gewichte */ ids: Partial<Record<Weekday, string>>;
+}
+const byDay = <T extends { day: Weekday }>(xs: T[]) => [...xs].sort((a, b) => WEEKDAYS.indexOf(a.day) - WEEKDAYS.indexOf(b.day));
+export function sourcesOf(units: OwnUnit[]): Source[] {
+  const out = new Map<string, Source>();
+  for (const u of byDay(units)) {
+    const id = u.group ?? u.id, detail: Detail = u.kind === "sport" ? "grob" : u.tick ? "haken" : "log";
+    const s = out.get(id) ?? { id, name: u.name, days: [], detail, minutes: u.minutes ?? 60, effort: u.effort ?? 2, axes: detail === "grob" ? axesOf(u) : {}, muscles: detail === "grob" ? { ...mapOf(u) } : {}, items: {}, prep: u.prep ?? detail === "log", ...(u.fill ? { fill: u.fill } : {}), ids: {} };
+    s.days.push(u.day); s.ids[u.day] = u.id;
+    if (detail !== "grob") s.items[u.day] = u.items;
+    out.set(id, s);
+  }
+  return [...out.values()];
+}
+export function unitsOf(sources: Source[]): OwnUnit[] {
+  return byDay(sources.flatMap((s) => s.days.map((day): OwnUnit => {
+    const base = { id: s.ids[day] ?? `${s.id}-${day}`, group: s.id, name: s.name.trim(), day, ...(s.fill ? { fill: s.fill } : {}) };
+    return s.detail === "grob"
+      ? { ...base, kind: "sport", items: [], minutes: s.minutes, effort: s.effort, axes: s.axes, muscles: s.muscles, prep: false }
+      : { ...base, kind: "training", items: (s.items[day] ?? []).map((x) => (x.hold ? { ...x, reps: undefined } : { ...x, reps: (x.reps ?? "").replace(/\s/g, "").replace("–", "-") })), ...(s.detail === "haken" ? { tick: true as const, prep: false } : { prep: s.prep }) };
+  })));
 }
 
 const memo = new WeakMap<OwnPlan, Focus>();
@@ -251,11 +312,13 @@ const memo = new WeakMap<OwnPlan, Focus>();
 export function freelanceFocus(p: OwnPlan): Focus {
   let hit = memo.get(p);
   if (hit) return hit;
-  if (p.external) { hit = externalFocus(p, p.external); memo.set(p, hit); return hit; }
   const base = FOCUS_BY_ID[FREELANCER], goals = p.goals.length ? p.goals : (["muskel"] as AxisId[]);
   const roles: Focus["roles"] = {}, byDays: Record<number, string[]> = {};
   const fills = fillUnits(p);
-  for (const u of p.units) roles[unitKey(u)] = unitRole(u, fills[u.id]);
+  for (const u of byDay(p.units)) {
+    const same = byDay(p.units.filter((x) => (x.group ?? x.id) === (u.group ?? u.id)));
+    roles[unitKey(u)] = unitRole(u, fills[u.id], same.length > 1 ? `${u.name} · Einheit ${same.indexOf(u) + 1}` : u.name);
+  }
   for (let n = 1; n <= 7; n++) {
     const at = placeUnits(p.units, daysFor(p, n)), free = buildFree(p, n, fills);
     const twice = (x: string) => free.filter((r) => r.name === x).length > 1;
@@ -270,13 +333,17 @@ export function freelanceFocus(p: OwnPlan): Focus {
     });
   }
   const n = Math.min(7, Math.max(1, p.days.length || 4));
-  hit = { ...base, goals: { primary: GOAL[goals[0]], secondary: goals.slice(1).map((g) => GOAL[g]) }, class: { primary: CLASS[goals[0]], ...(goals[1] ? { secondary: CLASS[goals[1]] } : {}) }, roles, byDays, week_4: byDays[n], week_3: byDays[3] };
+  // Einordnung im Jahr: Prägen Einheiten von außen die Woche, zählt, was sie trainieren (2.9)
+  const outer = p.units.length * 2 >= n ? topAxes(p.units) : [], cls = outer.length ? outer : goals, name = sourceName(p);
+  hit = { ...base, ...(name ? { name, name_w: undefined, tagline: "Ein Plan von außen. Order hält das Jahr zusammen." } : {}),
+    goals: { primary: GOAL[goals[0]], secondary: goals.slice(1).map((g) => GOAL[g]) }, class: { primary: CLASS[cls[0]], ...(cls[1] ? { secondary: CLASS[cls[1]] } : {}) },
+    ...(outer.length && !goals.includes("muskel") ? { dose: { ...base.dose, muscle: "maintain" as const } } : {}), ...(goals.includes("skill") ? { sword_star: true as const } : {}),
+    roles, byDays, week_4: byDays[n], week_3: byDays[3] };
   memo.set(p, hit);
   return hit;
 }
 /** Rollen in der Reihenfolge der Trainingstage: feste Einheiten an ihrem Tag, die freien der Reihe nach */
 export function freelanceRoles(f: Focus, p: OwnPlan, days: Weekday[]): string[] {
-  if (p.external) return f.byDays?.[days.length] ?? [];
   const list = f.byDays?.[days.length] ?? [], free = list.filter((k) => !f.roles[k].own);
   return placeUnits(p.units, days).map((u) => (u ? unitKey(u) : free.shift()!)).filter(Boolean);
 }

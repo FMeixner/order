@@ -270,7 +270,7 @@ export function PlanList({ sessions, switcher, freelance, net, plan, profiles, d
               <span className="muted small">{fmtDate(view.start)} – {fmtDate(view.end)} · {view.label || "–"} · Last {LOAD_LABEL[view.load]} · {blockWeeks(view)} Wochen</span>
               <span className="row">
                 {switcher && view.start <= today && view.end >= today && <button className="btn ghost small" onClick={() => { setSwap(view); setView(null); }}>Orden wechseln</button>}
-                {freelance && view.focusId === FREELANCER && view.end >= today && <button className="btn primary small" onClick={() => { setUnits(view); setView(null); }}>{view.own?.external ? "Plan bearbeiten" : "Feste Einheiten und Ziele"}</button>}
+                {freelance && view.focusId === FREELANCER && view.end >= today && <button className="btn primary small" onClick={() => { setUnits(view); setView(null); }}>{view.own ? "Freelancer anpassen" : "Freelancer einrichten"}</button>}
                 <button className="btn small" onClick={() => { setEdit(view); setView(null); }}>Phase bearbeiten</button>
               </span>
             </div>
@@ -278,7 +278,7 @@ export function PlanList({ sessions, switcher, freelance, net, plan, profiles, d
           </div>
         </Modal>
       )}
-      {units && freelance && <Modal title="Freelancer einrichten" onClose={() => setUnits(null)} wide>{freelance(units, () => setUnits(null))}</Modal>}
+      {units && freelance && <Modal title="Freelancer" onClose={() => setUnits(null)} wide>{freelance(units, () => setUnits(null))}</Modal>}
       {swap && switcher && <Modal title="Orden wechseln" onClose={() => setSwap(null)} wide>{switcher(swap, () => setSwap(null))}</Modal>}
       {edit && (
         <Modal title={plan.some((x) => x.id === edit.id) ? "Phase bearbeiten" : "Neue Phase"} onClose={() => setEdit(null)} wide>

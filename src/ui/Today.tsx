@@ -85,7 +85,8 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
   const lastBefore = [...state.sessions.filter((s) => s.done).map((s) => s.date), ...testDates].filter((d) => d < weekStart).sort().pop();
   const firstThis = state.sessions.filter((s) => s.done && s.date >= weekStart).map((s) => s.date).sort()[0] ?? today;
   const pauseDays = lastBefore ? daysBetween(lastBefore, firstThis) : 0;
-  const external = block.own?.external; // fremder Plan (2.8): keine Vorschläge zu Umfang und Entlastung
+  // Kommt mindestens die halbe Woche von außen (2.8, 2.9), macht Order keine Vorschläge zu Umfang und Entlastung
+  const external = !!block.own && block.own.units.length * 2 >= block.own.days.length;
   const comeback = isCur && pauseDays >= 10 && !external;
   // Vor der Testwoche (1.31): keine −1 Satz mehr, sondern die Zuspitzung in focusFor (taperShape)
   const sysReduced = deload || comeback;
@@ -100,7 +101,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
     ? (inWeek ? open.find((d) => d.day === todayWd) ?? open.find((d) => WEEKDAYS.indexOf(d.day) > ti) ?? open[0] : open[0])?.day ?? days[0]?.day
     : days[0]?.day;
   /** Datum für Einträge: heute in der laufenden Woche, sonst der Wochentag der gewählten Woche */
-  const dateFor = (d: Weekday) => { const at = addDays(weekStart, WEEKDAYS.indexOf(d)); return external ? (at < today ? at : today) : isCur ? today : at; }; // fremder Plan: nachträglich abgehakt zählt der geplante Tag
+  const dateFor = (d: Weekday) => { const at = addDays(weekStart, WEEKDAYS.indexOf(d)), tick = focus.roles[days.find((x) => x.day === d)?.role ?? ""]?.own?.tick; return tick ? (at < today ? at : today) : isCur ? today : at; }; // nur abgehakt (2.8): Auch später zählt der geplante Tag
   const sel = days.find((d) => d.day === (pick ?? defaultDay));
   // Trainingsort für diesen Tag: Standard aus dem Wochenplan, heute umschaltbar
   // Erledigt ist eingefroren (1.87): Ort der abgeschlossenen Einheit, nicht der heutige Wochenplan
@@ -261,12 +262,12 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
       {/* Freelancer (2.5): erst einrichten, dann trainieren; an festen Tagen führt der Knopf zur Einheit */}
       {block.focusId === FREELANCER && (!block.own || focus.roles[sel?.role ?? ""]?.own) && (
         <div className="note small row between wrap">
-          <span>{external ? "Fremder Plan: Trainiere dort, hak hier ab." : block.own ? (focus.roles[sel?.role ?? ""]?.blocks.some((b) => b.type === "single" && !b.slot.fixed) ? "Feste Einheit: Deine Übungen bleiben, das Ende hat die App aufgefüllt." : "Feste Einheit: Die App ändert hier nichts.") : "Trag deine festen Einheiten oder einen fremden Plan ein. Bis dahin läuft ein schlichter Ganzkörperplan."}</span>
-          <button className={`btn small${block.own ? "" : " primary"}`} onClick={() => setUnits(true)}>{external ? "Plan bearbeiten" : block.own ? "Einheiten bearbeiten" : "Freelancer einrichten"}</button>
+          <span>{!block.own ? "Ein kurzes Interview, dann steht deine Woche. Bis dahin läuft ein schlichter Ganzkörperplan." : focus.roles[sel?.role ?? ""]?.blocks.some((b) => b.type === "single" && !b.slot.fixed) ? "Von außen, das Ende hat Order aufgefüllt." : focus.roles[sel?.role ?? ""]?.own?.tick ? "Von außen: Trainiere dort, hak hier ab." : "Von außen: Order ändert hier nichts."}</span>
+          <button className={`btn small${block.own ? "" : " primary"}`} onClick={() => setUnits(true)}>{block.own ? "Anpassen" : "Freelancer einrichten"}</button>
         </div>
       )}
-      {units && <Modal title="Freelancer einrichten" onClose={() => setUnits(false)} wide><Suspense fallback={<div className="muted small">Lädt …</div>}><Freelance state={state} update={update} block={block} today={today} onClose={() => setUnits(false)} /></Suspense></Modal>}
-      {isCur && !external && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
+      {units && <Modal title="Freelancer" onClose={() => setUnits(false)} wide><Suspense fallback={<div className="muted small">Lädt …</div>}><Freelance state={state} update={update} block={block} today={today} onClose={() => setUnits(false)} /></Suspense></Modal>}
+      {isCur && block.focusId !== FREELANCER && !test && !block.interviewed && baseFocus && slotEligible(baseFocus) && <Interview state={state} block={block} update={update} />}
       {needBackup && (
         <div className="note small row between wrap">
           <span>{backupAge == null ? "Noch keine Sicherung." : `Letzte Sicherung vor ${backupAge} Tagen.`} Deine Daten liegen nur auf diesem Gerät.</span>
@@ -336,7 +337,7 @@ export function Today({ state, update, today, goPlan, onOptimize, deficitNames, 
         <div className="hero-top">
           <div>
             <div className="hero-name">
-              <div className="hero-focus">{external ? blockName(block) : focusName(baseFocus.id)}</div>
+              <div className="hero-focus">{blockName(block)}</div>
               {ravenOn(state) && <RavenBadge key={`${block.id}:${today}`} state={state} update={update} block={block} today={today} />}
             </div>
             {baseFocus.medley && <div className="muted small">Diese Woche: {focusName(focus.id)}</div>}

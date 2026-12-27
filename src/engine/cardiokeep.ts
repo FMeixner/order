@@ -23,8 +23,9 @@ const keepBlock = (b: BeastBlock, role: string): BeastBlock => ({ ...b, id: `kee
 export const beastLast = (f: Focus, role: string): boolean => FOCUS_BY_ID[f.id]?.roles[role]?.beast_last === true;
 
 /** Leichter Tag (5.5, gebaut in 2.2): der zweite von vier oder mehr Trainingstagen. Er bekommt kein Fahrtspiel und keine Bestie,
-    solange ein anderer Tag offen ist; dafür dürfen die anderen Tage bis etwa 70 Minuten wachsen (Friedrich). */
-export const lightRole = (days: { role: string }[]): string | undefined => (days.length >= 4 ? days[1].role : undefined);
+    solange ein anderer Tag offen ist; dafür dürfen die anderen Tage bis etwa 70 Minuten wachsen (Friedrich).
+    Tage von außen zählen nicht mit (2.9): Sonst trüge ein einziger Tag den ganzen Sockel. */
+export const lightRole = (days: { role: string; outside?: boolean }[]): string | undefined => { const mine = days.filter((d) => !d.outside); return mine.length >= 4 ? mine[1].role : undefined; };
 
 /** Ab so vielen Minuten bekommt der leichte Tag nichts mehr dazu */
 export const LIGHT_FULL = 45;
@@ -34,7 +35,7 @@ export const keepRank = (f: Focus, days: KeepDay[]) => (role: string): number =>
 /** Eine Bestie, die fest am leichten Tag steht, wandert auf den kürzesten anderen Tag ohne Bestie */
 export function lightShape(f: Focus, days: KeepDay[]): Focus {
   const light = lightRole(days), r = light ? f.roles[light] : undefined;
-  if (!light || !r || !days[1].eligible) return f;
+  if (!light || !r || !days.find((d) => d.role === light)?.eligible) return f;
   const i = r.blocks.findIndex((b) => b.type === "beast" && !b.rotation);
   if (i < 0 || r.blocks.filter((b) => b.type === "beast").length > 1) return f;
   const host = days.filter((d) => d.role !== light && d.eligible && f.roles[d.role]?.blocks.length && !f.roles[d.role].skipped && !f.roles[d.role].blocks.some((b) => b.type === "beast")).map((d) => d.role)
@@ -48,7 +49,7 @@ export function lightShape(f: Focus, days: KeepDay[]): Focus {
 export const cardioMinutes = (r: Focus["roles"][string]) => { const x = roleAxes(r); return x.ausdauer + x.kondition; };
 
 /** Tage der Woche: Rolle und ob sie den Erhalt tragen darf (offen, nicht Kurz, Leise, Schonend, ausgefallen) */
-export interface KeepDay { role: string; eligible: boolean; /** Ort des Tages und Datum (1.99, Skill-Erhalt und Verdichtung) */ profile?: EquipmentProfile; date?: string }
+export interface KeepDay { role: string; eligible: boolean; /** Einheit von außen (Freelancer, 2.9) */ outside?: boolean; /** Ort des Tages und Datum (1.99, Skill-Erhalt und Verdichtung) */ profile?: EquipmentProfile; date?: string }
 
 /** Tage, die das Fahrtspiel tragen können, der voraussichtlich kürzeste zuerst (1.99); leer, wenn die Woche keins braucht.
     An einem Tag mit Bestie ersetzt es sie (sie wandert), sonst kommt es ans Ende. Bis 1.98 gewann immer ein Tag mit Bestie,
@@ -56,7 +57,9 @@ export interface KeepDay { role: string; eligible: boolean; /** Ort des Tages un
 export function cardioTargets(f: Focus, days: KeepDay[]): string[] {
   if (!FAHRTSPIEL_IDS.length) return [];
   const roles = days.map((d) => d.role).filter((r, i, a) => a.indexOf(r) === i && f.roles[r] && !f.roles[r].skipped);
-  if (!roles.length || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return [];
+  // Einheiten von außen zählen zusammen (2.9): Viermal ein kurzer Finisher hält die Ausdauer auch
+  const outside = roles.filter((r) => f.roles[r].own?.tick).reduce((t, r) => t + cardioMinutes(f.roles[r]), 0);
+  if (!roles.length || outside >= CARDIO_KEEP_MIN || roles.some((r) => cardioMinutes(f.roles[r]) >= CARDIO_KEEP_MIN)) return [];
   const own = (r: string) => f.roles[r].blocks.some((b) => b.type === "beast" && !b.rotation);
   const rest = new Map(roles.map((r) => [r, keepMinutes({ ...f.roles[r], blocks: f.roles[r].blocks.filter((b) => b.type !== "beast" || !!b.rotation) })]));
   const open = roles.filter((r) => days.some((d) => d.role === r && d.eligible)).sort((a, b) => rest.get(a)! - rest.get(b)! || Number(own(b)) - Number(own(a)));

@@ -51,7 +51,7 @@ const NEUTRAL: PatternId[] = ["core", "twist", "calves"];
 const ANTA: Partial<Record<PatternId, PatternId[]>> = { push_h: ["pull_h", "pull_v"], push_v: ["pull_v", "pull_h"], pull_h: ["push_h", "push_v"], pull_v: ["push_v", "push_h"], squat: ["hinge"], hinge: ["squat"] };
 const LOWER: PatternId[] = ["squat", "hinge"];
 
-export interface DenseDay { role: string; day: Weekday; profile: EquipmentProfile; /** Kurz, Leise, Schonend …: gibt nichts ab und nimmt nichts auf */ fixed?: boolean }
+export interface DenseDay { role: string; day: Weekday; profile: EquipmentProfile; /** Kurz, Leise, Schonend …: gibt nichts ab und nimmt nichts auf */ fixed?: boolean; /** Einheit von außen (Freelancer, 2.9) */ outside?: boolean }
 
 const share = (a: string, b: string) => { const x = musclesOf(a), y = musclesOf(b); return Object.keys(x).some((m) => (x[m] ?? 0) >= 0.5 && (y[m] ?? 0) >= 0.5 && x[m] + y[m] > 1); };
 const cableVariants = (name: string) => Object.entries(SWAP_GROUPS).filter(([g, m]) => SWAPPABLE.includes(g) && m.includes(name)).flatMap(([, m]) => m).filter((n) => PULLEY[n] && n !== name);

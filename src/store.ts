@@ -1,5 +1,5 @@
 /* Zustand der App: im Browser gespeichert (localStorage), exportier- und importierbar als JSON. */
-import { registerOwn } from "./engine/own";
+import { liftExternal, liftRole, registerOwn } from "./engine/own";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { AppState, EquipmentProfile, Focus, PlanBlock, SpeedDomain, SpeedMode, Weekday } from "./types";
 
@@ -74,9 +74,9 @@ export function migrate(raw: unknown): AppState {
   }
   // 2.1.1: beschädigte Listen und Einheiten reparieren, statt die ganze App daran scheitern zu lassen
   const list = <T,>(x: T[] | undefined): T[] => (Array.isArray(x) ? x.filter((y) => !!y && typeof y === "object") : []);
-  s.plan = list(s.plan);
+  s.plan = list(s.plan).map((b) => (b.own ? { ...b, own: liftExternal(b.own) } : b));
   s.sessions = list(s.sessions).map((se) => ({
-    ...se, entries: se.entries ?? {}, drills: se.drills ?? {},
+    ...se, entries: se.entries ?? {}, drills: se.drills ?? {}, ...(se.plan ? { plan: liftRole(se.plan) } : {}),
     ...(se.beast ? { beast: { ...se.beast, id: hx(se.beast.id) } } : {}),
     ...(se.beastParts ? { beastParts: se.beastParts.map((pt) => ({ ...pt, id: hx(pt.id) })) } : {}),
     ...(se.beastRuns ? { beastRuns: Object.fromEntries(Object.entries(se.beastRuns).map(([k, r]) => [k, { ...(r.beast ? { beast: { ...r.beast, id: hx(r.beast.id) } } : {}), ...(r.parts ? { parts: r.parts.map((pt) => ({ ...pt, id: hx(pt.id) })) } : {}) }])) } : {}),

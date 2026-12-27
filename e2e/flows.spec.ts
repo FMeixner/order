@@ -1,8 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { fixture, seed, stored } from "./fixture";
+import { fixture, monday, seed, stored } from "./fixture";
+import type { AppState } from "../src/types";
 
 test("Einheit abschließen: Satz eintragen, abschließen, im Log", async ({ page }) => {
+  // Sonntags springt Heute danach auf die neue Woche: Uhr auf Montag, sonst hängt der Test am Wochentag (2.9)
+  await page.clock.setFixedTime(new Date(`${monday()}T09:00:00Z`));
   await seed(page);
   await page.goto("./");
   // Unabhängig vom Wochentag: den Krafttag wählen
@@ -394,6 +397,8 @@ test("Ansage-Drill: Start ruft Ansagen in großer Schrift, Stopp hält an, Runde
 });
 
 test("Skill-Karte Schwert in Kensei: Stufe und Ansage, Ja gibt beim Abschließen den Stern (2.4)", async ({ page }) => {
+  // Sonntags springt Heute danach auf die neue Woche: Uhr auf Montag, sonst hängt der Test am Wochentag (2.9)
+  await page.clock.setFixedTime(new Date(`${monday()}T09:00:00Z`));
   const st = fixture("kensei");
   st.equipment = st.equipment.map((e) => ({ ...e, has: { ...e.has, sword: true } }));
   st.schedule = { Mo: "g", Di: "g", Do: "g", Fr: "g" };
@@ -743,86 +748,67 @@ test("Halteübung im Superset: Pause nach dem Halten (2.2)", async ({ page }) =>
   await expect(page.getByText("Pause, dann nächste Runde").first()).toBeVisible();
 });
 
-test("Freelancer einrichten: Personal Training, Fußball mit Körperkarte, Ziel, dann steht die Woche (2.5)", async ({ page }) => {
+/** Freelancer mit den Tagen Mo Di Do Fr, Interview geöffnet */
+async function freelancer(page: Page, schedule: AppState["schedule"] = { Mo: "g", Di: "g", Do: "h", Fr: "g" }) {
   const st = fixture("freelancer");
-  st.schedule = { Mo: "g", Di: "g", Do: "h", Fr: "g" };
+  st.schedule = schedule;
   await seed(page, st);
   await page.goto("./");
   await page.getByRole("button", { name: "Freelancer einrichten" }).click();
-  const m = page.getByRole("dialog");
-  await m.getByRole("button", { name: "+ Einheit mit Übungen" }).click();
-  await m.getByRole("radio", { name: "Di", exact: true }).click();
-  await m.getByLabel("Übung suchen").fill("back squat");
-  await m.getByRole("button", { name: "BB Back Squat", exact: true }).click();
-  await m.getByLabel("Wiederholungen BB Back Squat").fill("5");
-  // eigene Übung mit Muskeln von der Karte
-  await m.getByLabel("Übung suchen").fill("Belt Squat March");
-  await m.getByRole("button", { name: /als eigene Übung anlegen/ }).click();
-  await m.locator("svg").first().getByRole("button", { name: /Quadrizeps/ }).locator("ellipse").first().click();
-  await m.getByRole("button", { name: "Übung anlegen" }).click();
-  await expect(m.getByText("Belt Squat March")).toBeVisible();
-  await m.getByRole("button", { name: "Fertig" }).click();
-  await m.getByRole("button", { name: "+ Sporttermin" }).click();
-  await m.getByRole("button", { name: "Fußball" }).click();
-  await m.getByRole("radio", { name: "Do", exact: true }).click();
-  await m.locator("svg").first().getByRole("button", { name: /Rumpf/ }).locator("path").first().click();
-  await expect(m.getByRole("button", { name: "Rumpf", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await m.getByRole("button", { name: "Rumpf", exact: true }).click();
-  await m.getByRole("button", { name: "Rumpf", exact: true }).click();
-  await expect(m.getByRole("button", { name: "Rumpf (etwas)" })).toBeVisible();
-  await m.getByRole("button", { name: "Rumpf (etwas)" }).click();
-  await m.getByRole("button", { name: "Fertig" }).click();
-  await m.getByRole("button", { name: "Muskelaufbau" }).click();
-  await expect(m.getByText("Dienstag · Personal Training").last()).toBeVisible();
-  await m.getByRole("button", { name: /Ab jetzt so trainieren|Speichern/ }).click();
-  const s = await stored(page);
-  expect(s.plan[0].own!.units.map((u) => u.day)).toEqual(["Di", "Do"]);
-  expect(s.ownExercises!["Fußball"].muscles.Rumpf).toBeUndefined();
-  await page.locator(".day-btn").nth(1).click();
-  await expect(page.getByText("Feste Einheit: Die App ändert hier nichts.")).toBeVisible();
-  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "BB Back Squat" }).first()).toBeVisible();
-  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Belt Squat March" }).first()).toBeVisible();
-  await page.locator(".day-btn").nth(2).click();
-  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Fußball" }).first()).toBeVisible();
-  await page.locator(".day-btn").nth(0).click();
-  await expect(page.getByText("Feste Einheit: Die App ändert hier nichts.")).toHaveCount(0);
-  // Neuladen hält alles
-  await page.reload();
-  await page.locator(".day-btn").nth(1).click();
-  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Belt Squat March" }).first()).toBeVisible();
-});
+  const m = page.getByRole("dialog"), next = () => m.getByRole("button", { name: "Weiter" }).click();
+  const day = (d: string, who: string) => m.getByRole("radiogroup", { name: d, exact: true }).getByRole("radio", { name: who }).click();
+  return { m, next, day, end: st.plan[0].end };
+}
 
-test("Fremder Plan: eintragen, zwölf Wochen, Einheit abhaken, Haken zurücknehmen (2.8)", async ({ page }) => {
-  const st = fixture("freelancer");
-  st.schedule = { Mo: "g", Di: "g", Do: "h", Fr: "g" };
-  const weeksBefore = st.plan[0].end;
-  await seed(page, st);
-  await page.goto("./");
-  await page.getByRole("button", { name: "Freelancer einrichten" }).click();
-  const m = page.getByRole("dialog");
-  await m.getByRole("radio", { name: "Fremder Plan" }).click();
-  await expect(m.getByRole("button", { name: "Ab jetzt so trainieren" })).toBeDisabled();
-  await m.getByLabel("Name des Plans").fill("Athletik 12");
-  await m.getByLabel("Wochen", { exact: true }).fill("12");
-  await m.getByLabel("Muskelaufbau in Prozent").fill("44");
-  await m.getByLabel("Kraft in Prozent", { exact: true }).fill("23");
-  await m.getByLabel("Kondition in Prozent").fill("22");
-  await m.getByLabel("Skill in Prozent").fill("5");
-  await expect(m.getByText("Zusammen 94 %.")).toBeVisible();
-  await page.screenshot({ path: "test-results/ext-form.png" });
+test("Freelancer: viermal eine andere App, ein Tag von Order, zwölf Wochen, abhaken und zurücknehmen (2.9)", async ({ page }) => {
+  const { m, next, day, end } = await freelancer(page);
+  for (const d of ["Montag", "Dienstag", "Donnerstag", "Freitag"]) await day(d, "Extern");
+  await day("Samstag", "Order");
+  await m.getByLabel("Ort Samstag").selectOption("h");
+  await expect(m.getByText("4 Einheiten von außen, 1 von Order.")).toBeVisible();
+  await page.screenshot({ path: "test-results/iv-1-woche.png" });
+  await next();
+  await expect(m.getByRole("button", { name: "Weiter" })).toBeDisabled();
+  await m.getByLabel("Name", { exact: true }).fill("Athletik 12");
+  await page.screenshot({ path: "test-results/iv-2-name.png" });
+  await next();
+  await page.screenshot({ path: "test-results/iv-3-genau.png" });
+  await next();
+  await expect(m.getByRole("button", { name: "Weiter" })).toBeDisabled();
+  await m.getByRole("radiogroup", { name: "Muskelaufbau" }).getByRole("radio", { name: "viel" }).click();
+  for (const a of ["Kraft", "Kondition"]) await m.getByRole("radiogroup", { name: a, exact: true }).getByRole("radio", { name: "etwas" }).click();
+  await page.screenshot({ path: "test-results/iv-4-inhalt.png" });
+  await next();
+  await page.screenshot({ path: "test-results/iv-5-zeit.png" });
+  await next();
+  await expect(m.getByText(/zu kurz kommt: Ausdauer/)).toBeVisible();
+  await m.getByRole("radio", { name: /Selbst wählen/ }).click();
+  await expect(m.getByRole("button", { name: "Weiter" })).toBeDisabled();
+  await m.getByRole("button", { name: "Skill", exact: true }).click();
+  await page.screenshot({ path: "test-results/iv-6-ziel.png" });
+  await next();
+  await expect(m.getByText("Mo, Di, Do, Fr · Athletik 12")).toBeVisible();
+  await expect(m.getByText("Samstag · Skill")).toBeVisible();
+  for (let i = 0; i < 2; i++) await m.getByRole("button", { name: "Eine Woche länger" }).click();
+  await expect(m.getByText("12 Wochen", { exact: true })).toBeVisible();
+  await page.screenshot({ path: "test-results/iv-7-fertig.png" });
   await m.getByRole("button", { name: "Ab jetzt so trainieren" }).click();
   await expect(page.locator(".hero-focus")).toHaveText("Athletik 12");
   await expect(page.locator(".hero-week")).toContainText("/12");
+  await expect(page.getByText("Ordensstart")).toHaveCount(0);
+  await expect(page.locator(".day-btn")).toHaveCount(5);
+  await page.locator(".day-btn").nth(0).click();
   await page.getByRole("radio", { name: "+3" }).click();
-  await page.screenshot({ path: "test-results/ext-today.png" });
+  await page.screenshot({ path: "test-results/iv-8-heute.png" });
   await page.getByRole("button", { name: "Einheit erledigt" }).click();
   let s = await stored(page);
-  expect(s.plan[0].end > weeksBefore).toBe(true);
-  expect(s.sessions.filter((x) => x.done)).toHaveLength(1);
-  expect(s.sessions[0].plan!.own!.external).toBe(true);
+  expect(s.plan[0].end > end).toBe(true);
+  expect(s.plan[0].schedule).toMatchObject({ Mo: "g", Sa: "h", Mi: null });
+  expect(s.schedule.Sa).toBeUndefined();
+  expect(s.sessions[0].plan!.own!.tick).toBe(true);
   expect(s.feeling.map((x) => x.value)).toEqual([3]);
-  // Die anderen Tage bleiben offen, auch wenn heute Sonntag ist
-  await expect(page.locator(".day-btn")).toHaveCount(4);
+  // Die anderen Tage bleiben offen, egal welcher Wochentag heute ist
+  await expect(page.locator(".day-btn")).toHaveCount(5);
   await page.reload();
   await page.locator(".day-btn.done").click();
   await page.getByRole("button", { name: "Haken zurücknehmen" }).click();
@@ -830,34 +816,95 @@ test("Fremder Plan: eintragen, zwölf Wochen, Einheit abhaken, Haken zurücknehm
   expect(s.sessions.filter((x) => x.done)).toHaveLength(0);
   expect(s.feeling).toHaveLength(0);
   await page.getByRole("button", { name: "Einheit erledigt" }).click();
+  // Orders Tag: normale Einheit mit Karten
+  await page.locator(".day-btn").nth(4).click();
+  await expect(page.getByRole("button", { name: "Einheit abschließen" })).toBeVisible();
+  await page.screenshot({ path: "test-results/iv-9-order.png", fullPage: true });
   await page.locator("nav").getByRole("button", { name: /Jahr/ }).click();
   await expect(page.getByText("Athletik 12").first()).toBeVisible();
-  await page.screenshot({ path: "test-results/ext-year.png", fullPage: true });
   await page.locator("nav").getByRole("button", { name: /Almanach/ }).click();
   await page.getByText("Log", { exact: true }).first().click();
-  await expect(page.getByText(/Einheit \d/).first()).toBeVisible();
+  await expect(page.getByText(/Athletik 12 · Einheit 1/).first()).toBeVisible();
 });
 
-test("Restzeit auffüllen: Einheit bleibt, die App hängt höchstens zwei Übungen an (2.8)", async ({ page }) => {
-  const st = fixture("freelancer");
-  st.schedule = { Mo: "g" };
-  await seed(page, st);
-  await page.goto("./");
-  await page.getByRole("button", { name: "Freelancer einrichten" }).click();
-  const m = page.getByRole("dialog");
-  await m.getByRole("button", { name: "+ Einheit mit Übungen" }).click();
+test("Freelancer: zwei Quellen, Personal Training zum Loggen mit eigener Übung, Fußball grob mit Körperkarte (2.9)", async ({ page }) => {
+  const { m, next, day } = await freelancer(page);
+  await day("Dienstag", "Extern");
+  await day("Donnerstag", "Extern");
+  await next();
+  await m.getByRole("button", { name: "Personal Training" }).click();
+  await m.getByRole("button", { name: "Donnerstag" }).click(); // abwählen: andere Quelle
+  await next();
+  await expect(m.getByRole("radio", { name: /alles loggen/ })).toHaveAttribute("aria-checked", "true");
+  await next();
   await m.getByLabel("Übung suchen").fill("back squat");
   await m.getByRole("button", { name: "BB Back Squat", exact: true }).click();
-  await m.getByText("Restzeit auffüllen", { exact: true }).click();
-  await expect(m.getByLabel("Auffüllen bis Minuten")).toHaveValue("60");
-  await page.screenshot({ path: "test-results/fill-form.png" });
-  await m.getByRole("button", { name: "Fertig" }).click();
-  await expect(m.getByText(/^Ergänzt: /)).toBeVisible();
+  await m.getByLabel("Wiederholungen BB Back Squat").fill("5");
+  await m.getByLabel("Übung suchen").fill("Belt Squat March");
+  await m.getByRole("button", { name: /als eigene Übung anlegen/ }).click();
+  await m.locator("svg").first().getByRole("button", { name: /Quadrizeps/ }).locator("ellipse").first().click();
+  await m.getByRole("button", { name: "Übung anlegen" }).click();
+  await expect(m.getByText("Belt Squat March")).toBeVisible();
+  await next();
+  await m.getByRole("button", { name: "Bis 60 Min" }).click();
+  await expect(m.getByText(/^Vorschlag: /)).toBeVisible();
+  await next();
+  await expect(m.getByText("Was steht am Donnerstag an?")).toBeVisible();
+  await m.getByRole("button", { name: "Fußball" }).click();
+  await next(); await next();
+  await m.getByRole("button", { name: "Rumpf (etwas)" }).click();
+  await expect(m.getByRole("button", { name: "Rumpf", exact: true })).toHaveAttribute("aria-pressed", "false");
+  await next(); await next(); await next();
+  await expect(m.getByText("Dienstag · Personal Training")).toBeVisible();
+  await expect(m.getByText("Donnerstag · Fußball")).toBeVisible();
+  // Aus der Übersicht eine Frage ändern und zurück
+  await m.getByRole("button", { name: /Order achtet auf/ }).click();
+  await m.getByRole("radio", { name: /Selbst wählen/ }).click();
   await m.getByRole("button", { name: "Muskelaufbau" }).click();
-  await page.screenshot({ path: "test-results/fill-week.png" });
+  await next();
+  await expect(m.getByRole("button", { name: /Order achtet auf/ })).toContainText("Muskelaufbau");
   await m.getByRole("button", { name: /Ab jetzt so trainieren|Speichern/ }).click();
-  await expect(page.getByText("Feste Einheit: Deine Übungen bleiben, das Ende hat die App aufgefüllt.")).toBeVisible();
-  await page.screenshot({ path: "test-results/fill-today.png", fullPage: true });
   const s = await stored(page);
-  expect(s.plan[0].own!.units[0].fill).toBe(60);
+  expect(s.plan[0].own!.units.map((u) => [u.day, u.name, u.fill ?? 0])).toEqual([["Di", "Personal Training", 60], ["Do", "Fußball", 0]]);
+  expect(s.plan[0].own!.units[1].muscles!.Rumpf).toBeUndefined();
+  expect(s.plan[0].schedule).toBeUndefined();
+  await page.locator(".day-btn").nth(1).click();
+  await expect(page.getByText("Von außen, das Ende hat Order aufgefüllt.")).toBeVisible();
+  for (const n of ["BB Back Squat", "Belt Squat March"]) await expect(page.locator(".ex-name, .slot-name").filter({ hasText: n }).first()).toBeVisible();
+  await page.locator(".day-btn").nth(2).click();
+  await expect(page.getByText("Von außen: Trainiere dort, hak hier ab.")).toBeVisible();
+  await page.locator(".day-btn").nth(0).click();
+  await expect(page.getByText(/^Von außen/)).toHaveCount(0);
+  await page.reload();
+  await page.locator(".day-btn").nth(1).click();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "Belt Squat March" }).first()).toBeVisible();
+});
+
+test("Freelancer: Übungen mit einem Haken, Tag kopieren, Aufgefülltes als Karte (2.9)", async ({ page }) => {
+  const { m, next, day } = await freelancer(page, { Mo: "g", Do: "g" });
+  await day("Montag", "Extern");
+  await day("Donnerstag", "Extern");
+  await next();
+  await m.getByLabel("Name", { exact: true }).fill("Kurs");
+  await next();
+  await m.getByRole("radio", { name: /ein Haken/ }).click();
+  await next();
+  await m.getByLabel("Übung suchen").fill("back squat");
+  await m.getByRole("button", { name: "BB Back Squat", exact: true }).click();
+  await expect(m.getByRole("button", { name: "Weiter" })).toBeDisabled();
+  await m.getByRole("radio", { name: "Do", exact: true }).click();
+  await m.getByRole("button", { name: "Wie Montag" }).click();
+  await next();
+  await m.getByRole("button", { name: "Bis 45 Min" }).click();
+  await next(); await next();
+  await m.getByRole("button", { name: "Ab jetzt so trainieren" }).click();
+  await page.locator(".day-btn").nth(0).click();
+  await expect(page.locator(".outside-list")).toContainText("BB Back Squat");
+  await expect(page.getByText("Danach ergänzt Order:")).toBeVisible();
+  await expect(page.locator(".ex-name, .slot-name").filter({ hasText: "BB Back Squat" })).toHaveCount(0);
+  await page.screenshot({ path: "test-results/iv-10-kurs.png", fullPage: true });
+  await page.getByRole("button", { name: "Einheit abschließen" }).click();
+  const s = await stored(page);
+  expect(s.sessions.filter((x) => x.done)).toHaveLength(1);
+  expect(s.sessions[0].plan!.own!.tick).toBe(true);
 });

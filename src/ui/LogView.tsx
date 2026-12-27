@@ -10,7 +10,7 @@ import { RavenChronicle, ravenOn } from "./Raven";
 
 /** Name der Einheit: Eigene und fremde Einheiten stehen nur in der abgeschlossenen Fassung */
 const roleOf = (s: Session) => s.plan?.name ?? FOCUS_BY_ID[s.focusId]?.roles[s.role]?.name ?? s.role;
-const orderOf = (s: Session, state: AppState) => { const b = s.plan?.own?.external ? state.plan.find((x) => x.id === s.blockId) : undefined; return b ? blockName(b) : s.plan?.own?.external ? "Fremder Plan" : FOCUS_BY_ID[s.focusId]?.name; };
+const orderOf = (s: Session, state: AppState) => { const b = s.plan?.own ? state.plan.find((x) => x.id === s.blockId) : undefined; return b ? blockName(b) : FOCUS_BY_ID[s.focusId]?.name; };
 function sessionText(s: Session, state: AppState): string {
   const lines = [isHunt(s) ? `## ${fmtDate(s.date)} · Freie Jagd` : `## ${fmtDate(s.date)} · ${orderOf(s, state) ?? s.focusId} · ${roleOf(s)} (Woche ${s.week})`];
   for (const e of Object.values(s.entries)) {
